@@ -4,12 +4,65 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Data\ApiTokenData;
+use Lakeview\Sdk\Data\PaginatedCollection;
+use Lakeview\Sdk\Requests\ApiTokens\CreateApiTokenRequest;
+use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
+use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
 use Saloon\Http\BaseResource;
 
 /**
- * The ApiTokens resource grouping. Reached via the matching `Lakeview::` accessor.
+ * The ApiTokens resource grouping.
  *
- * Request methods are authored in the per-resource coverage slice; this scaffold
- * exists so the client surface and facade can reference the grouping.
+ * Reached via `Lakeview::apiTokens()`. Lists, issues, and revokes the tenant's
+ * personal access tokens. The plaintext value is revealed exactly once, at issue
+ * time, on {@see ApiTokenData::$plainTextToken}.
  */
-class ApiTokensResource extends BaseResource {}
+class ApiTokensResource extends BaseResource
+{
+    /**
+     * List the caller's API tokens.
+     *
+     * The endpoint returns the full collection without server-side pagination, so
+     * the returned {@see PaginatedCollection} is always a single complete page
+     * (nextUrl/prevUrl will be null). Listed tokens never carry the plaintext.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     *
+     * @return PaginatedCollection<ApiTokenData>
+     */
+    public function list(): PaginatedCollection
+    {
+        /** @var PaginatedCollection<ApiTokenData> */
+        return $this->connector->send(new ListApiTokensRequest)->dtoOrFail();
+    }
+
+    /**
+     * Issue an API token scoped to a preset or an explicit list of abilities.
+     *
+     * Pass either a `preset` (`read-only`, `full`) or an `abilities` list, never
+     * both. The returned {@see ApiTokenData} carries the one-time plaintext value
+     * on `$plainTextToken`; capture it now because it cannot be read again.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     *
+     * @param  array{name: string, preset?: string, abilities?: array<string>}  $payload  The issue body.
+     */
+    public function create(array $payload): ApiTokenData
+    {
+        /** @var ApiTokenData */
+        return $this->connector->send(new CreateApiTokenRequest($payload))->dtoOrFail();
+    }
+
+    /**
+     * Revoke one of the caller's API tokens.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response,
+     * including the not-found returned for a token id that belongs to another
+     * user or never existed.
+     */
+    public function revoke(string $tokenId): void
+    {
+        $this->connector->send(new DeleteApiTokenRequest($tokenId))->dtoOrFail();
+    }
+}
