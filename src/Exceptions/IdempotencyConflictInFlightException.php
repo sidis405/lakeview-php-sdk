@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * A request with this idempotency key is still in flight (`idempotency_conflict_in_flight`).
  */
-class IdempotencyConflictInFlightException extends InvalidRequestException {}
+final class IdempotencyConflictInFlightException extends InvalidRequestException {}

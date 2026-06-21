@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The principal may not access this resource (`forbidden`).
  */
-class ForbiddenException extends AuthorizationException {}
+final class ForbiddenException extends AuthorizationException {}

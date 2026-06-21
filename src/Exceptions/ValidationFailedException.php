@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The request failed validation (`validation_failed`).
  */
-class ValidationFailedException extends InvalidRequestException {}
+final class ValidationFailedException extends InvalidRequestException {}

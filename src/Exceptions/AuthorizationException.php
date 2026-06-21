@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The category base for a credential that may not perform the action (`meta.category` = `authorization`).
  */
-class AuthorizationException extends LakeviewRequestException {}
+abstract class AuthorizationException extends LakeviewRequestException {}

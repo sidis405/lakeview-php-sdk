@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The category base for a throttled request (`meta.category` = `rate_limit`).
  */
-class RateLimitException extends LakeviewRequestException {}
+abstract class RateLimitException extends LakeviewRequestException {}

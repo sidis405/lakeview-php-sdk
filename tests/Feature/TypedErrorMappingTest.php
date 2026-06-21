@@ -64,7 +64,7 @@ function envelopeFor(string $code, int $status, string $category, bool $retryabl
  * Send one faked response and return its mapped exception without entering the retry
  * loop (tries=1 returns the response, then toException() maps it).
  */
-function exceptionForEnvelope(array $body, int $status): Throwable
+function exceptionForEnvelope(array $body, int $status): LakeviewRequestException
 {
     Saloon::fake([
         GetCapabilitiesRequest::class => MockResponse::make($body, $status),

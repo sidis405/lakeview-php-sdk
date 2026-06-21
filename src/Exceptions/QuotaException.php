@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The category base for a plan quota, entitlement, or allowance denial (`meta.category` = `quota`).
  */
-class QuotaException extends LakeviewRequestException {}
+abstract class QuotaException extends LakeviewRequestException {}

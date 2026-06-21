@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The token is missing a required ability (`missing_ability`).
  */
-class MissingAbilityException extends AuthorizationException {}
+final class MissingAbilityException extends AuthorizationException {}

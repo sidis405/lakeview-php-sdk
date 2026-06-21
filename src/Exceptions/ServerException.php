@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The category base for an unexpected server-side failure (`meta.category` = `server`).
  */
-class ServerException extends LakeviewRequestException {}
+abstract class ServerException extends LakeviewRequestException {}

@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The live streaming allowance for this period is exhausted (`live_allowance_exhausted`).
  */
-class LiveAllowanceExhaustedException extends QuotaException {}
+final class LiveAllowanceExhaustedException extends QuotaException {}

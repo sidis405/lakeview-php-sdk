@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The simultaneous live stream limit has been reached (`live_concurrency_limit_reached`).
  */
-class LiveConcurrencyLimitReachedException extends QuotaException {}
+final class LiveConcurrencyLimitReachedException extends QuotaException {}

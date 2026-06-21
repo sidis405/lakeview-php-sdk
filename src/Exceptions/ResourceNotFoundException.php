@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The requested resource does not exist (`resource_not_found`).
  */
-class ResourceNotFoundException extends InvalidRequestException {}
+final class ResourceNotFoundException extends InvalidRequestException {}
