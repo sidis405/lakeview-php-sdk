@@ -4,12 +4,30 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Data\SearchResultData;
+use Lakeview\Sdk\Requests\Search\SearchRequest;
 use Saloon\Http\BaseResource;
 
 /**
- * The Search resource grouping. Reached via the matching `Lakeview::` accessor.
+ * The Search resource grouping.
  *
- * Request methods are authored in the per-resource coverage slice; this scaffold
- * exists so the client surface and facade can reference the grouping.
+ * Reached via `Lakeview::search()`. Searches transcripts across a tenant's
+ * Videos and projects the response into a flat {@see SearchResultData}.
  */
-class SearchResource extends BaseResource {}
+class SearchResource extends BaseResource
+{
+    /**
+     * Search transcripts for `$query`. Pass optional filters (for example
+     * `video_id`, `folder_id`, `language`, `date_from`, `date_to`) as query
+     * parameters merged alongside the term.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     *
+     * @param  array<string, scalar|array<int, scalar>>  $filters  Optional query filters.
+     */
+    public function query(string $query, array $filters = []): SearchResultData
+    {
+        /** @var SearchResultData */
+        return $this->connector->send(new SearchRequest($query, $filters))->dtoOrFail();
+    }
+}

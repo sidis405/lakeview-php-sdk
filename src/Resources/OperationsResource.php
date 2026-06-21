@@ -8,6 +8,7 @@ use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Operations\Operation;
+use Lakeview\Sdk\Requests\Operations\CancelOperationRequest;
 use Lakeview\Sdk\Retry\RealSleeper;
 use Lakeview\Sdk\Retry\Sleeper;
 use Saloon\Http\BaseResource;
@@ -63,5 +64,18 @@ class OperationsResource extends BaseResource
     public function wait(string $operationId): OperationData
     {
         return $this->get($operationId)->wait();
+    }
+
+    /**
+     * Request cancellation of an in-flight Operation. Returns the Operation in
+     * its post-cancel state; cancellation is not necessarily instantaneous, so
+     * the returned status may still be transient.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     */
+    public function cancel(string $operationId): OperationData
+    {
+        /** @var OperationData */
+        return $this->connector->send(new CancelOperationRequest($operationId))->dtoOrFail();
     }
 }
