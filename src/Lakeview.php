@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
+use Lakeview\Sdk\Resources\VideosResource;
+
 /**
  * The connector factory resolved out of the Laravel container (Module J).
  *
@@ -40,5 +42,14 @@ class Lakeview
     public function baseUrl(): string
     {
         return $this->baseUrl;
+    }
+
+    /**
+     * The Videos resource grouping. Entry point for all Video operations:
+     * `Lakeview::videos()->get($id)`, `Lakeview::videos()->renditions($id)`.
+     */
+    public function videos(): VideosResource
+    {
+        return new VideosResource($this->connector());
     }
 }
