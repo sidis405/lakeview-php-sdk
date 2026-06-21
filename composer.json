@@ -1,0 +1,46 @@
+{
+    "name": "lakeview/laravel-sdk",
+    "description": "Hand-written PHP SDK for the Lakeview /api/v1 surface, built on Saloon v4.",
+    "keywords": ["lakeview", "sdk", "saloon", "laravel", "api"],
+    "homepage": "https://withlakeview.com",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "saloonphp/saloon": "^4.0",
+        "saloonphp/laravel-plugin": "^4.3",
+        "spatie/laravel-data": "^4.23"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^11.1",
+        "pestphp/pest": "^3.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "Lakeview\\Sdk\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Lakeview\\Sdk\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Lakeview\\Sdk\\LakeviewSdkServiceProvider"
+            ],
+            "aliases": {
+                "Lakeview": "Lakeview\\Sdk\\Facades\\Lakeview"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
