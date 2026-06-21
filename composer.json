@@ -25,6 +25,9 @@
             "Lakeview\\Sdk\\Tests\\": "tests/"
         }
     },
+    "scripts": {
+        "sync-spec": "cp ../lakeview/openapi/v1.json openapi/v1.json"
+    },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
