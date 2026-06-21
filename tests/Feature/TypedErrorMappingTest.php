@@ -1,0 +1,253 @@
+<?php
+
+declare(strict_types=1);
+
+use Lakeview\Sdk\Exceptions\FeatureNotOnPlanException;
+use Lakeview\Sdk\Exceptions\ForbiddenException;
+use Lakeview\Sdk\Exceptions\IdempotencyConflictInFlightException;
+use Lakeview\Sdk\Exceptions\IdempotencyKeyReusedException;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\LiveAllowanceExhaustedException;
+use Lakeview\Sdk\Exceptions\LiveBridgeDispatchFailedException;
+use Lakeview\Sdk\Exceptions\LiveCapacityUnavailableException;
+use Lakeview\Sdk\Exceptions\LiveConcurrencyLimitReachedException;
+use Lakeview\Sdk\Exceptions\LiveStreamStateConflictException;
+use Lakeview\Sdk\Exceptions\MethodNotAllowedException;
+use Lakeview\Sdk\Exceptions\MissingAbilityException;
+use Lakeview\Sdk\Exceptions\ProviderBudgetExhaustedException;
+use Lakeview\Sdk\Exceptions\QuotaException;
+use Lakeview\Sdk\Exceptions\RateLimitedException;
+use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
+use Lakeview\Sdk\Exceptions\ServerErrorException;
+use Lakeview\Sdk\Exceptions\StorageQuotaExceededException;
+use Lakeview\Sdk\Exceptions\UnauthenticatedException;
+use Lakeview\Sdk\Exceptions\UnknownApiException;
+use Lakeview\Sdk\Exceptions\ValidationFailedException;
+use Lakeview\Sdk\LakeviewConnector;
+use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
+use Lakeview\Sdk\Retry\RecordingSleeper;
+use Saloon\Http\Faking\MockResponse;
+use Saloon\Laravel\Facades\Saloon;
+
+/**
+ * Build the JSON:API error envelope the server emits for a code, mirroring the shape
+ * the API's error renderer produces. A retryable code carries a
+ * `retry_after_seconds`; a non-retryable one does not.
+ *
+ * @return array<string, mixed>
+ */
+function envelopeFor(string $code, int $status, string $category, bool $retryable, ?int $retryAfter = null): array
+{
+    $meta = [
+        'retryable' => $retryable,
+        'remediation' => "Recover from {$code}.",
+        'category' => $category,
+    ];
+
+    if ($retryAfter !== null) {
+        $meta['retry_after_seconds'] = $retryAfter;
+    }
+
+    return [
+        'errors' => [[
+            'status' => (string) $status,
+            'code' => $code,
+            'title' => "Title for {$code}.",
+            'detail' => "Detail for {$code}.",
+            'meta' => $meta,
+            'links' => ['about' => "https://withlakeview.com/docs#error-{$code}"],
+        ]],
+    ];
+}
+
+/**
+ * Send one faked response and return its mapped exception without entering the retry
+ * loop (tries=1 returns the response, then toException() maps it).
+ */
+function exceptionForEnvelope(array $body, int $status): Throwable
+{
+    Saloon::fake([
+        GetCapabilitiesRequest::class => MockResponse::make($body, $status),
+    ]);
+
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1);
+
+    return $connector->send(new GetCapabilitiesRequest)->toException();
+}
+
+it('maps each taxonomy code to its distinct typed exception and hydrates the agent-grade members', function (
+    string $code,
+    string $expectedClass,
+    int $status,
+    string $category,
+    bool $retryable,
+    ?int $retryAfter,
+): void {
+    $exception = exceptionForEnvelope(envelopeFor($code, $status, $category, $retryable, $retryAfter), $status);
+
+    expect($exception)->toBeInstanceOf($expectedClass)
+        ->and($exception)->toBeInstanceOf(LakeviewRequestException::class)
+        ->and($exception->errorCode)->toBe($code)
+        ->and($exception->category)->toBe($category)
+        ->and($exception->title)->toBe("Title for {$code}.")
+        ->and($exception->detail)->toBe("Detail for {$code}.")
+        ->and($exception->remediation)->toBe("Recover from {$code}.")
+        ->and($exception->retryable)->toBe($retryable)
+        ->and($exception->retryAfterSeconds)->toBe($retryAfter)
+        ->and($exception->docsUrl)->toBe("https://withlakeview.com/docs#error-{$code}")
+        ->and($exception->getResponse()->status())->toBe($status);
+})->with([
+    'validation_failed' => ['validation_failed', ValidationFailedException::class, 422, 'invalid_request', false, null],
+    'unauthenticated' => ['unauthenticated', UnauthenticatedException::class, 401, 'authentication', false, null],
+    'forbidden' => ['forbidden', ForbiddenException::class, 403, 'authorization', false, null],
+    'missing_ability' => ['missing_ability', MissingAbilityException::class, 403, 'authorization', false, null],
+    'resource_not_found' => ['resource_not_found', ResourceNotFoundException::class, 404, 'invalid_request', false, null],
+    'method_not_allowed' => ['method_not_allowed', MethodNotAllowedException::class, 405, 'invalid_request', false, null],
+    'rate_limited' => ['rate_limited', RateLimitedException::class, 429, 'rate_limit', true, 30],
+    'storage_quota_exceeded' => ['storage_quota_exceeded', StorageQuotaExceededException::class, 402, 'quota', false, null],
+    'feature_not_on_plan' => ['feature_not_on_plan', FeatureNotOnPlanException::class, 402, 'quota', false, null],
+    'provider_budget_exhausted' => ['provider_budget_exhausted', ProviderBudgetExhaustedException::class, 503, 'provider', true, 60],
+    'idempotency_key_reused' => ['idempotency_key_reused', IdempotencyKeyReusedException::class, 422, 'invalid_request', false, null],
+    'idempotency_conflict_in_flight' => ['idempotency_conflict_in_flight', IdempotencyConflictInFlightException::class, 409, 'invalid_request', true, 2],
+    'live_capacity_unavailable' => ['live_capacity_unavailable', LiveCapacityUnavailableException::class, 503, 'provider', true, 15],
+    'live_allowance_exhausted' => ['live_allowance_exhausted', LiveAllowanceExhaustedException::class, 402, 'quota', false, null],
+    'live_concurrency_limit_reached' => ['live_concurrency_limit_reached', LiveConcurrencyLimitReachedException::class, 409, 'quota', false, null],
+    'live_bridge_dispatch_failed' => ['live_bridge_dispatch_failed', LiveBridgeDispatchFailedException::class, 502, 'provider', true, 15],
+    'live_stream_state_conflict' => ['live_stream_state_conflict', LiveStreamStateConflictException::class, 409, 'invalid_request', false, null],
+    'server_error' => ['server_error', ServerErrorException::class, 500, 'server', true, 5],
+]);
+
+it('lets a caller catch a whole category through the intermediate base', function (): void {
+    $exception = exceptionForEnvelope(envelopeFor('storage_quota_exceeded', 402, 'quota', false), 402);
+
+    expect($exception)->toBeInstanceOf(QuotaException::class);
+});
+
+it('falls back to a typed UnknownApiException for an unrecognized code', function (): void {
+    $exception = exceptionForEnvelope([
+        'errors' => [['status' => '418', 'code' => 'teapot', 'title' => 'I am a teapot.']],
+    ], 418);
+
+    expect($exception)->toBeInstanceOf(UnknownApiException::class)
+        ->and($exception)->toBeInstanceOf(LakeviewRequestException::class)
+        ->and($exception->errorCode)->toBe('teapot')
+        ->and($exception->retryable)->toBeFalse();
+});
+
+it('falls back to a typed UnknownApiException when the body carries no error code', function (): void {
+    $exception = exceptionForEnvelope(['errors' => [['status' => '500']]], 500);
+
+    expect($exception)->toBeInstanceOf(UnknownApiException::class)
+        ->and($exception->errorCode)->toBe('');
+});
+
+it('raises the typed exception immediately for a non-retryable code without retrying', function (): void {
+    Saloon::fake([
+        GetCapabilitiesRequest::class => MockResponse::make(
+            envelopeFor('validation_failed', 422, 'invalid_request', false),
+            422,
+        ),
+    ]);
+
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', retryInterval: 0);
+
+    $response = $connector->send(new GetCapabilitiesRequest);
+
+    expect($response->status())->toBe(422)
+        ->and($response->toException())->toBeInstanceOf(ValidationFailedException::class);
+
+    Saloon::assertSentCount(1);
+});
+
+it('retries a retryable code up to tries, honoring the server delay through the sleeper', function (): void {
+    $body = envelopeFor('rate_limited', 429, 'rate_limit', true, retryAfter: 2);
+
+    Saloon::fake([
+        MockResponse::make($body, 429),
+        MockResponse::make($body, 429),
+        MockResponse::make($body, 429),
+    ]);
+
+    $sleeper = new RecordingSleeper;
+
+    $connector = new LakeviewConnector(
+        'https://example.test/api/v1',
+        'token',
+        retryInterval: 0,
+        sleeper: $sleeper,
+    );
+
+    $response = $connector->send(new GetCapabilitiesRequest);
+
+    expect($response->status())->toBe(429);
+
+    // Three attempts means two between-attempt waits, each honoring the 2s minimum.
+    Saloon::assertSentCount(3);
+    expect($sleeper->sleeps)->toBe([2, 2]);
+});
+
+it('honors meta.retry_after_seconds as the minimum backoff', function (): void {
+    Saloon::fake([
+        GetCapabilitiesRequest::class => MockResponse::make(
+            envelopeFor('rate_limited', 429, 'rate_limit', true, retryAfter: 30),
+            429,
+        ),
+    ]);
+
+    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+        ->send(new GetCapabilitiesRequest)
+        ->toException();
+
+    $sleeper = new RecordingSleeper;
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', sleeper: $sleeper);
+
+    expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
+        ->and($sleeper->sleeps)->toBe([30]);
+});
+
+it('honors the Retry-After header when the meta carries no delay', function (): void {
+    Saloon::fake([
+        GetCapabilitiesRequest::class => MockResponse::make(
+            ['errors' => [[
+                'status' => '503',
+                'code' => 'server_error',
+                'title' => 'An unexpected error occurred.',
+                'meta' => ['retryable' => true, 'remediation' => 'Retry.', 'category' => 'server'],
+            ]]],
+            503,
+            ['Retry-After' => '45'],
+        ),
+    ]);
+
+    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+        ->send(new GetCapabilitiesRequest)
+        ->toException();
+
+    $sleeper = new RecordingSleeper;
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', sleeper: $sleeper);
+
+    expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
+        ->and($sleeper->sleeps)->toBe([45]);
+});
+
+it('respects an explicit meta.retryable false even when the status looks retryable', function (): void {
+    Saloon::fake([
+        GetCapabilitiesRequest::class => MockResponse::make(
+            ['errors' => [[
+                'status' => '503',
+                'code' => 'server_error',
+                'title' => 'An unexpected error occurred.',
+                'meta' => ['retryable' => false, 'remediation' => 'Stop.', 'category' => 'server'],
+            ]]],
+            503,
+        ),
+    ]);
+
+    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+        ->send(new GetCapabilitiesRequest)
+        ->toException();
+
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'token');
+
+    expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeFalse();
+});
