@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Resources;
+
+use Closure;
+use InvalidArgumentException;
+use Lakeview\Sdk\Data\UploadPlan;
+use Lakeview\Sdk\Data\UploadProgress;
+use Lakeview\Sdk\Data\UploadResult;
+use Lakeview\Sdk\Data\UploadSessionData;
+use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Http\StoragePutSender;
+use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
+use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
+use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
+use Lakeview\Sdk\Requests\Uploads\GetUploadSessionRequest;
+use Lakeview\Sdk\Requests\Uploads\ResumeUploadSessionRequest;
+use Lakeview\Sdk\Upload\MultipartUploader;
+use Saloon\Http\BaseResource;
+use Saloon\Http\Connector;
+
+/**
+ * The Uploads resource grouping.
+ *
+ * Reached via `Lakeview::uploads()`. Hands the caller the whole direct-to-storage
+ * multipart lifecycle behind natural method names: `start()` runs create → PUT
+ * each part → finalize end to end from a file path; `resume()` continues an
+ * interrupted session by uploading only the missing parts; `cancel()` and
+ * `get()` manage the session. No caller-side protocol code is required.
+ *
+ * The `/api/v1` operations go through the Saloon connector; the part PUTs ride
+ * the injected {@see StoragePutSender}. The {@see MultipartUploader} owns the
+ * splitting, streaming, progress, pause, and retry behavior.
+ */
+class UploadsResource extends BaseResource
+{
+    private readonly MultipartUploader $uploader;
+
+    public function __construct(
+        Connector $connector,
+        private readonly StoragePutSender $sender,
+        ?MultipartUploader $uploader = null,
+    ) {
+        parent::__construct($connector);
+
+        $this->uploader = $uploader ?? new MultipartUploader($this->sender);
+    }
+
+    /**
+     * Run the full multipart flow for a local file: create the session, upload
+     * every part, then finalize into a Video.
+     *
+     * Returns an {@see UploadResult}. If the progress callback paused the run,
+     * the result has `paused === true` and no Video — continue it with
+     * {@see resume()}.
+     *
+     * Throws `\LogicException` if any `/api/v1` call returns a 4xx or 5xx, and
+     * `\InvalidArgumentException` if the content type cannot be derived and no
+     * `$contentType` override was given.
+     *
+     * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
+     * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
+     */
+    public function start(
+        string $filePath,
+        ?Closure $onProgress = null,
+        array $sourceMetadata = [],
+        ?int $folderId = null,
+        ?string $contentType = null,
+    ): UploadResult {
+        $createPayload = [
+            'file_name' => basename($filePath),
+            'file_size' => (int) filesize($filePath),
+            'content_type' => $contentType ?? $this->guessContentType($filePath),
+        ];
+
+        /** @var UploadPlan $plan */
+        $plan = $this->connector->send(new CreateUploadSessionRequest($createPayload))->dtoOrFail();
+
+        return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
+    }
+
+    /**
+     * Resume an interrupted session, uploading only the parts the server is
+     * still missing, then finalize.
+     *
+     * Throws `\LogicException` if any `/api/v1` call returns a 4xx or 5xx.
+     *
+     * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
+     * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
+     */
+    public function resume(
+        string $uploadSessionId,
+        string $filePath,
+        ?Closure $onProgress = null,
+        array $sourceMetadata = [],
+        ?int $folderId = null,
+    ): UploadResult {
+        /** @var UploadPlan $plan */
+        $plan = $this->connector->send(new ResumeUploadSessionRequest($uploadSessionId))->dtoOrFail();
+
+        return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
+    }
+
+    /**
+     * Cancel an upload session.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     */
+    public function cancel(string $uploadSessionId): UploadSessionData
+    {
+        /** @var UploadSessionData */
+        return $this->connector->send(new CancelUploadSessionRequest($uploadSessionId))->dtoOrFail();
+    }
+
+    /**
+     * Fetch the current state of an upload session.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     */
+    public function get(string $uploadSessionId): UploadSessionData
+    {
+        /** @var UploadSessionData */
+        return $this->connector->send(new GetUploadSessionRequest($uploadSessionId))->dtoOrFail();
+    }
+
+    /**
+     * Upload the plan's parts and, unless paused, finalize into a Video.
+     *
+     * @param  array<string, mixed>  $sourceMetadata
+     */
+    private function runPlan(
+        UploadPlan $plan,
+        string $filePath,
+        ?Closure $onProgress,
+        array $sourceMetadata,
+        ?int $folderId,
+    ): UploadResult {
+        $outcome = $this->uploader->uploadParts($filePath, $plan, $onProgress, $plan->completedParts);
+
+        if ($outcome['paused']) {
+            return new UploadResult(session: $plan->session, video: null, paused: true);
+        }
+
+        $video = $this->finalize($plan->session->id, $outcome['parts'], $sourceMetadata, $folderId);
+
+        return new UploadResult(session: $plan->session, video: $video, paused: false);
+    }
+
+    /**
+     * @param  list<array{part_number: int, etag: string}>  $parts
+     * @param  array<string, mixed>  $sourceMetadata
+     */
+    private function finalize(string $uploadSessionId, array $parts, array $sourceMetadata, ?int $folderId): VideoData
+    {
+        $payload = [
+            'parts' => $parts,
+            'source_metadata' => array_merge([
+                'duration_seconds' => null,
+                'resolution_width' => null,
+                'resolution_height' => null,
+            ], $sourceMetadata),
+        ];
+
+        if ($folderId !== null) {
+            $payload['folder_id'] = $folderId;
+        }
+
+        /** @var VideoData */
+        return $this->connector->send(new FinalizeUploadSessionRequest($uploadSessionId, $payload))->dtoOrFail();
+    }
+
+    /**
+     * Derive the content type from the file extension, matching the content
+     * types the create endpoint accepts.
+     */
+    private function guessContentType(string $filePath): string
+    {
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        return match ($extension) {
+            'mp4' => 'video/mp4',
+            'webm' => 'video/webm',
+            'mov', 'qt' => 'video/quicktime',
+            'mkv' => 'video/x-matroska',
+            default => throw new InvalidArgumentException(
+                "Cannot determine content type for file extension '{$extension}'. Pass an explicit \$contentType to uploads()->start()."
+            ),
+        };
+    }
+}

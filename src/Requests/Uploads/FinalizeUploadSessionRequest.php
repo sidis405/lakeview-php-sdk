@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Uploads;
+
+use Lakeview\Sdk\Data\VideoData;
+use Saloon\Contracts\Body\HasBody;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+use Saloon\Traits\Body\HasJsonBody;
+
+/**
+ * Finalize a multipart upload: `POST /api/v1/uploads/{id}/finalize`.
+ *
+ * Maps to operationId `v1.uploads.finalize`. The body carries the part manifest
+ * (`{part_number, etag}` in part order) and the required `source_metadata` key.
+ * The server assembles the parts and returns the created Video, projected into
+ * a flat {@see VideoData}.
+ */
+class FinalizeUploadSessionRequest extends Request implements HasBody
+{
+    use HasJsonBody;
+
+    protected Method $method = Method::POST;
+
+    /**
+     * @param  array<string, mixed>  $payload  The finalize body (parts, source_metadata, optional folder_id).
+     */
+    public function __construct(
+        private readonly string $uploadSessionId,
+        private readonly array $payload,
+    ) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/uploads/{$this->uploadSessionId}/finalize";
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function defaultBody(): array
+    {
+        return $this->payload;
+    }
+
+    /**
+     * Project the created Video envelope into a flat {@see VideoData}.
+     */
+    public function createDtoFromResponse(Response $response): VideoData
+    {
+        return VideoData::fromJsonApi(
+            data: (array) $response->json('data'),
+            included: (array) $response->json('included', []),
+        );
+    }
+}

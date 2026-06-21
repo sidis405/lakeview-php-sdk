@@ -6,12 +6,14 @@ namespace Lakeview\Sdk\Facades;
 
 use Illuminate\Support\Facades\Facade;
 use Lakeview\Sdk\LakeviewConnector;
+use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 
 /**
  * @method static LakeviewConnector connector()
  * @method static string baseUrl()
  * @method static VideosResource videos()
+ * @method static UploadsResource uploads()
  *
  * @see \Lakeview\Sdk\Lakeview
  */

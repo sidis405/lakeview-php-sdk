@@ -6,6 +6,8 @@ namespace Lakeview\Sdk;
 
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Lakeview\Sdk\Http\GuzzleStoragePutSender;
+use Lakeview\Sdk\Http\StoragePutSender;
 
 /**
  * Module J: the Laravel integration.
@@ -33,6 +35,8 @@ class LakeviewSdkServiceProvider extends ServiceProvider
         });
 
         $this->app->alias(Lakeview::class, 'lakeview-sdk');
+
+        $this->app->bind(StoragePutSender::class, GuzzleStoragePutSender::class);
     }
 
     public function boot(): void
