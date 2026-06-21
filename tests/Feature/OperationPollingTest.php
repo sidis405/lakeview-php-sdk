@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
+use Lakeview\Sdk\Exceptions\OperationTimedOutException;
+use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
 use Lakeview\Sdk\Resources\OperationsResource;
+use Lakeview\Sdk\Retry\RealSleeper;
 use Lakeview\Sdk\Retry\RecordingSleeper;
+use Lakeview\Sdk\Retry\Sleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -188,6 +192,144 @@ it('clamps a hostile poll_after_seconds to the 300s ceiling', function (): void 
     (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
 
     expect($sleeper->sleeps)->toBe([300]);
+});
+
+it('floors a non-positive poll_after_seconds to the default instead of busy-looping', function (): void {
+    Saloon::fake([
+        MockResponse::make(operationEnvelope('queued', pollAfter: 0), 200),
+        MockResponse::make(operationEnvelope('running', pollAfter: -5), 200),
+        MockResponse::make(operationEnvelope('succeeded'), 200),
+    ]);
+
+    $sleeper = new RecordingSleeper;
+    (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
+
+    // A zero or negative hint would otherwise sleep(0) and fire back-to-back
+    // polls; both floor to the default wait.
+    expect($sleeper->sleeps)->toBe([2, 2]);
+});
+
+// ---------------------------------------------------------------------------
+// wait() — exhaustion against a stuck server
+// ---------------------------------------------------------------------------
+
+it('raises a distinct timeout exception when the Operation never reaches a terminal status', function (): void {
+    Saloon::fake([
+        MockResponse::make(operationEnvelope('running', pollAfter: 1), 200),
+        MockResponse::make(operationEnvelope('running', pollAfter: 1), 200),
+        MockResponse::make(operationEnvelope('running', pollAfter: 1), 200),
+    ]);
+
+    $sleeper = new RecordingSleeper;
+    $operation = new Operation(operationConnector(), 'op-1', $sleeper);
+
+    try {
+        $operation->wait(maxPolls: 3);
+        $this->fail('Expected OperationTimedOutException to be raised.');
+    } catch (OperationTimedOutException $exception) {
+        expect($exception->operationId)->toBe('op-1')
+            ->and($exception->lastStatus)->toBe('running')
+            ->and($exception->maxPolls)->toBe(3);
+    }
+
+    // The timeout is type-distinct from a genuine failure.
+    expect($exception)->not->toBeInstanceOf(OperationFailedException::class);
+
+    // It polled the full budget but did not sleep after the final poll: one fewer
+    // sleep than polls.
+    Saloon::assertSentCount(3);
+    expect($sleeper->sleeps)->toBe([1, 1]);
+});
+
+// ---------------------------------------------------------------------------
+// wait() — fail fast on an unknown / empty status
+// ---------------------------------------------------------------------------
+
+it('raises immediately on an empty or malformed 200 body without draining the poll budget', function (): void {
+    Saloon::fake([
+        MockResponse::make([], 200),
+        MockResponse::make(operationEnvelope('succeeded'), 200),
+    ]);
+
+    $sleeper = new RecordingSleeper;
+    $operation = new Operation(operationConnector(), 'op-1', $sleeper);
+
+    try {
+        $operation->wait(maxPolls: 600);
+        $this->fail('Expected UnexpectedOperationStatusException to be raised.');
+    } catch (UnexpectedOperationStatusException $exception) {
+        expect($exception->status)->toBe('');
+    }
+
+    // It failed on the first poll, never sleeping toward the budget.
+    Saloon::assertSentCount(1);
+    expect($sleeper->sleeps)->toBe([]);
+});
+
+// ---------------------------------------------------------------------------
+// wait() — guards
+// ---------------------------------------------------------------------------
+
+it('rejects a non-positive maxPolls before sending any request', function (): void {
+    Saloon::fake([
+        MockResponse::make(operationEnvelope('succeeded'), 200),
+    ]);
+
+    $operation = new Operation(operationConnector(), 'op-1', new RecordingSleeper);
+
+    expect(fn (): OperationData => $operation->wait(maxPolls: 0))
+        ->toThrow(InvalidArgumentException::class);
+
+    Saloon::assertSentCount(0);
+});
+
+it('resolves an already-terminal handle without an opening network poll', function (): void {
+    Saloon::fake([
+        MockResponse::make(operationEnvelope('succeeded'), 200),
+    ]);
+
+    $snapshot = OperationData::fromJsonApi(operationEnvelope('succeeded', result: ['renditions' => 1])['data']);
+    $handle = Operation::fromData(operationConnector(), $snapshot, new RecordingSleeper);
+
+    $result = $handle->wait();
+
+    expect($result)->toBe($snapshot)
+        ->and($result->result)->toBe(['renditions' => 1]);
+
+    // The terminal snapshot resolved from memory, so nothing was polled.
+    Saloon::assertSentCount(0);
+});
+
+it('raises from an already-terminal failed handle without an opening network poll', function (): void {
+    Saloon::fake([
+        MockResponse::make(operationEnvelope('succeeded'), 200),
+    ]);
+
+    $snapshot = OperationData::fromJsonApi(operationEnvelope('failed', error: [
+        'class' => 'App\\Exceptions\\TranscodeFailed',
+        'reason' => 'source codec unsupported',
+    ])['data']);
+    $handle = Operation::fromData(operationConnector(), $snapshot, new RecordingSleeper);
+
+    expect(fn (): OperationData => $handle->wait())
+        ->toThrow(OperationFailedException::class);
+
+    Saloon::assertSentCount(0);
+});
+
+// ---------------------------------------------------------------------------
+// RealSleeper — real construction smoke test
+// ---------------------------------------------------------------------------
+
+it('constructs a real RealSleeper and treats a non-positive duration as a no-op', function (): void {
+    $sleeper = new RealSleeper;
+
+    expect($sleeper)->toBeInstanceOf(Sleeper::class);
+
+    // A zero duration must return without pausing, which is what the poll loop
+    // relies on; exercising the real class guards against a mock hiding a missing
+    // dependency.
+    expect($sleeper->sleep(0))->toBeNull();
 });
 
 // ---------------------------------------------------------------------------

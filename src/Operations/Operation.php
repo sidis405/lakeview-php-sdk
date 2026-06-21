@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Operations;
 
+use InvalidArgumentException;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
+use Lakeview\Sdk\Exceptions\OperationTimedOutException;
+use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
 use Lakeview\Sdk\Retry\RealSleeper;
 use Lakeview\Sdk\Retry\Sleeper;
-use RuntimeException;
 use Saloon\Http\Connector;
 
 /**
@@ -78,6 +80,8 @@ class Operation
 
     /**
      * Poll the Operation once, store the snapshot, and return it.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      */
     public function refresh(): OperationData
     {
@@ -95,36 +99,83 @@ class Operation
      * `cancelled`. Between polls it sleeps at least the server's
      * `poll_after_seconds` (clamped to {@see self::MAX_POLL_AFTER_SECONDS}),
      * falling back to {@see self::DEFAULT_POLL_AFTER_SECONDS} when the server
-     * supplied none.
+     * supplies none or a non-positive hint.
+     *
+     * When the handle was built from an already-terminal snapshot (via
+     * {@see self::fromData()}), the terminal outcome is resolved without an
+     * opening network poll.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      *
      * @param  int  $maxPolls  Safety bound on the number of polls before giving up on a stuck server.
      *
+     * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws OperationFailedException When the Operation reaches a terminal failure.
-     * @throws RuntimeException When the Operation does not reach a terminal status within `$maxPolls`.
+     * @throws UnexpectedOperationStatusException When a poll reports a status that is neither terminal nor transient.
+     * @throws OperationTimedOutException When the Operation does not reach a terminal status within `$maxPolls`.
      */
     public function wait(int $maxPolls = self::DEFAULT_MAX_POLLS): OperationData
     {
+        if ($maxPolls < 1) {
+            throw new InvalidArgumentException(
+                "wait() needs at least one poll; {$maxPolls} given."
+            );
+        }
+
+        // A handle built from an already-terminal snapshot resolves from that
+        // snapshot without an opening network poll.
+        if ($this->latest?->isTerminal()) {
+            return $this->resolveTerminal($this->latest);
+        }
+
         for ($poll = 0; $poll < $maxPolls; $poll++) {
             $data = $this->refresh();
 
             if ($data->isTerminal()) {
-                if ($data->isSuccessful()) {
-                    return $data;
-                }
-
-                throw OperationFailedException::fromOperation($data);
+                return $this->resolveTerminal($data);
             }
 
-            $wait = min(
-                $data->pollAfterSeconds ?? self::DEFAULT_POLL_AFTER_SECONDS,
-                self::MAX_POLL_AFTER_SECONDS,
-            );
+            if (! $data->isTransient()) {
+                throw UnexpectedOperationStatusException::fromOperation($data);
+            }
 
-            $this->sleeper->sleep($wait);
+            // Skip the wait after the final poll: the loop is about to give up,
+            // so a trailing sleep buys nothing.
+            if ($poll < $maxPolls - 1) {
+                $this->sleeper->sleep($this->pollWaitFor($data));
+            }
         }
 
-        throw new RuntimeException(
-            "Operation {$this->id} did not reach a terminal status within {$maxPolls} polls."
-        );
+        throw new OperationTimedOutException($this->id, $this->latest?->status ?? '', $maxPolls);
+    }
+
+    /**
+     * Resolve a terminal snapshot: return it on success, raise on failure.
+     *
+     * @throws OperationFailedException When the terminal status is `failed` or `cancelled`.
+     */
+    private function resolveTerminal(OperationData $data): OperationData
+    {
+        if ($data->isSuccessful()) {
+            return $data;
+        }
+
+        throw OperationFailedException::fromOperation($data);
+    }
+
+    /**
+     * The number of whole seconds to wait before the next poll. The server's
+     * `poll_after_seconds` is honored as the minimum, clamped to
+     * {@see self::MAX_POLL_AFTER_SECONDS}. A missing or non-positive hint falls
+     * back to {@see self::DEFAULT_POLL_AFTER_SECONDS} so a server cannot drive the
+     * handle into back-to-back polling with a zero or negative delay.
+     */
+    private function pollWaitFor(OperationData $data): int
+    {
+        $hint = $data->pollAfterSeconds;
+
+        $wait = ($hint !== null && $hint > 0) ? $hint : self::DEFAULT_POLL_AFTER_SECONDS;
+
+        return min($wait, self::MAX_POLL_AFTER_SECONDS);
     }
 }

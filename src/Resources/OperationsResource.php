@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
+use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Retry\RealSleeper;
 use Lakeview\Sdk\Retry\Sleeper;
@@ -39,6 +40,10 @@ class OperationsResource extends BaseResource
      * Get a handle for an Operation by its ID. The handle has not polled yet;
      * call `wait()` to drive it to a terminal status, or `refresh()` for a single
      * snapshot.
+     *
+     * Building the handle sends no request, so this does not itself touch the
+     * network; the wrapped `refresh()`/`wait()` calls throw `\LogicException` if
+     * the server returns a 4xx or 5xx response.
      */
     public function get(string $operationId): Operation
     {
@@ -49,8 +54,11 @@ class OperationsResource extends BaseResource
      * Poll an Operation until it reaches a terminal status.
      *
      * Returns the terminal {@see OperationData} on success. Raises
-     * {@see OperationFailedException} when the Operation
-     * ends `failed` or `cancelled`.
+     * {@see OperationFailedException} when the Operation ends `failed` or
+     * `cancelled`, {@see OperationTimedOutException} when it never reaches a
+     * terminal status within the poll budget.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      */
     public function wait(string $operationId): OperationData
     {
