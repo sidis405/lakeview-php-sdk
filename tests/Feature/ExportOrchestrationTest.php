@@ -5,9 +5,11 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
+use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
+use Lakeview\Sdk\Export\UnsafeExportKeyException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Http\GuzzleStorageGetSender;
 use Lakeview\Sdk\Http\StorageGetException;
@@ -115,14 +117,14 @@ function exportManifestBody(array $objectSpecs, string $scope = 'video', int $ex
  * an optional manifest in `meta.manifest`.
  *
  * @param  array<string, mixed>|null  $manifest  Wire manifest body or null while running.
- * @param  array{class?: string|null, reason?: string|null}|null  $error
+ * @param  string|array{class?: string|null, reason?: string|null}|null  $error  /exports/{id} sends error as a plain string; /operations/{id} sends {class, reason}.
  */
 function exportPollEnvelope(
     string $status,
     ?array $manifest = null,
     ?int $pollAfter = 2,
     string $id = 'exp-1',
-    ?array $error = null,
+    string|array|null $error = null,
 ): array {
     return [
         'data' => [
@@ -340,12 +342,10 @@ it('library() creates an export, polls until succeeded, then downloads the manif
 });
 
 it('library() throws OperationFailedException when the export fails', function (): void {
+    // The server sends attributes.error as a plain string on /exports/{id}.
     Saloon::fake([
         MockResponse::make(createExportEnvelope(), 202),
-        MockResponse::make(exportPollEnvelope('failed', null, pollAfter: null, error: [
-            'class' => 'App\\Exceptions\\ExportFailed',
-            'reason' => 'no objects to export',
-        ]), 200),
+        MockResponse::make(exportPollEnvelope('failed', null, pollAfter: null, error: 'no objects to export'), 200),
     ]);
 
     $sender = new FakeStorageGetSender;
@@ -685,4 +685,204 @@ it('Lakeview::exports() returns an ExportsResource that uses the bound sender', 
         ->and($sender->calls)->toHaveCount(1);
 
     Saloon::assertSent(ExportVideoRequest::class);
+});
+
+// ---------------------------------------------------------------------------
+// P1 regression — path traversal (zip-slip) guard
+// ---------------------------------------------------------------------------
+
+it('ExportDownloader rejects a manifest key containing path traversal and writes nothing outside the dest dir', function (): void {
+    $destDir = tempDestDir();
+    $escapeTarget = sys_get_temp_dir().'/escape.txt';
+    @unlink($escapeTarget);
+
+    $manifest = ExportManifestData::fromArray(exportManifestBody([
+        ['key' => '../escape.txt', 'url' => 'https://storage.test/escape.txt'],
+    ]));
+
+    $sender = new FakeStorageGetSender;
+    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+
+    expect(fn () => $downloader->download($manifest, $destDir, static fn () => $manifest))
+        ->toThrow(UnsafeExportKeyException::class);
+
+    expect(file_exists($escapeTarget))->toBeFalse();
+    expect($sender->calls)->toBeEmpty();
+});
+
+it('ExportDownloader rejects an empty key', function (): void {
+    $manifest = ExportManifestData::fromArray(exportManifestBody([
+        ['key' => '', 'url' => 'https://storage.test/obj'],
+    ]));
+
+    $downloader = new ExportDownloader(sender: new FakeStorageGetSender, sleeper: static fn (int $ms) => null);
+
+    expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
+        ->toThrow(UnsafeExportKeyException::class);
+});
+
+it('ExportDownloader rejects an absolute key', function (): void {
+    $manifest = ExportManifestData::fromArray(exportManifestBody([
+        ['key' => '/etc/passwd', 'url' => 'https://storage.test/obj'],
+    ]));
+
+    $downloader = new ExportDownloader(sender: new FakeStorageGetSender, sleeper: static fn (int $ms) => null);
+
+    expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
+        ->toThrow(UnsafeExportKeyException::class);
+});
+
+// ---------------------------------------------------------------------------
+// P1 — export error plain-string normalisation
+// ---------------------------------------------------------------------------
+
+it('GetExportRequest normalises a plain-string error so errorReason is populated', function (): void {
+    Saloon::fake([
+        MockResponse::make(createExportEnvelope(), 202),
+        MockResponse::make(exportPollEnvelope('failed', error: 'quota exhausted'), 200),
+    ]);
+
+    try {
+        exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir());
+        expect(false)->toBeTrue('Expected OperationFailedException');
+    } catch (OperationFailedException $exception) {
+        expect($exception->errorReason)->toBe('quota exhausted')
+            ->and($exception->errorClass)->toBeNull();
+    }
+});
+
+// ---------------------------------------------------------------------------
+// P2 — transient retry + backoff arm
+// ---------------------------------------------------------------------------
+
+it('ExportDownloader retries on a 503 and eventually succeeds, recording the capped-exponential backoff', function (): void {
+    $destDir = tempDestDir();
+    $url = 'https://storage.test/source.mp4';
+    $key = 'users/u1/v1/source.mp4';
+
+    $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
+
+    $sleeps = [];
+    $sender = new FakeStorageGetSender(failuresByUrl: [$url => 2], failureStatus: 503);
+    $downloader = new ExportDownloader(
+        sender: $sender,
+        maxObjectAttempts: 3,
+        retryBaseMs: 100,
+        maxBackoffMs: 30_000,
+        sleeper: static function (int $ms) use (&$sleeps): void {
+            $sleeps[] = $ms;
+        },
+    );
+
+    $outcome = $downloader->download($manifest, $destDir, static fn () => $manifest);
+
+    expect($outcome->downloadedKeys)->toBe([$key]);
+    expect($sender->attempts)->toBe(3);
+    // attempt 1 fails → sleep 100ms; attempt 2 fails → sleep 200ms; attempt 3 succeeds.
+    expect($sleeps)->toBe([100, 200]);
+});
+
+it('ExportDownloader retries on a null-status transport fault', function (): void {
+    $destDir = tempDestDir();
+    $url = 'https://storage.test/source.mp4';
+    $key = 'users/u1/v1/source.mp4';
+
+    $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
+
+    $sender = new FakeStorageGetSender(failuresByUrl: [$url => 1], failureStatus: null);
+    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+
+    $outcome = $downloader->download($manifest, $destDir, static fn () => $manifest);
+
+    expect($outcome->downloadedKeys)->toBe([$key]);
+    expect($sender->attempts)->toBe(2);
+});
+
+it('ExportDownloader fails fast on a 404 without any retry', function (): void {
+    $url = 'https://storage.test/source.mp4';
+    $key = 'users/u1/v1/source.mp4';
+
+    $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
+
+    $sender = new FakeStorageGetSender(failuresByUrl: [$url => 99], failureStatus: 404);
+    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+
+    expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
+        ->toThrow(StorageGetException::class);
+
+    // 404 is permanent — one attempt only, no retries.
+    expect($sender->attempts)->toBe(1);
+});
+
+it('library() throws UnexpectedOperationStatusException on an unrecognised poll status', function (): void {
+    Saloon::fake([
+        MockResponse::make(createExportEnvelope(), 202),
+        MockResponse::make(exportPollEnvelope('unknown_status'), 200),
+    ]);
+
+    expect(fn () => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
+        ->toThrow(UnexpectedOperationStatusException::class);
+});
+
+it('library() throws RuntimeException when the export succeeds but meta.manifest is null', function (): void {
+    Saloon::fake([
+        MockResponse::make(createExportEnvelope(), 202),
+        MockResponse::make(exportPollEnvelope('succeeded', manifest: null), 200),
+    ]);
+
+    expect(fn () => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
+        ->toThrow(RuntimeException::class, 'meta.manifest is null');
+});
+
+// ---------------------------------------------------------------------------
+// P2 — stale URL when key is absent from the re-fetched manifest
+// ---------------------------------------------------------------------------
+
+it('video() throws a descriptive error when the re-fetched manifest no longer contains the expired key', function (): void {
+    $url = 'https://storage.test/source.mp4';
+    $key = 'users/u1/v1/source.mp4';
+
+    $manifestA = exportManifestBody([['key' => $key, 'url' => $url]]);
+    // Re-fetch returns a manifest with a different key — original key is gone.
+    $manifestEmpty = exportManifestBody([['key' => 'users/u1/v1/other.mp4', 'url' => 'https://storage.test/other.mp4']]);
+
+    Saloon::fake([
+        MockResponse::make($manifestA, 200),
+        MockResponse::make($manifestEmpty, 200),
+    ]);
+
+    $sender = new FakeStorageGetSender(failuresByUrl: [$url => 99]);
+
+    expect(fn () => exportsResourceWith($sender)->video('vid-1', tempDestDir()))
+        ->toThrow(RuntimeException::class, 'no longer present in the re-fetched manifest');
+});
+
+// ---------------------------------------------------------------------------
+// P3 — library() refetch re-enters waitForExport on a non-terminal re-poll
+// ---------------------------------------------------------------------------
+
+it('library() refetch closure re-polls until terminal when the export is still running during a re-fetch', function (): void {
+    $destDir = tempDestDir();
+    $urlA = 'https://storage.test/source-expired.mp4';
+    $urlAp = 'https://storage.test/source-fresh.mp4';
+    $key = 'users/u1/v1/source.mp4';
+
+    $manifestA = exportManifestBody([['key' => $key, 'url' => $urlA]], 'library');
+    $manifestAp = exportManifestBody([['key' => $key, 'url' => $urlAp]], 'library');
+
+    $sleeper = new RecordingSleeper;
+
+    Saloon::fake([
+        MockResponse::make(createExportEnvelope(), 202),                        // POST /exports
+        MockResponse::make(exportPollEnvelope('succeeded', $manifestA), 200),   // initial waitForExport → terminal
+        MockResponse::make(exportPollEnvelope('running', null, 1), 200),        // refetch waitForExport poll 1 → transient
+        MockResponse::make(exportPollEnvelope('succeeded', $manifestAp), 200),  // refetch waitForExport poll 2 → terminal
+    ]);
+
+    $sender = new FakeStorageGetSender(failuresByUrl: [$urlA => 1]);
+    $outcome = exportsResourceWith($sender, $sleeper)->library($destDir);
+
+    Saloon::assertSentCount(4);
+    expect($outcome->downloadedKeys)->toBe([$key]);
+    expect($sender->calls[0]['url'])->toBe($urlAp);
 });

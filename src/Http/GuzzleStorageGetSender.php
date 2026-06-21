@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Http;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\GuzzleException;
+use RuntimeException;
 
 /**
  * The default {@see StorageGetSender}, backed by Guzzle (already present as
@@ -41,12 +42,18 @@ class GuzzleStorageGetSender implements StorageGetSender
     {
         $dir = dirname($destinationPath);
 
-        if (! is_dir($dir)) {
-            mkdir($dir, 0755, recursive: true);
+        if (! is_dir($dir) && ! mkdir($dir, 0755, recursive: true) && ! is_dir($dir)) {
+            throw new RuntimeException("Could not create destination directory {$dir}.");
         }
 
+        // Strip query string from the URL for use in error messages so presigned
+        // credentials (X-Amz-Signature, etc.) are never surfaced in exception text.
+        $safeUrl = (parse_url($url, PHP_URL_SCHEME) ?? '')
+            .'://'.(parse_url($url, PHP_URL_HOST) ?? '')
+            .(parse_url($url, PHP_URL_PATH) ?? '');
+
         try {
-            $this->client->request('GET', $url, [
+            $guzzleResponse = $this->client->request('GET', $url, [
                 'sink' => $destinationPath,
                 'connect_timeout' => $this->connectTimeout,
                 'timeout' => $this->transferTimeout,
@@ -61,7 +68,7 @@ class GuzzleStorageGetSender implements StorageGetSender
             $status = $exception->getResponse()->getStatusCode();
 
             throw new StorageGetException(
-                "Storage GET from {$url} failed with HTTP {$status}.",
+                "Storage GET from {$safeUrl} failed with HTTP {$status}.",
                 status: $status,
                 previous: $exception,
             );
@@ -69,11 +76,23 @@ class GuzzleStorageGetSender implements StorageGetSender
             @unlink($destinationPath);
 
             throw new StorageGetException(
-                "Storage GET from {$url} failed before a response was received.",
+                "Storage GET from {$safeUrl} failed before a response was received.",
                 previous: $exception,
             );
         }
 
-        return (int) filesize($destinationPath);
+        $written = (int) filesize($destinationPath);
+        $declared = $guzzleResponse->getHeaderLine('Content-Length');
+
+        if ($declared !== '' && $written !== (int) $declared) {
+            @unlink($destinationPath);
+
+            // Null status → retryable, so a mid-stream TCP drop is retried by the downloader.
+            throw new StorageGetException(
+                "Storage GET from {$safeUrl} was truncated: Content-Length declared {$declared} bytes but {$written} were written.",
+            );
+        }
+
+        return $written;
     }
 }

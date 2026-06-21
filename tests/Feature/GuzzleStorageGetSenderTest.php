@@ -147,3 +147,64 @@ it('surfaces a 5xx as a retryable failure carrying its status', function (): voi
         ->and($caught->isRetryable())->toBeTrue()
         ->and($caught->isExpired())->toBeFalse();
 });
+
+it('exception messages never contain presigned URL credentials (X-Amz-Signature)', function (): void {
+    /** @var list<array<string, mixed>> $history */
+    $history = [];
+    $signed = 'https://storage.test/obj?X-Amz-Signature=abc123&X-Amz-Credential=key';
+    $sender = guzzleGetSenderWith([new Response(403, [], 'forbidden')], $history);
+
+    $caught = null;
+
+    try {
+        $sender->download($signed, sys_get_temp_dir().'/lkv-cred-'.bin2hex(random_bytes(4)));
+    } catch (StorageGetException $exception) {
+        $caught = $exception;
+    }
+
+    expect($caught)->toBeInstanceOf(StorageGetException::class);
+    expect($caught->getMessage())->not->toContain('X-Amz-Signature')
+        ->and($caught->getMessage())->not->toContain('abc123');
+});
+
+it('removes the partial destination file when a bad response is received', function (): void {
+    /** @var list<array<string, mixed>> $history */
+    $history = [];
+    $path = sys_get_temp_dir().'/lkv-partial-'.bin2hex(random_bytes(6)).'.mp4';
+    file_put_contents($path, 'partial bytes already on disk');
+    register_shutdown_function(static fn () => @unlink($path));
+
+    $sender = guzzleGetSenderWith([new Response(403, [], 'forbidden')], $history);
+
+    try {
+        $sender->download('https://storage.test/obj', $path);
+    } catch (StorageGetException) {
+    }
+
+    expect(file_exists($path))->toBeFalse();
+});
+
+it('surfaces a truncated response as a retryable null-status failure when Content-Length mismatches bytes written', function (): void {
+    /** @var list<array<string, mixed>> $history */
+    $history = [];
+    // Declare 100 bytes but MockHandler will write 0 (or whatever the sink receives).
+    $sender = guzzleGetSenderWith([new Response(200, ['Content-Length' => '100'], '')], $history);
+
+    $path = sys_get_temp_dir().'/lkv-trunc-'.bin2hex(random_bytes(6));
+    register_shutdown_function(static fn () => @unlink($path));
+
+    $caught = null;
+
+    try {
+        $sender->download('https://storage.test/obj', $path);
+    } catch (StorageGetException $exception) {
+        $caught = $exception;
+    }
+
+    expect($caught)->toBeInstanceOf(StorageGetException::class)
+        ->and($caught->status())->toBeNull()   // null → retryable
+        ->and($caught->isRetryable())->toBeTrue();
+
+    // Partial file must be removed.
+    expect(file_exists($path))->toBeFalse();
+});

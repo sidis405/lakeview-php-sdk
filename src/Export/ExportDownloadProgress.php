@@ -9,7 +9,7 @@ namespace Lakeview\Sdk\Export;
  * successfully downloaded object.
  *
  * `$bytesDownloaded` is the cumulative total across all objects completed in
- * the current run, not including objects skipped via `$alreadyDoneKeys`.
+ * the current run.
  */
 class ExportDownloadProgress
 {

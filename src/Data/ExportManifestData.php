@@ -72,10 +72,7 @@ class ExportManifestData extends Data
     }
 
     /**
-     * Look up the presigned URL for the given storage key.
-     *
-     * Used by the downloader after a re-fetch to swap in the fresh URL for the
-     * current object without iterating the full manifest again.
+     * Look up the presigned URL for a key; null when absent.
      */
     public function urlForKey(string $key): ?string
     {
