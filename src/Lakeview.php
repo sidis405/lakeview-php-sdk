@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
+use Lakeview\Sdk\Http\GuzzleStoragePutSender;
 use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
@@ -23,6 +24,7 @@ class Lakeview
         protected ?string $token = null,
         protected ?int $tries = null,
         protected ?int $retryInterval = null,
+        protected ?StoragePutSender $sender = null,
     ) {}
 
     /**
@@ -58,10 +60,15 @@ class Lakeview
     /**
      * The Uploads resource grouping. Entry point for the direct-to-storage
      * multipart lifecycle: `Lakeview::uploads()->start($filePath)`. The storage
-     * PUT sender is resolved from the container (bound by the service provider).
+     * PUT sender is the one injected at construction (the service provider passes
+     * the container-bound {@see StoragePutSender}); a directly constructed
+     * factory falls back to the default {@see GuzzleStoragePutSender}.
      */
     public function uploads(): UploadsResource
     {
-        return new UploadsResource($this->connector(), app(StoragePutSender::class));
+        return new UploadsResource(
+            $this->connector(),
+            $this->sender ?? new GuzzleStoragePutSender,
+        );
     }
 }

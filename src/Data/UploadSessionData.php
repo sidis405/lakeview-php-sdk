@@ -32,6 +32,10 @@ class UploadSessionData extends Data
     /**
      * Flatten a JSON:API upload-session resource object into a flat DTO.
      *
+     * Required fields (id, file_name, file_size, part_size, total_parts, status)
+     * are dereferenced directly: a malformed response surfaces loudly rather
+     * than projecting silent empty/zero defaults.
+     *
      * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
      */
     public static function fromJsonApi(array $data): self
@@ -40,13 +44,13 @@ class UploadSessionData extends Data
         $attrs = $data['attributes'] ?? [];
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
-            fileName: (string) ($attrs['file_name'] ?? ''),
+            id: (string) $data['id'],
+            fileName: (string) $attrs['file_name'],
             contentType: (string) ($attrs['content_type'] ?? ''),
-            fileSize: (int) ($attrs['file_size'] ?? 0),
-            partSize: (int) ($attrs['part_size'] ?? 0),
-            totalParts: (int) ($attrs['total_parts'] ?? 0),
-            status: (string) ($attrs['status'] ?? ''),
+            fileSize: (int) $attrs['file_size'],
+            partSize: (int) $attrs['part_size'],
+            totalParts: (int) $attrs['total_parts'],
+            status: (string) $attrs['status'],
             videoId: isset($attrs['video_id']) ? (string) $attrs['video_id'] : null,
             createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
             updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,

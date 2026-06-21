@@ -31,6 +31,7 @@ class LakeviewSdkServiceProvider extends ServiceProvider
                 token: $config['token'] ?? null,
                 tries: $config['retry']['tries'],
                 retryInterval: $config['retry']['interval'],
+                sender: $app->make(StoragePutSender::class),
             );
         });
 

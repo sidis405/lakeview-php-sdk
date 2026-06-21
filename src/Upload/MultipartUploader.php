@@ -9,7 +9,9 @@ use GuzzleHttp\Psr7\LimitStream;
 use GuzzleHttp\Psr7\Utils;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
+use Lakeview\Sdk\Http\StoragePutException;
 use Lakeview\Sdk\Http\StoragePutSender;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -17,8 +19,9 @@ use Throwable;
  *
  * For each presigned part it opens a windowed stream over just that part's byte
  * range and PUTs it via the {@see StoragePutSender}, never loading the whole
- * file into memory. Transient PUT failures are retried with exponential
- * backoff. After each completed part it reports byte-level progress, and a
+ * file into memory. Only transient PUT failures (transport faults, timeouts,
+ * 5xx, 408, 429) are retried with capped exponential backoff; a permanent 4xx
+ * fails fast. After each completed part it reports byte-level progress, and a
  * progress callback returning `false` pauses the run after the current part.
  */
 class MultipartUploader
@@ -29,12 +32,14 @@ class MultipartUploader
      * @param  StoragePutSender  $sender  The storage PUT seam.
      * @param  int  $maxPartAttempts  Total attempts per part before surfacing the failure.
      * @param  int  $retryBaseMs  Base backoff in milliseconds, doubled each attempt.
+     * @param  int  $maxBackoffMs  Ceiling on a single backoff wait, so the doubling never runs away.
      * @param  Closure|null  $sleeper  Injectable sleep, `fn (int $ms): void`. Defaults to usleep so tests can no-op it.
      */
     public function __construct(
         private readonly StoragePutSender $sender,
         private readonly int $maxPartAttempts = 3,
         private readonly int $retryBaseMs = 100,
+        private readonly int $maxBackoffMs = 30_000,
         ?Closure $sleeper = null,
     ) {
         $this->sleeper = $sleeper ?? static function (int $ms): void {
@@ -49,15 +54,19 @@ class MultipartUploader
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
      * @param  list<array{part_number: int, etag: string}>  $alreadyDone  Parts already stored (counted toward progress, never re-uploaded).
-     * @return array{parts: list<array{part_number: int, etag: string}>, paused: bool}
      */
     public function uploadParts(
         string $filePath,
         UploadPlan $plan,
         ?Closure $onProgress = null,
         array $alreadyDone = [],
-    ): array {
-        $fileSize = (int) filesize($filePath);
+    ): UploadOutcome {
+        $fileSize = filesize($filePath);
+
+        if ($fileSize === false) {
+            throw new RuntimeException("Cannot read '{$filePath}' to upload its parts.");
+        }
+
         $partSize = $plan->partSize;
 
         $bytesUploaded = 0;
@@ -72,6 +81,14 @@ class MultipartUploader
             $partNumber = $part['part_number'];
             $offset = ($partNumber - 1) * $partSize;
             $length = $this->partLength($partNumber, $partSize, $fileSize);
+
+            // The file shrank between create and PUT, or the plan asks for a part
+            // past EOF: refuse rather than PUT a truncated or zero-length body.
+            if ($offset >= $fileSize || $length <= 0) {
+                throw new RuntimeException(
+                    "Part {$partNumber} is out of range for '{$filePath}': offset {$offset}, length {$length}, file size {$fileSize}. The file likely changed after the upload session was created."
+                );
+            }
 
             $etag = $this->putWithRetry($part['url'], $filePath, $offset, $length);
 
@@ -88,24 +105,26 @@ class MultipartUploader
                 ));
 
                 if ($continue === false) {
-                    return [
-                        'parts' => $this->mergeManifest($alreadyDone, $uploaded),
-                        'paused' => true,
-                    ];
+                    return new UploadOutcome(
+                        parts: $this->mergeManifest($alreadyDone, $uploaded),
+                        paused: true,
+                    );
                 }
             }
         }
 
-        return [
-            'parts' => $this->mergeManifest($alreadyDone, $uploaded),
-            'paused' => false,
-        ];
+        return new UploadOutcome(
+            parts: $this->mergeManifest($alreadyDone, $uploaded),
+            paused: false,
+        );
     }
 
     /**
-     * PUT a single part's byte window, retrying transient failures with
-     * exponential backoff. A fresh stream is opened for each attempt so a failed
-     * (partially consumed) read never poisons the retry.
+     * PUT a single part's byte window, retrying only transient failures with
+     * capped exponential backoff. A permanent failure (e.g. an expired presigned
+     * URL → 403) is rethrown immediately rather than wasting every attempt. A
+     * fresh stream is opened for each attempt so a failed (partially consumed)
+     * read never poisons the retry.
      */
     private function putWithRetry(string $url, string $filePath, int $offset, int $length): string
     {
@@ -123,13 +142,32 @@ class MultipartUploader
 
                 return $this->sender->upload($url, $body, $length);
             } catch (Throwable $exception) {
-                if ($attempt >= $this->maxPartAttempts) {
+                if ($attempt >= $this->maxPartAttempts || ! $this->isRetryable($exception)) {
                     throw $exception;
                 }
 
-                ($this->sleeper)($this->retryBaseMs * (2 ** ($attempt - 1)));
+                ($this->sleeper)($this->backoffMs($attempt));
             }
         }
+    }
+
+    /**
+     * Whether a failed PUT is worth retrying. Only a {@see StoragePutException}
+     * flagged transient (transport fault, timeout, 5xx, 408, 429) qualifies; any
+     * other throwable is an unexpected error and fails fast.
+     */
+    private function isRetryable(Throwable $exception): bool
+    {
+        return $exception instanceof StoragePutException && $exception->isRetryable();
+    }
+
+    /**
+     * The backoff for an attempt: base doubled each attempt, capped so the wait
+     * never runs away on a long-failing part.
+     */
+    private function backoffMs(int $attempt): int
+    {
+        return (int) min($this->retryBaseMs * (2 ** ($attempt - 1)), $this->maxBackoffMs);
     }
 
     /**

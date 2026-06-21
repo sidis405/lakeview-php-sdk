@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+use InvalidArgumentException;
 use Spatie\LaravelData\Data;
 
 /**
@@ -34,11 +35,29 @@ class UploadPlan extends Data
      * Build a plan from the create/resume response: the `data` envelope plus the
      * top-level `meta` carrying part_size, total_parts, and the protocol arrays.
      *
+     * The `data` object must be present and `meta` must carry a positive
+     * part_size and total_parts. A malformed or dry-run response (e.g. a 200 with
+     * no body) throws rather than projecting a zero-value plan that would later
+     * divide the file into impossible parts.
+     *
      * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
      * @param  array<string, mixed>  $meta  The top-level `meta` object.
      */
     public static function fromResponse(array $data, array $meta): self
     {
+        if ($data === []) {
+            throw new InvalidArgumentException('Upload create/resume response is missing the `data` object.');
+        }
+
+        $partSize = (int) ($meta['part_size'] ?? 0);
+        $totalParts = (int) ($meta['total_parts'] ?? 0);
+
+        if ($partSize <= 0 || $totalParts <= 0) {
+            throw new InvalidArgumentException(
+                'Upload create/resume response `meta` is missing a positive part_size/total_parts; cannot plan the upload.'
+            );
+        }
+
         $session = UploadSessionData::fromJsonApi($data);
 
         $presignedUrls = array_map(
@@ -59,8 +78,8 @@ class UploadPlan extends Data
 
         return new self(
             session: $session,
-            partSize: (int) ($meta['part_size'] ?? $session->partSize),
-            totalParts: (int) ($meta['total_parts'] ?? $session->totalParts),
+            partSize: $partSize,
+            totalParts: $totalParts,
             presignedUrls: array_values($presignedUrls),
             completedParts: array_values($completedParts),
         );

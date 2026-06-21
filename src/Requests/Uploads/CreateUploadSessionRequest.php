@@ -26,7 +26,7 @@ class CreateUploadSessionRequest extends Request implements HasBody
     protected Method $method = Method::POST;
 
     /**
-     * @param  array<string, mixed>  $payload  The create body (file_name, file_size, content_type, ...).
+     * @param  array{file_name: string, file_size: int, content_type: string}  $payload  The create body.
      */
     public function __construct(private readonly array $payload) {}
 

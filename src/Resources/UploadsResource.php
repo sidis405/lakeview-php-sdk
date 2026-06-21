@@ -40,12 +40,12 @@ class UploadsResource extends BaseResource
 
     public function __construct(
         Connector $connector,
-        private readonly StoragePutSender $sender,
+        StoragePutSender $sender,
         ?MultipartUploader $uploader = null,
     ) {
         parent::__construct($connector);
 
-        $this->uploader = $uploader ?? new MultipartUploader($this->sender);
+        $this->uploader = $uploader ?? new MultipartUploader($sender);
     }
 
     /**
@@ -56,9 +56,12 @@ class UploadsResource extends BaseResource
      * the result has `paused === true` and no Video — continue it with
      * {@see resume()}.
      *
-     * Throws `\LogicException` if any `/api/v1` call returns a 4xx or 5xx, and
-     * `\InvalidArgumentException` if the content type cannot be derived and no
-     * `$contentType` override was given.
+     * Throws `\LogicException` if any `/api/v1` call returns a 4xx or 5xx (the
+     * HTTP status and body are reachable via the thrown exception's
+     * `getPrevious()`, which is the wrapped Saloon `RequestException` and its
+     * `getResponse()`), and `\InvalidArgumentException` if the file is missing,
+     * empty, or its content type cannot be derived and no `$contentType`
+     * override was given.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
      * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
@@ -70,9 +73,17 @@ class UploadsResource extends BaseResource
         ?int $folderId = null,
         ?string $contentType = null,
     ): UploadResult {
+        $fileSize = filesize($filePath);
+
+        if ($fileSize === false || $fileSize === 0) {
+            throw new InvalidArgumentException(
+                "Cannot start an upload for '{$filePath}': the file is missing, unreadable, or empty."
+            );
+        }
+
         $createPayload = [
             'file_name' => basename($filePath),
-            'file_size' => (int) filesize($filePath),
+            'file_size' => $fileSize,
             'content_type' => $contentType ?? $this->guessContentType($filePath),
         ];
 
@@ -140,11 +151,11 @@ class UploadsResource extends BaseResource
     ): UploadResult {
         $outcome = $this->uploader->uploadParts($filePath, $plan, $onProgress, $plan->completedParts);
 
-        if ($outcome['paused']) {
+        if ($outcome->paused) {
             return new UploadResult(session: $plan->session, video: null, paused: true);
         }
 
-        $video = $this->finalize($plan->session->id, $outcome['parts'], $sourceMetadata, $folderId);
+        $video = $this->finalize($plan->session->id, $outcome->parts, $sourceMetadata, $folderId);
 
         return new UploadResult(session: $plan->session, video: $video, paused: false);
     }
