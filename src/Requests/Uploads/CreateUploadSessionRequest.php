@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Uploads;
 
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\UploadPlan;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -21,6 +22,7 @@ use Saloon\Traits\Body\HasJsonBody;
  */
 class CreateUploadSessionRequest extends Request implements HasBody
 {
+    use HasIdempotencyKey;
     use HasJsonBody;
 
     protected Method $method = Method::POST;

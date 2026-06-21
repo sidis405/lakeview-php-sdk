@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Uploads;
 
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\UploadPlan;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -19,6 +20,8 @@ use Saloon\Http\Response;
  */
 class ResumeUploadSessionRequest extends Request
 {
+    use HasIdempotencyKey;
+
     protected Method $method = Method::POST;
 
     public function __construct(private readonly string $uploadSessionId) {}
