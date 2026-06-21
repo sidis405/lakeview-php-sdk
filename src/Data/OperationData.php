@@ -89,6 +89,17 @@ class OperationData extends Data
     }
 
     /**
+     * Whether the Operation is still in progress and worth polling again.
+     * Transient means `queued` or `running`. A status that is neither transient
+     * nor terminal (for example an empty status from a degraded response) is
+     * unknown, and the caller should fail fast rather than keep polling.
+     */
+    public function isTransient(): bool
+    {
+        return in_array($this->status, ['queued', 'running'], true);
+    }
+
+    /**
      * Whether the Operation finished successfully.
      */
     public function isSuccessful(): bool
