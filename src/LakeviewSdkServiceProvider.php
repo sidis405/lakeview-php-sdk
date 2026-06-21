@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Lakeview\Sdk;
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Lakeview\Sdk\Http\GuzzleStoragePutSender;
+use Lakeview\Sdk\Http\Middleware\VerifyWebhookSignature;
 use Lakeview\Sdk\Http\StoragePutSender;
 
 /**
@@ -42,6 +44,10 @@ class LakeviewSdkServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        /** @var Router $router */
+        $router = $this->app->make(Router::class);
+        $router->aliasMiddleware('lakeview.webhook', VerifyWebhookSignature::class);
+
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/lakeview-sdk.php' => $this->app->configPath('lakeview-sdk.php'),
