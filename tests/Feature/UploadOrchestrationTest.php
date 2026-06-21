@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Http\GuzzleStoragePutSender;
+use Lakeview\Sdk\Http\StoragePutException;
 use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
@@ -31,9 +32,11 @@ use Saloon\Laravel\Facades\Saloon;
  * An in-memory StoragePutSender standing in for object storage. It records each
  * successful PUT (URL, declared length, the bytes it actually received, and the
  * stream type) and can be scripted to throw a configured number of times per
- * URL so retry behavior is observable. The synthetic ETag is sequential, which
- * — because parts upload in order and only successful PUTs are recorded —
- * matches part order.
+ * URL so retry behavior is observable. It throws the same {@see StoragePutException}
+ * the real sender raises, carrying `$failureStatus` so the uploader's retry
+ * classification (transient vs. fail-fast) is exercised faithfully. The synthetic
+ * ETag is sequential, which — because parts upload in order and only successful
+ * PUTs are recorded — matches part order.
  */
 class FakeStoragePutSender implements StoragePutSender
 {
@@ -43,9 +46,13 @@ class FakeStoragePutSender implements StoragePutSender
     public int $attempts = 0;
 
     /**
-     * @param  array<string, int>  $failuresByUrl  Remaining transient failures to throw, keyed by URL.
+     * @param  array<string, int>  $failuresByUrl  Remaining failures to throw, keyed by URL.
+     * @param  int|null  $failureStatus  HTTP status carried by each thrown failure: 5xx/408/429/null is transient (retried), other 4xx fails fast.
      */
-    public function __construct(private array $failuresByUrl = []) {}
+    public function __construct(
+        private array $failuresByUrl = [],
+        private readonly ?int $failureStatus = 503,
+    ) {}
 
     public function upload(string $url, StreamInterface $body, int $contentLength): string
     {
@@ -54,7 +61,7 @@ class FakeStoragePutSender implements StoragePutSender
         if (($this->failuresByUrl[$url] ?? 0) > 0) {
             $this->failuresByUrl[$url]--;
 
-            throw new RuntimeException('transient storage failure');
+            throw new StoragePutException('scripted storage failure', status: $this->failureStatus);
         }
 
         $this->calls[] = [
@@ -600,6 +607,230 @@ it('does not expose raw JSON:API envelope fields on UploadSessionData', function
     expect($keys)->not->toContain('type')
         ->and($keys)->not->toContain('attributes')
         ->and($keys)->not->toContain('data');
+});
+
+// ---------------------------------------------------------------------------
+// Retry classification — transient is retried, permanent fails fast
+// ---------------------------------------------------------------------------
+
+it('retries a transport fault (null HTTP status) and ultimately completes', function (): void {
+    Saloon::fake([
+        CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
+        FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
+    ]);
+
+    // Part 2 suffers two connection-level faults (no status) then succeeds.
+    $sender = new FakeStoragePutSender(
+        ['https://storage.test/uploads/u-1/parts/2' => 2],
+        failureStatus: null,
+    );
+
+    $result = uploadsResourceWith($sender, maxPartAttempts: 3)->start(tempUploadFile());
+
+    expect($result->isComplete())->toBeTrue()
+        ->and($sender->attempts)->toBe(5);
+});
+
+it('fails fast on a non-retryable 4xx without exhausting the retry attempts', function (): void {
+    Saloon::fake([
+        CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
+        FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
+    ]);
+
+    // An expired presigned URL → 403 is permanent: one attempt, then give up.
+    $sender = new FakeStoragePutSender(
+        ['https://storage.test/uploads/u-1/parts/1' => 99],
+        failureStatus: 403,
+    );
+
+    expect(fn () => uploadsResourceWith($sender, maxPartAttempts: 3)->start(tempUploadFile()))
+        ->toThrow(StoragePutException::class);
+
+    expect($sender->attempts)->toBe(1)
+        ->and($sender->calls)->toBeEmpty();
+
+    Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
+});
+
+// ---------------------------------------------------------------------------
+// Backoff schedule — capped exponential between part retries
+// ---------------------------------------------------------------------------
+
+it('waits a capped exponential backoff between part retries', function (): void {
+    /** @var list<int> $delays */
+    $delays = [];
+
+    // Part 1 fails 4 times transiently, succeeding on the 5th attempt.
+    $sender = new FakeStoragePutSender(['https://storage.test/uploads/u-1/parts/1' => 4]);
+
+    $uploader = new MultipartUploader(
+        sender: $sender,
+        maxPartAttempts: 5,
+        retryBaseMs: 10,
+        maxBackoffMs: 50,
+        sleeper: function (int $ms) use (&$delays): void {
+            $delays[] = $ms;
+        },
+    );
+
+    $plan = UploadPlan::fromResponse(uploadSessionResource(), [
+        'part_size' => 4,
+        'total_parts' => 3,
+        'presigned_urls' => [['part_number' => 1, 'url' => 'https://storage.test/uploads/u-1/parts/1']],
+        'completed_parts' => [],
+    ]);
+
+    $uploader->uploadParts(tempUploadFile(), $plan);
+
+    // base 10 doubled each attempt: 10, 20, 40, then 80 capped to the 50 ceiling.
+    expect($delays)->toBe([10, 20, 40, 50]);
+});
+
+// ---------------------------------------------------------------------------
+// Fail-loud projection — malformed create/resume responses throw
+// ---------------------------------------------------------------------------
+
+it('throws when the upload plan response is missing the data object', function (): void {
+    expect(fn () => UploadPlan::fromResponse([], ['part_size' => 4, 'total_parts' => 3]))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('throws when the upload plan meta carries a zero part_size', function (): void {
+    expect(fn () => UploadPlan::fromResponse(uploadSessionResource(), ['part_size' => 0, 'total_parts' => 3]))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('throws when a create response omits the meta part_size, rather than planning a zero-size upload', function (): void {
+    Saloon::fake([
+        CreateUploadSessionRequest::class => MockResponse::make([
+            'data' => uploadSessionResource(),
+            'meta' => ['total_parts' => 3],
+        ], 201),
+    ]);
+
+    expect(fn () => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile()))
+        ->toThrow(InvalidArgumentException::class);
+
+    Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
+});
+
+// ---------------------------------------------------------------------------
+// File-window guards — empty file, file shorter than the plan
+// ---------------------------------------------------------------------------
+
+it('throws when starting an upload for an empty file', function (): void {
+    expect(fn () => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile('')))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('throws when the plan asks for a part past the end of the file', function (): void {
+    Saloon::fake([
+        CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
+        FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
+    ]);
+
+    // The file holds only 4 bytes but the plan (part_size 4, total_parts 3)
+    // expects 12 — part 2 starts at EOF and must be refused, not truncated.
+    expect(fn () => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile('0123')))
+        ->toThrow(RuntimeException::class);
+
+    Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
+});
+
+// ---------------------------------------------------------------------------
+// contentType override
+// ---------------------------------------------------------------------------
+
+it('uses an explicit contentType override instead of guessing from the extension', function (): void {
+    Saloon::fake([
+        CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
+        FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
+    ]);
+
+    // .bin is unguessable; the override carries the type so create still succeeds.
+    uploadsResourceWith(new FakeStoragePutSender)->start(
+        tempUploadFile('0123456789', '.bin'),
+        contentType: 'video/mp4',
+    );
+
+    Saloon::assertSent(function ($request): bool {
+        if (! $request instanceof CreateUploadSessionRequest) {
+            return false;
+        }
+
+        expect($request->body()->all()['content_type'])->toBe('video/mp4');
+
+        return true;
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Resume — progress offset & pause
+// ---------------------------------------------------------------------------
+
+it('reports resume progress that includes the already-stored bytes', function (): void {
+    Saloon::fake([
+        ResumeUploadSessionRequest::class => MockResponse::make(
+            uploadPlanEnvelope(
+                presignedPartNumbers: [3],
+                completedParts: [
+                    ['part_number' => 1, 'etag' => 'srv-etag-1'],
+                    ['part_number' => 2, 'etag' => 'srv-etag-2'],
+                ],
+            ),
+            200,
+        ),
+        FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
+    ]);
+
+    /** @var list<UploadProgress> $events */
+    $events = [];
+
+    uploadsResourceWith(new FakeStoragePutSender)->resume(
+        'u-1',
+        tempUploadFile(),
+        onProgress: function (UploadProgress $progress) use (&$events): void {
+            $events[] = $progress;
+        },
+    );
+
+    // One event, for part 3 — but the byte count already credits parts 1 and 2.
+    expect($events)->toHaveCount(1);
+
+    $event = $events[0];
+    expect($event->bytesUploaded)->toBe(10)
+        ->and($event->totalBytes)->toBe(10)
+        ->and($event->partsCompleted)->toBe(3)
+        ->and($event->totalParts)->toBe(3);
+});
+
+it('pauses during resume after the current part, without finalizing', function (): void {
+    Saloon::fake([
+        ResumeUploadSessionRequest::class => MockResponse::make(
+            uploadPlanEnvelope(
+                presignedPartNumbers: [2, 3],
+                completedParts: [['part_number' => 1, 'etag' => 'srv-etag-1']],
+            ),
+            200,
+        ),
+        FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
+    ]);
+
+    $sender = new FakeStoragePutSender;
+
+    $result = uploadsResourceWith($sender)->resume(
+        'u-1',
+        tempUploadFile(),
+        onProgress: static fn (UploadProgress $progress) => false,
+    );
+
+    expect($result->paused)->toBeTrue()
+        ->and($result->isComplete())->toBeFalse()
+        ->and($result->video)->toBeNull()
+        // Only the first missing part (part 2) was PUT before the pause.
+        ->and($sender->calls)->toHaveCount(1);
+
+    Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
 
 // ---------------------------------------------------------------------------

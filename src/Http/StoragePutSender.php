@@ -22,6 +22,10 @@ interface StoragePutSender
      * `$body` is a windowed stream over just this part's byte range, so the
      * whole file is never held in memory. The ETag comes back in the response
      * `ETag` header and is returned verbatim for the finalize manifest.
+     *
+     * Any failure — including a blank or missing ETag — is raised as a
+     * {@see StoragePutException} carrying the HTTP status (or `null` for a
+     * transport fault) so the caller can classify retryability.
      */
     public function upload(string $url, StreamInterface $body, int $contentLength): string;
 }
