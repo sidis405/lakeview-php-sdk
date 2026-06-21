@@ -58,7 +58,7 @@ return [
     */
 
     'webhook' => [
-        'secret' => env('LAKEVIEW_WEBHOOK_SECRET'),
+        'secret' => env('LAKEVIEW_SDK_WEBHOOK_SECRET'),
     ],
 
 ];

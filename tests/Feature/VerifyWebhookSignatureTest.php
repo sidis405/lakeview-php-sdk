@@ -40,6 +40,47 @@ it('rejects a replay after the webhook secret is rotated', function (): void {
         ->assertForbidden();
 });
 
+it('rejects a request with no Signature header', function (): void {
+    $body = '{"event":"operation.succeeded","data":{}}';
+
+    $this->call('POST', '/webhook-test', [], [], [], [], $body)
+        ->assertForbidden();
+});
+
+it('rejects every request when no signing secret is configured', function (): void {
+    config()->set('lakeview-sdk.webhook.secret', null);
+
+    $body = '{"event":"operation.succeeded","data":{}}';
+    $signature = hash_hmac('sha256', $body, 'test-secret');
+
+    $this->call('POST', '/webhook-test', [], [], [], ['HTTP_SIGNATURE' => $signature], $body)
+        ->assertForbidden();
+});
+
+it('rejects every request when the configured secret is an empty string', function (): void {
+    config()->set('lakeview-sdk.webhook.secret', '');
+
+    $body = '{"event":"operation.succeeded","data":{}}';
+    $signature = hash_hmac('sha256', $body, '');
+
+    $this->call('POST', '/webhook-test', [], [], [], ['HTTP_SIGNATURE' => $signature], $body)
+        ->assertForbidden();
+});
+
+it('verifies through the registered lakeview.webhook middleware alias', function (): void {
+    Route::post('/webhook-alias', fn () => response('ok'))
+        ->middleware('lakeview.webhook');
+
+    $body = '{"event":"operation.succeeded","data":{}}';
+    $signature = hash_hmac('sha256', $body, 'test-secret');
+
+    $this->call('POST', '/webhook-alias', [], [], [], ['HTTP_SIGNATURE' => $signature], $body)
+        ->assertOk();
+
+    $this->call('POST', '/webhook-alias', [], [], [], ['HTTP_SIGNATURE' => 'wrong'], $body)
+        ->assertForbidden();
+});
+
 it('uses hash_equals for constant-time comparison rather than raw equality operators', function (): void {
     $source = file_get_contents(
         dirname(__DIR__, 2).'/src/Http/Middleware/VerifyWebhookSignature.php'
