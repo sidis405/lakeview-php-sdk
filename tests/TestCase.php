@@ -8,6 +8,7 @@ use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewSdkServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Saloon\Laravel\SaloonServiceProvider;
+use Spatie\LaravelData\LaravelDataServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
@@ -19,6 +20,7 @@ abstract class TestCase extends Orchestra
         return [
             SaloonServiceProvider::class,
             LakeviewSdkServiceProvider::class,
+            LaravelDataServiceProvider::class,
         ];
     }
 
