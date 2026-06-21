@@ -4,12 +4,45 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Data\StorageStatsData;
+use Lakeview\Sdk\Data\UsageStatsData;
+use Lakeview\Sdk\Requests\Account\GetAccountStorageRequest;
+use Lakeview\Sdk\Requests\Account\GetAccountUsageRequest;
 use Saloon\Http\BaseResource;
 
 /**
- * The Account resource grouping. Reached via the matching `Lakeview::` accessor.
+ * The Account resource grouping.
  *
- * Request methods are authored in the per-resource coverage slice; this scaffold
- * exists so the client surface and facade can reference the grouping.
+ * Reached via `Lakeview::account()`. Surfaces the read-only account telemetry:
+ * the storage sync status and the billed-capacity usage meters.
  */
-class AccountResource extends BaseResource {}
+class AccountResource extends BaseResource
+{
+    /**
+     * Fetch the account storage sync status.
+     *
+     * Returns a flat {@see StorageStatsData} exposing the denormalized level, the
+     * authoritative ledger sum, their drift, and whether they agree.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     */
+    public function storage(): StorageStatsData
+    {
+        /** @var StorageStatsData */
+        return $this->connector->send(new GetAccountStorageRequest)->dtoOrFail();
+    }
+
+    /**
+     * Fetch the account usage meters.
+     *
+     * Returns a flat {@see UsageStatsData} exposing the billed-capacity meter
+     * lines with their plan caps and the declared entitlement flags.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     */
+    public function usage(): UsageStatsData
+    {
+        /** @var UsageStatsData */
+        return $this->connector->send(new GetAccountUsageRequest)->dtoOrFail();
+    }
+}
