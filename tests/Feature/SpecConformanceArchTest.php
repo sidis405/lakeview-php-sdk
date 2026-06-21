@@ -66,13 +66,14 @@ function moduleKNormalizePath(string $path): string
 }
 
 /**
- * The set of "METHOD path" signatures the SDK implements, derived by reflecting
- * every concrete Request class under src/Requests, instantiating it with
- * placeholder arguments, and reading its declared method and resolved endpoint.
+ * The "METHOD path" signature of every concrete Request class under src/Requests,
+ * derived by reflecting the class, instantiating it with placeholder arguments,
+ * and reading its declared method and resolved endpoint. Keyed by FQCN so every
+ * class is accounted for, including any that share a signature with a sibling.
  *
- * @return array<string, string> signature => first FQCN to claim it
+ * @return array<string, string> FQCN => "METHOD path"
  */
-function moduleKSdkSignatures(): array
+function moduleKSdkSignaturesByClass(): array
 {
     $root = dirname(__DIR__, 2).'/src/Requests';
     $files = new RecursiveIteratorIterator(
@@ -105,11 +106,20 @@ function moduleKSdkSignatures(): array
             $endpoint = str_replace($sentinel, '{}', $endpoint);
         }
 
-        $signature = strtoupper($methodName).' '.moduleKNormalizePath($endpoint);
-        $signatures[$signature] ??= $fqcn;
+        $signatures[$fqcn] = strtoupper($methodName).' '.moduleKNormalizePath($endpoint);
     }
 
     return $signatures;
+}
+
+/**
+ * The distinct "METHOD path" signatures the SDK implements.
+ *
+ * @return list<string>
+ */
+function moduleKImplementedSignatures(): array
+{
+    return array_values(array_unique(array_values(moduleKSdkSignaturesByClass())));
 }
 
 /**
@@ -160,6 +170,12 @@ function moduleKInstantiate(ReflectionClass $reflection): array
             continue;
         }
 
+        if ($typeName !== null && enum_exists($typeName) && is_subclass_of($typeName, BackedEnum::class)) {
+            $args[] = $typeName::cases()[0];
+
+            continue;
+        }
+
         $args[] = match ($typeName) {
             'float' => 1.0,
             'bool' => false,
@@ -179,12 +195,26 @@ dataset('specOperations', array_map(
     moduleKSpecOperations(),
 ));
 
-it('has a Saloon Request class for every operation in the frozen v1 contract', function (array $operation): void {
-    $signatures = moduleKSdkSignatures();
+/**
+ * Signatures the SDK deliberately implements with more than one Request class.
+ * The only legitimate twin is the upload-session create endpoint, which carries
+ * a full create alongside a dry-run cost preview against the same POST /uploads.
+ * Each entry is the exact set of FQCNs allowed to share that signature; any
+ * unlisted collision is treated as an accidental misroute and fails the guard.
+ *
+ * @var array<string, list<string>>
+ */
+const MODULE_K_EXPECTED_SHARED_SIGNATURES = [
+    'POST /uploads' => [
+        'Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest',
+        'Lakeview\Sdk\Requests\Uploads\PreviewUploadSessionRequest',
+    ],
+];
 
-    Assert::assertArrayHasKey(
+it('has a Saloon Request class for every operation in the frozen v1 contract', function (array $operation): void {
+    Assert::assertContains(
         $operation['signature'],
-        $signatures,
+        moduleKImplementedSignatures(),
         "The frozen openapi/v1.json declares operation `{$operation['operationId']}` ".
         "({$operation['signature']}) but no Saloon Request class resolves to it. Author the ".
         'Request class: additive-only v1 has grown an operation the SDK does not yet cover.'
@@ -197,12 +227,51 @@ it('maps every Saloon Request class to a real operation in the frozen v1 contrac
         moduleKSpecOperations(),
     ));
 
-    foreach (moduleKSdkSignatures() as $signature => $fqcn) {
+    foreach (moduleKSdkSignaturesByClass() as $fqcn => $signature) {
         Assert::assertContains(
             $signature,
             $specSignatures,
             "{$fqcn} resolves to `{$signature}`, which is not an operation in the frozen ".
             'openapi/v1.json. The class points at a method/path the v1 contract does not define.'
+        );
+    }
+});
+
+it('flags any unexpected collision where two Request classes share one operation', function (): void {
+    $shared = [];
+
+    foreach (moduleKSdkSignaturesByClass() as $fqcn => $signature) {
+        $shared[$signature][] = $fqcn;
+    }
+
+    $shared = array_filter($shared, static fn (array $classes): bool => count($classes) > 1);
+
+    foreach ($shared as $signature => $classes) {
+        sort($classes);
+        $expected = MODULE_K_EXPECTED_SHARED_SIGNATURES[$signature] ?? null;
+
+        Assert::assertNotNull(
+            $expected,
+            "Two Request classes resolve to `{$signature}` (".implode(', ', $classes).'), but that '.
+            'signature is not a declared twin. A class has most likely been misrouted onto an operation '.
+            'another class already implements. Fix the endpoint, or declare the pair in '.
+            'MODULE_K_EXPECTED_SHARED_SIGNATURES if the sharing is intentional.'
+        );
+
+        sort($expected);
+        Assert::assertSame(
+            $expected,
+            $classes,
+            "The classes sharing `{$signature}` do not match the declared twin set."
+        );
+    }
+
+    foreach (MODULE_K_EXPECTED_SHARED_SIGNATURES as $signature => $expected) {
+        Assert::assertArrayHasKey(
+            $signature,
+            $shared,
+            "`{$signature}` is declared as a deliberate twin but is no longer shared by two Request ".
+            'classes. A twin has been removed or misrouted; update MODULE_K_EXPECTED_SHARED_SIGNATURES.'
         );
     }
 });

@@ -168,9 +168,7 @@ it('deletes a Video and returns void on a 204', function (): void {
 
     expect($result)->toBeNull();
 
-    Saloon::assertSent(function (DeleteVideoRequest $request): bool {
-        return true;
-    });
+    Saloon::assertSent(DeleteVideoRequest::class);
 });
 
 it('throws when delete fails with a 404 envelope', function (): void {
@@ -213,9 +211,7 @@ it('archives a Video synchronously and returns the updated VideoData', function 
         ->and($video->archivedAt)->toBe('2025-02-01T12:00:00Z')
         ->and($video->archivedReason)->toBe('manual');
 
-    Saloon::assertSent(function (ArchiveVideoRequest $request): bool {
-        return true;
-    });
+    Saloon::assertSent(ArchiveVideoRequest::class);
 });
 
 it('resolves the archive endpoint to POST /videos/{video}/archive', function (): void {
@@ -242,9 +238,7 @@ it('reprocesses a Video and returns the initial Operation handle', function (): 
         ->and($operation->pollAfterSeconds)->toBe(5)
         ->and($operation->isTransient())->toBeTrue();
 
-    Saloon::assertSent(function (ReprocessVideoRequest $request): bool {
-        return true;
-    });
+    Saloon::assertSent(ReprocessVideoRequest::class);
 });
 
 it('resolves the reprocess endpoint to POST /videos/{video}/reprocess', function (): void {
@@ -265,9 +259,7 @@ it('retries failed stages and returns the initial Operation handle', function ()
         ->and($operation->status)->toBe('running')
         ->and($operation->pollAfterSeconds)->toBe(3);
 
-    Saloon::assertSent(function (RetryFailedVideoRequest $request): bool {
-        return true;
-    });
+    Saloon::assertSent(RetryFailedVideoRequest::class);
 });
 
 it('resolves the retry-failed endpoint to POST /videos/{video}/retry-failed', function (): void {
@@ -287,9 +279,7 @@ it('replaces a Video source and returns the initial Operation handle', function 
         ->and($operation->type)->toBe('replace_source')
         ->and($operation->status)->toBe('queued');
 
-    Saloon::assertSent(function (ReplaceVideoSourceRequest $request): bool {
-        return true;
-    });
+    Saloon::assertSent(ReplaceVideoSourceRequest::class);
 });
 
 it('resolves the replace-source endpoint to POST /videos/{video}/replace-source', function (): void {

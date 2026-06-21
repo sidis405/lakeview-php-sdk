@@ -108,6 +108,25 @@ it('stamps an Idempotency-Key on the multipart attach request', function (): voi
     expect($key)->toBeString()->and($key)->toMatch(ASSET_UUID_PATTERN);
 });
 
+it('sends the caption language and file as multipart body parts', function (): void {
+    $mock = Saloon::fake([
+        AttachAssetRequest::class => MockResponse::make([
+            'data' => assetResource('ast-9', 'caption', 'en', null),
+        ], 201),
+    ]);
+
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector->send(new AttachAssetRequest('vid-1', 'en', "WEBVTT\n\nHi", 'captions.vtt'));
+
+    $parts = $mock->getLastPendingRequest()->body()->all();
+
+    expect($parts[0]->name)->toBe('language')
+        ->and($parts[0]->value)->toBe('en')
+        ->and($parts[1]->name)->toBe('file')
+        ->and($parts[1]->value)->toBe("WEBVTT\n\nHi")
+        ->and($parts[1]->filename)->toBe('captions.vtt');
+});
+
 // ---------------------------------------------------------------------------
 // GetAssetRequest — single resource
 // ---------------------------------------------------------------------------

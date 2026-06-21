@@ -33,7 +33,7 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * List the tenant's webhook endpoints.
      *
-     * Throws a typed API exception if the server returns a 4xx or 5xx response.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      *
      * @return PaginatedCollection<WebhookEndpointData>
      */
@@ -47,7 +47,7 @@ class WebhookEndpointsResource extends BaseResource
      * Create a webhook endpoint from a delivery URL, subscription set, and
      * optional status.
      *
-     * Throws a typed API exception if the server returns a 4xx or 5xx response.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      */
@@ -60,7 +60,7 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * Fetch a single webhook endpoint by its ID.
      *
-     * Throws a typed API exception if the server returns a 4xx or 5xx response.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      */
     public function get(string $webhookEndpointId): WebhookEndpointData
     {
@@ -71,7 +71,7 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * Replace a webhook endpoint with the full desired state.
      *
-     * Throws a typed API exception if the server returns a 4xx or 5xx response.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      */
@@ -83,18 +83,18 @@ class WebhookEndpointsResource extends BaseResource
 
     /**
      * Delete a webhook endpoint. The server replies `204 No Content`; a failure
-     * surfaces as a thrown typed API exception.
+     * throws `\LogicException`, matching every other resource in the SDK.
      */
     public function delete(string $webhookEndpointId): void
     {
-        $this->connector->send(new DeleteWebhookEndpointRequest($webhookEndpointId))->throw();
+        $this->connector->send(new DeleteWebhookEndpointRequest($webhookEndpointId))->dtoOrFail();
     }
 
     /**
      * Rotate a webhook endpoint's signing secret, returning the one-time
      * plaintext secret that is never read back afterwards.
      *
-     * Throws a typed API exception if the server returns a 4xx or 5xx response.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      */
     public function rotateSecret(string $webhookEndpointId): WebhookSecretData
     {
@@ -106,7 +106,7 @@ class WebhookEndpointsResource extends BaseResource
      * List the tenant's webhook dead letters: deliveries that exhausted every
      * retry.
      *
-     * Throws a typed API exception if the server returns a 4xx or 5xx response.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      *
      * @return PaginatedCollection<WebhookDeadLetterData>
      */
@@ -119,7 +119,7 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * Replay a dead-lettered delivery by re-enqueuing its frozen envelope.
      *
-     * Throws a typed API exception if the server returns a 4xx or 5xx response.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      */
     public function replayDeadLetter(string $deadLetterId): WebhookDeadLetterData
     {
@@ -130,7 +130,7 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * List the tenant's webhook delivery attempts.
      *
-     * Throws a typed API exception if the server returns a 4xx or 5xx response.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      *
      * @return PaginatedCollection<WebhookDeliveryAttemptData>
      */

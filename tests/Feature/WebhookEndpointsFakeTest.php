@@ -7,7 +7,6 @@ use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Data\WebhookSecretData;
-use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\WebhookEndpoints\CreateWebhookEndpointRequest;
@@ -207,7 +206,7 @@ it('throws when deleting a missing webhook endpoint', function (): void {
     ]);
 
     Lakeview::webhookEndpoints()->delete('missing');
-})->throws(LakeviewRequestException::class);
+})->throws(LogicException::class);
 
 // ---------------------------------------------------------------------------
 // secret rotation

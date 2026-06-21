@@ -183,6 +183,28 @@ it('sends the reserve body and stamps an Idempotency-Key', function (): void {
         ->and($pending->headers()->get('Idempotency-Key'))->toBeString();
 });
 
+it('sends the meeting bridge body and stamps an Idempotency-Key', function (): void {
+    $mock = Saloon::fake([
+        CreateMeetingBridgeRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
+    ]);
+
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector->send(new CreateMeetingBridgeRequest([
+        'title' => 'Standup',
+        'meeting_url' => 'https://zoom.us/j/123',
+        'layout' => 'gallery',
+    ]));
+
+    $pending = $mock->getLastPendingRequest();
+
+    expect($pending->body()->all())->toBe([
+        'title' => 'Standup',
+        'meeting_url' => 'https://zoom.us/j/123',
+        'layout' => 'gallery',
+    ])
+        ->and($pending->headers()->get('Idempotency-Key'))->toBeString();
+});
+
 // ---------------------------------------------------------------------------
 // GoLiveRequest / EndLiveStreamRequest — synchronous transitions
 // ---------------------------------------------------------------------------
