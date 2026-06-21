@@ -68,3 +68,65 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
     Saloon::assertNotSent(CreateUploadSessionRequest::class);
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
+
+it('projects a deny verdict with an overage and a reason, the case the preview exists for', function (): void {
+    config()->set('lakeview-sdk.base_url', 'https://example.test/api/v1');
+    app()->forgetInstance(Lakeview::class);
+
+    // A dry-run that would be refused still returns HTTP 200 with the envelope:
+    // the caller reads the deny verdict rather than catching an exception. This
+    // exercises the (bool) overage cast, the non-null reason branch, and the
+    // estimated_cost passthrough that the allow path leaves null.
+    Saloon::fake([
+        PreviewUploadSessionRequest::class => MockResponse::make([
+            'meta' => [
+                'dry_run' => true,
+                'cost' => [
+                    'meters' => [
+                        ['meter' => 'storage.bytes', 'estimated_quantity' => 10, 'unit' => 'byte'],
+                    ],
+                    'would_incur_overage' => true,
+                    'verdict' => 'deny',
+                    'reason' => 'storage_quota_exceeded',
+                    'estimated_cost' => 1234,
+                    'actual_cost' => null,
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $path = sys_get_temp_dir().'/lkv-preview-'.bin2hex(random_bytes(6)).'.mp4';
+    file_put_contents($path, '0123456789');
+    register_shutdown_function(static fn () => @unlink($path));
+
+    $cost = Lakeview::uploads()->preview($path);
+
+    expect($cost)->toBeInstanceOf(CostEnvelopeData::class)
+        ->and($cost->verdict)->toBe('deny')
+        ->and($cost->wouldIncurOverage)->toBeTrue()
+        ->and($cost->reason)->toBe('storage_quota_exceeded')
+        ->and($cost->estimatedCost)->toBe(1234)
+        ->and($cost->actualCost)->toBeNull();
+
+    Saloon::assertNotSent(CreateUploadSessionRequest::class);
+});
+
+it('fails loud when a dry-run 200 carries no cost envelope', function (): void {
+    config()->set('lakeview-sdk.base_url', 'https://example.test/api/v1');
+    app()->forgetInstance(Lakeview::class);
+
+    // A verdict-less meta is not a cost-bearing response; the SDK refuses to
+    // project an envelope that claims a spend it never measured.
+    Saloon::fake([
+        PreviewUploadSessionRequest::class => MockResponse::make([
+            'meta' => ['dry_run' => true],
+        ], 200),
+    ]);
+
+    $path = sys_get_temp_dir().'/lkv-preview-'.bin2hex(random_bytes(6)).'.mp4';
+    file_put_contents($path, '0123456789');
+    register_shutdown_function(static fn () => @unlink($path));
+
+    expect(fn () => Lakeview::uploads()->preview($path))
+        ->toThrow(InvalidArgumentException::class);
+});
