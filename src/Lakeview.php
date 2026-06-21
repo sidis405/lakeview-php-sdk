@@ -8,10 +8,18 @@ use Lakeview\Sdk\Http\GuzzleStorageGetSender;
 use Lakeview\Sdk\Http\GuzzleStoragePutSender;
 use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\Http\StoragePutSender;
+use Lakeview\Sdk\Resources\AccountResource;
+use Lakeview\Sdk\Resources\ApiTokensResource;
+use Lakeview\Sdk\Resources\AssetsResource;
 use Lakeview\Sdk\Resources\ExportsResource;
+use Lakeview\Sdk\Resources\ImportsResource;
+use Lakeview\Sdk\Resources\LiveStreamsResource;
 use Lakeview\Sdk\Resources\OperationsResource;
+use Lakeview\Sdk\Resources\RenditionsResource;
+use Lakeview\Sdk\Resources\SearchResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
+use Lakeview\Sdk\Resources\WebhookEndpointsResource;
 
 /**
  * The connector factory resolved out of the Laravel container (Module J).
@@ -102,5 +110,73 @@ class Lakeview
             $this->connector(),
             $this->getSender ?? new GuzzleStorageGetSender,
         );
+    }
+
+    /**
+     * The Live Streams resource grouping. Entry point for live and meeting
+     * broadcasts: `Lakeview::liveStreams()->create(...)`, `->goLive($id)`.
+     */
+    public function liveStreams(): LiveStreamsResource
+    {
+        return new LiveStreamsResource($this->connector());
+    }
+
+    /**
+     * The Webhook Endpoints resource grouping. Manages outbound webhook
+     * subscriptions and their delivery diagnostics (dead letters, attempts).
+     */
+    public function webhookEndpoints(): WebhookEndpointsResource
+    {
+        return new WebhookEndpointsResource($this->connector());
+    }
+
+    /**
+     * The Account resource grouping. Reads tenant storage and usage summaries.
+     */
+    public function account(): AccountResource
+    {
+        return new AccountResource($this->connector());
+    }
+
+    /**
+     * The API Tokens resource grouping. Lists, issues, and revokes the tenant's
+     * personal access tokens.
+     */
+    public function apiTokens(): ApiTokensResource
+    {
+        return new ApiTokensResource($this->connector());
+    }
+
+    /**
+     * The Assets resource grouping. Reads and manages the human-authored and
+     * derived objects attached to a Video.
+     */
+    public function assets(): AssetsResource
+    {
+        return new AssetsResource($this->connector());
+    }
+
+    /**
+     * The Renditions resource grouping. Reads a single encoded Rendition.
+     */
+    public function renditions(): RenditionsResource
+    {
+        return new RenditionsResource($this->connector());
+    }
+
+    /**
+     * The Imports resource grouping. Starts and tracks remote-fetch ingestion.
+     */
+    public function imports(): ImportsResource
+    {
+        return new ImportsResource($this->connector());
+    }
+
+    /**
+     * The Search resource grouping. Queries the tenant's library.
+     */
+    public function search(): SearchResource
+    {
+        return new SearchResource($this->connector());
     }
 }

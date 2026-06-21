@@ -6,9 +6,18 @@ namespace Lakeview\Sdk\Facades;
 
 use Illuminate\Support\Facades\Facade;
 use Lakeview\Sdk\LakeviewConnector;
+use Lakeview\Sdk\Resources\AccountResource;
+use Lakeview\Sdk\Resources\ApiTokensResource;
+use Lakeview\Sdk\Resources\AssetsResource;
+use Lakeview\Sdk\Resources\ExportsResource;
+use Lakeview\Sdk\Resources\ImportsResource;
+use Lakeview\Sdk\Resources\LiveStreamsResource;
 use Lakeview\Sdk\Resources\OperationsResource;
+use Lakeview\Sdk\Resources\RenditionsResource;
+use Lakeview\Sdk\Resources\SearchResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
+use Lakeview\Sdk\Resources\WebhookEndpointsResource;
 
 /**
  * @method static LakeviewConnector connector()
@@ -16,6 +25,15 @@ use Lakeview\Sdk\Resources\VideosResource;
  * @method static VideosResource videos()
  * @method static UploadsResource uploads()
  * @method static OperationsResource operations()
+ * @method static ExportsResource exports()
+ * @method static LiveStreamsResource liveStreams()
+ * @method static WebhookEndpointsResource webhookEndpoints()
+ * @method static AccountResource account()
+ * @method static ApiTokensResource apiTokens()
+ * @method static AssetsResource assets()
+ * @method static RenditionsResource renditions()
+ * @method static ImportsResource imports()
+ * @method static SearchResource search()
  *
  * @see \Lakeview\Sdk\Lakeview
  */
