@@ -44,4 +44,21 @@ return [
         'interval' => (int) env('LAKEVIEW_SDK_RETRY_INTERVAL', 250),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Webhook Verification
+    |--------------------------------------------------------------------------
+    |
+    | The signing secret used by the VerifyWebhookSignature middleware to
+    | authenticate inbound Lakeview webhook requests. Lakeview computes
+    | hash_hmac('sha256', $rawBody, $secret) and stamps it in a `Signature`
+    | header; this value is what the middleware checks against. Rotating the
+    | secret here immediately rejects replays signed under the old value.
+    |
+    */
+
+    'webhook' => [
+        'secret' => env('LAKEVIEW_WEBHOOK_SECRET'),
+    ],
+
 ];
