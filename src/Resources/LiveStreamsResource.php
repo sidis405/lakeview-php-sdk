@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Resources;
+
+use Lakeview\Sdk\Data\LivePlaybackData;
+use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Data\PaginatedCollection;
+use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
+use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
+use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
+use Lakeview\Sdk\Requests\LiveStreams\GetLivePlaybackRequest;
+use Lakeview\Sdk\Requests\LiveStreams\GetLiveStreamRequest;
+use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
+use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
+use Saloon\Http\BaseResource;
+
+/**
+ * The Live Streams resource grouping.
+ *
+ * Reached via `Lakeview::liveStreams()` (or `$lakeview->liveStreams()`). Each
+ * method maps a natural operation name to the underlying Request, so callers
+ * never construct Request objects directly. Every method throws
+ * `\LogicException` if the server returns a 4xx or 5xx response.
+ */
+class LiveStreamsResource extends BaseResource
+{
+    /**
+     * List the caller's Live Streams.
+     *
+     * @return PaginatedCollection<LiveStreamData>
+     */
+    public function list(): PaginatedCollection
+    {
+        /** @var PaginatedCollection<LiveStreamData> */
+        return $this->connector->send(new ListLiveStreamsRequest)->dtoOrFail();
+    }
+
+    /**
+     * Fetch a single Live Stream by its ID.
+     */
+    public function get(string $liveStreamId): LiveStreamData
+    {
+        /** @var LiveStreamData */
+        return $this->connector->send(new GetLiveStreamRequest($liveStreamId))->dtoOrFail();
+    }
+
+    /**
+     * Reserve an encoder Live Stream. The returned DTO carries the one-time
+     * ingest credential (`ingestServerUrl` and `ingestStreamKey`), which the API
+     * discloses only on this reserve response.
+     *
+     * @param  array{title: string, dvr_mode?: bool, latency_tier?: string}  $payload  The reserve body.
+     */
+    public function reserve(array $payload): LiveStreamData
+    {
+        /** @var LiveStreamData */
+        return $this->connector->send(new CreateLiveStreamRequest($payload))->dtoOrFail();
+    }
+
+    /**
+     * Bring a reserved Live Stream live.
+     */
+    public function goLive(string $liveStreamId): LiveStreamData
+    {
+        /** @var LiveStreamData */
+        return $this->connector->send(new GoLiveRequest($liveStreamId))->dtoOrFail();
+    }
+
+    /**
+     * End a live Live Stream.
+     */
+    public function end(string $liveStreamId): LiveStreamData
+    {
+        /** @var LiveStreamData */
+        return $this->connector->send(new EndLiveStreamRequest($liveStreamId))->dtoOrFail();
+    }
+
+    /**
+     * Bring a meeting live through the bridge.
+     *
+     * @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null}  $payload  The bridge create body.
+     */
+    public function meeting(array $payload): LiveStreamData
+    {
+        /** @var LiveStreamData */
+        return $this->connector->send(new CreateMeetingBridgeRequest($payload))->dtoOrFail();
+    }
+
+    /**
+     * Resolve playback for a Live Stream. Pass `$sessionRef` to bind the
+     * resolution to a viewer session (maps to `?session_ref=...`); the server
+     * echoes it back on the resolved resource.
+     */
+    public function playback(string $liveStreamId, ?string $sessionRef = null): LivePlaybackData
+    {
+        $request = new GetLivePlaybackRequest($liveStreamId);
+
+        if ($sessionRef !== null) {
+            $request->query()->add('session_ref', $sessionRef);
+        }
+
+        /** @var LivePlaybackData */
+        return $this->connector->send($request)->dtoOrFail();
+    }
+}
