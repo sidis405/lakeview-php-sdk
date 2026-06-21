@@ -18,7 +18,7 @@ namespace Lakeview\Sdk\Data;
 class PaginatedCollection
 {
     /**
-     * @param  array<mixed>  $items  Flat DTOs hydrated from `data[*]`.
+     * @param  array<TItem>  $items  Flat DTOs hydrated from `data[*]`.
      * @param  ?string  $nextUrl  `links.next` cursor/page URL, or null on the last page.
      * @param  ?string  $prevUrl  `links.prev` cursor/page URL, or null on the first page.
      * @param  ?string  $firstUrl  `links.first`, if the API emits it.

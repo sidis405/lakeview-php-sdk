@@ -13,10 +13,12 @@ use Saloon\Http\Response;
 /**
  * List the Renditions for a Video: `GET /api/v1/videos/{video}/renditions`.
  *
- * Maps to operationId `v1.videos.renditions.index`. The response is projected
- * into a {@see PaginatedCollection} of flat {@see RenditionData} DTOs.
- * Pagination links and meta are read from the top-level `links` and `meta`
- * objects in the envelope — never constructed by the caller.
+ * Maps to operationId `v1.videos.renditions.index`. This endpoint returns the
+ * full rendition collection without server-side pagination; the response is
+ * projected into a single-page {@see PaginatedCollection} of flat
+ * {@see RenditionData} DTOs (nextUrl/prevUrl will be null). The
+ * PaginatedCollection wrapper is kept so later paginated endpoints reuse the
+ * same DTO seam without a breaking change.
  */
 class ListVideoRenditionsRequest extends Request
 {

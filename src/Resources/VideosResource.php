@@ -23,32 +23,43 @@ class VideosResource extends BaseResource
     /**
      * Fetch a single Video by its ID.
      *
-     * Returns a flat {@see VideoData} DTO. Pass `?include=renditions` in
-     * `$query` to have included renditions hydrated into `$video->renditions`.
+     * Returns a flat {@see VideoData} DTO. Pass relationship names in `$include`
+     * (e.g. `['renditions', 'assets']`) to request a compound document: the
+     * server will populate `data.relationships` and top-level `included`, which
+     * the DTO surfaces as `$video->renditionIds` and `$video->renditions`.
+     * Without `$include` those fields are empty/null — the default plain GET
+     * omits relationships entirely, which is correct for a cheap status poll.
      *
-     * @param  array<string, string>  $query  Optional query string parameters.
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     *
+     * @param  array<string>  $include  Relationship names to include (maps to `?include=...`).
      */
-    public function get(string $videoId, array $query = []): VideoData
+    public function get(string $videoId, array $include = []): VideoData
     {
         $request = new GetVideoRequest($videoId);
 
-        if ($query !== []) {
-            $request->query()->merge($query);
+        if ($include !== []) {
+            $request->query()->add('include', implode(',', $include));
         }
 
         /** @var VideoData */
-        return $this->connector->send($request)->dto();
+        return $this->connector->send($request)->dtoOrFail();
     }
 
     /**
      * List the Renditions for a Video.
      *
-     * Returns a {@see PaginatedCollection} of flat {@see RenditionData}
-     * DTOs. Pagination links are read from the top-level `links` envelope.
+     * The `/api/v1/videos/{video}/renditions` endpoint returns the full
+     * collection without server-side pagination, so the returned
+     * {@see PaginatedCollection} is always a single complete page
+     * (nextUrl/prevUrl will be null). The PaginatedCollection wrapper is kept
+     * so later paginated endpoints reuse the same seam.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
      */
     public function renditions(string $videoId): PaginatedCollection
     {
-        /** @var PaginatedCollection */
-        return $this->connector->send(new ListVideoRenditionsRequest($videoId))->dto();
+        /** @var PaginatedCollection<RenditionData> */
+        return $this->connector->send(new ListVideoRenditionsRequest($videoId))->dtoOrFail();
     }
 }

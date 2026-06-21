@@ -16,17 +16,20 @@ use Spatie\LaravelData\Data;
  * {@see fromJsonApi()}.
  *
  * Relationship handling:
- * - `$renditionIds` / `$assetIds` / `$latestProcessingJobId` are always
- *   populated from the resource-identifier objects in `data.relationships`.
+ * - `$renditionIds`, `$assetIds`, and `$latestProcessingJobId` are populated
+ *   ONLY when the caller requested `?include=` (e.g. via
+ *   `videos()->get($id, ['renditions', 'assets'])`). The server omits the
+ *   `relationships` key entirely on a plain GET; defaults are empty arrays /
+ *   null so a status-poll call never pays the cost of a compound document.
  * - `$renditions` is populated from the top-level `included` array when the
  *   caller requested `?include=renditions`; otherwise it is an empty array.
  */
 class VideoData extends Data
 {
     /**
-     * @param  array<string>  $renditionIds  Resource-identifier IDs from relationships.renditions.
-     * @param  array<string>  $assetIds  Resource-identifier IDs from relationships.assets.
-     * @param  array<RenditionData>  $renditions  Full typed renditions from included (empty when not requested).
+     * @param  array<string>  $renditionIds  Resource-identifier IDs from relationships.renditions (only when ?include= was sent; default []).
+     * @param  array<string>  $assetIds  Resource-identifier IDs from relationships.assets (only when ?include= was sent; default []).
+     * @param  array<RenditionData>  $renditions  Full typed renditions from included (only when ?include=renditions; default []).
      * @param  array<string>  $availableActions  Action slugs from data.meta.available_actions.
      * @param  array<string, mixed>|null  $processingStages  Stage map from data.attributes.processing_stages.
      */
@@ -46,8 +49,8 @@ class VideoData extends Data
         public readonly ?string $mimeType,
         public readonly ?string $processingStatus,
         public readonly ?array $processingStages,
-        public readonly string $createdAt,
-        public readonly string $updatedAt,
+        public readonly ?string $createdAt,
+        public readonly ?string $updatedAt,
         public readonly array $renditionIds,
         public readonly array $assetIds,
         public readonly ?string $latestProcessingJobId,
@@ -84,7 +87,7 @@ class VideoData extends Data
         );
 
         $latestJobRef = $relationships['latestProcessingJob']['data'] ?? null;
-        $latestProcessingJobId = is_array($latestJobRef) ? (string) $latestJobRef['id'] : null;
+        $latestProcessingJobId = is_array($latestJobRef) ? (string) ($latestJobRef['id'] ?? '') : null;
 
         // Build a lookup of included resources so compound documents can be
         // hydrated into typed DTOs without iterating the array repeatedly.
@@ -123,8 +126,8 @@ class VideoData extends Data
             processingStages: isset($attrs['processing_stages']) && is_array($attrs['processing_stages'])
                 ? $attrs['processing_stages']
                 : null,
-            createdAt: (string) ($attrs['created_at'] ?? ''),
-            updatedAt: (string) ($attrs['updated_at'] ?? ''),
+            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
+            updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,
             renditionIds: $renditionIds,
             assetIds: $assetIds,
             latestProcessingJobId: $latestProcessingJobId,

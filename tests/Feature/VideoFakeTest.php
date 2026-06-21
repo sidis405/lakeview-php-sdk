@@ -145,6 +145,48 @@ it('sets renditions to an empty array when included is absent', function (): voi
     expect($video->renditions)->toBe([]);
 });
 
+// The server omits the 'relationships' key entirely on a plain GET without
+// ?include= (VideoApiReadTest::the base document omits relationships and
+// included). The SDK must handle the absent key with empty defaults.
+it('has empty relationship fields when the server omits relationships (default response shape)', function (): void {
+    Saloon::fake([
+        GetVideoRequest::class => MockResponse::make([
+            'data' => [
+                'id' => 'vid-1',
+                'type' => 'videos',
+                'attributes' => [
+                    'source_fetch_in_progress' => false,
+                    'title' => 'Product demo',
+                    'description' => null,
+                    'status' => 'ready',
+                    'archived_at' => null,
+                    'archived_reason' => null,
+                    'orientation' => null,
+                    'duration' => null,
+                    'resolution_width' => null,
+                    'resolution_height' => null,
+                    'file_size' => null,
+                    'mime_type' => null,
+                    'processing_status' => null,
+                    'processing_stages' => null,
+                    'created_at' => '2025-01-15T10:00:00Z',
+                    'updated_at' => '2025-01-15T10:05:00Z',
+                ],
+                'meta' => ['available_actions' => ['reprocess_video']],
+                // no 'relationships' key — matches the server's default GET shape
+            ],
+        ], 200),
+    ]);
+
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
+
+    expect($video->renditionIds)->toBe([])
+        ->and($video->assetIds)->toBe([])
+        ->and($video->latestProcessingJobId)->toBeNull()
+        ->and($video->renditions)->toBe([]);
+});
+
 // ---------------------------------------------------------------------------
 // Compound document — hydrate included resources into typed DTOs
 // ---------------------------------------------------------------------------
@@ -216,10 +258,14 @@ it('does not expose raw JSON:API envelope fields on VideoData', function (): voi
         ],
     ]);
 
-    expect($video)->not->toHaveProperty('type')
-        ->and($video)->not->toHaveProperty('attributes')
-        ->and($video)->not->toHaveProperty('relationships')
-        ->and($video)->not->toHaveProperty('data');
+    // toArray() is the serialization path consumers use; the envelope must not
+    // bleed through it so downstream code never sees data/type/attributes.
+    $keys = array_keys($video->toArray());
+
+    expect($keys)->not->toContain('type')
+        ->and($keys)->not->toContain('attributes')
+        ->and($keys)->not->toContain('relationships')
+        ->and($keys)->not->toContain('data');
 });
 
 // ---------------------------------------------------------------------------
@@ -319,6 +365,32 @@ it('resolves the correct endpoint for ListVideoRenditionsRequest', function (): 
 
     expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123/renditions');
 });
+
+// ---------------------------------------------------------------------------
+// VideosResource — error handling
+// ---------------------------------------------------------------------------
+
+it('throws when the server returns a 404 error envelope for videos()->get()', function (): void {
+    Saloon::fake([
+        GetVideoRequest::class => MockResponse::make(
+            ['errors' => [['status' => '404', 'detail' => 'Not Found']]],
+            404
+        ),
+    ]);
+
+    Lakeview::videos()->get('missing-id');
+})->throws(LogicException::class);
+
+it('throws when the server returns a 422 error envelope for videos()->get()', function (): void {
+    Saloon::fake([
+        GetVideoRequest::class => MockResponse::make(
+            ['errors' => [['status' => '422', 'detail' => 'Unprocessable Entity']]],
+            422
+        ),
+    ]);
+
+    Lakeview::videos()->get('vid-1');
+})->throws(LogicException::class);
 
 it('Lakeview::videos() returns a VideosResource that sends GetVideoRequest', function (): void {
     Saloon::fake([

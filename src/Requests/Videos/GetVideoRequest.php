@@ -17,9 +17,11 @@ use Saloon\Http\Response;
  * receive typed, flat fields. All envelope knowledge is behind
  * `createDtoFromResponse`.
  *
- * Pass `?include=renditions` in the query to receive included renditions
- * hydrated as `$video->renditions`; omitting it leaves `$video->renditions`
- * empty while `$video->renditionIds` is always populated.
+ * The server omits `data.relationships` and `included` unless the caller
+ * appends `?include=` (e.g. `?include=renditions,assets`). When absent,
+ * `$video->renditionIds`, `$video->assetIds`, `$video->latestProcessingJobId`,
+ * and `$video->renditions` are empty/null. Use {@see VideosResource::get()}
+ * with the `$include` parameter rather than setting query params directly.
  */
 class GetVideoRequest extends Request
 {
