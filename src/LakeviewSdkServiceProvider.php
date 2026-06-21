@@ -21,14 +21,14 @@ class LakeviewSdkServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/lakeview-sdk.php', 'lakeview-sdk');
 
         $this->app->singleton(Lakeview::class, function (Application $app): Lakeview {
-            /** @var array{base_url: string, token: ?string, retry: array{tries: ?int, interval: ?int}} $config */
+            /** @var array{base_url: string, token: ?string, retry: array{tries: int, interval: int}} $config */
             $config = $app['config']->get('lakeview-sdk');
 
             return new Lakeview(
                 baseUrl: $config['base_url'],
                 token: $config['token'] ?? null,
-                tries: $config['retry']['tries'] ?? null,
-                retryInterval: $config['retry']['interval'] ?? null,
+                tries: $config['retry']['tries'],
+                retryInterval: $config['retry']['interval'],
             );
         });
 

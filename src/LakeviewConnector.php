@@ -37,6 +37,13 @@ class LakeviewConnector extends Connector
      */
     public ?bool $useExponentialBackoff = true;
 
+    /**
+     * Once retries are exhausted (or a failure is non-retryable), return the failed
+     * Saloon Response instead of throwing. The consumer owns the error envelope: a
+     * 4xx like 401 or 422 comes back as a Response to read, not an exception to catch.
+     */
+    public ?bool $throwOnMaxTries = false;
+
     public function __construct(
         protected string $baseUrl,
         protected ?string $token = null,

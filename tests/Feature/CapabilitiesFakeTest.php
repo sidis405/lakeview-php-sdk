@@ -48,6 +48,23 @@ it('sends the Bearer token and JSON:API accept header', function (): void {
     });
 });
 
+it('sends no Authorization header when built without a token', function (): void {
+    Saloon::fake([
+        GetCapabilitiesRequest::class => MockResponse::make(['data' => []], 200),
+    ]);
+
+    $connector = new LakeviewConnector('https://example.test/api/v1');
+
+    $connector->send(new GetCapabilitiesRequest);
+
+    Saloon::assertSent(function (GetCapabilitiesRequest $request, Response $response): bool {
+        $headers = $response->getPendingRequest()->headers();
+
+        return $headers->get('Authorization') === null
+            && $headers->get('Accept') === 'application/vnd.api+json';
+    });
+});
+
 it('resolves the capabilities endpoint under the versioned base URL', function (): void {
     $connector = new LakeviewConnector('https://example.test/api/v1');
 
