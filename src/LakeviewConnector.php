@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
+use Lakeview\Sdk\Exceptions\ApiExceptionFactory;
+use Lakeview\Sdk\Retry\RealSleeper;
+use Lakeview\Sdk\Retry\Sleeper;
 use Saloon\Contracts\Authenticator;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Exceptions\Request\RequestException;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Connector;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
+use Throwable;
 
 /**
  * Module A: the Saloon transport boundary for the Lakeview `/api/v1` surface.
@@ -44,11 +49,18 @@ class LakeviewConnector extends Connector
      */
     public ?bool $throwOnMaxTries = false;
 
+    /**
+     * The seam the connector waits through to honor a server-requested retry delay.
+     * Defaults to a real wall-clock pause; a test substitutes a recorder.
+     */
+    protected Sleeper $sleeper;
+
     public function __construct(
         protected string $baseUrl,
         protected ?string $token = null,
         ?int $tries = null,
         ?int $retryInterval = null,
+        ?Sleeper $sleeper = null,
     ) {
         if ($tries !== null) {
             $this->tries = $tries;
@@ -57,6 +69,8 @@ class LakeviewConnector extends Connector
         if ($retryInterval !== null) {
             $this->retryInterval = $retryInterval;
         }
+
+        $this->sleeper = $sleeper ?? new RealSleeper;
     }
 
     /**
@@ -95,10 +109,28 @@ class LakeviewConnector extends Connector
     }
 
     /**
-     * Retry only failures that a retry can plausibly recover: transport-level
-     * faults (DNS, connection reset) and the API signalling it is overloaded
-     * (429) or briefly unavailable (5xx). A 4xx is the caller's problem (bad
-     * token, validation, not found) and retrying it only wastes attempts.
+     * Map a failed response to its distinct typed exception from the
+     * {@see ApiErrorCode} taxonomy, hydrated with the agent-grade members the
+     * server emits. A body with no recognizable `code` still returns a typed
+     * fallback, so a caller of `$response->toException()` or `$response->throw()`
+     * never sees Saloon's generic {@see RequestException}.
+     */
+    public function getRequestException(Response $response, ?Throwable $senderException): ?Throwable
+    {
+        return ApiExceptionFactory::fromResponse($response);
+    }
+
+    /**
+     * Retry a failure a retry can plausibly recover. A transport-level fault (DNS,
+     * connection reset) always retries. Otherwise the server's own `meta.retryable`
+     * verdict decides; when the body carries none, fall back to the status heuristic
+     * (the API signalling it is overloaded at 429 or briefly unavailable at 5xx).
+     *
+     * When the server requested a delay (`meta.retry_after_seconds` or a `Retry-After`
+     * header), wait at least that long through the sleeper before allowing the next
+     * attempt. Saloon's own back-off interval is captured once at the top of its send
+     * loop and cannot be raised per attempt, so this seam is how the server's minimum
+     * delay is honored on top of it.
      */
     public function handleRetry(FatalRequestException|RequestException $exception, Request $request): bool
     {
@@ -106,8 +138,19 @@ class LakeviewConnector extends Connector
             return true;
         }
 
-        $status = $exception->getResponse()->status();
+        $response = $exception->getResponse();
 
-        return $status === 429 || $status >= 500;
+        $shouldRetry = ApiExceptionFactory::retryable($response)
+            ?? ($response->status() === 429 || $response->status() >= 500);
+
+        if ($shouldRetry) {
+            $retryAfterSeconds = ApiExceptionFactory::retryAfterSeconds($response);
+
+            if ($retryAfterSeconds !== null && $retryAfterSeconds > 0) {
+                $this->sleeper->sleep($retryAfterSeconds);
+            }
+        }
+
+        return $shouldRetry;
     }
 }
