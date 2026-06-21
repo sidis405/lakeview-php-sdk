@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Resources;
 
 use Closure;
 use InvalidArgumentException;
+use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
@@ -16,6 +17,7 @@ use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\GetUploadSessionRequest;
+use Lakeview\Sdk\Requests\Uploads\PreviewUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\ResumeUploadSessionRequest;
 use Lakeview\Sdk\Upload\MultipartUploader;
 use Saloon\Http\BaseResource;
@@ -73,24 +75,33 @@ class UploadsResource extends BaseResource
         ?int $folderId = null,
         ?string $contentType = null,
     ): UploadResult {
-        $fileSize = filesize($filePath);
-
-        if ($fileSize === false || $fileSize === 0) {
-            throw new InvalidArgumentException(
-                "Cannot start an upload for '{$filePath}': the file is missing, unreadable, or empty."
-            );
-        }
-
-        $createPayload = [
-            'file_name' => basename($filePath),
-            'file_size' => $fileSize,
-            'content_type' => $contentType ?? $this->guessContentType($filePath),
-        ];
-
         /** @var UploadPlan $plan */
-        $plan = $this->connector->send(new CreateUploadSessionRequest($createPayload))->dtoOrFail();
+        $plan = $this->connector->send(
+            new CreateUploadSessionRequest($this->createPayloadFor($filePath, $contentType))
+        )->dtoOrFail();
 
         return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
+    }
+
+    /**
+     * Preview the storage cost of starting an upload without creating anything.
+     *
+     * Runs the cost-incurring create as a dry-run: the server checks the storage
+     * quota and estimates the cost with no S3 work and no Upload Session row, then
+     * returns the {@see CostEnvelopeData} ("will these N bytes fit, and would they
+     * incur overage?"). The cost shape matches the one a real `start()` surfaces on
+     * success and a quota denial returns, so a caller can size the spend up front.
+     *
+     * Throws `\LogicException` if the server returns a 4xx or 5xx, and
+     * `\InvalidArgumentException` if the file is missing, empty, or its content type
+     * cannot be derived and no `$contentType` override was given.
+     */
+    public function preview(string $filePath, ?string $contentType = null): CostEnvelopeData
+    {
+        /** @var CostEnvelopeData */
+        return $this->connector->send(
+            new PreviewUploadSessionRequest($this->createPayloadFor($filePath, $contentType))
+        )->dtoOrFail();
     }
 
     /**
@@ -181,6 +192,30 @@ class UploadsResource extends BaseResource
 
         /** @var VideoData */
         return $this->connector->send(new FinalizeUploadSessionRequest($uploadSessionId, $payload))->dtoOrFail();
+    }
+
+    /**
+     * Build the create body (file_name, file_size, content_type) from a local
+     * file, shared by the real create and the dry-run preview so both price the
+     * same payload.
+     *
+     * @return array{file_name: string, file_size: int, content_type: string}
+     */
+    private function createPayloadFor(string $filePath, ?string $contentType): array
+    {
+        $fileSize = filesize($filePath);
+
+        if ($fileSize === false || $fileSize === 0) {
+            throw new InvalidArgumentException(
+                "Cannot read '{$filePath}': the file is missing, unreadable, or empty."
+            );
+        }
+
+        return [
+            'file_name' => basename($filePath),
+            'file_size' => $fileSize,
+            'content_type' => $contentType ?? $this->guessContentType($filePath),
+        ];
     }
 
     /**
