@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk;
+
+/**
+ * The connector factory resolved out of the Laravel container (Module J).
+ *
+ * It holds the configured base URL, token, and retry posture read from
+ * `config/lakeview-sdk.php`, and hands out a {@see LakeviewConnector} wired with
+ * them. The `Lakeview` facade proxies to this so consumers can call
+ * `Lakeview::connector()` without touching configuration themselves.
+ */
+class Lakeview
+{
+    public function __construct(
+        protected string $baseUrl,
+        protected ?string $token = null,
+        protected ?int $tries = null,
+        protected ?int $retryInterval = null,
+    ) {}
+
+    /**
+     * Build a connector wired with the configured base URL, token, and retry posture.
+     */
+    public function connector(): LakeviewConnector
+    {
+        return new LakeviewConnector(
+            baseUrl: $this->baseUrl,
+            token: $this->token,
+            tries: $this->tries,
+            retryInterval: $this->retryInterval,
+        );
+    }
+
+    /**
+     * The configured base URL, e.g. `https://withlakeview.com/api/v1`.
+     */
+    public function baseUrl(): string
+    {
+        return $this->baseUrl;
+    }
+}
