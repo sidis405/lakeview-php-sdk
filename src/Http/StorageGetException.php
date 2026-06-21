@@ -54,6 +54,10 @@ class StorageGetException extends RuntimeException
      * Whether the presigned URL has expired. R2 and S3 return a 403 when the
      * signature has elapsed, which the downloader interprets as a signal to
      * re-fetch the manifest for freshly signed URLs before retrying.
+     *
+     * Treating every 403 as expiry is intentionally broad — it also catches
+     * permission errors — but the downloader's re-fetch cap bounds the loop so
+     * a genuine 403 fails after at most MAX_REFETCHES_PER_OBJECT attempts.
      */
     public function isExpired(): bool
     {

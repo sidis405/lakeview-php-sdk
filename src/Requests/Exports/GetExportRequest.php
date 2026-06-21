@@ -38,8 +38,18 @@ class GetExportRequest extends Request
      */
     public function createDtoFromResponse(Response $response): ExportPollResult
     {
+        $data = (array) $response->json('data');
+
+        // /exports/{id} types attributes.error as string|null (plain reason string),
+        // while /operations/{id} sends {class, reason}. Normalise to the object
+        // shape before handing off to OperationData::fromJsonApi so errorReason
+        // is always populated on a failed export.
+        if (is_string($data['attributes']['error'] ?? null)) {
+            $data['attributes']['error'] = ['reason' => $data['attributes']['error']];
+        }
+
         $operation = OperationData::fromJsonApi(
-            data: (array) $response->json('data'),
+            data: $data,
             documentMeta: (array) $response->json('meta', []),
         );
 

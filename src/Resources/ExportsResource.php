@@ -15,6 +15,7 @@ use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
 use Lakeview\Sdk\Export\ExportPollResult;
 use Lakeview\Sdk\Http\StorageGetSender;
+use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Requests\Exports\GetExportRequest;
@@ -159,17 +160,8 @@ class ExportsResource extends BaseResource
 
         $manifest = $this->waitForExport($exportId, $maxPolls);
 
-        $refetch = function () use ($exportId): ExportManifestData {
-            /** @var ExportPollResult $result */
-            $result = $this->connector->send(new GetExportRequest($exportId))->dtoOrFail();
-
-            if ($result->manifest === null) {
-                throw new RuntimeException(
-                    "Re-poll of export {$exportId} returned no manifest; the export may have been revoked."
-                );
-            }
-
-            return $result->manifest;
+        $refetch = function () use ($exportId, $maxPolls): ExportManifestData {
+            return $this->waitForExport($exportId, $maxPolls);
         };
 
         return $this->downloader->download($manifest, $destinationDir, $refetch, $onProgress);

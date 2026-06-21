@@ -8,6 +8,7 @@ use Closure;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Http\StorageGetException;
 use Lakeview\Sdk\Http\StorageGetSender;
+use RuntimeException;
 
 /**
  * Drives the object-by-object download of an export manifest to a local directory.
@@ -46,7 +47,7 @@ class ExportDownloader
 
     /**
      * @param  StorageGetSender  $sender  The storage GET seam.
-     * @param  int  $maxObjectAttempts  Total transient-retry attempts per object before surfacing the failure.
+     * @param  int  $maxObjectAttempts  Transient-retry attempts per re-fetch segment before surfacing the failure. The counter resets on each re-fetch, so the total attempts across re-fetches is `maxObjectAttempts × MAX_REFETCHES_PER_OBJECT`.
      * @param  int  $retryBaseMs  Base backoff in milliseconds, doubled each attempt.
      * @param  int  $maxBackoffMs  Ceiling on a single backoff wait so the doubling never runs away.
      * @param  Closure|null  $sleeper  Injectable sleep, `fn (int $ms): void`. Defaults to usleep so tests can no-op it.
@@ -69,14 +70,12 @@ class ExportDownloader
      *
      * @param  Closure(): ExportManifestData  $refetch  Called when a presigned URL expires mid-download; must return a fresh manifest with re-signed URLs.
      * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
-     * @param  list<string>  $alreadyDoneKeys  Storage keys already present locally — skipped without re-downloading.
      */
     public function download(
         ExportManifestData $manifest,
         string $destinationDir,
         Closure $refetch,
         ?Closure $onProgress = null,
-        array $alreadyDoneKeys = [],
     ): ExportDownloadOutcome {
         // Build a mutable url-by-key map so re-fetches can splice in fresh URLs
         // for the remaining objects without restarting the iteration.
@@ -85,24 +84,19 @@ class ExportDownloader
             $urlMap[$object->key] = $object->url;
         }
 
-        $done = array_flip($alreadyDoneKeys);
         $downloadedKeys = [];
         $bytesDownloaded = 0;
         $totalObjects = count($manifest->objects);
 
         foreach ($manifest->objects as $object) {
-            if (isset($done[$object->key])) {
-                continue;
-            }
-
-            $localPath = rtrim($destinationDir, '/').'/'.$object->key;
+            $localPath = $this->resolveLocalPath($destinationDir, $object->key);
             $url = $urlMap[$object->key] ?? $object->url;
 
             $bytes = $this->downloadWithRetry($object->key, $url, $localPath, $urlMap, $refetch);
 
             $downloadedKeys[] = $object->key;
             $bytesDownloaded += $bytes;
-            $objectsCompleted = count($alreadyDoneKeys) + count($downloadedKeys);
+            $objectsCompleted = count($downloadedKeys);
 
             if ($onProgress !== null) {
                 $continue = $onProgress(new ExportDownloadProgress(
@@ -162,12 +156,22 @@ class ExportDownloader
                     $freshManifest = ($refetch)();
 
                     // Splice fresh URLs into the shared map so later objects also
-                    // benefit, then resolve the current key's fresh URL.
+                    // benefit, then verify the current key is still in the manifest.
+                    $keyInFresh = false;
                     foreach ($freshManifest->objects as $freshObject) {
                         $urlMap[$freshObject->key] = $freshObject->url;
+                        if ($freshObject->key === $key) {
+                            $keyInFresh = true;
+                        }
                     }
 
-                    $url = $urlMap[$key] ?? $url;
+                    if (! $keyInFresh) {
+                        throw new RuntimeException(
+                            "Object '{$key}' is no longer present in the re-fetched manifest."
+                        );
+                    }
+
+                    $url = $urlMap[$key];
                     $attempt = 0;
 
                     continue;
@@ -180,6 +184,47 @@ class ExportDownloader
                 ($this->sleeper)($this->backoffMs($attempt));
             }
         }
+    }
+
+    /**
+     * Resolve and validate the local path for a manifest object key.
+     *
+     * Rejects keys that are empty, absolute, contain a Windows drive specifier,
+     * include a `..` segment, or resolve outside the canonical destination
+     * directory (defense-in-depth against symlink tricks).
+     *
+     * @throws UnsafeExportKeyException When the key would escape the destination directory.
+     */
+    private function resolveLocalPath(string $destinationDir, string $key): string
+    {
+        if ($key === '') {
+            throw new UnsafeExportKeyException('Manifest object key is empty.');
+        }
+
+        if ($key[0] === '/' || $key[0] === '\\') {
+            throw new UnsafeExportKeyException("Unsafe export key '{$key}': absolute paths are not allowed.");
+        }
+
+        if (preg_match('#^[A-Za-z]:#', $key)) {
+            throw new UnsafeExportKeyException("Unsafe export key '{$key}': Windows drive specifiers are not allowed.");
+        }
+
+        foreach (explode('/', str_replace('\\', '/', $key)) as $segment) {
+            if ($segment === '..') {
+                throw new UnsafeExportKeyException("Unsafe export key '{$key}': path traversal via '..' is not allowed.");
+            }
+        }
+
+        $base = realpath($destinationDir) ?: $destinationDir;
+        $target = $base.'/'.$key;
+        $parentReal = realpath(dirname($target));
+        $check = ($parentReal !== false ? $parentReal : dirname($target));
+
+        if (! str_starts_with($check.'/', $base.'/')) {
+            throw new UnsafeExportKeyException("Unsafe export key '{$key}': resolved path escapes the destination directory.");
+        }
+
+        return $target;
     }
 
     /**
