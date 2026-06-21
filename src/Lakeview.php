@@ -6,6 +6,7 @@ namespace Lakeview\Sdk;
 
 use Lakeview\Sdk\Http\GuzzleStoragePutSender;
 use Lakeview\Sdk\Http\StoragePutSender;
+use Lakeview\Sdk\Resources\OperationsResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 
@@ -70,5 +71,15 @@ class Lakeview
             $this->connector(),
             $this->sender ?? new GuzzleStoragePutSender,
         );
+    }
+
+    /**
+     * The Operations resource grouping. Entry point for polling long-running async
+     * mutations: `Lakeview::operations()->wait($id)` blocks until the Operation is
+     * terminal, or `Lakeview::operations()->get($id)` returns a handle to drive.
+     */
+    public function operations(): OperationsResource
+    {
+        return new OperationsResource($this->connector());
     }
 }
