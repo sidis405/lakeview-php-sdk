@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
+use Lakeview\Sdk\Http\StoragePutSender;
+use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 
 /**
@@ -51,5 +53,15 @@ class Lakeview
     public function videos(): VideosResource
     {
         return new VideosResource($this->connector());
+    }
+
+    /**
+     * The Uploads resource grouping. Entry point for the direct-to-storage
+     * multipart lifecycle: `Lakeview::uploads()->start($filePath)`. The storage
+     * PUT sender is resolved from the container (bound by the service provider).
+     */
+    public function uploads(): UploadsResource
+    {
+        return new UploadsResource($this->connector(), app(StoragePutSender::class));
     }
 }
