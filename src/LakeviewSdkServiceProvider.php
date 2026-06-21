@@ -7,8 +7,10 @@ namespace Lakeview\Sdk;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Lakeview\Sdk\Http\GuzzleStorageGetSender;
 use Lakeview\Sdk\Http\GuzzleStoragePutSender;
 use Lakeview\Sdk\Http\Middleware\VerifyWebhookSignature;
+use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\Http\StoragePutSender;
 
 /**
@@ -34,12 +36,14 @@ class LakeviewSdkServiceProvider extends ServiceProvider
                 tries: $config['retry']['tries'],
                 retryInterval: $config['retry']['interval'],
                 sender: $app->make(StoragePutSender::class),
+                getSender: $app->make(StorageGetSender::class),
             );
         });
 
         $this->app->alias(Lakeview::class, 'lakeview-sdk');
 
         $this->app->bind(StoragePutSender::class, GuzzleStoragePutSender::class);
+        $this->app->bind(StorageGetSender::class, GuzzleStorageGetSender::class);
     }
 
     public function boot(): void

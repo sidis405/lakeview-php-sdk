@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
+use Lakeview\Sdk\Http\GuzzleStorageGetSender;
 use Lakeview\Sdk\Http\GuzzleStoragePutSender;
+use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\Http\StoragePutSender;
+use Lakeview\Sdk\Resources\ExportsResource;
 use Lakeview\Sdk\Resources\OperationsResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
@@ -26,6 +29,7 @@ class Lakeview
         protected ?int $tries = null,
         protected ?int $retryInterval = null,
         protected ?StoragePutSender $sender = null,
+        protected ?StorageGetSender $getSender = null,
     ) {}
 
     /**
@@ -81,5 +85,22 @@ class Lakeview
     public function operations(): OperationsResource
     {
         return new OperationsResource($this->connector());
+    }
+
+    /**
+     * The Exports resource grouping. Entry point for downloading video or library
+     * exports: `Lakeview::exports()->video($id, $dir)` fetches the manifest and
+     * streams objects locally; `Lakeview::exports()->library($dir)` drives the
+     * async export Operation then downloads. The storage GET sender is the one
+     * injected at construction (the service provider passes the container-bound
+     * {@see StorageGetSender}); a directly constructed factory falls back to the
+     * default {@see GuzzleStorageGetSender}.
+     */
+    public function exports(): ExportsResource
+    {
+        return new ExportsResource(
+            $this->connector(),
+            $this->getSender ?? new GuzzleStorageGetSender,
+        );
     }
 }
