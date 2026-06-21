@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * Authentication is required (`unauthenticated`).
  */
-class UnauthenticatedException extends AuthenticationException {}
+final class UnauthenticatedException extends AuthenticationException {}

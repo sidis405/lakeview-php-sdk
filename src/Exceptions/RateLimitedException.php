@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * Too many requests (`rate_limited`).
  */
-class RateLimitedException extends RateLimitException {}
+final class RateLimitedException extends RateLimitException {}

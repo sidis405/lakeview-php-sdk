@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The category base for a malformed or non-applicable request (`meta.category` = `invalid_request`).
  */
-class InvalidRequestException extends LakeviewRequestException {}
+abstract class InvalidRequestException extends LakeviewRequestException {}

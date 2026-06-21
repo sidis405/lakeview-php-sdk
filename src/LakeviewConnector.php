@@ -50,6 +50,13 @@ class LakeviewConnector extends Connector
     public ?bool $throwOnMaxTries = false;
 
     /**
+     * The longest server-requested delay the connector will actually sleep before a
+     * retry. A misbehaving or hostile server cannot force an unbounded blocking
+     * sleep: a larger `retry_after_seconds` is clamped to this ceiling.
+     */
+    private const MAX_RETRY_AFTER_SECONDS = 300;
+
+    /**
      * The seam the connector waits through to honor a server-requested retry delay.
      * Defaults to a real wall-clock pause; a test substitutes a recorder.
      */
@@ -110,14 +117,14 @@ class LakeviewConnector extends Connector
 
     /**
      * Map a failed response to its distinct typed exception from the
-     * {@see ApiErrorCode} taxonomy, hydrated with the agent-grade members the
+     * {@see ApiExceptionFactory} taxonomy, hydrated with the agent-grade members the
      * server emits. A body with no recognizable `code` still returns a typed
      * fallback, so a caller of `$response->toException()` or `$response->throw()`
      * never sees Saloon's generic {@see RequestException}.
      */
     public function getRequestException(Response $response, ?Throwable $senderException): ?Throwable
     {
-        return ApiExceptionFactory::fromResponse($response);
+        return ApiExceptionFactory::fromResponse($response, $senderException);
     }
 
     /**
@@ -130,7 +137,9 @@ class LakeviewConnector extends Connector
      * header), wait at least that long through the sleeper before allowing the next
      * attempt. Saloon's own back-off interval is captured once at the top of its send
      * loop and cannot be raised per attempt, so this seam is how the server's minimum
-     * delay is honored on top of it.
+     * delay is honored on top of it. The honored delay is clamped to
+     * {@see self::MAX_RETRY_AFTER_SECONDS} so a misbehaving server cannot force an
+     * unbounded blocking sleep; a non-positive requested delay is not slept at all.
      */
     public function handleRetry(FatalRequestException|RequestException $exception, Request $request): bool
     {
@@ -147,7 +156,7 @@ class LakeviewConnector extends Connector
             $retryAfterSeconds = ApiExceptionFactory::retryAfterSeconds($response);
 
             if ($retryAfterSeconds !== null && $retryAfterSeconds > 0) {
-                $this->sleeper->sleep($retryAfterSeconds);
+                $this->sleeper->sleep(min($retryAfterSeconds, self::MAX_RETRY_AFTER_SECONDS));
             }
         }
 

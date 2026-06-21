@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The meeting bot could not be started (`live_bridge_dispatch_failed`).
  */
-class LiveBridgeDispatchFailedException extends ProviderException {}
+final class LiveBridgeDispatchFailedException extends ProviderException {}

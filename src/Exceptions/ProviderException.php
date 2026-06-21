@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The category base for an upstream provider being temporarily unavailable (`meta.category` = `provider`).
  */
-class ProviderException extends LakeviewRequestException {}
+abstract class ProviderException extends LakeviewRequestException {}

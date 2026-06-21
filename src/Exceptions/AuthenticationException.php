@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The category base for a missing or invalid credential (`meta.category` = `authentication`).
  */
-class AuthenticationException extends LakeviewRequestException {}
+abstract class AuthenticationException extends LakeviewRequestException {}

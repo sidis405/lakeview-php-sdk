@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * The action would exceed the plan storage quota (`storage_quota_exceeded`).
  */
-class StorageQuotaExceededException extends QuotaException {}
+final class StorageQuotaExceededException extends QuotaException {}

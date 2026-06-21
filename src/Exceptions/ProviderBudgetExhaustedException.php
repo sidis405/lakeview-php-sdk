@@ -7,4 +7,4 @@ namespace Lakeview\Sdk\Exceptions;
 /**
  * A required provider is temporarily unavailable (`provider_budget_exhausted`).
  */
-class ProviderBudgetExhaustedException extends ProviderException {}
+final class ProviderBudgetExhaustedException extends ProviderException {}
