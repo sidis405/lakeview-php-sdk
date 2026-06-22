@@ -1,0 +1,278 @@
+---
+name: lakeview-sdk
+description: 'ACTIVATE when working with the Lakeview PHP SDK. Use when a task says to use the Lakeview SDK, upload a video through the SDK, call the Lakeview API from PHP, poll a Lakeview Operation, preview upload cost, verify a Lakeview webhook, or reference the `Lakeview` facade, `LakeviewConnector`, `Lakeview\Sdk\`, or `lakeview-sdk` config. Covers the facade entry points, flat spatie/laravel-data DTOs, the upload orchestrator, Operation::wait() polling, the typed exception hierarchy with agent-grade error members, cost dry-run wrappers, the lakeview.webhook middleware, and idempotency key auto-generation. Do NOT activate for raw /api/v1 HTTP work without the SDK — use the lakeview-api skill for that.'
+license: MIT
+metadata:
+  author: sidis405
+---
+
+# Lakeview PHP SDK
+
+The SDK wraps the Lakeview `/api/v1` surface in a typed Laravel-first client. Callers hand it a file path or an ID and receive typed DTOs — no raw HTTP, no manual header construction. All examples below use the `Lakeview` facade; an injected `Lakeview\Sdk\Lakeview` instance is equivalent.
+
+## Installation and configuration
+
+Publish the config:
+
+```bash
+php artisan vendor:publish --tag=lakeview-sdk-config
+```
+
+Set environment variables in `.env`:
+
+```env
+LAKEVIEW_SDK_BASE_URL=https://withlakeview.com/api/v1
+LAKEVIEW_SDK_TOKEN=your-sanctum-token
+LAKEVIEW_SDK_RETRY_TRIES=3
+LAKEVIEW_SDK_RETRY_INTERVAL=250
+LAKEVIEW_SDK_WEBHOOK_SECRET=your-webhook-signing-secret
+```
+
+`config/lakeview-sdk.php` maps those vars to `base_url`, `token`, `retry.tries`, `retry.interval`, and `webhook.secret`. The service provider binds `Lakeview\Sdk\Lakeview` as a singleton and registers the `lakeview.webhook` middleware alias automatically.
+
+## Facade entry points
+
+Every resource grouping is reached through the `Lakeview` facade (or the injected `Lakeview\Sdk\Lakeview` instance). The facade proxies to the bound singleton, so no connector construction is needed by callers.
+
+```php
+use Lakeview\Sdk\Facades\Lakeview;
+
+Lakeview::videos()           // VideosResource
+Lakeview::uploads()          // UploadsResource
+Lakeview::operations()       // OperationsResource
+Lakeview::exports()          // ExportsResource
+Lakeview::liveStreams()       // LiveStreamsResource
+Lakeview::webhookEndpoints() // WebhookEndpointsResource
+Lakeview::account()          // AccountResource
+Lakeview::apiTokens()        // ApiTokensResource
+Lakeview::assets()           // AssetsResource
+Lakeview::renditions()       // RenditionsResource
+Lakeview::imports()          // ImportsResource
+Lakeview::search()           // SearchResource
+Lakeview::connector()        // LakeviewConnector (raw Saloon connector)
+```
+
+## Flat DTOs (spatie/laravel-data)
+
+Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes live under `Lakeview\Sdk\Data\`:
+
+- `VideoData` — a single Video resource.
+- `RenditionData` — an encoded Rendition.
+- `AssetData` — a human-authored or derived Asset attached to a Video.
+- `OperationData` — an async Operation handle (status, progress, result, pollAfterSeconds).
+- `UploadSessionData` — a multipart Upload Session.
+- `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
+- `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
+- `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
+- `PaginatedCollection` — a typed page wrapper with `nextUrl`/`prevUrl`.
+- `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
+
+DTOs are read-only value objects. All properties are `public readonly`.
+
+## Upload orchestration
+
+`Lakeview::uploads()` drives the three-stage multipart flow (create session → PUT parts to storage → finalize) end to end. The caller hands it a file path and receives a finished `UploadResult`. No manual presigned URL handling or ETag collection is required.
+
+### Start a new upload
+
+```php
+use Lakeview\Sdk\Data\UploadResult;
+use Lakeview\Sdk\Data\UploadProgress;
+use Lakeview\Sdk\Facades\Lakeview;
+
+$result = Lakeview::uploads()->start(
+    filePath: '/path/to/video.mp4',
+    onProgress: function (UploadProgress $progress): void {
+        // $progress->bytesUploaded, ->totalBytes, ->partsCompleted, ->totalParts
+    },
+    sourceMetadata: ['duration_seconds' => 612, 'resolution_width' => 1920, 'resolution_height' => 1080],
+    folderId: null,          // optional int
+    contentType: null,       // derived from extension when null
+);
+
+// $result->session is UploadSessionData, $result->video is VideoData, $result->paused is bool
+$video = $result->video; // null when paused
+```
+
+Supported content types auto-detected from extension: `video/mp4`, `video/webm`, `video/quicktime` (`.mov`/`.qt`), `video/x-matroska` (`.mkv`). Pass an explicit `$contentType` for any other extension.
+
+### Resume an interrupted upload
+
+When the progress callback returns `false`, `start()` pauses after the current part and returns `$result->paused === true` with `$result->video === null`. Resume it later:
+
+```php
+$result = Lakeview::uploads()->resume(
+    uploadSessionId: $result->session->id,
+    filePath: '/path/to/video.mp4',
+    onProgress: $onProgress,
+    sourceMetadata: [],
+);
+```
+
+### Cancel an upload session
+
+```php
+$session = Lakeview::uploads()->cancel($uploadSessionId); // UploadSessionData
+```
+
+### Fetch an upload session
+
+```php
+$session = Lakeview::uploads()->get($uploadSessionId); // UploadSessionData
+```
+
+## Cost dry-run (preview before uploading)
+
+Call `uploads()->preview()` to get the `CostEnvelopeData` the real start would produce, with no session created and no bytes transferred. Check the quota gate before starting a large upload:
+
+```php
+use Lakeview\Sdk\Data\CostEnvelopeData;
+
+$envelope = Lakeview::uploads()->preview('/path/to/video.mp4'); // CostEnvelopeData
+
+// $envelope->verdict  — 'allowed', 'allowed_with_overage', or 'denied'
+// $envelope->wouldIncurOverage — bool
+// $envelope->reason   — string|null; set when denied
+// $envelope->meters   — list<CostMeterData> with per-meter quantity breakdown
+```
+
+Fail fast on `$envelope->verdict === 'denied'` rather than uploading the bytes and hitting the quota wall mid-transfer.
+
+## Operation polling
+
+Async mutations (video reprocess, replace source, retry failed, library import) return an `OperationData` rather than blocking. Use the `OperationsResource` to drive the handle to a terminal state.
+
+### Shortcut: block until terminal
+
+```php
+use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Exceptions\OperationFailedException;
+use Lakeview\Sdk\Exceptions\OperationTimedOutException;
+
+$operationData = Lakeview::videos()->reprocess($videoId); // OperationData (initial snapshot)
+
+// Block until the operation reaches a terminal status.
+$terminal = Lakeview::operations()->wait($operationData->id); // OperationData (terminal snapshot)
+```
+
+`wait()` polls `GET /api/v1/operations/{id}`, honors `poll_after_seconds` from each response (clamped to 300 s), and throws `OperationFailedException` on `failed`/`cancelled` or `OperationTimedOutException` after 600 polls by default.
+
+### Handle: manual control
+
+```php
+$handle = Lakeview::operations()->get($operationData->id); // Operation handle
+
+$terminal = $handle->wait(maxPolls: 100); // OperationData
+// or
+$snapshot = $handle->refresh();           // OperationData (single poll)
+$snapshot = $handle->latest();            // OperationData|null (last seen)
+```
+
+### Cancel a running operation
+
+```php
+$cancelled = Lakeview::operations()->cancel($operationId); // OperationData
+```
+
+### Async mutations by resource
+
+| Call | Returns |
+|------|---------|
+| `Lakeview::videos()->reprocess($id)` | `OperationData` |
+| `Lakeview::videos()->retryFailed($id)` | `OperationData` |
+| `Lakeview::videos()->replaceSource($id)` | `OperationData` |
+| `Lakeview::imports()->start(...)` | `OperationData` |
+| `Lakeview::exports()->library(...)` | export outcome after polling |
+
+## Typed exception hierarchy
+
+Every failed `/api/v1` response is mapped to a typed exception in `Lakeview\Sdk\Exceptions\`. The base is `LakeviewRequestException` (extends Saloon's `RequestException`, so `getResponse()` still works). Catch the specific type you care about:
+
+```php
+use Lakeview\Sdk\Exceptions\RateLimitedException;
+use Lakeview\Sdk\Exceptions\StorageQuotaExceededException;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+
+try {
+    $result = Lakeview::uploads()->start($filePath);
+} catch (StorageQuotaExceededException $e) {
+    // $e->verdict from the quota denial (check $e->detail or $e->remediation)
+} catch (RateLimitedException $e) {
+    sleep($e->retryAfterSeconds ?? 60);
+    // retry
+} catch (LakeviewRequestException $e) {
+    // catch-all for any API error
+}
+```
+
+**Agent-grade members on every exception:**
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `$errorCode` | `string` | Stable machine key, e.g. `rate_limited`. |
+| `$category` | `?string` | Coarse classifier: `invalid_request`, `authentication`, `authorization`, `rate_limit`, `quota`, `provider`, `server`. |
+| `$title` | `?string` | Stable human title for the code. |
+| `$detail` | `?string` | Instance-specific detail the server supplied. |
+| `$remediation` | `?string` | Actionable next step in plain words. |
+| `$retryable` | `bool` | Whether the error code is intrinsically retryable per the API taxonomy. |
+| `$retryAfterSeconds` | `?int` | Minimum wait the server requests before the next attempt. |
+| `$docsUrl` | `?string` | Documentation URL for the code. |
+
+**Full typed exception list** (one per API error code):
+
+`ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServerErrorException`. An unrecognized code yields `UnknownApiException`.
+
+Non-retryable errors surface immediately. Retryable errors (`$retryable === true`) are retried automatically by the connector up to `lakeview-sdk.retry.tries` times with backoff; only the final failure after all attempts raises the exception.
+
+## Webhook signature verification
+
+The SDK ships the `VerifyWebhookSignature` middleware to authenticate inbound Lakeview webhooks without hand-rolling HMAC validation. It is registered as the `lakeview.webhook` alias automatically by the service provider.
+
+Add it to any route that receives Lakeview webhook deliveries:
+
+```php
+Route::post('/webhooks/lakeview', LakeviewWebhookController::class)
+    ->middleware('lakeview.webhook');
+```
+
+Configure the signing secret in `.env`:
+
+```env
+LAKEVIEW_SDK_WEBHOOK_SECRET=your-endpoint-signing-secret
+```
+
+The middleware reads the secret at verify time (not boot time), so rotating `LAKEVIEW_SDK_WEBHOOK_SECRET` immediately rejects replays signed under the old value without a redeploy. A missing secret, missing `Signature` header, or digest mismatch returns 403.
+
+The verification algorithm: `hash_hmac('sha256', rawBody, secret)` compared to the `Signature` header with `hash_equals` (constant-time). Never re-parse or re-serialize the body before hashing — the raw bytes must be used.
+
+## Idempotency
+
+Every mutating request the SDK sends carries an auto-generated `Idempotency-Key` header. The caller does not supply a key. When the connector retries a transient failure, it resends the original request instance — which carries the same key that was minted on the first attempt — so the server deduplicates the retry against the original within the 24-hour replay window instead of performing the mutation twice.
+
+The three outcomes when the server receives a key (section 2 of the API contract apply here, but the SDK handles them automatically):
+
+- Same key, same request, already completed: the stored response replays verbatim.
+- Same key, still in flight: `IdempotencyConflictInFlightException` (retryable). The connector backs off and retries.
+- Same key, different request: `IdempotencyKeyReusedException` (non-retryable, surfaces immediately).
+
+## Videos resource (quick reference)
+
+```php
+$video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
+$renditions = Lakeview::videos()->renditions($id);  // PaginatedCollection<RenditionData>
+$video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]);
+$video     = Lakeview::videos()->update($id, ['title' => 'Updated', 'tags' => []]);
+            Lakeview::videos()->delete($id);           // void; 204
+$video     = Lakeview::videos()->archive($id);         // VideoData (synchronous)
+$operation = Lakeview::videos()->reprocess($id);       // OperationData
+$operation = Lakeview::videos()->retryFailed($id);     // OperationData
+$operation = Lakeview::videos()->replaceSource($id);   // OperationData
+$playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData
+```
+
+## Discovery: confirm against the live contract
+
+Two surfaces keep this skill honest. Read them when a detail here is stale or when you need account-specific facts. **The live spec wins on any disagreement with this document.**
+
+- `https://withlakeview.com/docs/llms.txt` — curated index linking the machine-readable OpenAPI spec, the browsable API reference, and the capability endpoint.
+- `GET /api/v1/capabilities` via `Lakeview::connector()->send(new GetCapabilitiesRequest())` — returns what this specific token can do and what each operation costs, filtered by the token's abilities and the account's plan. Read it before driving an unfamiliar account.
