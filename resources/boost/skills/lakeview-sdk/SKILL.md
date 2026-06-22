@@ -59,7 +59,7 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `VideoData` — a single Video resource.
 - `RenditionData` — an encoded Rendition.
 - `AssetData` — a human-authored or derived Asset attached to a Video.
-- `OperationData` — an async Operation handle (status, progress, result, pollAfterSeconds).
+- `OperationData` — an async Operation handle (`status`, `progressPercentage`, `progressStages`, `result`, `pollAfterSeconds`).
 - `UploadSessionData` — a multipart Upload Session.
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
@@ -140,7 +140,7 @@ Fail fast on `$envelope->verdict === 'denied'` rather than uploading the bytes a
 
 ## Operation polling
 
-Async mutations (video reprocess, replace source, retry failed, library import) return an `OperationData` rather than blocking. Use the `OperationsResource` to drive the handle to a terminal state.
+Async mutations (video reprocess, replace source, retry failed) return an `OperationData` rather than blocking. Use the `OperationsResource` to drive the handle to a terminal state. URL imports are the exception: they return an `ImportData`, not an `OperationData`, and are polled through `imports()->get()` (see the table below).
 
 ### Shortcut: block until terminal
 
@@ -181,7 +181,7 @@ $cancelled = Lakeview::operations()->cancel($operationId); // OperationData
 | `Lakeview::videos()->reprocess($id)` | `OperationData` |
 | `Lakeview::videos()->retryFailed($id)` | `OperationData` |
 | `Lakeview::videos()->replaceSource($id)` | `OperationData` |
-| `Lakeview::imports()->start(...)` | `OperationData` |
+| `Lakeview::imports()->createFromUrl($url)` | `ImportData` (poll via `imports()->get($importId)`, not `operations()->wait()`) |
 | `Lakeview::exports()->library(...)` | export outcome after polling |
 
 ## Typed exception hierarchy

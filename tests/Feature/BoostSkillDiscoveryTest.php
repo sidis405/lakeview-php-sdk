@@ -39,6 +39,17 @@ it('has a non-empty description field in the frontmatter', function () use ($ski
         ->and($frontmatter['description'])->not->toBeEmpty();
 });
 
+it('carries a substantive body that teaches the SDK surface', function () use ($skillPath): void {
+    $contents = (string) file_get_contents($skillPath);
+
+    // A smoke guard against accidental truncation or a frontmatter-only file:
+    // the body must still anchor on the core SDK surface this skill exists to teach.
+    expect(strlen($contents))->toBeGreaterThan(2000)
+        ->and($contents)->toContain('Lakeview::uploads()')
+        ->and($contents)->toContain('operations()->wait(')
+        ->and($contents)->toContain('lakeview.webhook');
+});
+
 /**
  * Extract the key-value pairs from the YAML frontmatter block.
  *
