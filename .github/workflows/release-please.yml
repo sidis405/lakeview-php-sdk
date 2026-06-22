@@ -19,7 +19,7 @@ jobs:
       - uses: googleapis/release-please-action@v4
         id: release
         with:
-          token: ${{ secrets.LV_SL_RELEASE_TOKEN }}
+          token: ${{ secrets.LV_PHP_SDK_RELEASE }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
@@ -30,7 +30,7 @@ jobs:
       - name: Enable auto-merge on the release PR
         if: ${{ steps.release.outputs.pr }}
         env:
-          GH_TOKEN: ${{ secrets.LV_SL_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ secrets.LV_PHP_SDK_RELEASE }}
           PR_JSON: ${{ steps.release.outputs.pr }}
           REPO: ${{ github.repository }}
         run: |
