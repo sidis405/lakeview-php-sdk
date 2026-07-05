@@ -215,7 +215,7 @@ class ExportsResource extends BaseResource
             // Skip the wait after the final poll: the loop is about to give up,
             // so a trailing sleep buys nothing.
             if ($poll < $maxPolls - 1) {
-                $this->sleeper->sleep($this->pollWaitFor($latestOperation));
+                $this->sleeper->sleep($this->pollWaitFor($latestOperation) * 1000);
             }
         }
 

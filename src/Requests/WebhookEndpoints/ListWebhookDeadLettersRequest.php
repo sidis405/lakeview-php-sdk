@@ -17,7 +17,7 @@ use Saloon\Http\Response;
  * Maps to operationId `v1.account.webhook.dead-letters.index`. Each entry is an
  * outbound delivery that exhausted every retry. The response is projected into a
  * single-page {@see PaginatedCollection} of flat {@see WebhookDeadLetterData}
- * DTOs (nextUrl/prevUrl will be null).
+ * DTOs.
  */
 class ListWebhookDeadLettersRequest extends Request
 {

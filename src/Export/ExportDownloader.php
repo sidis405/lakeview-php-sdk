@@ -8,6 +8,8 @@ use Closure;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Http\StorageGetException;
 use Lakeview\Sdk\Http\StorageGetSender;
+use Lakeview\Sdk\Retry\RealSleeper;
+use Lakeview\Sdk\Retry\Sleeper;
 use RuntimeException;
 
 /**
@@ -43,25 +45,23 @@ class ExportDownloader
      */
     private const MAX_REFETCHES_PER_OBJECT = 2;
 
-    private readonly Closure $sleeper;
+    private readonly Sleeper $sleeper;
 
     /**
      * @param  StorageGetSender  $sender  The storage GET seam.
      * @param  int  $maxObjectAttempts  Transient-retry attempts per re-fetch segment before surfacing the failure. The counter resets on each re-fetch, so the total attempts across re-fetches is `maxObjectAttempts × MAX_REFETCHES_PER_OBJECT`.
      * @param  int  $retryBaseMs  Base backoff in milliseconds, doubled each attempt.
      * @param  int  $maxBackoffMs  Ceiling on a single backoff wait so the doubling never runs away.
-     * @param  Closure|null  $sleeper  Injectable sleep, `fn (int $ms): void`. Defaults to usleep so tests can no-op it.
+     * @param  Sleeper|null  $sleeper  The sleep seam. Defaults to a real wall-clock pause; a test substitutes a recorder.
      */
     public function __construct(
         private readonly StorageGetSender $sender,
         private readonly int $maxObjectAttempts = 3,
         private readonly int $retryBaseMs = 100,
         private readonly int $maxBackoffMs = 30_000,
-        ?Closure $sleeper = null,
+        ?Sleeper $sleeper = null,
     ) {
-        $this->sleeper = $sleeper ?? static function (int $ms): void {
-            usleep($ms * 1000);
-        };
+        $this->sleeper = $sleeper ?? new RealSleeper;
     }
 
     /**
@@ -181,7 +181,7 @@ class ExportDownloader
                     throw $exception;
                 }
 
-                ($this->sleeper)($this->backoffMs($attempt));
+                $this->sleeper->sleep($this->backoffMs($attempt));
             }
         }
     }

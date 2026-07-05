@@ -254,7 +254,7 @@ const DTO_GATE_EXCLUSIONS = [
     UploadPlan::class => 'SDK-side upload orchestration value; not a projection of any response schema.',
     UploadProgress::class => 'SDK-side upload progress value; not a projection of any response schema.',
     UploadResult::class => 'SDK-side upload result value; not a projection of any response schema.',
-    PaginatedCollection::class => 'Generic list wrapper (data + pagination meta), not a mirror of a single resource schema.',
+    PaginatedCollection::class => 'Generic list wrapper (data items only), not a mirror of a single resource schema.',
 
     // Underspecified / example-snapshot spec shapes with nothing stable to gate against.
     // These are honest FINDINGS, reported by the WP4 gate rather than papered over:

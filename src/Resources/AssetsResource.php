@@ -26,7 +26,7 @@ class AssetsResource extends BaseResource
      *
      * The endpoint returns the full collection without server-side pagination,
      * so the returned {@see PaginatedCollection} is always a single complete
-     * page (nextUrl/prevUrl will be null).
+     * page.
      *
      * @throws \LogicException When the server returns a 4xx or 5xx response.
      */

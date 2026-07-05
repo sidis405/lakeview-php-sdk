@@ -18,7 +18,7 @@ use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Resources\ExportsResource;
-use Lakeview\Sdk\Retry\RecordingSleeper;
+use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -180,7 +180,7 @@ function exportsResourceWith(FakeStorageGetSender $sender, ?RecordingSleeper $sl
 
     $downloader = new ExportDownloader(
         sender: $sender,
-        sleeper: static fn (int $ms) => null,
+        sleeper: new RecordingSleeper,
     );
 
     return new ExportsResource($connector, $sender, $downloader, $sleeper ?? new RecordingSleeper);
@@ -337,7 +337,7 @@ it('library() creates an export, polls until succeeded, then downloads the manif
     Saloon::assertSentCount(3);
 
     // Slept after the running poll; not after the succeeded terminal.
-    expect($sleeper->sleeps)->toBe([3]);
+    expect($sleeper->sleeps)->toBe([3000]);
 });
 
 it('library() throws OperationFailedException when the export fails', function (): void {
@@ -392,7 +392,7 @@ it('library() throws OperationTimedOutException when the export never reaches a 
 
     // Three polls consumed, two sleeps (no sleep after the last poll).
     Saloon::assertSentCount(4); // 1 create + 3 polls
-    expect($sleeper->sleeps)->toBe([1, 1]);
+    expect($sleeper->sleeps)->toBe([1000, 1000]);
 });
 
 // ---------------------------------------------------------------------------
@@ -649,7 +649,7 @@ it('ExportDownloader rejects an unsafe manifest key and downloads nothing', func
     ]));
 
     $sender = new FakeStorageGetSender;
-    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
     expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
         ->toThrow(UnsafeExportKeyException::class);
@@ -695,16 +695,14 @@ it('ExportDownloader retries on a 503 and eventually succeeds, recording the cap
 
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
-    $sleeps = [];
+    $sleeper = new RecordingSleeper;
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 2], failureStatus: 503);
     $downloader = new ExportDownloader(
         sender: $sender,
         maxObjectAttempts: 3,
         retryBaseMs: 100,
         maxBackoffMs: 30_000,
-        sleeper: static function (int $ms) use (&$sleeps): void {
-            $sleeps[] = $ms;
-        },
+        sleeper: $sleeper,
     );
 
     $outcome = $downloader->download($manifest, $destDir, static fn () => $manifest);
@@ -712,7 +710,7 @@ it('ExportDownloader retries on a 503 and eventually succeeds, recording the cap
     expect($outcome->downloadedKeys)->toBe([$key]);
     expect($sender->attempts)->toBe(3);
     // attempt 1 fails → sleep 100ms; attempt 2 fails → sleep 200ms; attempt 3 succeeds.
-    expect($sleeps)->toBe([100, 200]);
+    expect($sleeper->sleeps)->toBe([100, 200]);
 });
 
 it('ExportDownloader retries on a null-status transport fault', function (): void {
@@ -723,7 +721,7 @@ it('ExportDownloader retries on a null-status transport fault', function (): voi
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 1], failureStatus: null);
-    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
     $outcome = $downloader->download($manifest, $destDir, static fn () => $manifest);
 
@@ -738,7 +736,7 @@ it('ExportDownloader fails fast on a 404 without any retry', function (): void {
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 99], failureStatus: 404);
-    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
     expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
         ->toThrow(StorageGetException::class);

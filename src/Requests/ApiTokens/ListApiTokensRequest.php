@@ -15,9 +15,8 @@ use Saloon\Http\Response;
  *
  * Maps to operationId `v1.account.tokens.index`. The endpoint returns the full
  * token collection without server-side pagination; the response is projected
- * into a single-page {@see PaginatedCollection} of flat {@see ApiTokenData} DTOs
- * (nextUrl/prevUrl will be null). The plaintext and hashed values are never
- * present on a listed token.
+ * into a single-page {@see PaginatedCollection} of flat {@see ApiTokenData} DTOs.
+ * The plaintext and hashed values are never present on a listed token.
  */
 class ListApiTokensRequest extends Request
 {

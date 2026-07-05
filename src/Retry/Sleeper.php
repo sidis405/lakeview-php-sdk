@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Retry;
 
 /**
- * The seam the connector pauses through before honoring a server-requested retry
- * delay. Saloon's own back-off interval is captured once at the top of its send
- * loop and cannot be changed per attempt, so when the API hands back a
- * `retry_after_seconds` (or a `Retry-After` header) the connector waits that long
- * through this seam before allowing the next attempt. Production sleeps for real;
- * a test substitutes a recorder so the wait is asserted, never slept.
+ * The single sleep seam the SDK pauses through: connector retry backoff, Operation
+ * and export poll pacing, and the upload/download transient-retry backoff all wait
+ * through this one unit. Production sleeps for real; a test substitutes a recorder
+ * so the wait is asserted, never slept.
+ *
+ * The unit is whole milliseconds so the finer-grained sub-second backoffs the
+ * uploader and downloader compute share the seam with the second-granularity
+ * server delays the connector and pollers honor.
  */
 interface Sleeper
 {
     /**
-     * Pause for at least the given number of whole seconds.
+     * Pause for at least the given number of whole milliseconds. Implementations
+     * must treat a non-positive duration as a no-op so callers can invoke it
+     * unconditionally.
      */
-    public function sleep(int $seconds): void;
+    public function sleep(int $milliseconds): void;
 }

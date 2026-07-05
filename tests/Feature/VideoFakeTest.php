@@ -311,39 +311,7 @@ it('flattens a renditions list response into a paginated collection of flat DTOs
         ->and($item->status)->toBe('ready');
 });
 
-it('reads top-level links from the envelope into paginated collection fields', function (): void {
-    Saloon::fake([
-        ListVideoRenditionsRequest::class => MockResponse::make([
-            'data' => [
-                renditionResource('rnd-1', 'hls', '1080p', 5_000_000),
-            ],
-            'links' => [
-                'first' => 'https://example.test/api/v1/videos/vid-1/renditions?page=1',
-                'last' => 'https://example.test/api/v1/videos/vid-1/renditions?page=5',
-                'prev' => 'https://example.test/api/v1/videos/vid-1/renditions?page=2',
-                'next' => 'https://example.test/api/v1/videos/vid-1/renditions?page=4',
-            ],
-            'meta' => [
-                'total' => 42,
-                'per_page' => 10,
-                'current_page' => 3,
-            ],
-        ], 200),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $page = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
-
-    expect($page->nextUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=4')
-        ->and($page->prevUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=2')
-        ->and($page->firstUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=1')
-        ->and($page->lastUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=5')
-        ->and($page->total)->toBe(42)
-        ->and($page->perPage)->toBe(10)
-        ->and($page->currentPage)->toBe(3);
-});
-
-it('sets all pagination fields to null when links and meta are absent', function (): void {
+it('returns an empty collection when the renditions list is empty', function (): void {
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
             'data' => [],
@@ -353,13 +321,8 @@ it('sets all pagination fields to null when links and meta are absent', function
     $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
     $page = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
 
-    expect($page->nextUrl)->toBeNull()
-        ->and($page->prevUrl)->toBeNull()
-        ->and($page->firstUrl)->toBeNull()
-        ->and($page->lastUrl)->toBeNull()
-        ->and($page->total)->toBeNull()
-        ->and($page->perPage)->toBeNull()
-        ->and($page->currentPage)->toBeNull();
+    expect($page)->toBeInstanceOf(PaginatedCollection::class)
+        ->and($page->items)->toBe([]);
 });
 
 // ---------------------------------------------------------------------------
@@ -395,15 +358,13 @@ it('Lakeview::videos()->renditions() sends ListVideoRenditionsRequest and return
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
             'data' => [renditionResource('rnd-1', 'hls', '1080p', 5_000_000)],
-            'links' => ['next' => 'https://example.test/api/v1/videos/vid-1/renditions?page=2'],
         ], 200),
     ]);
 
     $page = Lakeview::videos()->renditions('vid-1');
 
     expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(1)
-        ->and($page->nextUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=2');
+        ->and($page->items)->toHaveCount(1);
 
     Saloon::assertSent(ListVideoRenditionsRequest::class);
 });

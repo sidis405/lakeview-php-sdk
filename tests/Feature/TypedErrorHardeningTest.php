@@ -17,7 +17,7 @@ use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
-use Lakeview\Sdk\Retry\RecordingSleeper;
+use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -166,13 +166,13 @@ it('does not sleep on a negative retry_after_seconds', function (): void {
 it('rounds a fractional retry_after_seconds up to whole seconds', function (): void {
     $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 1.4]);
 
-    expect(recordedSleepsFor($body, 429))->toBe([2]);
+    expect(recordedSleepsFor($body, 429))->toBe([2000]);
 });
 
 it('clamps a retry_after_seconds above the cap to the maximum', function (): void {
     $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 1000]);
 
-    expect(recordedSleepsFor($body, 429))->toBe([300]);
+    expect(recordedSleepsFor($body, 429))->toBe([300000]);
 });
 
 it('parses an HTTP-date Retry-After header into a positive delay', function (): void {
@@ -189,8 +189,8 @@ it('parses an HTTP-date Retry-After header into a positive delay', function (): 
     $sleeps = recordedSleepsFor($body, 503, ['Retry-After' => $header]);
 
     expect($sleeps)->toHaveCount(1)
-        ->and($sleeps[0])->toBeGreaterThan(100)
-        ->and($sleeps[0])->toBeLessThanOrEqual(121);
+        ->and($sleeps[0])->toBeGreaterThan(100_000)
+        ->and($sleeps[0])->toBeLessThanOrEqual(121_000);
 });
 
 it('lets a caller catch each whole category through its intermediate base', function (

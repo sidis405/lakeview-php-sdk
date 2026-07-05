@@ -12,8 +12,8 @@ use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
 use Lakeview\Sdk\Resources\OperationsResource;
 use Lakeview\Sdk\Retry\RealSleeper;
-use Lakeview\Sdk\Retry\RecordingSleeper;
 use Lakeview\Sdk\Retry\Sleeper;
+use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -90,7 +90,7 @@ it('polls until terminal, sleeping each poll_after_seconds, then returns the suc
 
     // It waited the server's per-poll hint, in order, and never slept after the
     // terminal poll.
-    expect($sleeper->sleeps)->toBe([1, 2]);
+    expect($sleeper->sleeps)->toBe([1000, 2000]);
 
     expect($result)->toBeInstanceOf(OperationData::class)
         ->and($result->status)->toBe('succeeded')
@@ -132,7 +132,7 @@ it('raises the terminal error when the Operation fails', function (): void {
     }
 
     // It slept the one non-terminal poll's hint, then stopped at the failure.
-    expect($sleeper->sleeps)->toBe([1]);
+    expect($sleeper->sleeps)->toBe([1000]);
 });
 
 it('raises when the Operation is cancelled', function (): void {
@@ -167,7 +167,7 @@ it('falls back to meta.poll_after_seconds when the attribute hint is null', func
     $sleeper = new RecordingSleeper;
     (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
 
-    expect($sleeper->sleeps)->toBe([5]);
+    expect($sleeper->sleeps)->toBe([5000]);
 });
 
 it('uses a small default wait when the server supplies no poll_after_seconds', function (): void {
@@ -179,7 +179,7 @@ it('uses a small default wait when the server supplies no poll_after_seconds', f
     $sleeper = new RecordingSleeper;
     (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
 
-    expect($sleeper->sleeps)->toBe([2]);
+    expect($sleeper->sleeps)->toBe([2000]);
 });
 
 it('clamps a hostile poll_after_seconds to the 300s ceiling', function (): void {
@@ -191,7 +191,7 @@ it('clamps a hostile poll_after_seconds to the 300s ceiling', function (): void 
     $sleeper = new RecordingSleeper;
     (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
 
-    expect($sleeper->sleeps)->toBe([300]);
+    expect($sleeper->sleeps)->toBe([300000]);
 });
 
 it('floors a non-positive poll_after_seconds to the default instead of busy-looping', function (): void {
@@ -206,7 +206,7 @@ it('floors a non-positive poll_after_seconds to the default instead of busy-loop
 
     // A zero or negative hint would otherwise sleep(0) and fire back-to-back
     // polls; both floor to the default wait.
-    expect($sleeper->sleeps)->toBe([2, 2]);
+    expect($sleeper->sleeps)->toBe([2000, 2000]);
 });
 
 // ---------------------------------------------------------------------------
@@ -238,7 +238,7 @@ it('raises a distinct timeout exception when the Operation never reaches a termi
     // It polled the full budget but did not sleep after the final poll: one fewer
     // sleep than polls.
     Saloon::assertSentCount(3);
-    expect($sleeper->sleeps)->toBe([1, 1]);
+    expect($sleeper->sleeps)->toBe([1000, 1000]);
 });
 
 // ---------------------------------------------------------------------------

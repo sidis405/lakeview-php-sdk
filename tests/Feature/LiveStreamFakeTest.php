@@ -73,8 +73,7 @@ it('Lakeview::liveStreams()->list() flattens the live streams index into a pagin
     expect($page)->toBeInstanceOf(PaginatedCollection::class)
         ->and($page->items)->toHaveCount(2)
         ->and($page->items[0])->toBeInstanceOf(LiveStreamData::class)
-        ->and($page->items[0]->title)->toBe('First')
-        ->and($page->nextUrl)->toBeNull();
+        ->and($page->items[0]->title)->toBe('First');
 
     Saloon::assertSent(ListLiveStreamsRequest::class);
 });

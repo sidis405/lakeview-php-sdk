@@ -15,8 +15,7 @@ use Saloon\Http\Response;
  *
  * Maps to operationId `v1.live-streams.index`. The response is projected into a
  * {@see PaginatedCollection} of flat {@see LiveStreamData} DTOs. The endpoint
- * returns the collection without server-side pagination, so nextUrl/prevUrl
- * resolve to null.
+ * returns the collection without server-side pagination.
  */
 class ListLiveStreamsRequest extends Request
 {

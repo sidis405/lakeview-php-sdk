@@ -19,6 +19,7 @@ use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\GetUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\ResumeUploadSessionRequest;
 use Lakeview\Sdk\Resources\UploadsResource;
+use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Lakeview\Sdk\Upload\MultipartUploader;
 use Psr\Http\Message\StreamInterface;
 use Saloon\Http\Faking\MockResponse;
@@ -88,7 +89,7 @@ function uploadsResourceWith(FakeStoragePutSender $sender, int $maxPartAttempts 
         sender: $sender,
         maxPartAttempts: $maxPartAttempts,
         retryBaseMs: 1,
-        sleeper: static fn (int $ms) => null,
+        sleeper: new RecordingSleeper,
     );
 
     return new UploadsResource($connector, $sender, $uploader);
@@ -604,8 +605,7 @@ it('fails fast on a non-retryable 4xx without exhausting the retry attempts', fu
 // ---------------------------------------------------------------------------
 
 it('waits a capped exponential backoff between part retries', function (): void {
-    /** @var list<int> $delays */
-    $delays = [];
+    $sleeper = new RecordingSleeper;
 
     // Part 1 fails 4 times transiently, succeeding on the 5th attempt.
     $sender = new FakeStoragePutSender(['https://storage.test/uploads/u-1/parts/1' => 4]);
@@ -615,9 +615,7 @@ it('waits a capped exponential backoff between part retries', function (): void 
         maxPartAttempts: 5,
         retryBaseMs: 10,
         maxBackoffMs: 50,
-        sleeper: function (int $ms) use (&$delays): void {
-            $delays[] = $ms;
-        },
+        sleeper: $sleeper,
     );
 
     $plan = UploadPlan::fromResponse(uploadSessionResource(), [
@@ -630,7 +628,7 @@ it('waits a capped exponential backoff between part retries', function (): void 
     $uploader->uploadParts(tempUploadFile(), $plan);
 
     // base 10 doubled each attempt: 10, 20, 40, then 80 capped to the 50 ceiling.
-    expect($delays)->toBe([10, 20, 40, 50]);
+    expect($sleeper->sleeps)->toBe([10, 20, 40, 50]);
 });
 
 // ---------------------------------------------------------------------------

@@ -16,7 +16,7 @@ use Saloon\Http\Response;
  * Maps to operationId `v1.videos.renditions.index`. This endpoint returns the
  * full rendition collection without server-side pagination; the response is
  * projected into a single-page {@see PaginatedCollection} of flat
- * {@see RenditionData} DTOs (nextUrl/prevUrl will be null).
+ * {@see RenditionData} DTOs.
  */
 class ListVideoRenditionsRequest extends Request
 {

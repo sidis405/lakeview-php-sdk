@@ -61,8 +61,7 @@ class VideosResource extends BaseResource
      *
      * The `/api/v1/videos/{video}/renditions` endpoint returns the full
      * collection without server-side pagination, so the returned
-     * {@see PaginatedCollection} is always a single complete page
-     * (nextUrl/prevUrl will be null).
+     * {@see PaginatedCollection} is always a single complete page.
      *
      * @throws \LogicException When the server returns a 4xx or 5xx response.
      */

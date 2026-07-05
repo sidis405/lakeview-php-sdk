@@ -156,7 +156,7 @@ class LakeviewConnector extends Connector
             $retryAfterSeconds = ApiExceptionFactory::retryAfterSeconds($response);
 
             if ($retryAfterSeconds !== null && $retryAfterSeconds > 0) {
-                $this->sleeper->sleep(min($retryAfterSeconds, self::MAX_RETRY_AFTER_SECONDS));
+                $this->sleeper->sleep(min($retryAfterSeconds, self::MAX_RETRY_AFTER_SECONDS) * 1000);
             }
         }
 

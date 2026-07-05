@@ -142,7 +142,7 @@ class Operation
             // Skip the wait after the final poll: the loop is about to give up,
             // so a trailing sleep buys nothing.
             if ($poll < $maxPolls - 1) {
-                $this->sleeper->sleep($this->pollWaitFor($data));
+                $this->sleeper->sleep($this->pollWaitFor($data) * 1000);
             }
         }
 

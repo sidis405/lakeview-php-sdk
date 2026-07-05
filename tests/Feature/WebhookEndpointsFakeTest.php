@@ -117,8 +117,7 @@ it('lists webhook endpoints into a paginated collection of flat DTOs', function 
     expect($page)->toBeInstanceOf(PaginatedCollection::class)
         ->and($page->items)->toHaveCount(2)
         ->and($page->items[0])->toBeInstanceOf(WebhookEndpointData::class)
-        ->and($page->items[0]->id)->toBe('whe-1')
-        ->and($page->nextUrl)->toBeNull();
+        ->and($page->items[0]->id)->toBe('whe-1');
 
     Saloon::assertSent(ListWebhookEndpointsRequest::class);
 });

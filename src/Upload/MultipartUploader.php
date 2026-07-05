@@ -11,6 +11,8 @@ use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Http\StoragePutException;
 use Lakeview\Sdk\Http\StoragePutSender;
+use Lakeview\Sdk\Retry\RealSleeper;
+use Lakeview\Sdk\Retry\Sleeper;
 use RuntimeException;
 use Throwable;
 
@@ -26,25 +28,23 @@ use Throwable;
  */
 class MultipartUploader
 {
-    private readonly Closure $sleeper;
+    private readonly Sleeper $sleeper;
 
     /**
      * @param  StoragePutSender  $sender  The storage PUT seam.
      * @param  int  $maxPartAttempts  Total attempts per part before surfacing the failure.
      * @param  int  $retryBaseMs  Base backoff in milliseconds, doubled each attempt.
      * @param  int  $maxBackoffMs  Ceiling on a single backoff wait, so the doubling never runs away.
-     * @param  Closure|null  $sleeper  Injectable sleep, `fn (int $ms): void`. Defaults to usleep so tests can no-op it.
+     * @param  Sleeper|null  $sleeper  The sleep seam. Defaults to a real wall-clock pause; a test substitutes a recorder.
      */
     public function __construct(
         private readonly StoragePutSender $sender,
         private readonly int $maxPartAttempts = 3,
         private readonly int $retryBaseMs = 100,
         private readonly int $maxBackoffMs = 30_000,
-        ?Closure $sleeper = null,
+        ?Sleeper $sleeper = null,
     ) {
-        $this->sleeper = $sleeper ?? static function (int $ms): void {
-            usleep($ms * 1000);
-        };
+        $this->sleeper = $sleeper ?? new RealSleeper;
     }
 
     /**
@@ -146,7 +146,7 @@ class MultipartUploader
                     throw $exception;
                 }
 
-                ($this->sleeper)($this->backoffMs($attempt));
+                $this->sleeper->sleep($this->backoffMs($attempt));
             }
         }
     }

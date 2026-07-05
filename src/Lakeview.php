@@ -8,6 +8,7 @@ use Lakeview\Sdk\Http\GuzzleStorageGetSender;
 use Lakeview\Sdk\Http\GuzzleStoragePutSender;
 use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\Http\StoragePutSender;
+use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Resources\AccountResource;
 use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
@@ -20,6 +21,7 @@ use Lakeview\Sdk\Resources\SearchResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
+use Saloon\Http\Response;
 
 /**
  * The connector factory resolved out of the Laravel container.
@@ -167,5 +169,17 @@ class Lakeview
     public function search(): SearchResource
     {
         return new SearchResource($this->connector());
+    }
+
+    /**
+     * Fetch the account-aware capability discovery document
+     * (`GET /api/v1/capabilities`): what the caller can do and what it costs.
+     *
+     * Capabilities has no resource grouping, so this sends the request straight
+     * through the connector and returns the raw Saloon {@see Response}.
+     */
+    public function capabilities(): Response
+    {
+        return $this->connector()->send(new GetCapabilitiesRequest);
     }
 }

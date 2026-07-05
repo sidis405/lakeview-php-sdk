@@ -15,8 +15,7 @@ use Saloon\Http\Response;
  *
  * Maps to operationId `v1.videos.assets.index`. The endpoint returns the full
  * asset collection without server-side pagination; the response is projected
- * into a single-page {@see PaginatedCollection} of flat {@see AssetData} DTOs
- * (nextUrl/prevUrl will be null).
+ * into a single-page {@see PaginatedCollection} of flat {@see AssetData} DTOs.
  */
 class ListVideoAssetsRequest extends Request
 {

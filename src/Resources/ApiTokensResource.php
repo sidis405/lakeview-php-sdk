@@ -24,8 +24,8 @@ class ApiTokensResource extends BaseResource
      * List the caller's API tokens.
      *
      * The endpoint returns the full collection without server-side pagination, so
-     * the returned {@see PaginatedCollection} is always a single complete page
-     * (nextUrl/prevUrl will be null). Listed tokens never carry the plaintext.
+     * the returned {@see PaginatedCollection} is always a single complete page.
+     * Listed tokens never carry the plaintext.
      *
      * @return PaginatedCollection<ApiTokenData>
      *

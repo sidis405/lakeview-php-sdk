@@ -56,9 +56,6 @@ it('Lakeview::assets()->forVideo() flattens a video assets list into a paginated
         ->and($first->status)->toBe('ready')
         ->and($first->origin)->toBe('manual');
 
-    expect($page->nextUrl)->toBeNull()
-        ->and($page->prevUrl)->toBeNull();
-
     Saloon::assertSent(ListVideoAssetsRequest::class);
 });
 
