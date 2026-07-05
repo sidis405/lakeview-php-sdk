@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for the account storage sync status resource.
  *
@@ -15,8 +13,10 @@ use Spatie\LaravelData\Data;
  * (`in_sync`) let a caller observe any counter drift the daily reconcile
  * corrects. All JSON:API knowledge lives only in {@see fromJsonApi()}.
  */
-class StorageStatsData extends Data
+class StorageStatsData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $id,
         public readonly ?int $levelBytes,

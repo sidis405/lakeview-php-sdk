@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 use InvalidArgumentException;
-use Spatie\LaravelData\Data;
 
 /**
  * Flat DTO for the cost envelope (public-api-contract §4.4): the one shape that
@@ -19,8 +18,10 @@ use Spatie\LaravelData\Data;
  * `$estimatedCost` and `$actualCost` exist in the schema but stay null until
  * price points are attached, at which point they light up with no shape change.
  */
-class CostEnvelopeData extends Data
+class CostEnvelopeData
 {
+    use SerializesToArray;
+
     /**
      * @param  list<CostMeterData>  $meters  The per-meter quantity breakdown.
      */

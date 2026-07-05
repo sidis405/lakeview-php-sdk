@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for an Operation resource: the async handle the API hands back for a
  * long-running mutation (transcode, import, export). It is the projection of the
@@ -23,8 +21,10 @@ use Spatie\LaravelData\Data;
  * manifest, and so on). Consumers read into it by key rather than through fixed
  * properties.
  */
-class OperationData extends Data
+class OperationData
 {
+    use SerializesToArray;
+
     /**
      * @param  array<string, mixed>|null  $progressStages  Stage map from data.attributes.progress.stages.
      * @param  array<string, mixed>|null  $result  The success payload from data.attributes.result; shape varies by operation type.

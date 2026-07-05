@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a freshly minted or rotated webhook signing secret.
  *
@@ -17,8 +15,10 @@ use Spatie\LaravelData\Data;
  *
  * All JSON:API knowledge lives only in {@see fromJsonApi()}.
  */
-class WebhookSecretData extends Data
+class WebhookSecretData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $endpointId,
         public readonly string $signingSecret,

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a webhook dead letter: an outbound delivery that exhausted every
  * retry.
@@ -16,8 +14,10 @@ use Spatie\LaravelData\Data;
  *
  * All JSON:API knowledge lives only in {@see fromJsonApi()}.
  */
-class WebhookDeadLetterData extends Data
+class WebhookDeadLetterData
 {
+    use SerializesToArray;
+
     /**
      * @param  array<int, mixed>  $errorHistory  Reconstructed per-attempt failure history.
      * @param  array<string, mixed>  $payload  The frozen event envelope that failed delivery.

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for an Import: the operation that ingests a Video from a caller-owned
  * URL. The server projects it as a JSON:API `operations` resource whose
@@ -18,8 +16,10 @@ use Spatie\LaravelData\Data;
  * import resource carries no per-attribute poll hint. All JSON:API knowledge
  * lives only in {@see fromJsonApi()}.
  */
-class ImportData extends Data
+class ImportData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $id,
         public readonly string $type,

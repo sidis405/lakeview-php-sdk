@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a single line of the cost envelope's meter breakdown.
  *
@@ -14,8 +12,10 @@ use Spatie\LaravelData\Data;
  * base unit (e.g. `storage.bytes` measured in `byte`). The quantity is an estimate
  * for a dry-run and the actuals once the work has run.
  */
-class CostMeterData extends Data
+class CostMeterData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $meter,
         public readonly int $estimatedQuantity,

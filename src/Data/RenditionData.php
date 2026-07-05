@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a Rendition: one generated HLS resolution tier for a Video.
  *
@@ -13,8 +11,10 @@ use Spatie\LaravelData\Data;
  * extracted from `attributes.*` and the envelope is discarded. Consumers read
  * `$rendition->kind`, never the raw JSON shape.
  */
-class RenditionData extends Data
+class RenditionData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $id,
         public readonly string $kind,

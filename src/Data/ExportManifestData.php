@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * The full manifest returned by a video or library export.
  *
@@ -20,8 +18,10 @@ use Spatie\LaravelData\Data;
  * whole-account export. `tiers` are the tier filters that were applied (empty
  * means all tiers were returned).
  */
-class ExportManifestData extends Data
+class ExportManifestData
 {
+    use SerializesToArray;
+
     /**
      * @param  list<string>  $tiers
      * @param  list<ExportVideoData>  $videos

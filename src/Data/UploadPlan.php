@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 use InvalidArgumentException;
-use Spatie\LaravelData\Data;
 
 /**
  * The create/resume projection: everything the orchestrator needs to upload the
@@ -17,8 +16,10 @@ use Spatie\LaravelData\Data;
  * (their ETags, so a resume can finalize without re-uploading them). Both stay
  * as plain typed arrays — minting a value object per part is over-engineering.
  */
-class UploadPlan extends Data
+class UploadPlan
 {
+    use SerializesToArray;
+
     /**
      * @param  list<array{part_number: int, url: string}>  $presignedUrls  Parts still needing a PUT.
      * @param  list<array{part_number: int, etag: string}>  $completedParts  Parts already stored server-side.

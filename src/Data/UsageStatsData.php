@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for the account usage resource.
  *
@@ -15,8 +13,10 @@ use Spatie\LaravelData\Data;
  * surfaces the only declared entitlement flag. All JSON:API knowledge lives only
  * in {@see fromJsonApi()}.
  */
-class UsageStatsData extends Data
+class UsageStatsData
 {
+    use SerializesToArray;
+
     /**
      * @param  array<int, array<string, mixed>>  $meters  Billed-capacity meter lines with their caps.
      */

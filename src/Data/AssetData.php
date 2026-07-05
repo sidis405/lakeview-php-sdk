@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for an Asset resource: a derived artifact attached to a Video (a
  * caption track, a thumbnail, and so on).
@@ -16,8 +14,10 @@ use Spatie\LaravelData\Data;
  * the flat fields, never the raw envelope. All JSON:API knowledge lives only in
  * {@see fromJsonApi()}.
  */
-class AssetData extends Data
+class AssetData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $id,
         public readonly string $assetType,

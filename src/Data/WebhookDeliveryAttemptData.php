@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a single webhook delivery attempt in the delivery log.
  *
@@ -17,8 +15,10 @@ use Spatie\LaravelData\Data;
  *
  * All JSON:API knowledge lives only in {@see fromJsonApi()}.
  */
-class WebhookDeliveryAttemptData extends Data
+class WebhookDeliveryAttemptData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $id,
         public readonly string $eventId,
