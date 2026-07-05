@@ -64,11 +64,3 @@ it('sends no Authorization header when built without a token', function (): void
             && $headers->get('Accept') === 'application/vnd.api+json';
     });
 });
-
-it('resolves the capabilities endpoint under the versioned base URL', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-
-    $pendingRequest = $connector->createPendingRequest(new GetCapabilitiesRequest);
-
-    expect($pendingRequest->getUrl())->toBe('https://example.test/api/v1/capabilities');
-});

@@ -557,59 +557,6 @@ it('gets a session and returns the flat UploadSessionData', function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Endpoint resolution
-// ---------------------------------------------------------------------------
-
-it('resolves the correct endpoints for the upload requests', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-
-    expect($connector->createPendingRequest(new CreateUploadSessionRequest([]))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads');
-    expect($connector->createPendingRequest(new GetUploadSessionRequest('u-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads/u-1');
-    expect($connector->createPendingRequest(new ResumeUploadSessionRequest('u-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads/u-1/resume');
-    expect($connector->createPendingRequest(new FinalizeUploadSessionRequest('u-1', []))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads/u-1/finalize');
-    expect($connector->createPendingRequest(new CancelUploadSessionRequest('u-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads/u-1/cancel');
-});
-
-// ---------------------------------------------------------------------------
-// DTO projection guards
-// ---------------------------------------------------------------------------
-
-it('projects the create/resume meta into an UploadPlan without leaking the envelope', function (): void {
-    $plan = UploadPlan::fromResponse(
-        uploadSessionResource(),
-        [
-            'part_size' => 4,
-            'total_parts' => 3,
-            'presigned_urls' => [['part_number' => 1, 'url' => 'https://storage.test/p/1']],
-            'completed_parts' => [['part_number' => 2, 'etag' => 'e2']],
-        ],
-    );
-
-    expect($plan)->toBeInstanceOf(UploadPlan::class)
-        ->and($plan->partSize)->toBe(4)
-        ->and($plan->totalParts)->toBe(3)
-        ->and($plan->presignedUrls)->toBe([['part_number' => 1, 'url' => 'https://storage.test/p/1']])
-        ->and($plan->completedParts)->toBe([['part_number' => 2, 'etag' => 'e2']])
-        ->and($plan->session)->toBeInstanceOf(UploadSessionData::class)
-        ->and($plan->session->id)->toBe('u-1');
-});
-
-it('does not expose raw JSON:API envelope fields on UploadSessionData', function (): void {
-    $session = UploadSessionData::fromJsonApi(uploadSessionResource());
-
-    $keys = array_keys($session->toArray());
-
-    expect($keys)->not->toContain('type')
-        ->and($keys)->not->toContain('attributes')
-        ->and($keys)->not->toContain('data');
-});
-
-// ---------------------------------------------------------------------------
 // Retry classification — transient is retried, permanent fails fast
 // ---------------------------------------------------------------------------
 

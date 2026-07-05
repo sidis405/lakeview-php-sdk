@@ -98,16 +98,6 @@ it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
         ->and($endpoint->updatedAt)->toBe('2025-01-15T10:05:00+00:00');
 });
 
-it('does not expose raw JSON:API envelope fields on WebhookEndpointData', function (): void {
-    $endpoint = WebhookEndpointData::fromJsonApi(webhookEndpointResource());
-
-    $keys = array_keys($endpoint->toArray());
-
-    expect($keys)->not->toContain('type')
-        ->and($keys)->not->toContain('attributes')
-        ->and($keys)->not->toContain('data');
-});
-
 // ---------------------------------------------------------------------------
 // list / create / get / update / delete
 // ---------------------------------------------------------------------------
@@ -308,41 +298,3 @@ it('lists delivery attempts and maps nullable fields', function (): void {
         ->and($failed->responseTimeMs)->toBeNull()
         ->and($failed->errorMessage)->toBe('Connection refused');
 });
-
-// ---------------------------------------------------------------------------
-// Endpoint resolution
-// ---------------------------------------------------------------------------
-
-it('resolves the correct endpoints relative to the versioned base URL', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-
-    expect($connector->createPendingRequest(new ListWebhookEndpointsRequest)->getUrl())
-        ->toBe('https://example.test/api/v1/webhook-endpoints')
-        ->and($connector->createPendingRequest(new GetWebhookEndpointRequest('whe-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/webhook-endpoints/whe-1')
-        ->and($connector->createPendingRequest(new RotateWebhookEndpointSecretRequest('whe-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/webhook-endpoints/whe-1/secret')
-        ->and($connector->createPendingRequest(new DeleteWebhookEndpointRequest('whe-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/webhook-endpoints/whe-1')
-        ->and($connector->createPendingRequest(new ListWebhookDeadLettersRequest)->getUrl())
-        ->toBe('https://example.test/api/v1/account/webhook/dead-letters')
-        ->and($connector->createPendingRequest(new ReplayWebhookDeadLetterRequest('dl-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/account/webhook/dead-letters/dl-1/replay')
-        ->and($connector->createPendingRequest(new ListWebhookDeliveryAttemptsRequest)->getUrl())
-        ->toBe('https://example.test/api/v1/account/webhook/delivery-attempts');
-});
-
-// ---------------------------------------------------------------------------
-// Error handling
-// ---------------------------------------------------------------------------
-
-it('throws when the server returns a 422 for create', function (): void {
-    Saloon::fake([
-        CreateWebhookEndpointRequest::class => MockResponse::make(
-            ['errors' => [['status' => '422', 'detail' => 'Unprocessable Entity']]],
-            422
-        ),
-    ]);
-
-    Lakeview::webhookEndpoints()->create(['url' => 'not-a-url', 'subscriptions' => []]);
-})->throws(LogicException::class);

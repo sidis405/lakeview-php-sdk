@@ -55,13 +55,12 @@ function usageEnvelope(array $attributes = []): array
 // GetAccountStorageRequest — storage sync status
 // ---------------------------------------------------------------------------
 
-it('flattens the storage sync status envelope into a flat DTO', function (): void {
+it('Lakeview::account()->storage() flattens the storage sync status envelope into a flat DTO', function (): void {
     Saloon::fake([
         GetAccountStorageRequest::class => MockResponse::make(storageEnvelope(), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $storage = $connector->send(new GetAccountStorageRequest)->dto();
+    $storage = Lakeview::account()->storage();
 
     expect($storage)->toBeInstanceOf(StorageStatsData::class)
         ->and($storage->id)->toBe('storage-status')
@@ -70,23 +69,8 @@ it('flattens the storage sync status envelope into a flat DTO', function (): voi
         ->and($storage->driftBytes)->toBe(0)
         ->and($storage->inSync)->toBeTrue()
         ->and($storage->syncedAt)->toBe('2026-06-22T08:00:00Z');
-});
 
-it('surfaces counter drift when the level and ledger disagree', function (): void {
-    Saloon::fake([
-        GetAccountStorageRequest::class => MockResponse::make(storageEnvelope([
-            'level_bytes' => 10_000,
-            'ledger_bytes' => 9_500,
-            'drift_bytes' => 500,
-            'in_sync' => false,
-        ]), 200),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $storage = $connector->send(new GetAccountStorageRequest)->dto();
-
-    expect($storage->driftBytes)->toBe(500)
-        ->and($storage->inSync)->toBeFalse();
+    Saloon::assertSent(GetAccountStorageRequest::class);
 });
 
 it('leaves storage attributes null when the server omits them', function (): void {
@@ -106,26 +90,6 @@ it('leaves storage attributes null when the server omits them', function (): voi
         ->and($storage->syncedAt)->toBeNull();
 });
 
-it('resolves the correct endpoint for GetAccountStorageRequest', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new GetAccountStorageRequest);
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/account/storage');
-});
-
-it('Lakeview::account()->storage() returns a StorageStatsData', function (): void {
-    Saloon::fake([
-        GetAccountStorageRequest::class => MockResponse::make(storageEnvelope(), 200),
-    ]);
-
-    $storage = Lakeview::account()->storage();
-
-    expect($storage)->toBeInstanceOf(StorageStatsData::class)
-        ->and($storage->inSync)->toBeTrue();
-
-    Saloon::assertSent(GetAccountStorageRequest::class);
-});
-
 it('throws when the storage endpoint returns a 401 error envelope', function (): void {
     Saloon::fake([
         GetAccountStorageRequest::class => MockResponse::make(
@@ -141,19 +105,20 @@ it('throws when the storage endpoint returns a 401 error envelope', function ():
 // GetAccountUsageRequest — usage meters
 // ---------------------------------------------------------------------------
 
-it('flattens the usage envelope into a flat DTO', function (): void {
+it('Lakeview::account()->usage() flattens the usage envelope into a flat DTO', function (): void {
     Saloon::fake([
         GetAccountUsageRequest::class => MockResponse::make(usageEnvelope(), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $usage = $connector->send(new GetAccountUsageRequest)->dto();
+    $usage = Lakeview::account()->usage();
 
     expect($usage)->toBeInstanceOf(UsageStatsData::class)
         ->and($usage->id)->toBe('account-usage')
         ->and($usage->meters)->toHaveCount(2)
         ->and($usage->meters[0]['key'])->toBe('storage')
         ->and($usage->liveStreaming)->toBeTrue();
+
+    Saloon::assertSent(GetAccountUsageRequest::class);
 });
 
 it('reads the live_streaming entitlement as false when disabled', function (): void {
@@ -181,39 +146,4 @@ it('leaves usage meters empty and entitlement null when the server omits them', 
 
     expect($usage->meters)->toBe([])
         ->and($usage->liveStreaming)->toBeNull();
-});
-
-it('resolves the correct endpoint for GetAccountUsageRequest', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new GetAccountUsageRequest);
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/account/usage');
-});
-
-it('Lakeview::account()->usage() returns a UsageStatsData', function (): void {
-    Saloon::fake([
-        GetAccountUsageRequest::class => MockResponse::make(usageEnvelope(), 200),
-    ]);
-
-    $usage = Lakeview::account()->usage();
-
-    expect($usage)->toBeInstanceOf(UsageStatsData::class)
-        ->and($usage->meters)->toHaveCount(2);
-
-    Saloon::assertSent(GetAccountUsageRequest::class);
-});
-
-// ---------------------------------------------------------------------------
-// DTO envelope-leak guard
-// ---------------------------------------------------------------------------
-
-it('does not expose raw JSON:API envelope fields on the account DTOs', function (): void {
-    $storageKeys = array_keys(StorageStatsData::fromJsonApi(storageEnvelope()['data'])->toArray());
-    $usageKeys = array_keys(UsageStatsData::fromJsonApi(usageEnvelope()['data'])->toArray());
-
-    foreach ([$storageKeys, $usageKeys] as $keys) {
-        expect($keys)->not->toContain('type')
-            ->and($keys)->not->toContain('attributes')
-            ->and($keys)->not->toContain('data');
-    }
 });

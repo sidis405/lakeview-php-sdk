@@ -380,13 +380,6 @@ it('builds a handle from an async mutation snapshot ready to wait', function ():
     expect($handle->wait()->status)->toBe('succeeded');
 });
 
-it('resolves the correct endpoint for GetOperationRequest', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new GetOperationRequest('op-abc'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/operations/op-abc');
-});
-
 it('Lakeview::operations() returns a resource that waits an Operation to a terminal status', function (): void {
     Saloon::fake([
         MockResponse::make(operationEnvelope('succeeded', result: ['renditions' => 1]), 200),

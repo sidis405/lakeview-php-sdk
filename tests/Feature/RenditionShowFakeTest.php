@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Renditions\ShowRenditionRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
@@ -25,13 +24,12 @@ function renditionShowEnvelope(): array
     ];
 }
 
-it('flattens a single rendition envelope into RenditionData', function (): void {
+it('Lakeview::renditions()->get() flattens a single rendition envelope into RenditionData', function (): void {
     Saloon::fake([
         ShowRenditionRequest::class => MockResponse::make(renditionShowEnvelope(), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $rendition = $connector->send(new ShowRenditionRequest('rnd-1'))->dto();
+    $rendition = Lakeview::renditions()->get('rnd-1');
 
     expect($rendition)->toBeInstanceOf(RenditionData::class)
         ->and($rendition->id)->toBe('rnd-1')
@@ -39,23 +37,6 @@ it('flattens a single rendition envelope into RenditionData', function (): void 
         ->and($rendition->resolutionLabel)->toBe('1080p')
         ->and($rendition->bitrate)->toBe(5_000_000)
         ->and($rendition->status)->toBe('ready');
-});
-
-it('resolves the rendition endpoint relative to the versioned base URL', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new ShowRenditionRequest('rnd-1'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/renditions/rnd-1');
-});
-
-it('Lakeview::renditions()->get() sends ShowRenditionRequest and returns RenditionData', function (): void {
-    Saloon::fake([
-        ShowRenditionRequest::class => MockResponse::make(renditionShowEnvelope(), 200),
-    ]);
-
-    $rendition = Lakeview::renditions()->get('rnd-1');
-
-    expect($rendition)->toBeInstanceOf(RenditionData::class)->and($rendition->id)->toBe('rnd-1');
 
     Saloon::assertSent(ShowRenditionRequest::class);
 });

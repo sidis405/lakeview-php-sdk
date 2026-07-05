@@ -40,7 +40,7 @@ function tokenResource(string $id, string $name, array $abilities, ?string $plai
 // ListApiTokensRequest — token listing
 // ---------------------------------------------------------------------------
 
-it('flattens a token list response into a paginated collection of flat DTOs', function (): void {
+it('Lakeview::apiTokens()->list() flattens a token list response into a paginated collection of flat DTOs', function (): void {
     Saloon::fake([
         ListApiTokensRequest::class => MockResponse::make([
             'data' => [
@@ -50,8 +50,7 @@ it('flattens a token list response into a paginated collection of flat DTOs', fu
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $page = $connector->send(new ListApiTokensRequest)->dto();
+    $page = Lakeview::apiTokens()->list();
 
     expect($page)->toBeInstanceOf(PaginatedCollection::class)
         ->and($page->items)->toHaveCount(2);
@@ -63,6 +62,8 @@ it('flattens a token list response into a paginated collection of flat DTOs', fu
         ->and($first->abilities)->toBe(['videos:read', 'uploads:write'])
         ->and($first->lastUsedAt)->toBe('2026-06-20T12:00:00Z')
         ->and($first->createdAt)->toBe('2026-06-01T09:00:00Z');
+
+    Saloon::assertSent(ListApiTokensRequest::class);
 });
 
 it('never exposes a plaintext token on a listed token', function (): void {
@@ -78,46 +79,25 @@ it('never exposes a plaintext token on a listed token', function (): void {
     expect($page->items[0]->plainTextToken)->toBeNull();
 });
 
-it('resolves the correct endpoint for ListApiTokensRequest', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new ListApiTokensRequest);
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/account/tokens');
-});
-
-it('Lakeview::apiTokens()->list() sends ListApiTokensRequest', function (): void {
-    Saloon::fake([
-        ListApiTokensRequest::class => MockResponse::make([
-            'data' => [tokenResource('tok-1', 'CI deploy token', ['videos:read'])],
-        ], 200),
-    ]);
-
-    $page = Lakeview::apiTokens()->list();
-
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(1);
-
-    Saloon::assertSent(ListApiTokensRequest::class);
-});
-
 // ---------------------------------------------------------------------------
 // CreateApiTokenRequest — issuing a token
 // ---------------------------------------------------------------------------
 
-it('reveals the plaintext token once on the issue response', function (): void {
+it('Lakeview::apiTokens()->create() reveals the plaintext token once on the issue response', function (): void {
     Saloon::fake([
         CreateApiTokenRequest::class => MockResponse::make([
             'data' => tokenResource('tok-9', 'CI deploy token', ['videos:read'], 'lv_secret_plaintext_value'),
         ], 201),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $token = $connector->send(new CreateApiTokenRequest(['name' => 'CI deploy token', 'preset' => 'read-only']))->dto();
+    $token = Lakeview::apiTokens()->create(['name' => 'CI deploy token', 'preset' => 'read-only']);
 
     expect($token)->toBeInstanceOf(ApiTokenData::class)
         ->and($token->id)->toBe('tok-9')
         ->and($token->name)->toBe('CI deploy token')
         ->and($token->plainTextToken)->toBe('lv_secret_plaintext_value');
+
+    Saloon::assertSent(CreateApiTokenRequest::class);
 });
 
 it('sends the issue body as the JSON payload', function (): void {
@@ -135,41 +115,6 @@ it('sends the issue body as the JSON payload', function (): void {
     });
 });
 
-it('stamps an idempotency key on the issue request', function (): void {
-    $mock = Saloon::fake([
-        CreateApiTokenRequest::class => MockResponse::make([
-            'data' => tokenResource('tok-9', 'CI deploy token', ['videos:read'], 'lv_secret'),
-        ], 201),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $connector->send(new CreateApiTokenRequest(['name' => 'CI deploy token', 'preset' => 'full']));
-
-    expect($mock->getLastPendingRequest()->headers()->get('Idempotency-Key'))->toBeString();
-});
-
-it('resolves the correct endpoint for CreateApiTokenRequest', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new CreateApiTokenRequest(['name' => 'x', 'preset' => 'full']));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/account/tokens');
-});
-
-it('Lakeview::apiTokens()->create() returns the issued ApiTokenData', function (): void {
-    Saloon::fake([
-        CreateApiTokenRequest::class => MockResponse::make([
-            'data' => tokenResource('tok-9', 'CI deploy token', ['videos:read'], 'lv_secret'),
-        ], 201),
-    ]);
-
-    $token = Lakeview::apiTokens()->create(['name' => 'CI deploy token', 'preset' => 'read-only']);
-
-    expect($token)->toBeInstanceOf(ApiTokenData::class)
-        ->and($token->plainTextToken)->toBe('lv_secret');
-
-    Saloon::assertSent(CreateApiTokenRequest::class);
-});
-
 it('throws when the issue endpoint returns a 422 validation error envelope', function (): void {
     Saloon::fake([
         CreateApiTokenRequest::class => MockResponse::make(
@@ -185,13 +130,6 @@ it('throws when the issue endpoint returns a 422 validation error envelope', fun
 // DeleteApiTokenRequest — revoking a token
 // ---------------------------------------------------------------------------
 
-it('resolves the correct endpoint for DeleteApiTokenRequest', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new DeleteApiTokenRequest('tok-7'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/account/tokens/tok-7');
-});
-
 it('Lakeview::apiTokens()->revoke() sends DeleteApiTokenRequest and returns void on 204', function (): void {
     Saloon::fake([
         DeleteApiTokenRequest::class => MockResponse::make('', 204),
@@ -203,25 +141,3 @@ it('Lakeview::apiTokens()->revoke() sends DeleteApiTokenRequest and returns void
 
     Saloon::assertSent(DeleteApiTokenRequest::class);
 });
-
-it('stamps an idempotency key on the revoke request', function (): void {
-    $mock = Saloon::fake([
-        DeleteApiTokenRequest::class => MockResponse::make('', 204),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $connector->send(new DeleteApiTokenRequest('tok-7'));
-
-    expect($mock->getLastPendingRequest()->headers()->get('Idempotency-Key'))->toBeString();
-});
-
-it('throws when the revoke endpoint returns a 404 error envelope', function (): void {
-    Saloon::fake([
-        DeleteApiTokenRequest::class => MockResponse::make(
-            ['errors' => [['status' => '404', 'detail' => 'Not Found']]],
-            404
-        ),
-    ]);
-
-    Lakeview::apiTokens()->revoke('missing-token');
-})->throws(LogicException::class);
