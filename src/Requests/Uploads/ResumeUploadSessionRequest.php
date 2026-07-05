@@ -31,9 +31,6 @@ class ResumeUploadSessionRequest extends Request
         return "/uploads/{$this->uploadSessionId}/resume";
     }
 
-    /**
-     * Project the resume response (`data` + top-level `meta`) into an {@see UploadPlan}.
-     */
     public function createDtoFromResponse(Response $response): UploadPlan
     {
         return UploadPlan::fromResponse(

@@ -41,9 +41,6 @@ class ExportVideoRequest extends Request
         return "/videos/{$this->videoId}/export";
     }
 
-    /**
-     * Project the plain manifest body into an {@see ExportManifestData}.
-     */
     public function createDtoFromResponse(Response $response): ExportManifestData
     {
         return ExportManifestData::fromArray((array) $response->json());

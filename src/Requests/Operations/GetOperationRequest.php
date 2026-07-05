@@ -28,8 +28,6 @@ class GetOperationRequest extends Request
     }
 
     /**
-     * Project the JSON:API single-resource envelope into a flat {@see OperationData}.
-     *
      * The top-level document `meta` is passed alongside `data` so the DTO can
      * fall back to `meta.poll_after_seconds` when the per-attribute hint is null.
      */

@@ -48,9 +48,6 @@ class FinalizeUploadSessionRequest extends Request implements HasBody
         return $this->payload;
     }
 
-    /**
-     * Project the created Video envelope into a flat {@see VideoData}.
-     */
     public function createDtoFromResponse(Response $response): VideoData
     {
         return VideoData::fromJsonApi(

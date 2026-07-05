@@ -34,9 +34,6 @@ class GetVideoRequest extends Request
         return "/videos/{$this->videoId}";
     }
 
-    /**
-     * Project the JSON:API single-resource envelope into a flat {@see VideoData}.
-     */
     public function createDtoFromResponse(Response $response): VideoData
     {
         return VideoData::fromJsonApi(

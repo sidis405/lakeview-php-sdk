@@ -29,9 +29,6 @@ class ListWebhookDeadLettersRequest extends Request
     }
 
     /**
-     * Project the JSON:API list envelope into a paginated collection of flat
-     * {@see WebhookDeadLetterData} DTOs.
-     *
      * @return PaginatedCollection<WebhookDeadLetterData>
      */
     public function createDtoFromResponse(Response $response): PaginatedCollection

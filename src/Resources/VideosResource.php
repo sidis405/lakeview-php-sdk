@@ -40,9 +40,9 @@ class VideosResource extends BaseResource
      * Without `$include` those fields are empty/null — the default plain GET
      * omits relationships entirely, which is correct for a cheap status poll.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  array<string>  $include  Relationship names to include (maps to `?include=...`).
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function get(string $videoId, array $include = []): VideoData
     {
@@ -62,10 +62,9 @@ class VideosResource extends BaseResource
      * The `/api/v1/videos/{video}/renditions` endpoint returns the full
      * collection without server-side pagination, so the returned
      * {@see PaginatedCollection} is always a single complete page
-     * (nextUrl/prevUrl will be null). The PaginatedCollection wrapper is kept
-     * so later paginated endpoints reuse the same seam.
+     * (nextUrl/prevUrl will be null).
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function renditions(string $videoId): PaginatedCollection
     {
@@ -80,9 +79,9 @@ class VideosResource extends BaseResource
      * `tags`, and `orientation` are optional. The created Video starts Pending
      * and is returned as a flat {@see VideoData}.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string}  $attributes
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function create(array $attributes): VideoData
     {
@@ -97,9 +96,9 @@ class VideosResource extends BaseResource
      * `description` and `orientation` are optional. The updated Video is
      * returned as a flat {@see VideoData}.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string}  $attributes
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function update(string $videoId, array $attributes): VideoData
     {
@@ -124,7 +123,7 @@ class VideosResource extends BaseResource
      * Archiving is synchronous: the updated Video is returned directly as a flat
      * {@see VideoData} with `archivedAt` and `archivedReason` populated.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function archive(string $videoId): VideoData
     {
@@ -133,12 +132,9 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Reprocess a Video's Source from scratch.
+     * Reprocess a Video's Source from scratch. Async: returns the initial {@see OperationData} handle.
      *
-     * Async: returns the initial {@see OperationData} handle to poll until the
-     * Operation reaches a terminal status.
-     *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function reprocess(string $videoId): OperationData
     {
@@ -147,12 +143,9 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Retry only the failed stages of a Video's processing.
+     * Retry only the failed stages of a Video's processing. Async: returns the initial {@see OperationData} handle.
      *
-     * Async: returns the initial {@see OperationData} handle to poll until the
-     * Operation reaches a terminal status.
-     *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function retryFailed(string $videoId): OperationData
     {
@@ -161,12 +154,9 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Replace a Video's Source and reprocess it.
+     * Replace a Video's Source and reprocess it. Async: returns the initial {@see OperationData} handle.
      *
-     * Async: returns the initial {@see OperationData} handle to poll until the
-     * Operation reaches a terminal status.
-     *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function replaceSource(string $videoId): OperationData
     {
@@ -181,7 +171,7 @@ class VideosResource extends BaseResource
      * Pass `$viewerRef` to scope the issued token to a viewer for analytics
      * attribution (maps to `?viewer_ref=...`).
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function playback(string $videoId, ?string $viewerRef = null): PlaybackData
     {

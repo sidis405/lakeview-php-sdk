@@ -28,7 +28,7 @@ class AssetsResource extends BaseResource
      * so the returned {@see PaginatedCollection} is always a single complete
      * page (nextUrl/prevUrl will be null).
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function forVideo(string $videoId): PaginatedCollection
     {
@@ -39,7 +39,7 @@ class AssetsResource extends BaseResource
     /**
      * Attach a caption Asset to a Video by uploading a WebVTT or SRT file.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function attach(string $videoId, string $language, string $fileContents, string $fileName): AssetData
     {
@@ -52,7 +52,7 @@ class AssetsResource extends BaseResource
     /**
      * Fetch a single Asset by its ID.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function get(string $assetId): AssetData
     {
@@ -63,7 +63,7 @@ class AssetsResource extends BaseResource
     /**
      * Detach an Asset from its Video. The server replies `204 No Content`.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function delete(string $assetId): void
     {

@@ -17,7 +17,7 @@ use Saloon\Http\Response;
 use Throwable;
 
 /**
- * Module A: the Saloon transport boundary for the Lakeview `/api/v1` surface.
+ * The Saloon transport boundary for the Lakeview `/api/v1` surface.
  *
  * Every request to the public API flows through this connector. It pins the three
  * things the contract requires of a caller: the versioned base URL, the Sanctum

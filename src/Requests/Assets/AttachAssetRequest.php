@@ -50,9 +50,6 @@ class AttachAssetRequest extends Request implements HasBody
         ];
     }
 
-    /**
-     * Project the created asset envelope into a flat {@see AssetData}.
-     */
     public function createDtoFromResponse(Response $response): AssetData
     {
         return AssetData::fromJsonApi((array) $response->json('data'));

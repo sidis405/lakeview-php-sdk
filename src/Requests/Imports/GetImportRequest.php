@@ -27,10 +27,6 @@ class GetImportRequest extends Request
         return "/imports/{$this->importId}";
     }
 
-    /**
-     * Project the import operation envelope (`data` + top-level `meta`) into a
-     * flat {@see ImportData}.
-     */
     public function createDtoFromResponse(Response $response): ImportData
     {
         return ImportData::fromJsonApi(

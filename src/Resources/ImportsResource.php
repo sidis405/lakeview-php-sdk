@@ -21,7 +21,7 @@ class ImportsResource extends BaseResource
      * Create a Video by importing from a caller-owned URL. Returns the import
      * operation the caller polls via {@see get()} until it is terminal.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function createFromUrl(string $url): ImportData
     {
@@ -32,7 +32,7 @@ class ImportsResource extends BaseResource
     /**
      * Fetch a single Import by its ID.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function get(string $importId): ImportData
     {

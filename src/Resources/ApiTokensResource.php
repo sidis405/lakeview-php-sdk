@@ -27,9 +27,9 @@ class ApiTokensResource extends BaseResource
      * the returned {@see PaginatedCollection} is always a single complete page
      * (nextUrl/prevUrl will be null). Listed tokens never carry the plaintext.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @return PaginatedCollection<ApiTokenData>
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function list(): PaginatedCollection
     {
@@ -44,9 +44,9 @@ class ApiTokensResource extends BaseResource
      * both. The returned {@see ApiTokenData} carries the one-time plaintext value
      * on `$plainTextToken`; capture it now because it cannot be read again.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  array{name: string, preset?: string, abilities?: array<string>}  $payload  The issue body.
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function create(array $payload): ApiTokenData
     {
@@ -57,9 +57,9 @@ class ApiTokensResource extends BaseResource
     /**
      * Revoke one of the caller's API tokens.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response,
-     * including the not-found returned for a token id that belongs to another
-     * user or never existed.
+     * @throws \LogicException When the server returns a 4xx or 5xx response,
+     *                         including the not-found returned for a token id
+     *                         that belongs to another user or never existed.
      */
     public function revoke(string $tokenId): void
     {

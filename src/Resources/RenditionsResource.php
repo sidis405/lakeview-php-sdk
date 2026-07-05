@@ -19,7 +19,7 @@ class RenditionsResource extends BaseResource
     /**
      * Fetch a single Rendition by its ID.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function get(string $renditionId): RenditionData
     {

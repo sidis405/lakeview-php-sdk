@@ -45,9 +45,6 @@ class CreateUploadSessionRequest extends Request implements HasBody
         return $this->payload;
     }
 
-    /**
-     * Project the create response (`data` + top-level `meta`) into an {@see UploadPlan}.
-     */
     public function createDtoFromResponse(Response $response): UploadPlan
     {
         return UploadPlan::fromResponse(

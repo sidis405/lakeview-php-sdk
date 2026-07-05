@@ -41,10 +41,6 @@ class CreateImportRequest extends Request implements HasBody
         return ['url' => $this->url];
     }
 
-    /**
-     * Project the import operation envelope (`data` + top-level `meta`) into a
-     * flat {@see ImportData}.
-     */
     public function createDtoFromResponse(Response $response): ImportData
     {
         return ImportData::fromJsonApi(

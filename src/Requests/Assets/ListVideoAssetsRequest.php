@@ -16,8 +16,7 @@ use Saloon\Http\Response;
  * Maps to operationId `v1.videos.assets.index`. The endpoint returns the full
  * asset collection without server-side pagination; the response is projected
  * into a single-page {@see PaginatedCollection} of flat {@see AssetData} DTOs
- * (nextUrl/prevUrl will be null). The PaginatedCollection wrapper is kept so a
- * later paginated revision reuses the same seam without a breaking change.
+ * (nextUrl/prevUrl will be null).
  */
 class ListVideoAssetsRequest extends Request
 {
@@ -31,9 +30,6 @@ class ListVideoAssetsRequest extends Request
     }
 
     /**
-     * Project the JSON:API list envelope into a paginated collection of flat
-     * {@see AssetData} DTOs.
-     *
      * @return PaginatedCollection<AssetData>
      */
     public function createDtoFromResponse(Response $response): PaginatedCollection

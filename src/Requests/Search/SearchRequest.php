@@ -42,9 +42,6 @@ class SearchRequest extends Request
         return array_merge(['q' => $this->term], $this->filters);
     }
 
-    /**
-     * Project the search response envelope into a flat {@see SearchResultData}.
-     */
     public function createDtoFromResponse(Response $response): SearchResultData
     {
         return SearchResultData::fromResponse((array) $response->json());

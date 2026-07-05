@@ -16,9 +16,7 @@ use Saloon\Http\Response;
  * Maps to operationId `v1.videos.renditions.index`. This endpoint returns the
  * full rendition collection without server-side pagination; the response is
  * projected into a single-page {@see PaginatedCollection} of flat
- * {@see RenditionData} DTOs (nextUrl/prevUrl will be null). The
- * PaginatedCollection wrapper is kept so later paginated endpoints reuse the
- * same DTO seam without a breaking change.
+ * {@see RenditionData} DTOs (nextUrl/prevUrl will be null).
  */
 class ListVideoRenditionsRequest extends Request
 {
@@ -32,9 +30,6 @@ class ListVideoRenditionsRequest extends Request
     }
 
     /**
-     * Project the JSON:API list envelope into a paginated collection of flat
-     * {@see RenditionData} DTOs.
-     *
      * @return PaginatedCollection<RenditionData>
      */
     public function createDtoFromResponse(Response $response): PaginatedCollection

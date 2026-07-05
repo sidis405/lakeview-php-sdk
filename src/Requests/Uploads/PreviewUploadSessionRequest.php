@@ -58,9 +58,6 @@ class PreviewUploadSessionRequest extends Request implements HasBody
         return $this->payload;
     }
 
-    /**
-     * Project the meta-only dry-run document's `meta.cost` into a {@see CostEnvelopeData}.
-     */
     public function createDtoFromResponse(Response $response): CostEnvelopeData
     {
         return CostEnvelopeData::fromArray((array) $response->json('meta.cost', []));

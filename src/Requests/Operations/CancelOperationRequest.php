@@ -31,9 +31,6 @@ class CancelOperationRequest extends Request
         return "/operations/{$this->operationId}/cancel";
     }
 
-    /**
-     * Project the JSON:API single-resource envelope into a flat {@see OperationData}.
-     */
     public function createDtoFromResponse(Response $response): OperationData
     {
         return OperationData::fromJsonApi(

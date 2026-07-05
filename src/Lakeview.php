@@ -22,7 +22,7 @@ use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
 
 /**
- * The connector factory resolved out of the Laravel container (Module J).
+ * The connector factory resolved out of the Laravel container.
  *
  * It holds the configured base URL, token, and retry posture read from
  * `config/lakeview-sdk.php`, and hands out a {@see LakeviewConnector} wired with
@@ -62,8 +62,7 @@ class Lakeview
     }
 
     /**
-     * The Videos resource grouping. Entry point for all Video operations:
-     * `Lakeview::videos()->get($id)`, `Lakeview::videos()->renditions($id)`.
+     * The Videos resource grouping.
      */
     public function videos(): VideosResource
     {
@@ -71,11 +70,10 @@ class Lakeview
     }
 
     /**
-     * The Uploads resource grouping. Entry point for the direct-to-storage
-     * multipart lifecycle: `Lakeview::uploads()->start($filePath)`. The storage
-     * PUT sender is the one injected at construction (the service provider passes
-     * the container-bound {@see StoragePutSender}); a directly constructed
-     * factory falls back to the default {@see GuzzleStoragePutSender}.
+     * The Uploads resource grouping. The storage PUT sender is the one injected
+     * at construction (the service provider passes the container-bound
+     * {@see StoragePutSender}); a directly constructed factory falls back to the
+     * default {@see GuzzleStoragePutSender}.
      */
     public function uploads(): UploadsResource
     {
@@ -86,9 +84,7 @@ class Lakeview
     }
 
     /**
-     * The Operations resource grouping. Entry point for polling long-running async
-     * mutations: `Lakeview::operations()->wait($id)` blocks until the Operation is
-     * terminal, or `Lakeview::operations()->get($id)` returns a handle to drive.
+     * The Operations resource grouping.
      */
     public function operations(): OperationsResource
     {
@@ -96,11 +92,8 @@ class Lakeview
     }
 
     /**
-     * The Exports resource grouping. Entry point for downloading video or library
-     * exports: `Lakeview::exports()->video($id, $dir)` fetches the manifest and
-     * streams objects locally; `Lakeview::exports()->library($dir)` drives the
-     * async export Operation then downloads. The storage GET sender is the one
-     * injected at construction (the service provider passes the container-bound
+     * The Exports resource grouping. The storage GET sender is the one injected
+     * at construction (the service provider passes the container-bound
      * {@see StorageGetSender}); a directly constructed factory falls back to the
      * default {@see GuzzleStorageGetSender}.
      */
@@ -113,8 +106,7 @@ class Lakeview
     }
 
     /**
-     * The Live Streams resource grouping. Entry point for live and meeting
-     * broadcasts: `Lakeview::liveStreams()->create(...)`, `->goLive($id)`.
+     * The Live Streams resource grouping.
      */
     public function liveStreams(): LiveStreamsResource
     {
@@ -122,8 +114,7 @@ class Lakeview
     }
 
     /**
-     * The Webhook Endpoints resource grouping. Manages outbound webhook
-     * subscriptions and their delivery diagnostics (dead letters, attempts).
+     * The Webhook Endpoints resource grouping.
      */
     public function webhookEndpoints(): WebhookEndpointsResource
     {
@@ -131,7 +122,7 @@ class Lakeview
     }
 
     /**
-     * The Account resource grouping. Reads tenant storage and usage summaries.
+     * The Account resource grouping.
      */
     public function account(): AccountResource
     {
@@ -139,8 +130,7 @@ class Lakeview
     }
 
     /**
-     * The API Tokens resource grouping. Lists, issues, and revokes the tenant's
-     * personal access tokens.
+     * The API Tokens resource grouping.
      */
     public function apiTokens(): ApiTokensResource
     {
@@ -148,8 +138,7 @@ class Lakeview
     }
 
     /**
-     * The Assets resource grouping. Reads and manages the human-authored and
-     * derived objects attached to a Video.
+     * The Assets resource grouping.
      */
     public function assets(): AssetsResource
     {
@@ -157,7 +146,7 @@ class Lakeview
     }
 
     /**
-     * The Renditions resource grouping. Reads a single encoded Rendition.
+     * The Renditions resource grouping.
      */
     public function renditions(): RenditionsResource
     {
@@ -165,7 +154,7 @@ class Lakeview
     }
 
     /**
-     * The Imports resource grouping. Starts and tracks remote-fetch ingestion.
+     * The Imports resource grouping.
      */
     public function imports(): ImportsResource
     {
@@ -173,7 +162,7 @@ class Lakeview
     }
 
     /**
-     * The Search resource grouping. Queries the tenant's library.
+     * The Search resource grouping.
      */
     public function search(): SearchResource
     {

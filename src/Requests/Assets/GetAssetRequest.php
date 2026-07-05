@@ -26,9 +26,6 @@ class GetAssetRequest extends Request
         return "/assets/{$this->assetId}";
     }
 
-    /**
-     * Project the JSON:API single-resource envelope into a flat {@see AssetData}.
-     */
     public function createDtoFromResponse(Response $response): AssetData
     {
         return AssetData::fromJsonApi((array) $response->json('data'));

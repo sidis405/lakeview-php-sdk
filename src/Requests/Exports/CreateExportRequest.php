@@ -58,7 +58,6 @@ class CreateExportRequest extends Request implements HasBody
     }
 
     /**
-     * Project the 202 response into the initial {@see OperationData} snapshot.
      * The document `meta.poll_after_seconds` is passed through so the resource's
      * poll loop can honor the server's recommended first-poll delay.
      */

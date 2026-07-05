@@ -31,9 +31,6 @@ class GetVideoPlaybackRequest extends Request
         return "/videos/{$this->videoId}/playback";
     }
 
-    /**
-     * Project the single-resource envelope into a flat {@see PlaybackData}.
-     */
     public function createDtoFromResponse(Response $response): PlaybackData
     {
         return PlaybackData::fromJsonApi((array) $response->json('data'));

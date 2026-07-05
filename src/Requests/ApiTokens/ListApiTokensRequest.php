@@ -29,9 +29,6 @@ class ListApiTokensRequest extends Request
     }
 
     /**
-     * Project the JSON:API list envelope into a paginated collection of flat
-     * {@see ApiTokenData} DTOs.
-     *
      * @return PaginatedCollection<ApiTokenData>
      */
     public function createDtoFromResponse(Response $response): PaginatedCollection

@@ -36,9 +36,6 @@ class ReplaceVideoSourceRequest extends Request
         return "/videos/{$this->videoId}/replace-source";
     }
 
-    /**
-     * Project the 202 response into the initial {@see OperationData} snapshot.
-     */
     public function createDtoFromResponse(Response $response): OperationData
     {
         return OperationData::fromJsonApi(

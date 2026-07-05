@@ -26,9 +26,6 @@ class ShowRenditionRequest extends Request
         return "/renditions/{$this->renditionId}";
     }
 
-    /**
-     * Project the JSON:API single-resource envelope into a flat {@see RenditionData}.
-     */
     public function createDtoFromResponse(Response $response): RenditionData
     {
         return RenditionData::fromJsonApi((array) $response->json('data'));

@@ -58,15 +58,14 @@ class UploadsResource extends BaseResource
      * the result has `paused === true` and no Video — continue it with
      * {@see resume()}.
      *
-     * Throws `\LogicException` if any `/api/v1` call returns a 4xx or 5xx (the
-     * HTTP status and body are reachable via the thrown exception's
-     * `getPrevious()`, which is the wrapped Saloon `RequestException` and its
-     * `getResponse()`), and `\InvalidArgumentException` if the file is missing,
-     * empty, or its content type cannot be derived and no `$contentType`
-     * override was given.
-     *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
      * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
+     *
+     * @throws \LogicException When any `/api/v1` call returns a 4xx or 5xx (the HTTP status and body are
+     *                         reachable via the thrown exception's `getPrevious()`, which is the wrapped
+     *                         Saloon `RequestException` and its `getResponse()`).
+     * @throws InvalidArgumentException When the file is missing, empty, or its content type cannot be
+     *                                  derived and no `$contentType` override was given.
      */
     public function start(
         string $filePath,
@@ -92,9 +91,9 @@ class UploadsResource extends BaseResource
      * incur overage?"). The cost shape matches the one a real `start()` surfaces on
      * success and a quota denial returns, so a caller can size the spend up front.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx, and
-     * `\InvalidArgumentException` if the file is missing, empty, or its content type
-     * cannot be derived and no `$contentType` override was given.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws InvalidArgumentException When the file is missing, empty, or its content type
+     *                                  cannot be derived and no `$contentType` override was given.
      */
     public function preview(string $filePath, ?string $contentType = null): CostEnvelopeData
     {
@@ -108,10 +107,10 @@ class UploadsResource extends BaseResource
      * Resume an interrupted session, uploading only the parts the server is
      * still missing, then finalize.
      *
-     * Throws `\LogicException` if any `/api/v1` call returns a 4xx or 5xx.
-     *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
      * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
+     *
+     * @throws \LogicException When any `/api/v1` call returns a 4xx or 5xx response.
      */
     public function resume(
         string $uploadSessionId,
@@ -129,7 +128,7 @@ class UploadsResource extends BaseResource
     /**
      * Cancel an upload session.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function cancel(string $uploadSessionId): UploadSessionData
     {
@@ -140,7 +139,7 @@ class UploadsResource extends BaseResource
     /**
      * Fetch the current state of an upload session.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function get(string $uploadSessionId): UploadSessionData
     {
