@@ -15,6 +15,7 @@
     },
     "require-dev": {
         "laravel/pint": "^1.18",
+        "opis/json-schema": "^2.6",
         "orchestra/testbench": "^11.1",
         "pestphp/pest": "^3.7",
         "saloonphp/laravel-plugin": "^4.3"
