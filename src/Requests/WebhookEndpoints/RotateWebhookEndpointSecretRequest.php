@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\WebhookSecretData;
 use Saloon\Enums\Method;
@@ -21,6 +22,7 @@ use Saloon\Http\Response;
  */
 class RotateWebhookEndpointSecretRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::POST;
@@ -29,7 +31,7 @@ class RotateWebhookEndpointSecretRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/webhook-endpoints/{$this->webhookEndpointId}/secret";
+        return "/webhook-endpoints/{$this->encodePathParameter($this->webhookEndpointId)}/secret";
     }
 
     public function createDtoFromResponse(Response $response): WebhookSecretData

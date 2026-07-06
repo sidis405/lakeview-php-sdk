@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Saloon\Enums\Method;
@@ -20,6 +21,7 @@ use Saloon\Http\Response;
  */
 class ReplayWebhookDeadLetterRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::POST;
@@ -28,7 +30,7 @@ class ReplayWebhookDeadLetterRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/account/webhook/dead-letters/{$this->deadLetterId}/replay";
+        return "/account/webhook/dead-letters/{$this->encodePathParameter($this->deadLetterId)}/replay";
     }
 
     public function createDtoFromResponse(Response $response): WebhookDeadLetterData

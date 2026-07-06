@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Uploads;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Saloon\Enums\Method;
@@ -18,6 +19,7 @@ use Saloon\Http\Response;
  */
 class CancelUploadSessionRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::POST;
@@ -26,7 +28,7 @@ class CancelUploadSessionRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/uploads/{$this->uploadSessionId}/cancel";
+        return "/uploads/{$this->encodePathParameter($this->uploadSessionId)}/cancel";
     }
 
     public function createDtoFromResponse(Response $response): UploadSessionData

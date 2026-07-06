@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Videos;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -21,6 +22,7 @@ use Saloon\Http\Request;
  */
 class DeleteVideoRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::DELETE;
@@ -29,6 +31,6 @@ class DeleteVideoRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/videos/{$this->videoId}";
+        return "/videos/{$this->encodePathParameter($this->videoId)}";
     }
 }

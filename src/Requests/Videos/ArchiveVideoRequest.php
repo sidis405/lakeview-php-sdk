@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Videos;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\VideoData;
 use Saloon\Enums\Method;
@@ -23,6 +24,7 @@ use Saloon\Http\Response;
  */
 class ArchiveVideoRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::POST;
@@ -31,7 +33,7 @@ class ArchiveVideoRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/videos/{$this->videoId}/archive";
+        return "/videos/{$this->encodePathParameter($this->videoId)}/archive";
     }
 
     public function createDtoFromResponse(Response $response): VideoData

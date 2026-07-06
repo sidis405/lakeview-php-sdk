@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\LiveStreams;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Saloon\Enums\Method;
@@ -22,6 +23,7 @@ use Saloon\Http\Response;
  */
 class EndLiveStreamRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::POST;
@@ -30,7 +32,7 @@ class EndLiveStreamRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/live-streams/{$this->liveStreamId}/end";
+        return "/live-streams/{$this->encodePathParameter($this->liveStreamId)}/end";
     }
 
     public function createDtoFromResponse(Response $response): LiveStreamData

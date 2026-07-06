@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Videos;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\RenditionData;
 use Saloon\Enums\Method;
@@ -20,13 +21,15 @@ use Saloon\Http\Response;
  */
 class ListVideoRenditionsRequest extends Request
 {
+    use EncodesPathParameters;
+
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $videoId) {}
 
     public function resolveEndpoint(): string
     {
-        return "/videos/{$this->videoId}/renditions";
+        return "/videos/{$this->encodePathParameter($this->videoId)}/renditions";
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Assets;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\AssetData;
 use Saloon\Contracts\Body\HasBody;
@@ -22,6 +23,7 @@ use Saloon\Traits\Body\HasMultipartBody;
  */
 class AttachAssetRequest extends Request implements HasBody
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
     use HasMultipartBody;
 
@@ -36,7 +38,7 @@ class AttachAssetRequest extends Request implements HasBody
 
     public function resolveEndpoint(): string
     {
-        return "/videos/{$this->videoId}/assets";
+        return "/videos/{$this->encodePathParameter($this->videoId)}/assets";
     }
 
     /**

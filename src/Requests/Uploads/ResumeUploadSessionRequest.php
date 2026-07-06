@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Uploads;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\UploadPlan;
 use Saloon\Enums\Method;
@@ -20,6 +21,7 @@ use Saloon\Http\Response;
  */
 class ResumeUploadSessionRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::POST;
@@ -28,7 +30,7 @@ class ResumeUploadSessionRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/uploads/{$this->uploadSessionId}/resume";
+        return "/uploads/{$this->encodePathParameter($this->uploadSessionId)}/resume";
     }
 
     public function createDtoFromResponse(Response $response): UploadPlan

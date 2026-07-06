@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Exports;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Export\ExportPollResult;
@@ -23,13 +24,15 @@ use Saloon\Http\Response;
  */
 class GetExportRequest extends Request
 {
+    use EncodesPathParameters;
+
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $exportId) {}
 
     public function resolveEndpoint(): string
     {
-        return "/exports/{$this->exportId}";
+        return "/exports/{$this->encodePathParameter($this->exportId)}";
     }
 
     /**

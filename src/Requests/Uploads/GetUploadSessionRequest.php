@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Uploads;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -17,13 +18,15 @@ use Saloon\Http\Response;
  */
 class GetUploadSessionRequest extends Request
 {
+    use EncodesPathParameters;
+
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $uploadSessionId) {}
 
     public function resolveEndpoint(): string
     {
-        return "/uploads/{$this->uploadSessionId}";
+        return "/uploads/{$this->encodePathParameter($this->uploadSessionId)}";
     }
 
     public function createDtoFromResponse(Response $response): UploadSessionData

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Operations;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\OperationData;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -18,13 +19,15 @@ use Saloon\Http\Response;
  */
 class GetOperationRequest extends Request
 {
+    use EncodesPathParameters;
+
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $operationId) {}
 
     public function resolveEndpoint(): string
     {
-        return "/operations/{$this->operationId}";
+        return "/operations/{$this->encodePathParameter($this->operationId)}";
     }
 
     /**
