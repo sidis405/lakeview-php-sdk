@@ -665,6 +665,36 @@ it('ExportDownloader rejects an unsafe manifest key and downloads nothing', func
     'absolute key' => ['/etc/passwd', null],
 ]);
 
+it('ExportDownloader rejects a key whose non-terminal component is a symlink escaping the destination', function (): void {
+    // A multi-segment key like `link/sub/evil.txt` where `link` is a symlink out
+    // of the destination: the immediate parent (`link/sub`) does not exist yet, so
+    // a check that only canonicalizes the parent would fall back to the raw string
+    // and pass, then the recursive mkdir would follow `link` and write outside.
+    $dest = tempDestDir();
+    $outside = sys_get_temp_dir().'/lkv-escape-'.bin2hex(random_bytes(6));
+    mkdir($outside, 0755);
+    symlink($outside, $dest.'/link');
+
+    $escapeTarget = $outside.'/sub/evil.txt';
+    @unlink($escapeTarget);
+
+    $manifest = ExportManifestData::fromArray(exportManifestBody([
+        ['key' => 'link/sub/evil.txt', 'url' => 'https://storage.test/escape.txt'],
+    ]));
+
+    $sender = new FakeStorageGetSender;
+    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
+
+    expect(fn () => $downloader->download($manifest, $dest, static fn () => $manifest))
+        ->toThrow(UnsafeExportKeyException::class);
+
+    expect($sender->calls)->toBeEmpty()
+        ->and(file_exists($escapeTarget))->toBeFalse();
+
+    @rmdir($outside.'/sub');
+    @rmdir($outside);
+});
+
 // ---------------------------------------------------------------------------
 // P1 — export error plain-string normalisation
 // ---------------------------------------------------------------------------

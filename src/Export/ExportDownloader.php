@@ -217,10 +217,23 @@ class ExportDownloader
 
         $base = realpath($destinationDir) ?: $destinationDir;
         $target = $base.'/'.$key;
-        $parentReal = realpath(dirname($target));
-        $check = ($parentReal !== false ? $parentReal : dirname($target));
 
-        if (! str_starts_with($check.'/', $base.'/')) {
+        // Canonicalize the deepest ancestor that already exists, not just the
+        // immediate parent: for a multi-segment key like `link/sub/file`, the
+        // parent `link/sub` does not exist yet, so realpath() would return false
+        // and a naive check would fall back to the unresolved string and pass —
+        // even when `link` is a symlink escaping the destination. Walking up to
+        // the first existing directory and resolving that closes the gap, because
+        // the recursive mkdir will follow that same symlink when it creates the
+        // rest of the path.
+        $ancestor = dirname($target);
+        while (($ancestorReal = realpath($ancestor)) === false && $ancestor !== dirname($ancestor)) {
+            $ancestor = dirname($ancestor);
+        }
+
+        $check = $ancestorReal !== false ? $ancestorReal : $ancestor;
+
+        if ($check !== $base && ! str_starts_with($check.'/', $base.'/')) {
             throw new UnsafeExportKeyException("Unsafe export key '{$key}': resolved path escapes the destination directory.");
         }
 
