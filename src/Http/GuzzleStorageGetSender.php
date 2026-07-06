@@ -21,6 +21,8 @@ use RuntimeException;
  */
 class GuzzleStorageGetSender implements StorageGetSender
 {
+    use ScrubsPresignedUrls;
+
     /**
      * Seconds to wait for the TCP connection to storage before giving up.
      */
@@ -46,11 +48,9 @@ class GuzzleStorageGetSender implements StorageGetSender
             throw new RuntimeException("Could not create destination directory {$dir}.");
         }
 
-        // Strip query string from the URL for use in error messages so presigned
-        // credentials (X-Amz-Signature, etc.) are never surfaced in exception text.
-        $safeUrl = (parse_url($url, PHP_URL_SCHEME) ?? '')
-            .'://'.(parse_url($url, PHP_URL_HOST) ?? '')
-            .(parse_url($url, PHP_URL_PATH) ?? '');
+        // Never let the presigned query string (a live credential) reach exception
+        // text or the chained Guzzle exception a consumer might log.
+        $safeUrl = $this->scrubPresignedUrl($url);
 
         try {
             $guzzleResponse = $this->client->request('GET', $url, [
@@ -70,14 +70,12 @@ class GuzzleStorageGetSender implements StorageGetSender
             throw new StorageGetException(
                 "Storage GET from {$safeUrl} failed with HTTP {$status}.",
                 status: $status,
-                previous: $exception,
             );
         } catch (GuzzleException $exception) {
             @unlink($destinationPath);
 
             throw new StorageGetException(
-                "Storage GET from {$safeUrl} failed before a response was received.",
-                previous: $exception,
+                "Storage GET from {$safeUrl} failed before a response was received (".$exception::class.').',
             );
         }
 

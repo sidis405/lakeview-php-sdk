@@ -117,3 +117,53 @@ it('surfaces a 5xx as a retryable failure carrying its status', function (): voi
         ->and($caught->status())->toBe(503)
         ->and($caught->isRetryable())->toBeTrue();
 });
+
+it('never leaks the presigned URL query (credentials) into exception text or the cause chain', function (): void {
+    $signed = 'https://storage.test/p/1?X-Amz-Signature=deadbeef&X-Amz-Credential=key/20260101';
+
+    foreach ([
+        new Response(403, [], 'denied'),
+        new Response(200, ['ETag' => '']),
+    ] as $scenario) {
+        /** @var list<array<string, mixed>> $history */
+        $history = [];
+        $sender = guzzleSenderWith([$scenario], $history);
+
+        $caught = null;
+
+        try {
+            $sender->upload($signed, Utils::streamFor('abcd'), 4);
+        } catch (StoragePutException $exception) {
+            $caught = $exception;
+        }
+
+        expect($caught)->toBeInstanceOf(StoragePutException::class)
+            ->and($caught->getMessage())->not->toContain('X-Amz-Signature')
+            ->and($caught->getMessage())->not->toContain('X-Amz-Credential')
+            ->and($caught->getMessage())->not->toContain('?')
+            ->and($caught->getMessage())->toContain('https://storage.test/p/1')
+            ->and($caught->getPrevious())->toBeNull();
+    }
+});
+
+it('never leaks the presigned URL through a transport-fault exception or its cause chain', function (): void {
+    $signed = 'https://storage.test/p/1?X-Amz-Signature=deadbeef&X-Amz-Credential=key';
+    /** @var list<array<string, mixed>> $history */
+    $history = [];
+    $sender = guzzleSenderWith([
+        new ConnectException('Connection timed out', new Request('PUT', $signed)),
+    ], $history);
+
+    $caught = null;
+
+    try {
+        $sender->upload($signed, Utils::streamFor('abcd'), 4);
+    } catch (StoragePutException $exception) {
+        $caught = $exception;
+    }
+
+    expect($caught)->toBeInstanceOf(StoragePutException::class)
+        ->and($caught->getMessage())->not->toContain('X-Amz-Signature')
+        ->and($caught->getMessage())->not->toContain('?')
+        ->and($caught->getPrevious())->toBeNull();
+});
