@@ -17,6 +17,15 @@ namespace Lakeview\Sdk\Data;
 trait SerializesToArray
 {
     /**
+     * Project the DTO onto an array keyed by property name.
+     *
+     * Security note: this includes every property, so DTOs that carry a one-time
+     * credential — `ApiTokenData::$plainTextToken`, `WebhookSecretData::$signingSecret`,
+     * `LiveStreamData::$ingestStreamKey`/`$ingestServerUrl` — expose that secret in the
+     * result. That is by design (these values are revealed once at mint/rotate/reserve),
+     * but do not log or persist `toArray()` output wholesale on those DTOs, or a live
+     * credential rides along into your logs.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array
