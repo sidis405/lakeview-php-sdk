@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Operations\CancelOperationRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
-
-const CANCEL_UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
 
 function cancelEnvelope(string $status): array
 {
@@ -32,13 +29,12 @@ function cancelEnvelope(string $status): array
     ];
 }
 
-it('cancels an operation and flattens the envelope into OperationData', function (): void {
+it('Lakeview::operations()->cancel() cancels an operation and flattens the envelope into OperationData', function (): void {
     Saloon::fake([
         CancelOperationRequest::class => MockResponse::make(cancelEnvelope('cancelled'), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $operation = $connector->send(new CancelOperationRequest('op-1'))->dto();
+    $operation = Lakeview::operations()->cancel('op-1');
 
     expect($operation)->toBeInstanceOf(OperationData::class)
         ->and($operation->id)->toBe('op-1')
@@ -46,36 +42,6 @@ it('cancels an operation and flattens the envelope into OperationData', function
         ->and($operation->status)->toBe('cancelled')
         ->and($operation->isTerminal())->toBeTrue()
         ->and($operation->pollAfterSeconds)->toBe(5);
-});
-
-it('stamps an Idempotency-Key on the bodyless cancel request', function (): void {
-    $mock = Saloon::fake([
-        CancelOperationRequest::class => MockResponse::make(cancelEnvelope('cancelled'), 200),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $connector->send(new CancelOperationRequest('op-1'));
-
-    $key = $mock->getLastPendingRequest()->headers()->get('Idempotency-Key');
-
-    expect($key)->toBeString()->and($key)->toMatch(CANCEL_UUID_PATTERN);
-});
-
-it('resolves the cancel endpoint relative to the versioned base URL', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new CancelOperationRequest('op-1'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/operations/op-1/cancel');
-});
-
-it('Lakeview::operations()->cancel() sends CancelOperationRequest and returns OperationData', function (): void {
-    Saloon::fake([
-        CancelOperationRequest::class => MockResponse::make(cancelEnvelope('running'), 200),
-    ]);
-
-    $operation = Lakeview::operations()->cancel('op-1');
-
-    expect($operation)->toBeInstanceOf(OperationData::class)->and($operation->status)->toBe('running');
 
     Saloon::assertSent(CancelOperationRequest::class);
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -17,13 +18,15 @@ use Saloon\Http\Response;
  */
 class GetWebhookEndpointRequest extends Request
 {
+    use EncodesPathParameters;
+
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $webhookEndpointId) {}
 
     public function resolveEndpoint(): string
     {
-        return "/webhook-endpoints/{$this->webhookEndpointId}";
+        return "/webhook-endpoints/{$this->encodePathParameter($this->webhookEndpointId)}";
     }
 
     public function createDtoFromResponse(Response $response): WebhookEndpointData

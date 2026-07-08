@@ -25,7 +25,7 @@ use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
-use Lakeview\Sdk\Retry\RecordingSleeper;
+use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -183,7 +183,7 @@ it('retries a retryable code up to tries, honoring the server delay through the 
 
     // Three attempts means two between-attempt waits, each honoring the 2s minimum.
     Saloon::assertSentCount(3);
-    expect($sleeper->sleeps)->toBe([2, 2]);
+    expect($sleeper->sleeps)->toBe([2000, 2000]);
 });
 
 it('honors meta.retry_after_seconds as the minimum backoff', function (): void {
@@ -202,7 +202,7 @@ it('honors meta.retry_after_seconds as the minimum backoff', function (): void {
     $connector = new LakeviewConnector('https://example.test/api/v1', 'token', sleeper: $sleeper);
 
     expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
-        ->and($sleeper->sleeps)->toBe([30]);
+        ->and($sleeper->sleeps)->toBe([30000]);
 });
 
 it('honors the Retry-After header when the meta carries no delay', function (): void {
@@ -227,7 +227,7 @@ it('honors the Retry-After header when the meta carries no delay', function (): 
     $connector = new LakeviewConnector('https://example.test/api/v1', 'token', sleeper: $sleeper);
 
     expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
-        ->and($sleeper->sleeps)->toBe([45]);
+        ->and($sleeper->sleeps)->toBe([45000]);
 });
 
 it('respects an explicit meta.retryable false even when the status looks retryable', function (): void {

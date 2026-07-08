@@ -6,14 +6,19 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "saloonphp/saloon": "^4.0",
-        "saloonphp/laravel-plugin": "^4.3",
-        "spatie/laravel-data": "^4.23"
+        "guzzlehttp/guzzle": "^7.6",
+        "illuminate/contracts": "^11.0 || ^12.39 || ^13.0",
+        "illuminate/http": "^11.0 || ^12.39 || ^13.0",
+        "illuminate/routing": "^11.0 || ^12.39 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.39 || ^13.0",
+        "saloonphp/saloon": "^4.0"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
+        "opis/json-schema": "^2.6",
         "orchestra/testbench": "^11.1",
-        "pestphp/pest": "^3.7"
+        "pestphp/pest": "^3.7",
+        "saloonphp/laravel-plugin": "^4.3"
     },
     "autoload": {
         "psr-4": {

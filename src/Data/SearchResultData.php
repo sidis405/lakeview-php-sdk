@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a transcript search response.
  *
@@ -17,8 +15,10 @@ use Spatie\LaravelData\Data;
  * because their shape is not pinned by the contract. Envelope knowledge lives
  * only in {@see fromResponse()}.
  */
-class SearchResultData extends Data
+class SearchResultData
 {
+    use SerializesToArray;
+
     /**
      * @param  array<int, array<string, mixed>>  $items  The matched result rows from `data`.
      */

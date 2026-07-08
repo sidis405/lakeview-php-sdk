@@ -33,9 +33,9 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * List the tenant's webhook endpoints.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @return PaginatedCollection<WebhookEndpointData>
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function list(): PaginatedCollection
     {
@@ -47,9 +47,9 @@ class WebhookEndpointsResource extends BaseResource
      * Create a webhook endpoint from a delivery URL, subscription set, and
      * optional status.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function create(array $payload): WebhookEndpointData
     {
@@ -60,7 +60,7 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * Fetch a single webhook endpoint by its ID.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function get(string $webhookEndpointId): WebhookEndpointData
     {
@@ -71,9 +71,9 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * Replace a webhook endpoint with the full desired state.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function update(string $webhookEndpointId, array $payload): WebhookEndpointData
     {
@@ -82,8 +82,9 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Delete a webhook endpoint. The server replies `204 No Content`; a failure
-     * throws `\LogicException`, matching every other resource in the SDK.
+     * Delete a webhook endpoint. The server replies `204 No Content`.
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function delete(string $webhookEndpointId): void
     {
@@ -94,7 +95,7 @@ class WebhookEndpointsResource extends BaseResource
      * Rotate a webhook endpoint's signing secret, returning the one-time
      * plaintext secret that is never read back afterwards.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function rotateSecret(string $webhookEndpointId): WebhookSecretData
     {
@@ -106,9 +107,9 @@ class WebhookEndpointsResource extends BaseResource
      * List the tenant's webhook dead letters: deliveries that exhausted every
      * retry.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @return PaginatedCollection<WebhookDeadLetterData>
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function deadLetters(): PaginatedCollection
     {
@@ -119,7 +120,7 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * Replay a dead-lettered delivery by re-enqueuing its frozen envelope.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function replayDeadLetter(string $deadLetterId): WebhookDeadLetterData
     {
@@ -130,9 +131,9 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * List the tenant's webhook delivery attempts.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @return PaginatedCollection<WebhookDeliveryAttemptData>
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function deliveryAttempts(): PaginatedCollection
     {

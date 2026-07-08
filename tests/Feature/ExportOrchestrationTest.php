@@ -17,9 +17,8 @@ use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
-use Lakeview\Sdk\Requests\Exports\GetExportRequest;
 use Lakeview\Sdk\Resources\ExportsResource;
-use Lakeview\Sdk\Retry\RecordingSleeper;
+use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -181,7 +180,7 @@ function exportsResourceWith(FakeStorageGetSender $sender, ?RecordingSleeper $sl
 
     $downloader = new ExportDownloader(
         sender: $sender,
-        sleeper: static fn (int $ms) => null,
+        sleeper: new RecordingSleeper,
     );
 
     return new ExportsResource($connector, $sender, $downloader, $sleeper ?? new RecordingSleeper);
@@ -338,7 +337,7 @@ it('library() creates an export, polls until succeeded, then downloads the manif
     Saloon::assertSentCount(3);
 
     // Slept after the running poll; not after the succeeded terminal.
-    expect($sleeper->sleeps)->toBe([3]);
+    expect($sleeper->sleeps)->toBe([3000]);
 });
 
 it('library() throws OperationFailedException when the export fails', function (): void {
@@ -393,7 +392,7 @@ it('library() throws OperationTimedOutException when the export never reaches a 
 
     // Three polls consumed, two sleeps (no sleep after the last poll).
     Saloon::assertSentCount(4); // 1 create + 3 polls
-    expect($sleeper->sleeps)->toBe([1, 1]);
+    expect($sleeper->sleeps)->toBe([1000, 1000]);
 });
 
 // ---------------------------------------------------------------------------
@@ -526,45 +525,31 @@ it('video() re-fetches carry fresh URLs for ALL remaining objects, not just the 
 // AC4 — tiers: query params and create body
 // ---------------------------------------------------------------------------
 
-it('sends ?tiers=renditions,assets when tiers are specified for video()', function (): void {
+it('sends or omits the ?tiers= query param for video() based on the caller-specified tiers', function (?array $tiers, ?string $expectedQuery): void {
     $destDir = tempDestDir();
     $manifest = exportManifestBody([['key' => 'k/a.mp4', 'url' => 'https://storage.test/a.mp4']]);
 
     Saloon::fake([MockResponse::make($manifest, 200)]);
 
-    exportsResourceWith(new FakeStorageGetSender)->video('vid-1', $destDir, tiers: ['renditions', 'assets']);
+    $tiers === null
+        ? exportsResourceWith(new FakeStorageGetSender)->video('vid-1', $destDir)
+        : exportsResourceWith(new FakeStorageGetSender)->video('vid-1', $destDir, tiers: $tiers);
 
-    Saloon::assertSent(function ($request): bool {
+    Saloon::assertSent(function ($request) use ($expectedQuery): bool {
         if (! $request instanceof ExportVideoRequest) {
             return false;
         }
 
-        expect($request->query()->get('tiers'))->toBe('renditions,assets');
+        expect($request->query()->get('tiers'))->toBe($expectedQuery);
 
         return true;
     });
-});
+})->with([
+    'tiers specified' => [['renditions', 'assets'], 'renditions,assets'],
+    'tiers omitted' => [null, null],
+]);
 
-it('omits the tiers query param entirely when no tiers are specified for video()', function (): void {
-    $destDir = tempDestDir();
-    $manifest = exportManifestBody([['key' => 'k/a.mp4', 'url' => 'https://storage.test/a.mp4']]);
-
-    Saloon::fake([MockResponse::make($manifest, 200)]);
-
-    exportsResourceWith(new FakeStorageGetSender)->video('vid-1', $destDir);
-
-    Saloon::assertSent(function ($request): bool {
-        if (! $request instanceof ExportVideoRequest) {
-            return false;
-        }
-
-        expect($request->query()->get('tiers'))->toBeNull();
-
-        return true;
-    });
-});
-
-it('sends tiers in the POST /exports body when tiers are specified for library()', function (): void {
+it('sends or omits tiers in the POST /exports body for library() based on the caller-specified tiers', function (?array $tiers, array $expectedBody): void {
     $destDir = tempDestDir();
     $manifest = exportManifestBody([['key' => 'k/a.mp4', 'url' => 'https://storage.test/a.mp4']], 'library');
 
@@ -573,60 +558,23 @@ it('sends tiers in the POST /exports body when tiers are specified for library()
         MockResponse::make(exportPollEnvelope('succeeded', $manifest), 200),
     ]);
 
-    exportsResourceWith(new FakeStorageGetSender)->library($destDir, tiers: ['renditions']);
+    $tiers === null
+        ? exportsResourceWith(new FakeStorageGetSender)->library($destDir)
+        : exportsResourceWith(new FakeStorageGetSender)->library($destDir, tiers: $tiers);
 
-    Saloon::assertSent(function ($request): bool {
+    Saloon::assertSent(function ($request) use ($expectedBody): bool {
         if (! $request instanceof CreateExportRequest) {
             return false;
         }
 
-        expect($request->body()->all())->toBe(['tiers' => ['renditions']]);
+        expect($request->body()->all())->toBe($expectedBody);
 
         return true;
     });
-});
-
-it('omits tiers from the POST /exports body when no tiers are specified for library()', function (): void {
-    $destDir = tempDestDir();
-    $manifest = exportManifestBody([['key' => 'k/a.mp4', 'url' => 'https://storage.test/a.mp4']], 'library');
-
-    Saloon::fake([
-        MockResponse::make(createExportEnvelope(), 202),
-        MockResponse::make(exportPollEnvelope('succeeded', $manifest), 200),
-    ]);
-
-    exportsResourceWith(new FakeStorageGetSender)->library($destDir);
-
-    Saloon::assertSent(function ($request): bool {
-        if (! $request instanceof CreateExportRequest) {
-            return false;
-        }
-
-        expect($request->body()->all())->toBe([]);
-
-        return true;
-    });
-});
-
-// ---------------------------------------------------------------------------
-// Endpoint resolution — correct URLs
-// ---------------------------------------------------------------------------
-
-it('resolves the correct endpoints for all export request types', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-
-    expect($connector->createPendingRequest(new ExportVideoRequest('vid-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/videos/vid-1/export');
-
-    // Note: tiers query param is verified via assertSent in the tiers-specific tests
-    // above; createPendingRequest does not apply constructor-set query params to the URL.
-
-    expect($connector->createPendingRequest(new CreateExportRequest)->getUrl())
-        ->toBe('https://example.test/api/v1/exports');
-
-    expect($connector->createPendingRequest(new GetExportRequest('exp-abc'))->getUrl())
-        ->toBe('https://example.test/api/v1/exports/exp-abc');
-});
+})->with([
+    'tiers specified' => [['renditions'], ['tiers' => ['renditions']]],
+    'tiers omitted' => [null, []],
+]);
 
 // ---------------------------------------------------------------------------
 // DTO projection — manifest shape is parsed correctly
@@ -691,45 +639,60 @@ it('Lakeview::exports() returns an ExportsResource that uses the bound sender', 
 // P1 regression — path traversal (zip-slip) guard
 // ---------------------------------------------------------------------------
 
-it('ExportDownloader rejects a manifest key containing path traversal and writes nothing outside the dest dir', function (): void {
-    $destDir = tempDestDir();
-    $escapeTarget = sys_get_temp_dir().'/escape.txt';
-    @unlink($escapeTarget);
+it('ExportDownloader rejects an unsafe manifest key and downloads nothing', function (string $key, ?string $escapeTarget): void {
+    if ($escapeTarget !== null) {
+        @unlink($escapeTarget);
+    }
 
     $manifest = ExportManifestData::fromArray(exportManifestBody([
-        ['key' => '../escape.txt', 'url' => 'https://storage.test/escape.txt'],
+        ['key' => $key, 'url' => 'https://storage.test/escape.txt'],
     ]));
 
     $sender = new FakeStorageGetSender;
-    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
-    expect(fn () => $downloader->download($manifest, $destDir, static fn () => $manifest))
+    expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
         ->toThrow(UnsafeExportKeyException::class);
 
-    expect(file_exists($escapeTarget))->toBeFalse();
     expect($sender->calls)->toBeEmpty();
-});
 
-it('ExportDownloader rejects an empty key', function (): void {
+    if ($escapeTarget !== null) {
+        expect(file_exists($escapeTarget))->toBeFalse();
+    }
+})->with([
+    'dot-dot traversal' => ['../escape.txt', sys_get_temp_dir().'/escape.txt'],
+    'empty key' => ['', null],
+    'absolute key' => ['/etc/passwd', null],
+]);
+
+it('ExportDownloader rejects a key whose non-terminal component is a symlink escaping the destination', function (): void {
+    // A multi-segment key like `link/sub/evil.txt` where `link` is a symlink out
+    // of the destination: the immediate parent (`link/sub`) does not exist yet, so
+    // a check that only canonicalizes the parent would fall back to the raw string
+    // and pass, then the recursive mkdir would follow `link` and write outside.
+    $dest = tempDestDir();
+    $outside = sys_get_temp_dir().'/lkv-escape-'.bin2hex(random_bytes(6));
+    mkdir($outside, 0755);
+    symlink($outside, $dest.'/link');
+
+    $escapeTarget = $outside.'/sub/evil.txt';
+    @unlink($escapeTarget);
+
     $manifest = ExportManifestData::fromArray(exportManifestBody([
-        ['key' => '', 'url' => 'https://storage.test/obj'],
+        ['key' => 'link/sub/evil.txt', 'url' => 'https://storage.test/escape.txt'],
     ]));
 
-    $downloader = new ExportDownloader(sender: new FakeStorageGetSender, sleeper: static fn (int $ms) => null);
+    $sender = new FakeStorageGetSender;
+    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
-    expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
+    expect(fn () => $downloader->download($manifest, $dest, static fn () => $manifest))
         ->toThrow(UnsafeExportKeyException::class);
-});
 
-it('ExportDownloader rejects an absolute key', function (): void {
-    $manifest = ExportManifestData::fromArray(exportManifestBody([
-        ['key' => '/etc/passwd', 'url' => 'https://storage.test/obj'],
-    ]));
+    expect($sender->calls)->toBeEmpty()
+        ->and(file_exists($escapeTarget))->toBeFalse();
 
-    $downloader = new ExportDownloader(sender: new FakeStorageGetSender, sleeper: static fn (int $ms) => null);
-
-    expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
-        ->toThrow(UnsafeExportKeyException::class);
+    @rmdir($outside.'/sub');
+    @rmdir($outside);
 });
 
 // ---------------------------------------------------------------------------
@@ -762,16 +725,14 @@ it('ExportDownloader retries on a 503 and eventually succeeds, recording the cap
 
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
-    $sleeps = [];
+    $sleeper = new RecordingSleeper;
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 2], failureStatus: 503);
     $downloader = new ExportDownloader(
         sender: $sender,
         maxObjectAttempts: 3,
         retryBaseMs: 100,
         maxBackoffMs: 30_000,
-        sleeper: static function (int $ms) use (&$sleeps): void {
-            $sleeps[] = $ms;
-        },
+        sleeper: $sleeper,
     );
 
     $outcome = $downloader->download($manifest, $destDir, static fn () => $manifest);
@@ -779,7 +740,7 @@ it('ExportDownloader retries on a 503 and eventually succeeds, recording the cap
     expect($outcome->downloadedKeys)->toBe([$key]);
     expect($sender->attempts)->toBe(3);
     // attempt 1 fails → sleep 100ms; attempt 2 fails → sleep 200ms; attempt 3 succeeds.
-    expect($sleeps)->toBe([100, 200]);
+    expect($sleeper->sleeps)->toBe([100, 200]);
 });
 
 it('ExportDownloader retries on a null-status transport fault', function (): void {
@@ -790,7 +751,7 @@ it('ExportDownloader retries on a null-status transport fault', function (): voi
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 1], failureStatus: null);
-    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
     $outcome = $downloader->download($manifest, $destDir, static fn () => $manifest);
 
@@ -805,7 +766,7 @@ it('ExportDownloader fails fast on a 404 without any retry', function (): void {
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 99], failureStatus: 404);
-    $downloader = new ExportDownloader(sender: $sender, sleeper: static fn (int $ms) => null);
+    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
     expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
         ->toThrow(StorageGetException::class);

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a Video resource.
  *
@@ -24,8 +22,10 @@ use Spatie\LaravelData\Data;
  * - `$renditions` is populated from the top-level `included` array when the
  *   caller requested `?include=renditions`; otherwise it is an empty array.
  */
-class VideoData extends Data
+class VideoData
 {
+    use SerializesToArray;
+
     /**
      * @param  array<string>  $renditionIds  Resource-identifier IDs from relationships.renditions (only when ?include= was sent; default []).
      * @param  array<string>  $assetIds  Resource-identifier IDs from relationships.assets (only when ?include= was sent; default []).

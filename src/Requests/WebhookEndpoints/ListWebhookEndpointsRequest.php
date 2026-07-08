@@ -16,8 +16,7 @@ use Saloon\Http\Response;
  * Maps to operationId `v1.webhook-endpoints.index`. The endpoint returns the
  * full collection without server-side pagination; the response is projected
  * into a single-page {@see PaginatedCollection} of flat
- * {@see WebhookEndpointData} DTOs (nextUrl/prevUrl will be null). The wrapper is
- * kept so a later paginated revision reuses the same seam without a break.
+ * {@see WebhookEndpointData} DTOs.
  */
 class ListWebhookEndpointsRequest extends Request
 {
@@ -29,9 +28,6 @@ class ListWebhookEndpointsRequest extends Request
     }
 
     /**
-     * Project the JSON:API list envelope into a paginated collection of flat
-     * {@see WebhookEndpointData} DTOs.
-     *
      * @return PaginatedCollection<WebhookEndpointData>
      */
     public function createDtoFromResponse(Response $response): PaginatedCollection

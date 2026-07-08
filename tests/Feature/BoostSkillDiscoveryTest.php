@@ -10,32 +10,21 @@ declare(strict_types=1);
  */
 $skillPath = dirname(__DIR__, 2).'/resources/boost/skills/lakeview-sdk/SKILL.md';
 
-it('ships the Boost skill file at the expected discovery path', function () use ($skillPath): void {
+it('ships the Boost skill file at the expected discovery path with valid frontmatter and non-empty name/description', function () use ($skillPath): void {
     expect(file_exists($skillPath))->toBeTrue(
         "SKILL.md not found at {$skillPath}. Boost cannot discover the skill without it."
     );
-});
 
-it('opens with valid YAML frontmatter delimiters', function () use ($skillPath): void {
     $contents = (string) file_get_contents($skillPath);
 
     expect($contents)->toStartWith('---')
         ->and($contents)->toContain("\n---\n");
-});
 
-it('has a non-empty name field in the frontmatter', function () use ($skillPath): void {
-    $contents = (string) file_get_contents($skillPath);
     $frontmatter = boostSkillParseFrontmatter($contents);
 
     expect($frontmatter)->toHaveKey('name')
-        ->and($frontmatter['name'])->not->toBeEmpty();
-});
-
-it('has a non-empty description field in the frontmatter', function () use ($skillPath): void {
-    $contents = (string) file_get_contents($skillPath);
-    $frontmatter = boostSkillParseFrontmatter($contents);
-
-    expect($frontmatter)->toHaveKey('description')
+        ->and($frontmatter['name'])->not->toBeEmpty()
+        ->and($frontmatter)->toHaveKey('description')
         ->and($frontmatter['description'])->not->toBeEmpty();
 });
 

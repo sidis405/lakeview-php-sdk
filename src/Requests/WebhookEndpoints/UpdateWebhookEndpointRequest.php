@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Saloon\Contracts\Body\HasBody;
@@ -21,6 +22,7 @@ use Saloon\Traits\Body\HasJsonBody;
  */
 class UpdateWebhookEndpointRequest extends Request implements HasBody
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
     use HasJsonBody;
 
@@ -36,7 +38,7 @@ class UpdateWebhookEndpointRequest extends Request implements HasBody
 
     public function resolveEndpoint(): string
     {
-        return "/webhook-endpoints/{$this->webhookEndpointId}";
+        return "/webhook-endpoints/{$this->encodePathParameter($this->webhookEndpointId)}";
     }
 
     /**

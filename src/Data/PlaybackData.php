@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a Video's playback handle.
  *
@@ -18,8 +16,10 @@ use Spatie\LaravelData\Data;
  * player. `token` is the short-lived signed credential the player presents to
  * the playlist origin.
  */
-class PlaybackData extends Data
+class PlaybackData
 {
+    use SerializesToArray;
+
     /**
      * @param  array<int, mixed>  $captions  Caption tracks from data.attributes.captions; shape varies, read by key.
      */

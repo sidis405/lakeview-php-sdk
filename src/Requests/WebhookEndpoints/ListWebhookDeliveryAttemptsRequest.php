@@ -17,7 +17,7 @@ use Saloon\Http\Response;
  * Maps to operationId `v1.account.webhook.delivery-attempts.index`. Each entry
  * records one outbound POST against a subscribed endpoint. The response is
  * projected into a single-page {@see PaginatedCollection} of flat
- * {@see WebhookDeliveryAttemptData} DTOs (nextUrl/prevUrl will be null).
+ * {@see WebhookDeliveryAttemptData} DTOs.
  */
 class ListWebhookDeliveryAttemptsRequest extends Request
 {
@@ -29,9 +29,6 @@ class ListWebhookDeliveryAttemptsRequest extends Request
     }
 
     /**
-     * Project the JSON:API list envelope into a paginated collection of flat
-     * {@see WebhookDeliveryAttemptData} DTOs.
-     *
      * @return PaginatedCollection<WebhookDeliveryAttemptData>
      */
     public function createDtoFromResponse(Response $response): PaginatedCollection

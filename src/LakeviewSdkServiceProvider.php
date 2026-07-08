@@ -14,7 +14,7 @@ use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\Http\StoragePutSender;
 
 /**
- * Module J: the Laravel integration.
+ * The Laravel integration.
  *
  * Merges and publishes `config/lakeview-sdk.php`, and binds the {@see Lakeview}
  * connector factory as a singleton wired from that config. The `Lakeview` facade

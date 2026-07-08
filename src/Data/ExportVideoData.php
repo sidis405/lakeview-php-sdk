@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * A video entry in an export manifest — metadata only, no objects.
  *
  * Objects for this video are the entries in the manifest's `objects` array
  * where `video_id` matches this video's `id`.
  */
-class ExportVideoData extends Data
+class ExportVideoData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $id,
         public readonly ?string $title,

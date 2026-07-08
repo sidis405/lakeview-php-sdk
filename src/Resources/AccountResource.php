@@ -24,7 +24,7 @@ class AccountResource extends BaseResource
      * Returns a flat {@see StorageStatsData} exposing the denormalized level, the
      * authoritative ledger sum, their drift, and whether they agree.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function storage(): StorageStatsData
     {
@@ -38,7 +38,7 @@ class AccountResource extends BaseResource
      * Returns a flat {@see UsageStatsData} exposing the billed-capacity meter
      * lines with their plan caps and the declared entitlement flags.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function usage(): UsageStatsData
     {

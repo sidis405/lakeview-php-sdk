@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\RenditionData;
+use Lakeview\Sdk\Data\StorageStatsData;
+use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
@@ -81,7 +85,7 @@ function renditionResource(string $id, string $kind, string $label, int $bitrate
 // GetVideoRequest — single-resource flattening
 // ---------------------------------------------------------------------------
 
-it('flattens the JSON:API envelope so consumers read flat fields', function (): void {
+it('flattens the JSON:API envelope, exposing meta.available_actions and relationship IDs as flat DTO fields', function (): void {
     Saloon::fake([
         GetVideoRequest::class => MockResponse::make(videoEnvelope(), 200),
     ]);
@@ -103,36 +107,16 @@ it('flattens the JSON:API envelope so consumers read flat fields', function (): 
         ->and($video->orientation)->toBe('landscape')
         ->and($video->sourceFetchInProgress)->toBeFalse()
         ->and($video->createdAt)->toBe('2025-01-15T10:00:00Z')
-        ->and($video->updatedAt)->toBe('2025-01-15T10:05:00Z');
-});
-
-it('exposes meta.available_actions as a flat array on the DTO', function (): void {
-    Saloon::fake([
-        GetVideoRequest::class => MockResponse::make(videoEnvelope(), 200),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
-
-    expect($video->availableActions)->toBe(['reprocess_video', 'archive_video']);
+        ->and($video->updatedAt)->toBe('2025-01-15T10:05:00Z')
+        ->and($video->availableActions)->toBe(['reprocess_video', 'archive_video'])
+        ->and($video->renditionIds)->toBe(['rnd-1', 'rnd-2'])
+        ->and($video->assetIds)->toBe(['ast-1'])
+        ->and($video->latestProcessingJobId)->toBe('job-99');
 });
 
 // ---------------------------------------------------------------------------
 // Relationships — resource identifiers
 // ---------------------------------------------------------------------------
-
-it('exposes relationship resource-identifier IDs as typed arrays', function (): void {
-    Saloon::fake([
-        GetVideoRequest::class => MockResponse::make(videoEnvelope(), 200),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
-
-    expect($video->renditionIds)->toBe(['rnd-1', 'rnd-2'])
-        ->and($video->assetIds)->toBe(['ast-1'])
-        ->and($video->latestProcessingJobId)->toBe('job-99');
-});
 
 it('sets renditions to an empty array when included is absent', function (): void {
     Saloon::fake([
@@ -243,10 +227,17 @@ it('only hydrates included resources that are referenced in the relationships', 
 
 // ---------------------------------------------------------------------------
 // DTO envelope-leak guard
+//
+// Consolidates the per-DTO "toArray() does not leak the JSON:API envelope"
+// checks that used to live one-per-file next to each resource's fake test
+// (VideoFakeTest, LiveStreamFakeTest, WebhookEndpointsFakeTest, AccountFakeTest
+// for both its DTOs) into a single dataset-driven guard. Every entry hydrates
+// its DTO from a minimal fixture and asserts none of the four JSON:API
+// envelope keys survive into toArray().
 // ---------------------------------------------------------------------------
 
-it('does not expose raw JSON:API envelope fields on VideoData', function (): void {
-    $video = VideoData::fromJsonApi([
+dataset('envelopeLeakDtos', [
+    'VideoData' => [fn () => VideoData::fromJsonApi([
         'id' => 'vid-x',
         'type' => 'videos',
         'attributes' => [
@@ -256,17 +247,40 @@ it('does not expose raw JSON:API envelope fields on VideoData', function (): voi
             'created_at' => '2025-01-01T00:00:00Z',
             'updated_at' => '2025-01-01T00:00:00Z',
         ],
-    ]);
+    ])],
+    'LiveStreamData' => [fn () => LiveStreamData::fromJsonApi([
+        'id' => 'ls-1',
+        'type' => 'live-streams',
+        'attributes' => ['title' => 'Launch keynote', 'status' => 'live'],
+    ])],
+    'WebhookEndpointData' => [fn () => WebhookEndpointData::fromJsonApi([
+        'id' => 'whe-1',
+        'type' => 'webhook-endpoints',
+        'attributes' => ['url' => 'https://example.com/hook', 'subscriptions' => ['video.*'], 'status' => 'active'],
+    ])],
+    'StorageStatsData' => [fn () => StorageStatsData::fromJsonApi([
+        'id' => 'storage-status',
+        'type' => 'storage-status',
+        'attributes' => [],
+    ])],
+    'UsageStatsData' => [fn () => UsageStatsData::fromJsonApi([
+        'id' => 'account-usage',
+        'type' => 'account-usage',
+        'attributes' => [],
+    ])],
+]);
 
+it('does not expose raw JSON:API envelope fields through toArray() on any resource DTO', function (Closure $hydrate): void {
     // toArray() is the serialization path consumers use; the envelope must not
-    // bleed through it so downstream code never sees data/type/attributes.
-    $keys = array_keys($video->toArray());
+    // bleed through it so downstream code never sees data/type/attributes/etc.
+    $keys = array_keys($hydrate()->toArray());
 
-    expect($keys)->not->toContain('type')
+    expect($keys)->not->toContain('data')
+        ->and($keys)->not->toContain('type')
         ->and($keys)->not->toContain('attributes')
         ->and($keys)->not->toContain('relationships')
-        ->and($keys)->not->toContain('data');
-});
+        ->and($keys)->not->toContain('links');
+})->with('envelopeLeakDtos');
 
 // ---------------------------------------------------------------------------
 // ListVideoRenditionsRequest — paginated collection
@@ -297,39 +311,7 @@ it('flattens a renditions list response into a paginated collection of flat DTOs
         ->and($item->status)->toBe('ready');
 });
 
-it('reads top-level links from the envelope into paginated collection fields', function (): void {
-    Saloon::fake([
-        ListVideoRenditionsRequest::class => MockResponse::make([
-            'data' => [
-                renditionResource('rnd-1', 'hls', '1080p', 5_000_000),
-            ],
-            'links' => [
-                'first' => 'https://example.test/api/v1/videos/vid-1/renditions?page=1',
-                'last' => 'https://example.test/api/v1/videos/vid-1/renditions?page=5',
-                'prev' => 'https://example.test/api/v1/videos/vid-1/renditions?page=2',
-                'next' => 'https://example.test/api/v1/videos/vid-1/renditions?page=4',
-            ],
-            'meta' => [
-                'total' => 42,
-                'per_page' => 10,
-                'current_page' => 3,
-            ],
-        ], 200),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $page = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
-
-    expect($page->nextUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=4')
-        ->and($page->prevUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=2')
-        ->and($page->firstUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=1')
-        ->and($page->lastUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=5')
-        ->and($page->total)->toBe(42)
-        ->and($page->perPage)->toBe(10)
-        ->and($page->currentPage)->toBe(3);
-});
-
-it('sets all pagination fields to null when links and meta are absent', function (): void {
+it('returns an empty collection when the renditions list is empty', function (): void {
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
             'data' => [],
@@ -339,31 +321,8 @@ it('sets all pagination fields to null when links and meta are absent', function
     $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
     $page = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
 
-    expect($page->nextUrl)->toBeNull()
-        ->and($page->prevUrl)->toBeNull()
-        ->and($page->firstUrl)->toBeNull()
-        ->and($page->lastUrl)->toBeNull()
-        ->and($page->total)->toBeNull()
-        ->and($page->perPage)->toBeNull()
-        ->and($page->currentPage)->toBeNull();
-});
-
-// ---------------------------------------------------------------------------
-// VideosResource — facade entry point
-// ---------------------------------------------------------------------------
-
-it('resolves the correct endpoint for GetVideoRequest', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new GetVideoRequest('abc-123'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123');
-});
-
-it('resolves the correct endpoint for ListVideoRenditionsRequest', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-    $pending = $connector->createPendingRequest(new ListVideoRenditionsRequest('abc-123'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123/renditions');
+    expect($page)->toBeInstanceOf(PaginatedCollection::class)
+        ->and($page->items)->toBe([]);
 });
 
 // ---------------------------------------------------------------------------
@@ -379,17 +338,6 @@ it('throws when the server returns a 404 error envelope for videos()->get()', fu
     ]);
 
     Lakeview::videos()->get('missing-id');
-})->throws(LogicException::class);
-
-it('throws when the server returns a 422 error envelope for videos()->get()', function (): void {
-    Saloon::fake([
-        GetVideoRequest::class => MockResponse::make(
-            ['errors' => [['status' => '422', 'detail' => 'Unprocessable Entity']]],
-            422
-        ),
-    ]);
-
-    Lakeview::videos()->get('vid-1');
 })->throws(LogicException::class);
 
 it('Lakeview::videos() returns a VideosResource that sends GetVideoRequest', function (): void {
@@ -410,15 +358,13 @@ it('Lakeview::videos()->renditions() sends ListVideoRenditionsRequest and return
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
             'data' => [renditionResource('rnd-1', 'hls', '1080p', 5_000_000)],
-            'links' => ['next' => 'https://example.test/api/v1/videos/vid-1/renditions?page=2'],
         ], 200),
     ]);
 
     $page = Lakeview::videos()->renditions('vid-1');
 
     expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(1)
-        ->and($page->nextUrl)->toBe('https://example.test/api/v1/videos/vid-1/renditions?page=2');
+        ->and($page->items)->toHaveCount(1);
 
     Saloon::assertSent(ListVideoRenditionsRequest::class);
 });

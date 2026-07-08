@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Imports;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\ImportData;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -18,19 +19,17 @@ use Saloon\Http\Response;
  */
 class GetImportRequest extends Request
 {
+    use EncodesPathParameters;
+
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $importId) {}
 
     public function resolveEndpoint(): string
     {
-        return "/imports/{$this->importId}";
+        return "/imports/{$this->encodePathParameter($this->importId)}";
     }
 
-    /**
-     * Project the import operation envelope (`data` + top-level `meta`) into a
-     * flat {@see ImportData}.
-     */
     public function createDtoFromResponse(Response $response): ImportData
     {
         return ImportData::fromJsonApi(

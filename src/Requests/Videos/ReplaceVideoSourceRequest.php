@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Videos;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\OperationData;
 use Saloon\Enums\Method;
@@ -25,6 +26,7 @@ use Saloon\Http\Response;
  */
 class ReplaceVideoSourceRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::POST;
@@ -33,12 +35,9 @@ class ReplaceVideoSourceRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/videos/{$this->videoId}/replace-source";
+        return "/videos/{$this->encodePathParameter($this->videoId)}/replace-source";
     }
 
-    /**
-     * Project the 202 response into the initial {@see OperationData} snapshot.
-     */
     public function createDtoFromResponse(Response $response): OperationData
     {
         return OperationData::fromJsonApi(

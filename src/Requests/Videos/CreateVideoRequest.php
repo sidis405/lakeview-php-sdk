@@ -49,9 +49,6 @@ class CreateVideoRequest extends Request implements HasBody
         return $this->payload;
     }
 
-    /**
-     * Project the 201 single-resource envelope into a flat {@see VideoData}.
-     */
     public function createDtoFromResponse(Response $response): VideoData
     {
         return VideoData::fromJsonApi(

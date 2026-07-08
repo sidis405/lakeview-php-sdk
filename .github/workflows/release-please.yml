@@ -16,7 +16,7 @@ jobs:
       # triggers the required CI checks. Events from GITHUB_TOKEN do not trigger
       # other workflows, which would leave the release PR permanently blocked on
       # checks that never run.
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         id: release
         with:
           token: ${{ secrets.LV_PHP_SDK_RELEASE }}

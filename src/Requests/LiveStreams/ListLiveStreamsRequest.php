@@ -15,9 +15,7 @@ use Saloon\Http\Response;
  *
  * Maps to operationId `v1.live-streams.index`. The response is projected into a
  * {@see PaginatedCollection} of flat {@see LiveStreamData} DTOs. The endpoint
- * returns the collection without server-side pagination, so nextUrl/prevUrl
- * resolve to null; the wrapper is kept so a future paginated variant reuses the
- * same seam.
+ * returns the collection without server-side pagination.
  */
 class ListLiveStreamsRequest extends Request
 {
@@ -29,9 +27,6 @@ class ListLiveStreamsRequest extends Request
     }
 
     /**
-     * Project the JSON:API list envelope into a paginated collection of flat
-     * {@see LiveStreamData} DTOs.
-     *
      * @return PaginatedCollection<LiveStreamData>
      */
     public function createDtoFromResponse(Response $response): PaginatedCollection

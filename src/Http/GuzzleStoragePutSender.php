@@ -23,6 +23,8 @@ use Psr\Http\Message\StreamInterface;
  */
 class GuzzleStoragePutSender implements StoragePutSender
 {
+    use ScrubsPresignedUrls;
+
     /**
      * Seconds to wait for the TCP connection to storage before giving up.
      */
@@ -42,6 +44,10 @@ class GuzzleStoragePutSender implements StoragePutSender
 
     public function upload(string $url, StreamInterface $body, int $contentLength): string
     {
+        // Never let the presigned query string (a live credential) reach exception
+        // text or the chained Guzzle exception a consumer might log.
+        $safeUrl = $this->scrubPresignedUrl($url);
+
         try {
             $response = $this->client->request('PUT', $url, [
                 'body' => $body,
@@ -58,14 +64,12 @@ class GuzzleStoragePutSender implements StoragePutSender
             $status = $exception->getResponse()->getStatusCode();
 
             throw new StoragePutException(
-                "Storage PUT to {$url} failed with HTTP {$status}.",
+                "Storage PUT to {$safeUrl} failed with HTTP {$status}.",
                 status: $status,
-                previous: $exception,
             );
         } catch (GuzzleException $exception) {
             throw new StoragePutException(
-                "Storage PUT to {$url} failed before a response was received.",
-                previous: $exception,
+                "Storage PUT to {$safeUrl} failed before a response was received (".$exception::class.').',
             );
         }
 
@@ -73,7 +77,7 @@ class GuzzleStoragePutSender implements StoragePutSender
 
         if ($etag === '') {
             throw new StoragePutException(
-                "Storage PUT to {$url} returned no ETag header; the finalize manifest cannot be built from it.",
+                "Storage PUT to {$safeUrl} returned no ETag header; the finalize manifest cannot be built from it.",
                 status: $response->getStatusCode(),
             );
         }

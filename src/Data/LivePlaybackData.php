@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a Live Playback resource.
  *
@@ -15,8 +13,10 @@ use Spatie\LaravelData\Data;
  * echoes the viewer session handle when one was supplied. All envelope
  * knowledge lives in {@see fromJsonApi()}.
  */
-class LivePlaybackData extends Data
+class LivePlaybackData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $id,
         public readonly bool $playable,

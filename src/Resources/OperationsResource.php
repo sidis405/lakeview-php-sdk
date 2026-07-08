@@ -59,7 +59,7 @@ class OperationsResource extends BaseResource
      * `cancelled`, {@see OperationTimedOutException} when it never reaches a
      * terminal status within the poll budget.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function wait(string $operationId): OperationData
     {
@@ -71,7 +71,7 @@ class OperationsResource extends BaseResource
      * its post-cancel state; cancellation is not necessarily instantaneous, so
      * the returned status may still be transient.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function cancel(string $operationId): OperationData
     {

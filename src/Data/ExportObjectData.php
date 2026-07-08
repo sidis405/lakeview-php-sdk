@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * A single object entry in an export manifest.
  *
@@ -17,8 +15,10 @@ use Spatie\LaravelData\Data;
  * summaries) and are `null` for source files and renditions. `kind` classifies
  * the object (`source`, `poster`, `rendition`, `transcript`, etc.).
  */
-class ExportObjectData extends Data
+class ExportObjectData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $videoId,
         public readonly string $kind,

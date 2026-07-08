@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -17,6 +18,7 @@ use Saloon\Http\Request;
  */
 class DeleteWebhookEndpointRequest extends Request
 {
+    use EncodesPathParameters;
     use HasIdempotencyKey;
 
     protected Method $method = Method::DELETE;
@@ -25,6 +27,6 @@ class DeleteWebhookEndpointRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/webhook-endpoints/{$this->webhookEndpointId}";
+        return "/webhook-endpoints/{$this->encodePathParameter($this->webhookEndpointId)}";
     }
 }

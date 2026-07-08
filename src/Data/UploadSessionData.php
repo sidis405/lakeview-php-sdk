@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for an Upload Session resource.
  *
@@ -14,8 +12,10 @@ use Spatie\LaravelData\Data;
  * never the raw envelope. The JSON:API knowledge lives only in
  * {@see fromJsonApi()}.
  */
-class UploadSessionData extends Data
+class UploadSessionData
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly string $id,
         public readonly string $fileName,

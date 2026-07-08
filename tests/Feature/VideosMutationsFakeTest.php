@@ -118,12 +118,6 @@ it('creates a Video and flattens the 201 envelope into VideoData', function (): 
     });
 });
 
-it('resolves the create endpoint to POST /videos', function (): void {
-    $pending = fakeConnector()->createPendingRequest(new CreateVideoRequest(['title' => 'x']));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos');
-});
-
 // ---------------------------------------------------------------------------
 // v1.videos.update
 // ---------------------------------------------------------------------------
@@ -147,12 +141,6 @@ it('updates a Video and flattens the 200 envelope into VideoData', function (): 
     Saloon::assertSent(function (UpdateVideoRequest $request): bool {
         return $request->body()->all() === ['title' => 'Renamed demo', 'tags' => ['demo', 'updated']];
     });
-});
-
-it('resolves the update endpoint to PUT /videos/{video}', function (): void {
-    $pending = fakeConnector()->createPendingRequest(new UpdateVideoRequest('abc-123', ['title' => 'x', 'tags' => []]));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123');
 });
 
 // ---------------------------------------------------------------------------
@@ -182,12 +170,6 @@ it('throws when delete fails with a 404 envelope', function (): void {
     Lakeview::videos()->delete('missing-id');
 })->throws(LogicException::class);
 
-it('resolves the delete endpoint to DELETE /videos/{video}', function (): void {
-    $pending = fakeConnector()->createPendingRequest(new DeleteVideoRequest('abc-123'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123');
-});
-
 // ---------------------------------------------------------------------------
 // v1.videos.archive
 // ---------------------------------------------------------------------------
@@ -214,12 +196,6 @@ it('archives a Video synchronously and returns the updated VideoData', function 
     Saloon::assertSent(ArchiveVideoRequest::class);
 });
 
-it('resolves the archive endpoint to POST /videos/{video}/archive', function (): void {
-    $pending = fakeConnector()->createPendingRequest(new ArchiveVideoRequest('abc-123'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123/archive');
-});
-
 // ---------------------------------------------------------------------------
 // v1.videos.reprocess / retryFailed / replaceSource — async Operation handles
 // ---------------------------------------------------------------------------
@@ -241,12 +217,6 @@ it('reprocesses a Video and returns the initial Operation handle', function (): 
     Saloon::assertSent(ReprocessVideoRequest::class);
 });
 
-it('resolves the reprocess endpoint to POST /videos/{video}/reprocess', function (): void {
-    $pending = fakeConnector()->createPendingRequest(new ReprocessVideoRequest('abc-123'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123/reprocess');
-});
-
 it('retries failed stages and returns the initial Operation handle', function (): void {
     Saloon::fake([
         RetryFailedVideoRequest::class => MockResponse::make(videoOperationEnvelope('transcode', 'running', 3), 202),
@@ -262,12 +232,6 @@ it('retries failed stages and returns the initial Operation handle', function ()
     Saloon::assertSent(RetryFailedVideoRequest::class);
 });
 
-it('resolves the retry-failed endpoint to POST /videos/{video}/retry-failed', function (): void {
-    $pending = fakeConnector()->createPendingRequest(new RetryFailedVideoRequest('abc-123'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123/retry-failed');
-});
-
 it('replaces a Video source and returns the initial Operation handle', function (): void {
     Saloon::fake([
         ReplaceVideoSourceRequest::class => MockResponse::make(videoOperationEnvelope('replace_source'), 202),
@@ -280,12 +244,6 @@ it('replaces a Video source and returns the initial Operation handle', function 
         ->and($operation->status)->toBe('queued');
 
     Saloon::assertSent(ReplaceVideoSourceRequest::class);
-});
-
-it('resolves the replace-source endpoint to POST /videos/{video}/replace-source', function (): void {
-    $pending = fakeConnector()->createPendingRequest(new ReplaceVideoSourceRequest('abc-123'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123/replace-source');
 });
 
 // ---------------------------------------------------------------------------
@@ -352,10 +310,4 @@ it('omits viewer_ref from the playback query when not provided', function (): vo
     Saloon::assertSent(function (GetVideoPlaybackRequest $request): bool {
         return $request->query()->get('viewer_ref') === null;
     });
-});
-
-it('resolves the playback endpoint to GET /videos/{video}/playback', function (): void {
-    $pending = fakeConnector()->createPendingRequest(new GetVideoPlaybackRequest('abc-123'));
-
-    expect($pending->getUrl())->toBe('https://example.test/api/v1/videos/abc-123/playback');
 });

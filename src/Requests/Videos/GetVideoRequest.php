@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Videos;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\VideoData;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -25,18 +26,17 @@ use Saloon\Http\Response;
  */
 class GetVideoRequest extends Request
 {
+    use EncodesPathParameters;
+
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $videoId) {}
 
     public function resolveEndpoint(): string
     {
-        return "/videos/{$this->videoId}";
+        return "/videos/{$this->encodePathParameter($this->videoId)}";
     }
 
-    /**
-     * Project the JSON:API single-resource envelope into a flat {@see VideoData}.
-     */
     public function createDtoFromResponse(Response $response): VideoData
     {
         return VideoData::fromJsonApi(

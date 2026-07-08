@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a webhook endpoint resource.
  *
@@ -17,8 +15,10 @@ use Spatie\LaravelData\Data;
  *
  * All JSON:API knowledge lives only in {@see fromJsonApi()}.
  */
-class WebhookEndpointData extends Data
+class WebhookEndpointData
 {
+    use SerializesToArray;
+
     /**
      * @param  array<string>  $subscriptions  Event subscription patterns from data.attributes.subscriptions.
      */

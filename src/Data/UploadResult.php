@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * The terminal result of an upload run.
  *
@@ -14,8 +12,10 @@ use Spatie\LaravelData\Data;
  * `$video` is null and `$paused` is true — the session can be continued later
  * via `uploads()->resume()`.
  */
-class UploadResult extends Data
+class UploadResult
 {
+    use SerializesToArray;
+
     public function __construct(
         public readonly UploadSessionData $session,
         public readonly ?VideoData $video,

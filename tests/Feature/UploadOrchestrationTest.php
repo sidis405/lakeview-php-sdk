@@ -19,6 +19,7 @@ use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\GetUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\ResumeUploadSessionRequest;
 use Lakeview\Sdk\Resources\UploadsResource;
+use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Lakeview\Sdk\Upload\MultipartUploader;
 use Psr\Http\Message\StreamInterface;
 use Saloon\Http\Faking\MockResponse;
@@ -88,7 +89,7 @@ function uploadsResourceWith(FakeStoragePutSender $sender, int $maxPartAttempts 
         sender: $sender,
         maxPartAttempts: $maxPartAttempts,
         retryBaseMs: 1,
-        sleeper: static fn (int $ms) => null,
+        sleeper: new RecordingSleeper,
     );
 
     return new UploadsResource($connector, $sender, $uploader);
@@ -557,59 +558,6 @@ it('gets a session and returns the flat UploadSessionData', function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Endpoint resolution
-// ---------------------------------------------------------------------------
-
-it('resolves the correct endpoints for the upload requests', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-
-    expect($connector->createPendingRequest(new CreateUploadSessionRequest([]))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads');
-    expect($connector->createPendingRequest(new GetUploadSessionRequest('u-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads/u-1');
-    expect($connector->createPendingRequest(new ResumeUploadSessionRequest('u-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads/u-1/resume');
-    expect($connector->createPendingRequest(new FinalizeUploadSessionRequest('u-1', []))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads/u-1/finalize');
-    expect($connector->createPendingRequest(new CancelUploadSessionRequest('u-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/uploads/u-1/cancel');
-});
-
-// ---------------------------------------------------------------------------
-// DTO projection guards
-// ---------------------------------------------------------------------------
-
-it('projects the create/resume meta into an UploadPlan without leaking the envelope', function (): void {
-    $plan = UploadPlan::fromResponse(
-        uploadSessionResource(),
-        [
-            'part_size' => 4,
-            'total_parts' => 3,
-            'presigned_urls' => [['part_number' => 1, 'url' => 'https://storage.test/p/1']],
-            'completed_parts' => [['part_number' => 2, 'etag' => 'e2']],
-        ],
-    );
-
-    expect($plan)->toBeInstanceOf(UploadPlan::class)
-        ->and($plan->partSize)->toBe(4)
-        ->and($plan->totalParts)->toBe(3)
-        ->and($plan->presignedUrls)->toBe([['part_number' => 1, 'url' => 'https://storage.test/p/1']])
-        ->and($plan->completedParts)->toBe([['part_number' => 2, 'etag' => 'e2']])
-        ->and($plan->session)->toBeInstanceOf(UploadSessionData::class)
-        ->and($plan->session->id)->toBe('u-1');
-});
-
-it('does not expose raw JSON:API envelope fields on UploadSessionData', function (): void {
-    $session = UploadSessionData::fromJsonApi(uploadSessionResource());
-
-    $keys = array_keys($session->toArray());
-
-    expect($keys)->not->toContain('type')
-        ->and($keys)->not->toContain('attributes')
-        ->and($keys)->not->toContain('data');
-});
-
-// ---------------------------------------------------------------------------
 // Retry classification — transient is retried, permanent fails fast
 // ---------------------------------------------------------------------------
 
@@ -657,8 +605,7 @@ it('fails fast on a non-retryable 4xx without exhausting the retry attempts', fu
 // ---------------------------------------------------------------------------
 
 it('waits a capped exponential backoff between part retries', function (): void {
-    /** @var list<int> $delays */
-    $delays = [];
+    $sleeper = new RecordingSleeper;
 
     // Part 1 fails 4 times transiently, succeeding on the 5th attempt.
     $sender = new FakeStoragePutSender(['https://storage.test/uploads/u-1/parts/1' => 4]);
@@ -668,9 +615,7 @@ it('waits a capped exponential backoff between part retries', function (): void 
         maxPartAttempts: 5,
         retryBaseMs: 10,
         maxBackoffMs: 50,
-        sleeper: function (int $ms) use (&$delays): void {
-            $delays[] = $ms;
-        },
+        sleeper: $sleeper,
     );
 
     $plan = UploadPlan::fromResponse(uploadSessionResource(), [
@@ -683,7 +628,7 @@ it('waits a capped exponential backoff between part retries', function (): void 
     $uploader->uploadParts(tempUploadFile(), $plan);
 
     // base 10 doubled each attempt: 10, 20, 40, then 80 capped to the 50 ceiling.
-    expect($delays)->toBe([10, 20, 40, 50]);
+    expect($sleeper->sleeps)->toBe([10, 20, 40, 50]);
 });
 
 // ---------------------------------------------------------------------------

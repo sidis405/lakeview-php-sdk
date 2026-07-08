@@ -34,6 +34,7 @@ use Lakeview\Sdk\Resources\WebhookEndpointsResource;
  * @method static RenditionsResource renditions()
  * @method static ImportsResource imports()
  * @method static SearchResource search()
+ * @method static \Saloon\Http\Response capabilities()
  *
  * @see \Lakeview\Sdk\Lakeview
  */

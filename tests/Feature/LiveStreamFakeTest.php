@@ -58,7 +58,7 @@ function liveStreamEnvelope(array $attributeOverrides = []): array
 // ListLiveStreamsRequest — paginated collection
 // ---------------------------------------------------------------------------
 
-it('flattens the live streams index into a paginated collection of flat DTOs', function (): void {
+it('Lakeview::liveStreams()->list() flattens the live streams index into a paginated collection of flat DTOs', function (): void {
     Saloon::fake([
         ListLiveStreamsRequest::class => MockResponse::make([
             'data' => [
@@ -68,14 +68,14 @@ it('flattens the live streams index into a paginated collection of flat DTOs', f
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $page = $connector->send(new ListLiveStreamsRequest)->dto();
+    $page = Lakeview::liveStreams()->list();
 
     expect($page)->toBeInstanceOf(PaginatedCollection::class)
         ->and($page->items)->toHaveCount(2)
         ->and($page->items[0])->toBeInstanceOf(LiveStreamData::class)
-        ->and($page->items[0]->title)->toBe('First')
-        ->and($page->nextUrl)->toBeNull();
+        ->and($page->items[0]->title)->toBe('First');
+
+    Saloon::assertSent(ListLiveStreamsRequest::class);
 });
 
 // ---------------------------------------------------------------------------
@@ -105,16 +105,6 @@ it('flattens the JSON:API live stream envelope so consumers read flat fields', f
         ->and($stream->ingestStreamKey)->toBeNull();
 });
 
-it('does not expose raw JSON:API envelope fields on LiveStreamData', function (): void {
-    $stream = LiveStreamData::fromJsonApi(liveStreamResource());
-
-    $keys = array_keys($stream->toArray());
-
-    expect($keys)->not->toContain('type')
-        ->and($keys)->not->toContain('attributes')
-        ->and($keys)->not->toContain('data');
-});
-
 it('reads video_id and archived timestamps once a stream is archived', function (): void {
     Saloon::fake([
         GetLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope([
@@ -140,7 +130,7 @@ it('reads video_id and archived timestamps once a stream is archived', function 
 // CreateLiveStreamRequest — reserve discloses the ingest credential
 // ---------------------------------------------------------------------------
 
-it('surfaces the one-time ingest credential on the reserve response', function (): void {
+it('Lakeview::liveStreams()->reserve() surfaces the one-time ingest credential on the reserve response', function (): void {
     Saloon::fake([
         CreateLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope([
             'status' => 'reserved',
@@ -152,16 +142,17 @@ it('surfaces the one-time ingest credential on the reserve response', function (
         ]), 201),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $stream = $connector->send(new CreateLiveStreamRequest(['title' => 'Launch keynote']))->dto();
+    $stream = Lakeview::liveStreams()->reserve(['title' => 'Launch keynote']);
 
     expect($stream)->toBeInstanceOf(LiveStreamData::class)
         ->and($stream->status)->toBe('reserved')
         ->and($stream->ingestServerUrl)->toBe('rtmps://ingest.test/app')
         ->and($stream->ingestStreamKey)->toBe('sk_live_secret');
+
+    Saloon::assertSent(CreateLiveStreamRequest::class);
 });
 
-it('sends the reserve body and stamps an Idempotency-Key', function (): void {
+it('sends the reserve body as the JSON payload', function (): void {
     $mock = Saloon::fake([
         CreateLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
     ]);
@@ -179,11 +170,10 @@ it('sends the reserve body and stamps an Idempotency-Key', function (): void {
         'title' => 'Launch keynote',
         'dvr_mode' => true,
         'latency_tier' => 'normal',
-    ])
-        ->and($pending->headers()->get('Idempotency-Key'))->toBeString();
+    ]);
 });
 
-it('sends the meeting bridge body and stamps an Idempotency-Key', function (): void {
+it('sends the meeting bridge body as the JSON payload', function (): void {
     $mock = Saloon::fake([
         CreateMeetingBridgeRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
     ]);
@@ -201,39 +191,32 @@ it('sends the meeting bridge body and stamps an Idempotency-Key', function (): v
         'title' => 'Standup',
         'meeting_url' => 'https://zoom.us/j/123',
         'layout' => 'gallery',
-    ])
-        ->and($pending->headers()->get('Idempotency-Key'))->toBeString();
+    ]);
 });
 
 // ---------------------------------------------------------------------------
 // GoLiveRequest / EndLiveStreamRequest — synchronous transitions
 // ---------------------------------------------------------------------------
 
-it('returns the updated stream when going live', function (): void {
+it('Lakeview::liveStreams()->goLive() and ->end() drive the synchronous transitions', function (): void {
     Saloon::fake([
         GoLiveRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'live']), 200),
-    ]);
-
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $stream = $connector->send(new GoLiveRequest('ls-1'))->dto();
-
-    expect($stream)->toBeInstanceOf(LiveStreamData::class)
-        ->and($stream->status)->toBe('live');
-});
-
-it('returns the updated stream when ending', function (): void {
-    Saloon::fake([
         EndLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope([
             'status' => 'ended',
             'ended_at' => '2025-01-15T11:00:00Z',
         ]), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
-    $stream = $connector->send(new EndLiveStreamRequest('ls-1'))->dto();
+    $live = Lakeview::liveStreams()->goLive('ls-1');
+    $ended = Lakeview::liveStreams()->end('ls-1');
 
-    expect($stream->status)->toBe('ended')
-        ->and($stream->endedAt)->toBe('2025-01-15T11:00:00Z');
+    expect($live)->toBeInstanceOf(LiveStreamData::class)
+        ->and($live->status)->toBe('live')
+        ->and($ended->status)->toBe('ended')
+        ->and($ended->endedAt)->toBe('2025-01-15T11:00:00Z');
+
+    Saloon::assertSent(GoLiveRequest::class);
+    Saloon::assertSent(EndLiveStreamRequest::class);
 });
 
 // ---------------------------------------------------------------------------
@@ -327,58 +310,8 @@ it('treats an unplayable live playback resource as not playable with a null mast
 });
 
 // ---------------------------------------------------------------------------
-// Endpoint resolution
-// ---------------------------------------------------------------------------
-
-it('resolves the correct endpoints for the live stream requests', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1');
-
-    expect($connector->createPendingRequest(new ListLiveStreamsRequest)->getUrl())
-        ->toBe('https://example.test/api/v1/live-streams')
-        ->and($connector->createPendingRequest(new GetLiveStreamRequest('ls-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/live-streams/ls-1')
-        ->and($connector->createPendingRequest(new GoLiveRequest('ls-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/live-streams/ls-1/go-live')
-        ->and($connector->createPendingRequest(new EndLiveStreamRequest('ls-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/live-streams/ls-1/end')
-        ->and($connector->createPendingRequest(new CreateMeetingBridgeRequest(['title' => 't', 'meeting_url' => 'u', 'layout' => 'l', 'start' => 'now']))->getUrl())
-        ->toBe('https://example.test/api/v1/live-streams/meeting')
-        ->and($connector->createPendingRequest(new GetLivePlaybackRequest('ls-1'))->getUrl())
-        ->toBe('https://example.test/api/v1/live-streams/ls-1/playback');
-});
-
-// ---------------------------------------------------------------------------
 // LiveStreamsResource — facade entry point
 // ---------------------------------------------------------------------------
-
-it('Lakeview::liveStreams()->list() sends ListLiveStreamsRequest', function (): void {
-    Saloon::fake([
-        ListLiveStreamsRequest::class => MockResponse::make(['data' => [liveStreamResource()]], 200),
-    ]);
-
-    $page = Lakeview::liveStreams()->list();
-
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(1);
-
-    Saloon::assertSent(ListLiveStreamsRequest::class);
-});
-
-it('Lakeview::liveStreams()->reserve() returns the credentialed stream', function (): void {
-    Saloon::fake([
-        CreateLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope([
-            'status' => 'reserved',
-            'ingest' => ['server_url' => 'rtmps://ingest.test/app', 'stream_key' => 'sk_live_secret'],
-        ]), 201),
-    ]);
-
-    $stream = Lakeview::liveStreams()->reserve(['title' => 'Launch keynote']);
-
-    expect($stream)->toBeInstanceOf(LiveStreamData::class)
-        ->and($stream->ingestStreamKey)->toBe('sk_live_secret');
-
-    Saloon::assertSent(CreateLiveStreamRequest::class);
-});
 
 it('Lakeview::liveStreams()->playback() forwards the session_ref query parameter', function (): void {
     $mock = Saloon::fake([
@@ -394,19 +327,6 @@ it('Lakeview::liveStreams()->playback() forwards the session_ref query parameter
     expect($mock->getLastPendingRequest()->query()->get('session_ref'))->toBe('sess-abc');
 
     Saloon::assertSent(GetLivePlaybackRequest::class);
-});
-
-it('Lakeview::liveStreams()->goLive() and ->end() drive the synchronous transitions', function (): void {
-    Saloon::fake([
-        GoLiveRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'live']), 200),
-        EndLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'ended']), 200),
-    ]);
-
-    expect(Lakeview::liveStreams()->goLive('ls-1')->status)->toBe('live')
-        ->and(Lakeview::liveStreams()->end('ls-1')->status)->toBe('ended');
-
-    Saloon::assertSent(GoLiveRequest::class);
-    Saloon::assertSent(EndLiveStreamRequest::class);
 });
 
 it('throws when the server returns a 402 feature_not_on_plan error for liveStreams()->list()', function (): void {

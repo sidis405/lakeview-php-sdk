@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for an API Token resource.
  *
@@ -15,8 +13,10 @@ use Spatie\LaravelData\Data;
  * server never includes the plaintext, so `$plainTextToken` is null. All JSON:API
  * knowledge lives only in {@see fromJsonApi()}.
  */
-class ApiTokenData extends Data
+class ApiTokenData
 {
+    use SerializesToArray;
+
     /**
      * @param  array<string>  $abilities  The `resource:verb` ability strings the token was minted with.
      */

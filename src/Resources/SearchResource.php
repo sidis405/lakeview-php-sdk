@@ -21,9 +21,9 @@ class SearchResource extends BaseResource
      * `video_id`, `folder_id`, `language`, `date_from`, `date_to`) as query
      * parameters merged alongside the term.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  array<string, scalar|array<int, scalar>>  $filters  Optional query filters.
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function query(string $query, array $filters = []): SearchResultData
     {

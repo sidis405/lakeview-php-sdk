@@ -17,7 +17,7 @@ use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
-use Lakeview\Sdk\Retry\RecordingSleeper;
+use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -166,13 +166,13 @@ it('does not sleep on a negative retry_after_seconds', function (): void {
 it('rounds a fractional retry_after_seconds up to whole seconds', function (): void {
     $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 1.4]);
 
-    expect(recordedSleepsFor($body, 429))->toBe([2]);
+    expect(recordedSleepsFor($body, 429))->toBe([2000]);
 });
 
 it('clamps a retry_after_seconds above the cap to the maximum', function (): void {
     $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 1000]);
 
-    expect(recordedSleepsFor($body, 429))->toBe([300]);
+    expect(recordedSleepsFor($body, 429))->toBe([300000]);
 });
 
 it('parses an HTTP-date Retry-After header into a positive delay', function (): void {
@@ -189,8 +189,40 @@ it('parses an HTTP-date Retry-After header into a positive delay', function (): 
     $sleeps = recordedSleepsFor($body, 503, ['Retry-After' => $header]);
 
     expect($sleeps)->toHaveCount(1)
-        ->and($sleeps[0])->toBeGreaterThan(100)
-        ->and($sleeps[0])->toBeLessThanOrEqual(121);
+        ->and($sleeps[0])->toBeGreaterThan(100_000)
+        ->and($sleeps[0])->toBeLessThanOrEqual(121_000);
+});
+
+it('clamps a hostile numeric retry_after_seconds on the exception member so a caller cannot hang', function (): void {
+    $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 9_000_000_000]);
+
+    $exception = exceptionForRawBody((string) json_encode($body), 429);
+
+    expect($exception->retryAfterSeconds)->toBe(300);
+});
+
+it('clamps a far-future HTTP-date Retry-After on the exception member', function (): void {
+    // strtotime of a year-3000 date yields a delta of ~3e10 seconds; the member a
+    // consumer might read and sleep on must be bounded, not just the connector's sleep.
+    $header = 'Sat, 01 Jan 3000 00:00:00 GMT';
+
+    $body = [
+        'errors' => [[
+            'status' => '503',
+            'code' => 'server_error',
+            'meta' => ['retryable' => true, 'category' => 'server'],
+        ]],
+    ];
+
+    Saloon::fake([
+        GetCapabilitiesRequest::class => MockResponse::make($body, 503, ['Retry-After' => $header]),
+    ]);
+
+    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+        ->send(new GetCapabilitiesRequest)
+        ->toException();
+
+    expect($exception->retryAfterSeconds)->toBe(300);
 });
 
 it('lets a caller catch each whole category through its intermediate base', function (

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Exports;
 
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -22,6 +23,8 @@ use Saloon\Http\Response;
  */
 class ExportVideoRequest extends Request
 {
+    use EncodesPathParameters;
+
     protected Method $method = Method::GET;
 
     /**
@@ -38,12 +41,9 @@ class ExportVideoRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/videos/{$this->videoId}/export";
+        return "/videos/{$this->encodePathParameter($this->videoId)}/export";
     }
 
-    /**
-     * Project the plain manifest body into an {@see ExportManifestData}.
-     */
     public function createDtoFromResponse(Response $response): ExportManifestData
     {
         return ExportManifestData::fromArray((array) $response->json());

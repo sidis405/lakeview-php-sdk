@@ -164,7 +164,10 @@ it('exception messages never contain presigned URL credentials (X-Amz-Signature)
 
     expect($caught)->toBeInstanceOf(StorageGetException::class);
     expect($caught->getMessage())->not->toContain('X-Amz-Signature')
-        ->and($caught->getMessage())->not->toContain('abc123');
+        ->and($caught->getMessage())->not->toContain('abc123')
+        // The raw Guzzle exception carries the full URL (Guzzle redacts only
+        // userinfo, never the query) — it must not ride along as the cause chain.
+        ->and($caught->getPrevious())->toBeNull();
 });
 
 it('removes the partial destination file when a bad response is received', function (): void {

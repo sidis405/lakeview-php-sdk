@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Spatie\LaravelData\Data;
-
 /**
  * Flat DTO for a Live Stream resource.
  *
@@ -22,8 +20,10 @@ use Spatie\LaravelData\Data;
  * - `$bridge` is the bot lifecycle sub-object for a meeting-bridge feeder; it is
  *   null for an encoder stream.
  */
-class LiveStreamData extends Data
+class LiveStreamData
 {
+    use SerializesToArray;
+
     /**
      * @param  array{status: string, status_label: string, failure_reason: string, platform: string}|null  $bridge  Bot lifecycle sub-object for a bridged stream; null for an encoder.
      * @param  array<string>  $availableActions  Action slugs from data.meta.available_actions.

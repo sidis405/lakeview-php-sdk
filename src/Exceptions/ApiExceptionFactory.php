@@ -30,6 +30,16 @@ use TypeError;
 final class ApiExceptionFactory
 {
     /**
+     * The longest retry delay the factory will report. A hostile or misconfigured
+     * server can send `Retry-After: Sat, 01 Jan 3000 00:00:00 GMT` (or a numeric
+     * `retry_after_seconds` in the billions); clamping here means a consumer that
+     * reads and sleeps on the exception's `retryAfterSeconds` cannot be driven into
+     * a multi-year hang. Mirrors the connector's own retry clamp, so the connector's
+     * `min(..., 300)` at the sleep site is unchanged.
+     */
+    private const MAX_RETRY_AFTER_SECONDS = 300;
+
+    /**
      * Each taxonomy `code` mapped to its concrete exception, its coarse `category`,
      * and its intrinsic `retryable` verdict, mirroring the public API error taxonomy
      * case for case. The category and retryable values are owned by the SDK so a
@@ -127,10 +137,23 @@ final class ApiExceptionFactory
         $meta = self::metaFrom($error);
 
         if (isset($meta['retry_after_seconds']) && is_numeric($meta['retry_after_seconds'])) {
-            return self::ceilToPositiveInt((float) $meta['retry_after_seconds']);
+            return self::clampRetryAfter(self::ceilToPositiveInt((float) $meta['retry_after_seconds']));
         }
 
-        return self::retryAfterFromHeader($response);
+        return self::clampRetryAfter(self::retryAfterFromHeader($response));
+    }
+
+    /**
+     * Bound a parsed retry delay to {@see self::MAX_RETRY_AFTER_SECONDS}. `null`
+     * passes through unchanged so "no delay" stays "no delay".
+     */
+    private static function clampRetryAfter(?int $seconds): ?int
+    {
+        if ($seconds === null) {
+            return null;
+        }
+
+        return min($seconds, self::MAX_RETRY_AFTER_SECONDS);
     }
 
     /**

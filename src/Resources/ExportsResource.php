@@ -47,9 +47,9 @@ use Saloon\Http\Connector;
  * `/operations/{id}`, because only `/exports/{id}` carries `meta.manifest`.
  * The generic {@see Operation} handle cannot be reused here — it polls
  * `/operations/{id}` and discards the manifest. Instead this resource reuses
- * Module G's *components*: {@see OperationData} (its `fromJsonApi`,
+ * the export subsystem's *components*: {@see OperationData} (its `fromJsonApi`,
  * `isTerminal`/`isTransient`/`isSuccessful`/`pollAfterSeconds`), the
- * {@see Sleeper} seam for pacing, and the Module G exceptions
+ * {@see Sleeper} seam for pacing, and the export exceptions
  * ({@see OperationFailedException}, {@see OperationTimedOutException},
  * {@see UnexpectedOperationStatusException}). The poll loop mirrors
  * `Operation::wait()` semantics exactly — same clamp, same default, same
@@ -91,9 +91,9 @@ class ExportsResource extends BaseResource
      * Useful for inspecting what would be exported, or as a building block for
      * callers that want to drive their own download loop.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  list<string>  $tiers  Tier filters (empty = all tiers).
+     *
+     * @throws \LogicException When the server returns a 4xx or 5xx response.
      */
     public function manifestForVideo(string $videoId, array $tiers = []): ExportManifestData
     {
@@ -109,10 +109,10 @@ class ExportsResource extends BaseResource
      * When a presigned URL expires mid-download, the manifest endpoint is
      * re-called to get freshly signed URLs before retrying.
      *
-     * Throws `\LogicException` if any `/api/v1` call returns a 4xx or 5xx.
-     *
      * @param  list<string>  $tiers  Tier filters (empty = all tiers).
      * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
+     *
+     * @throws \LogicException When any `/api/v1` call returns a 4xx or 5xx response.
      */
     public function video(
         string $videoId,
@@ -139,13 +139,13 @@ class ExportsResource extends BaseResource
      * the export is re-polled for a fresh manifest rather than fetching a
      * separate endpoint.
      *
-     * Throws `\LogicException` if any `/api/v1` call returns a 4xx or 5xx.
-     * Throws {@see OperationFailedException} when the export ends `failed` or `cancelled`.
-     * Throws {@see OperationTimedOutException} when the Operation does not resolve within `$maxPolls`.
-     *
      * @param  list<string>  $tiers  Tier filters (empty = all tiers).
      * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
      * @param  int  $maxPolls  Safety bound on the number of polls before giving up on a stuck server.
+     *
+     * @throws \LogicException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws OperationFailedException When the export ends `failed` or `cancelled`.
+     * @throws OperationTimedOutException When the Operation does not resolve within `$maxPolls`.
      */
     public function library(
         string $destinationDir,
@@ -215,7 +215,7 @@ class ExportsResource extends BaseResource
             // Skip the wait after the final poll: the loop is about to give up,
             // so a trailing sleep buys nothing.
             if ($poll < $maxPolls - 1) {
-                $this->sleeper->sleep($this->pollWaitFor($latestOperation));
+                $this->sleeper->sleep($this->pollWaitFor($latestOperation) * 1000);
             }
         }
 
