@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.1.1...v0.2.0) (2026-07-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* Removed VideoData::$sourceFetchInProgress.
+
+### Features
+
+* live relay-mode surface (whep_url, recording_pending), drop source_fetch_in_progress ([beb7bcb](https://github.com/sidis405/lakeview-php-sdk/commit/beb7bcb70a07ec9d91f06046f052cfaa6a69c8c6))
+
 ## [0.1.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.1.0...v0.1.1) (2026-06-22)
 
 
