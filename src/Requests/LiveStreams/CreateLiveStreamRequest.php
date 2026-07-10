@@ -26,7 +26,11 @@ use Saloon\Traits\Body\HasJsonBody;
  * the server's replay window instead of reserving twice.
  *
  * `dvr_mode` and `latency_tier` are optional; when omitted the server applies
- * its defaults. Only keys the caller actually set are sent.
+ * its defaults. `latency_tier` accepts `normal` or `low_latency` here;
+ * `realtime` is rejected on encoder reserve because the v1 relay plane is
+ * bridged/meeting streams only, though reads can surface `realtime` after the
+ * server mints it for a meeting stream. Only keys the caller actually set are
+ * sent.
  */
 class CreateLiveStreamRequest extends Request implements HasBody
 {

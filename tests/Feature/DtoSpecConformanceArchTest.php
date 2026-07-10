@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Data\AssetData;
+use Lakeview\Sdk\Data\AudioTrackData;
+use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\CostMeterData;
+use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\ExportObjectData;
 use Lakeview\Sdk\Data\ExportVideoData;
@@ -142,6 +146,13 @@ function dtoSchemaMappings(): array
             'path' => [...$componentsBase, 'RenditionResource'],
             'aliases' => [],
         ],
+        'AudioTrackData' => [
+            'dto' => AudioTrackData::class,
+            'label' => 'AudioTrackResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'AudioTrackResource'],
+            'aliases' => [],
+        ],
         'AssetData' => [
             'dto' => AssetData::class,
             'label' => 'AssetResource',
@@ -180,6 +191,27 @@ function dtoSchemaMappings(): array
             'label' => 'WebhookDeliveryAttemptResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'WebhookDeliveryAttemptResource'],
+            'aliases' => [],
+        ],
+        'AccountOverageBudgetData' => [
+            'dto' => AccountOverageBudgetData::class,
+            'label' => 'AccountOverageBudgetResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'AccountOverageBudgetResource'],
+            'aliases' => [],
+        ],
+        'DuplicateContentData' => [
+            'dto' => DuplicateContentData::class,
+            'label' => 'DuplicateContentResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'DuplicateContentResource'],
+            'aliases' => [],
+        ],
+        'CaptionTranslationData' => [
+            'dto' => CaptionTranslationData::class,
+            'label' => 'CaptionTranslationResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'CaptionTranslationResource'],
             'aliases' => [],
         ],
         'StorageStatsData' => [

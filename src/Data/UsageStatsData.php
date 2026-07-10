@@ -9,9 +9,10 @@ namespace Lakeview\Sdk\Data;
  *
  * Projects the JSON:API `account-usage` envelope onto flat properties. The
  * `meters` carry the billed-capacity lines (storage, processing, semantic
- * searches) with their plan caps as read from the usage counters; `liveStreaming`
- * surfaces the only declared entitlement flag. All JSON:API knowledge lives only
- * in {@see fromJsonApi()}.
+ * searches) with their plan caps as read from the usage counters; `budget`
+ * carries the live overage-budget state when present; `liveStreaming` surfaces
+ * the only declared entitlement flag. All JSON:API knowledge lives only in
+ * {@see fromJsonApi()}.
  */
 class UsageStatsData
 {
@@ -19,10 +20,12 @@ class UsageStatsData
 
     /**
      * @param  array<int, array<string, mixed>>  $meters  Billed-capacity meter lines with their caps.
+     * @param  array<string, mixed>|null  $budget  Live overage-budget state.
      */
     public function __construct(
         public readonly string $id,
         public readonly array $meters,
+        public readonly ?array $budget,
         public readonly ?bool $liveStreaming,
     ) {}
 
@@ -42,6 +45,7 @@ class UsageStatsData
         return new self(
             id: (string) $data['id'],
             meters: array_values((array) ($attrs['meters'] ?? [])),
+            budget: isset($attrs['budget']) && is_array($attrs['budget']) ? $attrs['budget'] : null,
             liveStreaming: isset($entitlements['live_streaming']) ? (bool) $entitlements['live_streaming'] : null,
         );
     }

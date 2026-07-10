@@ -19,7 +19,7 @@
         "/v1/account/usage": {
             "get": {
                 "operationId": "v1.account.usage",
-                "description": "Returns the billed-capacity meter lines (storage, processing, semantic searches)\nwith their plan caps, read from usage_counters.",
+                "description": "Returns the billed-capacity meter lines (storage, processing, semantic searches,\nand live streaming \u2014 in centi-weighted-minutes \u2014 when the plan includes it) with\ntheir plan caps, read from usage_counters, plus the live overage-budget state\n(budget, projected overage, headroom, and warn/critical/paused state).",
                 "summary": "Get account usage",
                 "tags": [
                     "Account"
@@ -705,6 +705,105 @@
                     }
                 }
             },
+            "put": {
+                "operationId": "v1.assets.update",
+                "description": "Replaces a caption's bytes with the uploaded WebVTT or SubRip correction and marks the\ncaption as edited. The corrected bytes are versioned so the prior version is retained,\nand the caption's origin and translation provenance are preserved. After the edit the\ncaption is protected: a later re-translation or regeneration will not overwrite it\nunless explicitly forced. Captions are the only editable Asset, so a non-caption Asset\nreturns 404. Returns the updated resource.",
+                "summary": "Correct a caption track in place",
+                "tags": [
+                    "Asset"
+                ],
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "description": "The asset ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EditCaptionData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AssetResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AssetResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
             "delete": {
                 "operationId": "v1.assets.destroy",
                 "description": "Removes a caption track and its stored object. Writes on the Assets surface are\ncaption-only, so a non-caption Asset 404s. Returns no content.",
@@ -726,6 +825,555 @@
                 "responses": {
                     "204": {
                         "description": "No content"
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/videos/{video}/caption-translations": {
+            "post": {
+                "operationId": "v1.videos.captionTranslations.store",
+                "description": "Dispatches one translation job per elected target language for the Video's transcribed\nsource track, returning the per-language acceptance. The produced caption tracks\nsurface on the assets read once each job completes. A target equal to the source\nlanguage is a no-op (`status=skipped`). A plan that does not include caption\ntranslation is denied with a 402, the same gate the dashboard control previews.\n\nA cost-incurring mutation, so it honors the uniform dry-run: a `dry_run` flag or\n`Prefer: dry-run` returns the cost envelope (200) with no job dispatched, surfacing\n`would_cross_budget` before the spend.",
+                "summary": "Request a caption translation",
+                "tags": [
+                    "Asset"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCaptionTranslationData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The dry-run cost preview, with no side effects.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dry_run": {
+                                                    "type": "boolean"
+                                                },
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": [
+                                                "dry_run",
+                                                "cost"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "The accepted per-language translation requests; the cost envelope rides the document meta.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CaptionTranslationResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": [
+                                                "cost"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The action was denied: caption translation is not on the plan (feature_not_on_plan), or dispatching it would exceed the monthly spend budget the account set for itself (spend_budget_exceeded). The cost envelope rides the document meta.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": [
+                                                "cost"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "errors",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The translation provider budget breaker is open (provider_budget_exhausted); retry after it self-clears. The cost envelope rides the document meta.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": [
+                                                "cost"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "errors",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/audio-tracks/{audioTrack}": {
+            "patch": {
+                "operationId": "v1.audio-tracks.update",
+                "description": "Updates the track's `label` and/or `language` display enrichment. Fields are optional:\nan omitted field is left untouched, and a field sent as null clears it. The track's\nidentity (`key`, `source_stream_index`, `is_primary`) is immutable and never changed,\nand no Rendition or artifact path is moved. Returns the updated resource.",
+                "summary": "Relabel an audio track",
+                "tags": [
+                    "AudioTrack"
+                ],
+                "parameters": [
+                    {
+                        "name": "audioTrack",
+                        "in": "path",
+                        "required": true,
+                        "description": "The audio track ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AudioTrackRelabelData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AudioTrackResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AudioTrackResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/videos/{video}/audio-track-uploads": {
+            "post": {
+                "operationId": "v1.videos.audio-track-uploads.store",
+                "description": "Creates a multipart Upload Session bound to the Video and returns it with presigned part\nURLs. The audio bytes count against the user's storage quota, so a denial carries the same\ncost envelope as a Source upload.",
+                "summary": "Start a standalone-audio Upload Session for a Video",
+                "tags": [
+                    "AudioTrackUpload"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAudioTrackUploadData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`UploadSessionResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UploadSessionResource"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "part_size": {
+                                                    "type": "integer"
+                                                },
+                                                "total_parts": {
+                                                    "type": "integer"
+                                                },
+                                                "presigned_urls": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "completed_parts": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "part_size",
+                                                "total_parts",
+                                                "presigned_urls",
+                                                "completed_parts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/videos/{video}/audio-track-uploads/{uploadSession}/finalize": {
+            "post": {
+                "operationId": "v1.videos.audio-track-uploads.finalize",
+                "description": "Completes the upload, validates the uploaded audio's duration against the Video within a\ntolerance, creates the new audio track, and dispatches its encode. Returns the new track,\nwhich becomes playable once its Rendition is Ready.",
+                "summary": "Finalize a standalone-audio Upload Session",
+                "tags": [
+                    "AudioTrackUpload"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "uploadSession",
+                        "in": "path",
+                        "required": true,
+                        "description": "The upload session ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FinalizeAudioTrackUploadData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AudioTrackResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AudioTrackResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "The requested resource does not exist.",
@@ -2522,6 +3170,183 @@
                 }
             }
         },
+        "/v1/account/overage-budget": {
+            "get": {
+                "operationId": "v1.account.overage-budget.show",
+                "description": "Returns the self-set monthly ceiling, the period's projected overage, the headroom\nremaining, and the warn/critical/paused state, all in integer cents.",
+                "summary": "Get the overage budget",
+                "tags": [
+                    "OverageBudget"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AccountOverageBudgetResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AccountOverageBudgetResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.account.overage-budget.update",
+                "description": "Persists the monthly ceiling from a dollar amount (stored in integer cents), or clears\nit when the amount is null or absent. The budget is paid-only; a sub-cent amount is\nrejected so a positive figure cannot round to a 0-cent budget. Returns the updated\nbudget state, including the period's projected overage.",
+                "summary": "Set or clear the overage budget",
+                "tags": [
+                    "OverageBudget"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "budget_dollars": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0.01,
+                                        "maximum": 100000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AccountOverageBudgetResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AccountOverageBudgetResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/videos/{video}/playback": {
             "get": {
                 "operationId": "v1.videos.playback.show",
@@ -3049,6 +3874,97 @@
                 }
             }
         },
+        "/v1/uploads/duplicate-check": {
+            "get": {
+                "operationId": "v1.uploads.duplicate-check",
+                "description": "Reports whether the authenticated User already holds content matching the given\nSHA-256 hash, with a pointer to the existing Video on a hit. Warn-only: a miss is a\nvalid 200 with `duplicate: false`, and a hit never blocks an upload.",
+                "summary": "Check for duplicate content",
+                "tags": [
+                    "UploadDuplicate"
+                ],
+                "parameters": [
+                    {
+                        "name": "content_hash",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DuplicateContentResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DuplicateContentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/uploads/{uploadSession}": {
             "get": {
                 "operationId": "v1.uploads.show",
@@ -3320,65 +4236,6 @@
                             }
                         }
                     },
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "dry_run": {
-                                                    "type": "boolean"
-                                                },
-                                                "cost": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "meters": {
-                                                            "type": "array",
-                                                            "items": {}
-                                                        },
-                                                        "would_incur_overage": {
-                                                            "type": "boolean"
-                                                        },
-                                                        "verdict": {
-                                                            "type": "string"
-                                                        },
-                                                        "reason": {
-                                                            "type": "string"
-                                                        },
-                                                        "estimated_cost": {
-                                                            "type": "null"
-                                                        },
-                                                        "actual_cost": {
-                                                            "type": "null"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "meters",
-                                                        "would_incur_overage",
-                                                        "verdict",
-                                                        "reason",
-                                                        "estimated_cost",
-                                                        "actual_cost"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "dry_run",
-                                                "cost"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "meta"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -3425,6 +4282,36 @@
                             "application/vnd.api+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The dry-run cost preview, with no side effects.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dry_run": {
+                                                    "type": "boolean"
+                                                },
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": [
+                                                "dry_run",
+                                                "cost"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "meta"
+                                    ]
                                 }
                             }
                         }
@@ -3481,6 +4368,9 @@
                                                     },
                                                     {
                                                         "$ref": "#/components/schemas/AssetResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AudioTrackResource"
                                                     },
                                                     {
                                                         "$ref": "#/components/schemas/ProcessingJobResource"
@@ -3681,6 +4571,9 @@
                                                         "$ref": "#/components/schemas/AssetResource"
                                                     },
                                                     {
+                                                        "$ref": "#/components/schemas/AudioTrackResource"
+                                                    },
+                                                    {
                                                         "$ref": "#/components/schemas/ProcessingJobResource"
                                                     }
                                                 ]
@@ -3794,6 +4687,9 @@
                                                     },
                                                     {
                                                         "$ref": "#/components/schemas/AssetResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AudioTrackResource"
                                                     },
                                                     {
                                                         "$ref": "#/components/schemas/ProcessingJobResource"
@@ -3976,6 +4872,9 @@
                                                         "$ref": "#/components/schemas/AssetResource"
                                                     },
                                                     {
+                                                        "$ref": "#/components/schemas/AudioTrackResource"
+                                                    },
+                                                    {
                                                         "$ref": "#/components/schemas/ProcessingJobResource"
                                                     }
                                                 ]
@@ -4081,6 +4980,9 @@
                                                     },
                                                     {
                                                         "$ref": "#/components/schemas/AssetResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AudioTrackResource"
                                                     },
                                                     {
                                                         "$ref": "#/components/schemas/ProcessingJobResource"
@@ -4525,7 +5427,7 @@
                                             "$ref": "#/components/schemas/OperationResource"
                                         },
                                         "meta": {
-                                            "$ref": "#/components/schemas/OperationMeta"
+                                            "$ref": "#/components/schemas/ReplaceSourceOperationMeta"
                                         },
                                         "included": {
                                             "type": "array",
@@ -5333,6 +6235,53 @@
             }
         },
         "schemas": {
+            "AccountOverageBudgetResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "account-overage-budget"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "budget_cents": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "projected_overage_cents": {
+                                "type": "integer"
+                            },
+                            "headroom_cents": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "state": {
+                                "type": "string",
+                                "enum": [
+                                    "off",
+                                    "under",
+                                    "warn",
+                                    "critical",
+                                    "paused"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "AccountOverageBudgetResource"
+            },
             "AccountUsageResource": {
                 "type": "object",
                 "properties": {
@@ -5348,7 +6297,47 @@
                         "properties": {
                             "meters": {
                                 "type": "array",
-                                "items": {}
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "meter": {
+                                            "type": "string"
+                                        },
+                                        "used": {
+                                            "type": "integer"
+                                        },
+                                        "cap": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "unlimited": {
+                                            "type": "boolean"
+                                        },
+                                        "projected": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "projected_overage": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "meter",
+                                        "used",
+                                        "cap",
+                                        "unlimited",
+                                        "projected",
+                                        "projected_overage"
+                                    ]
+                                }
                             },
                             "entitlements": {
                                 "type": "object",
@@ -5359,6 +6348,42 @@
                                 },
                                 "required": [
                                     "live_streaming"
+                                ]
+                            },
+                            "budget": {
+                                "type": "object",
+                                "properties": {
+                                    "budget_cents": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "projected_overage_cents": {
+                                        "type": "integer"
+                                    },
+                                    "headroom_cents": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "enum": [
+                                            "off",
+                                            "under",
+                                            "warn",
+                                            "critical",
+                                            "paused"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "budget_cents",
+                                    "projected_overage_cents",
+                                    "headroom_cents",
+                                    "state"
                                 ]
                             }
                         }
@@ -5372,7 +6397,7 @@
             },
             "ApiAbility": {
                 "type": "string",
-                "description": "The `resource:verb` token abilities for the public API (public-api-contract \u00a73.2). Sanctum stores abilities as plain strings on each personal access token; this enum is the single typed source for that string vocabulary, so an Action declares its required ability and a token is minted with a checked set rather than a free string. The grain is deliberately coarse (`videos:read`, not `videos:reprocess`): because abilities are plain strings, a finer ability is purely additive later (a new case here plus the Action that requires it), never a breaking change.\n",
+                "description": "The `resource:verb` token abilities for the public API (public-api-contract). Sanctum stores abilities as plain strings on each personal access token; this enum is the single typed source for that string vocabulary, so an Action declares its required ability and a token is minted with a checked set rather than a free string. The grain is deliberately coarse (`videos:read`, not `videos:reprocess`): because abilities are plain strings, a finer ability is purely additive later (a new case here plus the Action that requires it), never a breaking change.\n",
                 "enum": [
                     "videos:read",
                     "videos:write",
@@ -5416,6 +6441,7 @@
                                         "storage_quota_exceeded",
                                         "feature_not_on_plan",
                                         "provider_budget_exhausted",
+                                        "spend_budget_exceeded",
                                         "idempotency_key_reused",
                                         "idempotency_conflict_in_flight",
                                         "live_capacity_unavailable",
@@ -5507,7 +6533,7 @@
             },
             "ApiTokenPreset": {
                 "type": "string",
-                "description": "The two coarse ability presets for the common token-minting case (public-api-contract \u00a73.2): `read-only` grants every `:read` ability, `full` grants everything. A preset resolves to the concrete list of ability strings a Sanctum token is created with, so the dashboard token UI and the API both mint from the same vocabulary as the fine-grained {@see ApiAbility} grain.\n",
+                "description": "The two coarse ability presets for the common token-minting case (public-api-contract): `read-only` grants every `:read` ability, `full` grants everything. A preset resolves to the concrete list of ability strings a Sanctum token is created with, so the dashboard token UI and the API both mint from the same vocabulary as the fine-grained {@see ApiAbility} grain.\n",
                 "enum": [
                     "read-only",
                     "full"
@@ -5592,6 +6618,70 @@
                 ],
                 "title": "AssetResource"
             },
+            "AudioTrackRelabelData": {
+                "type": "object",
+                "description": "The typed input for relabelling one of a Video's audio tracks (public-api-contract,\nplayback-surfaces-prd). The relabel is metadata-only: it touches the mutable display\nenrichment and nothing else. `key`, `source_stream_index`, and `is_primary` are the track's\nimmutable probe-derived identity and are never writable through this shape, so a relabel can\nnever move an artifact or re-key a track.\n\nBoth fields are optional with PATCH semantics: an absent field is left untouched (it stays\n{@see Optional}), a field sent as null clears the enrichment back to unset, and a string sets\nit. The 255 cap matches the `audio_tracks` column ceiling the completion callback enforces\n(CompletionArtifactPersister::AUDIO_TRACK_ENRICHMENT_MAX_LENGTH).",
+                "properties": {
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "language": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    }
+                },
+                "title": "AudioTrackRelabelData"
+            },
+            "AudioTrackResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "audio-tracks"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "language": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "is_primary": {
+                                "type": "boolean"
+                            },
+                            "is_playable": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "AudioTrackResource"
+            },
             "CapabilityResource": {
                 "type": "object",
                 "properties": {
@@ -5638,8 +6728,8 @@
                                     "dubbing",
                                     "video_to_text",
                                     "additional_track_transcription",
+                                    "caption_translation",
                                     "multimodal_understanding",
-                                    "drm",
                                     "live_streaming",
                                     null
                                 ]
@@ -5701,9 +6791,93 @@
                 ],
                 "title": "CapabilityResource"
             },
+            "CaptionTranslationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "caption-translations"
+                        ]
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "language": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "queued",
+                                    "skipped",
+                                    "requires_confirmation"
+                                ]
+                            },
+                            "detail": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "language",
+                            "status",
+                            "detail"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "attributes"
+                ],
+                "title": "CaptionTranslationResource"
+            },
+            "CreateAudioTrackUploadData": {
+                "type": "object",
+                "description": "The typed input for starting a standalone-audio Upload Session against an existing Video.\nOne shape, read by the `/api/v1` create and by Scramble for the OpenAPI request body: a\nstandalone audio file (an alternate-language dub, a cleaned mix) the worker later encodes\ninto a switchable HLS audio Rendition that segment-aligns to the Video's ladder.\n\n`content_type` is restricted to the audio containers the encode accepts (AAC, MP3, WAV); the\nSource-upload video MIME set does not apply here. `content_hash` mirrors the Source upload's\nadvisory hash. The audio's duration is declared and validated at finalize, not at start.",
+                "properties": {
+                    "file_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "file_size": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 107374182400
+                    },
+                    "content_type": {
+                        "type": "string",
+                        "enum": [
+                            "audio/aac",
+                            "audio/mpeg",
+                            "audio/wav",
+                            "audio/x-wav"
+                        ]
+                    },
+                    "content_hash": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$"
+                    }
+                },
+                "required": [
+                    "file_name",
+                    "file_size",
+                    "content_type"
+                ],
+                "title": "CreateAudioTrackUploadData"
+            },
             "CreateCaptionData": {
                 "type": "object",
-                "description": "The typed input shape for a manual caption upload (public-api-contract \u00a75,\nai-artifact-contract \u00a74.2): a BCP-47 language tag and the uploaded WebVTT or SRT\nfile. The single shape both surfaces validate, so the Inertia dashboard POST and the\n`/api/v1` twin accept an identical body and cannot drift (ADR-0030).",
+                "description": "The typed input shape for a manual caption upload (public-api-contract,\nai-artifact-contract): a BCP-47 language tag and the uploaded WebVTT or SRT\nfile. The single shape both surfaces validate, so the Inertia dashboard POST and the\n`/api/v1` twin accept an identical body and cannot drift (ADR-0030).",
                 "properties": {
                     "language": {
                         "type": "string",
@@ -5761,7 +6935,7 @@
             },
             "CreateMeetingBridgeData": {
                 "type": "object",
-                "description": "The typed input for the `/api/v1` bring-a-meeting action (meeting-bridge \u00a76, \u00a710), the API twin of\nthe dashboard {@see App\\Http\\Requests\\StoreMeetingLiveStreamRequest}. The caller never supplies a\nstream key; the input is the meeting URL (whose platform is auto-detected), the captured layout,\nand the start-time choice (`now` brings the meeting live immediately, `scheduled` plans it for a\nfuture time that must be in the future). The meeting-bridge entitlement is enforced by the mint\ngate inside the action, so a non-entitled caller is denied there, not by validation.",
+                "description": "The typed input for the `/api/v1` bring-a-meeting action (meeting-bridge), the API twin of\nthe dashboard {@see App\\Http\\Requests\\StoreMeetingLiveStreamRequest}. The caller never supplies a\nstream key; the input is the meeting URL (whose platform is auto-detected), the captured layout,\nand the start-time choice (`now` brings the meeting live immediately, `scheduled` plans it for a\nfuture time that must be in the future). The meeting-bridge entitlement is enforced by the mint\ngate inside the action, so a non-entitled caller is denied there, not by validation.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -5777,7 +6951,7 @@
                     },
                     "start": {
                         "type": "string",
-                        "description": "The start-time choice (meeting-bridge \u00a76): `now` or a future `scheduled` time.",
+                        "description": "The start-time choice (meeting-bridge): `now` or a future `scheduled` time.",
                         "enum": [
                             "now",
                             "scheduled"
@@ -5801,7 +6975,7 @@
             },
             "CreateUploadSessionData": {
                 "type": "object",
-                "description": "The typed input shape for creating an Upload Session (public-api-contract \u00a75, ADR-0030,\nADR-0001): the multipart ingest entry point. One shape feeds both surfaces, the Inertia\ndashboard initiate and the `/api/v1` create, so the two cannot drift on what an upload\ncreate accepts, and Scramble reads it for the OpenAPI request body (\u00a76.3).\n\nThe declared frame rate and duration are advisory (client-read, spoofable): they drive\nonly the cheap early reject (#470), never an approval. The authoritative cap is the\nworker re-probe (#469). Structural rules live here; the plan-cap rejects run through the\nshared {@see UploadConstraintValidator} so the API enforces the same caps as the Web\nFormRequest.",
+                "description": "The typed input shape for creating an Upload Session (public-api-contract, ADR-0030,\nADR-0001): the multipart ingest entry point. One shape feeds both surfaces, the Inertia\ndashboard initiate and the `/api/v1` create, so the two cannot drift on what an upload\ncreate accepts, and Scramble reads it for the OpenAPI request body.\n\nThe declared frame rate and duration are advisory (client-read, spoofable): they drive\nonly the cheap early reject, never an approval. The authoritative cap is the\nworker re-probe. Structural rules live here; the plan-cap rejects run through the\nshared {@see UploadConstraintValidator} so the API enforces the same caps as the Web\nFormRequest.\n\nThe content hash is the lowercase SHA-256 hex the client computes over the raw bytes\nbefore the multipart upload starts. It is nullable: an older or unreadable client sends\nnothing and must not be rejected. It carries to the resulting Video on finalize so an\nuploaded file and an imported copy of the same bytes share one hash (the import path's\n{@see StreamGuard::digest()} produces the same lowercase hex).",
                 "example": {
                     "file_name": "intro.mp4",
                     "file_size": 20971520,
@@ -5841,6 +7015,13 @@
                             "null"
                         ],
                         "minimum": 0
+                    },
+                    "content_hash": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$"
                     }
                 },
                 "required": [
@@ -5852,7 +7033,7 @@
             },
             "CreateVideoData": {
                 "type": "object",
-                "description": "The typed input shape for creating a Video from metadata alone (public-api-contract\n\u00a72.2). This is the API-only birth of a Video that carries no Source yet: the dashboard\nnever creates a bare Video (a dashboard Video is born from an upload session), so unlike\n{@see VideoMetadataData} this shape has no Web twin.\n\nTitle is required; description, tags, and the orientation override are optional. The\ncreated Video starts Pending, awaiting a later upload to attach its Source.",
+                "description": "The typed input shape for creating a Video from metadata alone (public-api-contract).\nThis is the API-only birth of a Video that carries no Source yet: the dashboard\nnever creates a bare Video (a dashboard Video is born from an upload session), so unlike\n{@see VideoMetadataData} this shape has no Web twin.\n\nTitle is required; description, tags, and the orientation override are optional. The\ncreated Video starts Pending, awaiting a later upload to attach its Source.",
                 "example": {
                     "title": "Product launch keynote",
                     "description": "The full keynote recording from the spring launch event.",
@@ -5890,6 +7071,65 @@
                     "title"
                 ],
                 "title": "CreateVideoData"
+            },
+            "DuplicateContentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "content-dedup-checks"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "duplicate": {
+                                "type": "boolean"
+                            },
+                            "video": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "title"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "DuplicateContentResource"
+            },
+            "EditCaptionData": {
+                "type": "object",
+                "description": "The typed input shape for an in-place caption correction (caption-translation-prd,\nai-artifact-contract): the corrected WebVTT or SRT file. The single shape both\nsurfaces validate, so the Inertia dashboard PUT and the `/api/v1` twin accept an identical\nbody and cannot drift (ADR-0030). The caption being corrected is the route-bound Asset, so\nthe identity (language, track) is not in the body: an edit lands on the existing caption,\nnever a new identity.",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "maxLength": 5120
+                    }
+                },
+                "required": [
+                    "file"
+                ],
+                "title": "EditCaptionData"
             },
             "ExportOperationResource": {
                 "type": "object",
@@ -5941,9 +7181,44 @@
                 ],
                 "title": "ExportOperationResource"
             },
+            "FinalizeAudioTrackUploadData": {
+                "type": "object",
+                "description": "The typed input for finalizing a standalone-audio Upload Session: the part/ETag\nmanifest plus the client-read duration of the uploaded audio. Scramble reads it for the OpenAPI\nrequest body.\n\n`declared_duration_seconds` is required: it is the cheap early-reject signal the finalize compares\nagainst the target Video's duration within a tolerance, so a grossly mismatched file (the wrong\naudio entirely) is refused before an encode is dispatched. The worker re-probe stays authoritative\nfor the encode itself.",
+                "properties": {
+                    "declared_duration_seconds": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "part_number": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "etag": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "part_number",
+                                "etag"
+                            ]
+                        },
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "declared_duration_seconds",
+                    "parts"
+                ],
+                "title": "FinalizeAudioTrackUploadData"
+            },
             "FinalizeUploadSessionData": {
                 "type": "object",
-                "description": "The typed input shape for finalizing an Upload Session (public-api-contract \u00a75,\nADR-0030): the part/ETag manifest plus the optional client-read source metadata carried\ninto the new Video. One shape feeds both surfaces, the Inertia dashboard finalize and\nthe `/api/v1` finalize, and Scramble reads it for the OpenAPI request body (\u00a76.3).\n\nThis class owns the canonical finalize rules; the Web {@see App\\Http\\Requests\\FinalizeUploadRequest}\ndefers to {@see rules()} so the manifest and the probe-metadata shape validate\nidentically on both surfaces. The probe-metadata shape mirrors\nschemas/probe-metadata.schema.json: the upload preview is the second writer of the\nVideo's probe_metadata column (the worker re-probe is the first), so it must emit the\nsame audio_tracks[] shape or the column drifts.",
+                "description": "The typed input shape for finalizing an Upload Session (public-api-contract,\nADR-0030): the part/ETag manifest plus the optional client-read source metadata carried\ninto the new Video. One shape feeds both surfaces, the Inertia dashboard finalize and\nthe `/api/v1` finalize, and Scramble reads it for the OpenAPI request body.\n\nThis class owns the canonical finalize rules; the Web {@see App\\Http\\Requests\\FinalizeUploadRequest}\ndefers to {@see rules()} so the manifest and the probe-metadata shape validate\nidentically on both surfaces. The probe-metadata shape mirrors\nschemas/probe-metadata.schema.json: the upload preview is the second writer of the\nVideo's probe_metadata column (the worker re-probe is the first), so it must emit the\nsame audio_tracks[] shape or the column drifts.",
                 "example": {
                     "parts": [
                         {
@@ -6219,7 +7494,7 @@
             },
             "IssueApiTokenData": {
                 "type": "object",
-                "description": "The typed input shape for minting an API Token (public-api-contract \u00a73.2, \u00a75): a\nhuman-readable name plus EXACTLY ONE of a coarse {@see ApiTokenPreset} or an explicit\nlist of {@see ApiAbility} strings. The single shape both surfaces validate, so the\nInertia dashboard POST and the `/api/v1` twin accept an identical body and cannot\ndrift (ADR-0030).\n\nThe `prohibits`/`required_without` pair makes preset and abilities mutually exclusive\nand one mandatory, so an ambiguous body (both) and an empty body (neither) both fail\nvalidation through the JSON:API error taxonomy rather than silently picking a scope.\nEvery requested ability is checked against the {@see ApiAbility} enum, so an unknown\nability is a 422 validation_failed, never a token minted with a bogus scope string.",
+                "description": "The typed input shape for minting an API Token (public-api-contract): a\nhuman-readable name plus EXACTLY ONE of a coarse {@see ApiTokenPreset} or an explicit\nlist of {@see ApiAbility} strings. The single shape both surfaces validate, so the\nInertia dashboard POST and the `/api/v1` twin accept an identical body and cannot\ndrift (ADR-0030).\n\nThe `prohibits`/`required_without` pair makes preset and abilities mutually exclusive\nand one mandatory, so an ambiguous body (both) and an empty body (neither) both fail\nvalidation through the JSON:API error taxonomy rather than silently picking a scope.\nEvery requested ability is checked against the {@see ApiAbility} enum, so an unknown\nability is a 422 validation_failed, never a token minted with a bogus scope string.",
                 "example": {
                     "name": "CI deploy token",
                     "preset": "read-only"
@@ -6314,7 +7589,15 @@
                                 "type": [
                                     "string",
                                     "null"
-                                ]
+                                ],
+                                "description": "The short-lived HLS playback URL. For a standard-latency stream this is a\nLaravel-signed manifest route, present while live or draining; for a realtime\nstream it is the relay box's LL-HLS surface carrying a signed viewer token,\npresent only while live."
+                            },
+                            "whep_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The relay box's WebRTC (WHEP) playback URL for a live realtime stream, the\nprimary low-latency surface with `master_url` as its fallback. Always null for\na standard-latency stream."
                             },
                             "session_ref": {
                                 "type": [
@@ -6352,7 +7635,7 @@
                             },
                             "feeder_kind": {
                                 "type": "string",
-                                "description": "The Feeder discriminator (meeting-bridge \u00a71.1): an encoder stream or a meeting bridge."
+                                "description": "The Feeder discriminator (meeting-bridge): an encoder stream or a meeting bridge."
                             },
                             "video_id": {
                                 "type": [
@@ -6374,15 +7657,20 @@
                             "dvr_mode": {
                                 "type": "boolean"
                             },
+                            "recording_pending": {
+                                "type": "boolean",
+                                "description": "The relay recording gap (live-relay-mode): true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
+                            },
                             "latency_tier": {
-                                "type": "string"
+                                "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                                "$ref": "#/components/schemas/LiveStreamLatencyTier"
                             },
                             "feed_connected": {
                                 "type": "boolean"
                             },
                             "scheduled_start_at": {
                                 "type": "string",
-                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time\n(meeting-bridge \u00a76); null for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
+                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time\n(meeting-bridge); null for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
                             },
                             "feed_last_seen_at": {
                                 "type": "string"
@@ -6413,7 +7701,7 @@
                                     "object",
                                     "null"
                                 ],
-                                "description": "The bot lifecycle sub-object for a bridged stream (meeting-bridge \u00a710), null for an encoder.",
+                                "description": "The bot lifecycle sub-object for a bridged stream (meeting-bridge), null for an encoder.",
                                 "properties": {
                                     "status": {
                                         "type": "string"
@@ -6462,10 +7750,11 @@
             },
             "LiveStreamLatencyTier": {
                 "type": "string",
-                "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: LL-HLS is heavier than normal HLS, so a stream's slot weight is its tier weight times its rendition count. Only {@see Normal} is currently served. {@see LowLatency} is defined but unused: the shape is reserved so the column and the allocator already speak it, ahead of the LL-HLS build. The sub-second WebRTC-relay tier is not modelled here; it bypasses HLS and Lakeview is only a passive recorder for it, so it is not a delivery tier this entity reserves a transcode slot for.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |",
+                "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. Only {@see Normal} is currently served over HLS. {@see LowLatency} is defined but unused: the shape is reserved so the column and the allocator already speak it, ahead of the LL-HLS build. {@see Realtime} is the relay plane (docs/decisions/live-relay-mode.md): the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
                 "enum": [
                     "normal",
-                    "low_latency"
+                    "low_latency",
+                    "realtime"
                 ],
                 "title": "LiveStreamLatencyTier"
             },
@@ -6490,7 +7779,7 @@
                             },
                             "feeder_kind": {
                                 "type": "string",
-                                "description": "The Feeder discriminator (meeting-bridge \u00a71.1): an encoder stream or a meeting bridge."
+                                "description": "The Feeder discriminator (meeting-bridge): an encoder stream or a meeting bridge."
                             },
                             "video_id": {
                                 "type": [
@@ -6512,15 +7801,20 @@
                             "dvr_mode": {
                                 "type": "boolean"
                             },
+                            "recording_pending": {
+                                "type": "boolean",
+                                "description": "The relay recording gap (live-relay-mode): true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
+                            },
                             "latency_tier": {
-                                "type": "string"
+                                "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                                "$ref": "#/components/schemas/LiveStreamLatencyTier"
                             },
                             "feed_connected": {
                                 "type": "boolean"
                             },
                             "scheduled_start_at": {
                                 "type": "string",
-                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time\n(meeting-bridge \u00a76); null for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
+                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time\n(meeting-bridge); null for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
                             },
                             "feed_last_seen_at": {
                                 "type": "string"
@@ -6551,7 +7845,7 @@
                                     "object",
                                     "null"
                                 ],
-                                "description": "The bot lifecycle sub-object for a bridged stream (meeting-bridge \u00a710), null for an encoder.",
+                                "description": "The bot lifecycle sub-object for a bridged stream (meeting-bridge), null for an encoder.",
                                 "properties": {
                                     "status": {
                                         "type": "string"
@@ -6584,7 +7878,7 @@
             },
             "MeetingBridgeLayout": {
                 "type": "string",
-                "description": "The video layout the bot captures from the meeting. Set at create time when the bot is dispatched and not switchable mid-stream: changing it means reconfiguring the bot, which disrupts the feed. Speaker focuses on the active speaker; Gallery shows all participants in a grid (meeting-bridge \u00a73).\n| |\n|---|\n| `speaker` <br/> Active-speaker focused layout. The default. |\n| `gallery` <br/> Grid of all visible participants. |",
+                "description": "The video layout the bot captures from the meeting. Set at create time when the bot is dispatched and not switchable mid-stream: changing it means reconfiguring the bot, which disrupts the feed. Speaker focuses on the active speaker; Gallery shows all participants in a grid (meeting-bridge).\n| |\n|---|\n| `speaker` <br/> Active-speaker focused layout. The default. |\n| `gallery` <br/> Grid of all visible participants. |",
                 "enum": [
                     "speaker",
                     "gallery"
@@ -6619,6 +7913,9 @@
                     "would_incur_overage": {
                         "type": "boolean"
                     },
+                    "would_cross_budget": {
+                        "type": "boolean"
+                    },
                     "verdict": {
                         "type": "string",
                         "enum": [
@@ -6634,15 +7931,22 @@
                         ]
                     },
                     "estimated_cost": {
-                        "type": "null"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "actual_cost": {
-                        "type": "null"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
                     "meters",
                     "would_incur_overage",
+                    "would_cross_budget",
                     "verdict",
                     "reason",
                     "estimated_cost",
@@ -6850,6 +8154,10 @@
                                 "type": "array",
                                 "items": {}
                             },
+                            "audio_tracks": {
+                                "type": "array",
+                                "items": {}
+                            },
                             "token": {
                                 "type": "string"
                             }
@@ -6933,9 +8241,72 @@
                 ],
                 "title": "RenditionResource"
             },
+            "ReplaceSourceOperationMeta": {
+                "type": "object",
+                "properties": {
+                    "poll_after_seconds": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "partial": {
+                        "type": "boolean"
+                    },
+                    "cost": {
+                        "$ref": "#/components/schemas/OperationCost"
+                    },
+                    "preserved_caption_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "poll_after_seconds",
+                    "preserved_caption_count"
+                ],
+                "title": "ReplaceSourceOperationMeta"
+            },
+            "RequestCaptionTranslationData": {
+                "type": "object",
+                "description": "The typed input shape for a caption-translation request (caption-translation-prd).\nThe single shape both surfaces validate, so the Inertia dashboard POST and the `/api/v1`\ntwin accept an identical body and cannot drift (ADR-0030): the target languages to produce\na caption track for, and an optional source track to translate (the Video's primary track\nwhen omitted, the one every Video has).",
+                "example": {
+                    "target_languages": [
+                        "fr",
+                        "de",
+                        "pt-BR"
+                    ]
+                },
+                "properties": {
+                    "audio_track_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "retranslate": {
+                        "type": "boolean"
+                    },
+                    "force": {
+                        "type": "boolean"
+                    },
+                    "target_languages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "description": "Each tag is validated through the shared {@see LanguageTag} guard, the single\nBCP-47-ish allowlist (a 2-3 letter primary subtag with optional hyphenated\nsubtags) the translation prompt and the manifest route also enforce, so there is\none source of the safe charset. `distinct` rejects the same language elected twice."
+                        },
+                        "minItems": 1,
+                        "maxItems": 25
+                    }
+                },
+                "required": [
+                    "target_languages"
+                ],
+                "title": "RequestCaptionTranslationData"
+            },
             "ReserveLiveStreamData": {
                 "type": "object",
-                "description": "The typed input for the `/api/v1` encoder reserve (live-streaming-contract \u00a74, contract 1), the\nAPI twin of the dashboard {@see App\\Http\\Requests\\ReserveLiveStreamRequest}. The caller supplies a\ntitle, an archival mode, and a latency tier; ownership is stamped from the authenticated caller,\nnever the body. `low_latency` is an accepted enum value even though only `normal` is served in v1\n(live-streaming-contract \u00a76.7), so the contract already speaks the shape the LL-HLS build will fill.",
+                "description": "The typed input for the `/api/v1` encoder reserve (live-streaming-contract, contract 1), the\nAPI twin of the dashboard {@see App\\Http\\Requests\\ReserveLiveStreamRequest}. The caller supplies a\ntitle, an archival mode, and a latency tier; ownership is stamped from the authenticated caller,\nnever the body. `low_latency` is an accepted enum value even though only `normal` is served in v1\n(live-streaming-contract), so the contract already speaks the shape the LL-HLS build will fill.\n`realtime` is rejected: the relay plane is bridged-streams-only in v1\n(docs/decisions/live-relay-mode.md), so an encoder reserve cannot select it.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -6945,7 +8316,11 @@
                         "type": "boolean"
                     },
                     "latency_tier": {
-                        "$ref": "#/components/schemas/LiveStreamLatencyTier"
+                        "type": "string",
+                        "enum": [
+                            "normal",
+                            "low_latency"
+                        ]
                     }
                 },
                 "required": [
@@ -7027,6 +8402,15 @@
                                     "null"
                                 ]
                             },
+                            "purpose": {
+                                "type": "string"
+                            },
+                            "target_video_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
                             "created_at": {
                                 "type": "string"
                             },
@@ -7044,7 +8428,7 @@
             },
             "VideoMetadataData": {
                 "type": "object",
-                "description": "The typed input shape for a Video metadata write (public-api-contract \u00a72.2, ADR-0030):\nthe editable title, the raw Markdown description, the content tags, and the player\nframing orientation override. One shape feeds both surfaces, the Inertia dashboard\n`PUT` and the `/api/v1` twin, so the two cannot drift on what a metadata write accepts.\n\nThis shape owns the tag bounds for the whole metadata surface: the Web FormRequest and\nthe create shape reference these constants so all three validate identically. The rules\ndrive validation only when the object is resolved from a request (the API path); the\ndashboard builds it from already-validated input via {@see self::from()}.",
+                "description": "The typed input shape for a Video metadata write (public-api-contract, ADR-0030):\nthe editable title, the raw Markdown description, the content tags, and the player\nframing orientation override. One shape feeds both surfaces, the Inertia dashboard\n`PUT` and the `/api/v1` twin, so the two cannot drift on what a metadata write accepts.\n\nThis shape owns the tag bounds for the whole metadata surface: the Web FormRequest and\nthe create shape reference these constants so all three validate identically. The rules\ndrive validation only when the object is resolved from a request (the API path); the\ndashboard builds it from already-validated input via {@see self::from()}.",
                 "example": {
                     "title": "Product launch keynote",
                     "description": "The full keynote recording from the spring launch event.",
@@ -7107,10 +8491,6 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
-                            "source_fetch_in_progress": {
-                                "type": "boolean",
-                                "description": "Whether the dormant-source recording fetch is still mid-flight for a bridged live\narchive (meeting-bridge \u00a79): true while the bot provider's post-call recording is\nbeing polled or streamed into the Video's Source. A polling agent reads this to tell\nthe in-flight window apart from a terminal outcome: once it goes false, either a Source\nlanded (the `reprocess_video` action appears in meta.available_actions) or none ever\nwill. Always false for uploads and imports (their Source is present from the start)."
-                            },
                             "title": {
                                 "type": "string"
                             },
@@ -7125,10 +8505,17 @@
                             },
                             "archived_at": {
                                 "type": "string",
-                                "description": "The archive markers (issue #618): present only on an Archived Video so\nan agent can read why it is non-playable and surface the reprocess path,\nnull on every other status."
+                                "description": "The archive markers: present only on an Archived Video so\nan agent can read why it is non-playable and surface the reprocess path,\nnull on every other status."
                             },
                             "archived_reason": {
                                 "type": "string"
+                            },
+                            "replaced_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When this Video's Source was last replaced, null on a Video\nwhose Source has never been swapped. An agent reads it to partition the\nVideo's analytics into pre- and post-replacement segments."
                             },
                             "orientation": {
                                 "type": "string"
@@ -7228,6 +8615,31 @@
                                                 "type"
                                             ]
                                         }
+                                    }
+                                },
+                                "required": [
+                                    "data"
+                                ]
+                            },
+                            "audio_tracks": {
+                                "type": "object",
+                                "description": "The Video's enumerated audio tracks, each with its playable status. The include key\ndoubles as the relation the framework loads, so it is the snake-case alias\n{@see Video::audio_tracks()}; domain code uses the canonical audioTracks().",
+                                "properties": {
+                                    "data": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "string"
+                                            },
+                                            "type": {
+                                                "type": "string",
+                                                "const": "audio-tracks"
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "type"
+                                        ]
                                     }
                                 },
                                 "required": [
@@ -7360,7 +8772,7 @@
             },
             "WebhookEndpointData": {
                 "type": "object",
-                "description": "The typed input shape for a managed webhook endpoint in the multi-endpoint collection\n(public-api-contract \u00a73.4, \u00a75): the delivery URL, the subscription set that\ndecides which events reach it, and whether it is active. The one shape both surfaces\nvalidate, so the Inertia dashboard and the `/api/v1` collection accept an identical body\nand cannot drift (ADR-0030).\n\nThe URL must be a well-formed `https` URL resolving to a public address\n({@see PublicWebhookUrl}). Every subscription must be a pattern in the closed vocabulary\n{@see WebhookSubscriptionMatcher::allowedSubscriptions()}, so an unknown or malformed\npattern is a validation failure rather than a silently-dead subscription. Status is\noptional and defaults to active.",
+                "description": "The typed input shape for a managed webhook endpoint in the multi-endpoint collection\n(public-api-contract): the delivery URL, the subscription set that\ndecides which events reach it, and whether it is active. The one shape both surfaces\nvalidate, so the Inertia dashboard and the `/api/v1` collection accept an identical body\nand cannot drift (ADR-0030).\n\nThe URL must be a well-formed `https` URL resolving to a public address\n({@see PublicWebhookUrl}). Every subscription must be a pattern in the closed vocabulary\n{@see WebhookSubscriptionMatcher::allowedSubscriptions()}, so an unknown or malformed\npattern is a validation failure rather than a silently-dead subscription. Status is\noptional and defaults to active.",
                 "example": {
                     "url": "https://example.com/webhooks/lakeview",
                     "subscriptions": [

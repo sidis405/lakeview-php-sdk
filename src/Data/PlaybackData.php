@@ -22,6 +22,7 @@ class PlaybackData
 
     /**
      * @param  array<int, mixed>  $captions  Caption tracks from data.attributes.captions; shape varies, read by key.
+     * @param  array<int, mixed>  $audioTracks  Audio tracks from data.attributes.audio_tracks; shape varies, read by key.
      */
     public function __construct(
         public readonly string $id,
@@ -31,6 +32,7 @@ class PlaybackData
         public readonly ?string $chaptersUrl,
         public readonly ?string $chaptersJsonUrl,
         public readonly array $captions,
+        public readonly array $audioTracks,
         public readonly ?string $token,
     ) {}
 
@@ -52,6 +54,7 @@ class PlaybackData
             chaptersUrl: isset($attrs['chapters_url']) ? (string) $attrs['chapters_url'] : null,
             chaptersJsonUrl: isset($attrs['chapters_json_url']) ? (string) $attrs['chapters_json_url'] : null,
             captions: (array) ($attrs['captions'] ?? []),
+            audioTracks: (array) ($attrs['audio_tracks'] ?? []),
             token: isset($attrs['token']) ? (string) $attrs['token'] : null,
         );
     }

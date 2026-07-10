@@ -29,7 +29,6 @@ function videoResourceEnvelope(array $attrOverrides = []): array
             'id' => 'vid-1',
             'type' => 'videos',
             'attributes' => array_merge([
-                'source_fetch_in_progress' => false,
                 'title' => 'Product demo',
                 'description' => 'A short walkthrough',
                 'status' => 'ready',
