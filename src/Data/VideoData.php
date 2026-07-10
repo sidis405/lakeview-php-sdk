@@ -35,12 +35,12 @@ class VideoData
      */
     public function __construct(
         public readonly string $id,
-        public readonly bool $sourceFetchInProgress,
         public readonly string $title,
         public readonly ?string $description,
         public readonly string $status,
         public readonly ?string $archivedAt,
         public readonly ?string $archivedReason,
+        public readonly ?string $replacedAt,
         public readonly ?string $orientation,
         public readonly ?int $duration,
         public readonly ?int $resolutionWidth,
@@ -110,12 +110,12 @@ class VideoData
 
         return new self(
             id: (string) $data['id'],
-            sourceFetchInProgress: (bool) ($attrs['source_fetch_in_progress'] ?? false),
             title: (string) ($attrs['title'] ?? ''),
             description: isset($attrs['description']) ? (string) $attrs['description'] : null,
             status: (string) ($attrs['status'] ?? ''),
             archivedAt: isset($attrs['archived_at']) ? (string) $attrs['archived_at'] : null,
             archivedReason: isset($attrs['archived_reason']) ? (string) $attrs['archived_reason'] : null,
+            replacedAt: isset($attrs['replaced_at']) ? (string) $attrs['replaced_at'] : null,
             orientation: isset($attrs['orientation']) ? (string) $attrs['orientation'] : null,
             duration: isset($attrs['duration']) ? (int) $attrs['duration'] : null,
             resolutionWidth: isset($attrs['resolution_width']) ? (int) $attrs['resolution_width'] : null,

@@ -152,7 +152,6 @@ it('accepts a canonical JSON:API video read body and hydrates VideoData from it'
             'id' => 'vid_9f2',
             'type' => 'videos',
             'attributes' => [
-                'source_fetch_in_progress' => false,
                 'title' => 'Quarterly all-hands',
                 'description' => null,
                 'status' => 'ready',

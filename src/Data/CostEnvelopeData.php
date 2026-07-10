@@ -14,7 +14,7 @@ use InvalidArgumentException;
  * names: the before dry-run preview, a hard-quota denial body, and the terminal
  * Operation's actuals. The SDK reads it from a dry-run preview so a caller can
  * size an expensive upload before starting it. `$verdict` and
- * `$wouldIncurOverage` come straight from the server's metering gate;
+ * `$wouldIncurOverage` and `$wouldCrossBudget` come straight from the server's metering gate;
  * `$estimatedCost` and `$actualCost` exist in the schema but stay null until
  * price points are attached, at which point they light up with no shape change.
  */
@@ -28,6 +28,7 @@ class CostEnvelopeData
     public function __construct(
         public readonly array $meters,
         public readonly bool $wouldIncurOverage,
+        public readonly bool $wouldCrossBudget,
         public readonly string $verdict,
         public readonly ?string $reason,
         public readonly int|float|null $estimatedCost,
@@ -59,6 +60,7 @@ class CostEnvelopeData
         return new self(
             meters: array_values($meters),
             wouldIncurOverage: (bool) ($cost['would_incur_overage'] ?? false),
+            wouldCrossBudget: (bool) ($cost['would_cross_budget'] ?? false),
             verdict: (string) $cost['verdict'],
             reason: isset($cost['reason']) ? (string) $cost['reason'] : null,
             estimatedCost: $cost['estimated_cost'] ?? null,

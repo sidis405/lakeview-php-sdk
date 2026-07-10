@@ -19,6 +19,11 @@ namespace Lakeview\Sdk\Data;
  *   read.
  * - `$bridge` is the bot lifecycle sub-object for a meeting-bridge feeder; it is
  *   null for an encoder stream.
+ * - `$recordingPending` is true while an ended relay stream's provider
+ *   recording is still being polled for, fetched, or transcoded into the VOD.
+ *   It distinguishes "the recording is on its way" from "no VOD is coming" on
+ *   an ended stream whose `$videoId` is still null, and goes false at every
+ *   terminal state.
  */
 class LiveStreamData
 {
@@ -37,6 +42,7 @@ class LiveStreamData
         public readonly ?string $watchUrl,
         public readonly ?string $videoUrl,
         public readonly ?bool $dvrMode,
+        public readonly ?bool $recordingPending,
         public readonly ?string $latencyTier,
         public readonly ?bool $feedConnected,
         public readonly ?string $scheduledStartAt,
@@ -91,6 +97,7 @@ class LiveStreamData
             watchUrl: isset($attrs['watch_url']) ? (string) $attrs['watch_url'] : null,
             videoUrl: isset($attrs['video_url']) ? (string) $attrs['video_url'] : null,
             dvrMode: isset($attrs['dvr_mode']) ? (bool) $attrs['dvr_mode'] : null,
+            recordingPending: isset($attrs['recording_pending']) ? (bool) $attrs['recording_pending'] : null,
             latencyTier: isset($attrs['latency_tier']) ? (string) $attrs['latency_tier'] : null,
             feedConnected: isset($attrs['feed_connected']) ? (bool) $attrs['feed_connected'] : null,
             scheduledStartAt: isset($attrs['scheduled_start_at']) ? (string) $attrs['scheduled_start_at'] : null,

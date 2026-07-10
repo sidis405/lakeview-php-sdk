@@ -25,6 +25,8 @@ class UploadSessionData
         public readonly int $totalParts,
         public readonly string $status,
         public readonly ?string $videoId,
+        public readonly string $purpose,
+        public readonly ?string $targetVideoId,
         public readonly ?string $createdAt,
         public readonly ?string $updatedAt,
     ) {}
@@ -52,6 +54,8 @@ class UploadSessionData
             totalParts: (int) $attrs['total_parts'],
             status: (string) $attrs['status'],
             videoId: isset($attrs['video_id']) ? (string) $attrs['video_id'] : null,
+            purpose: (string) ($attrs['purpose'] ?? ''),
+            targetVideoId: isset($attrs['target_video_id']) ? (string) $attrs['target_video_id'] : null,
             createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
             updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,
         );

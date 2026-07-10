@@ -27,7 +27,6 @@ function videoEnvelope(array $overrides = []): array
             'id' => 'vid-1',
             'type' => 'videos',
             'attributes' => [
-                'source_fetch_in_progress' => false,
                 'title' => 'Product demo',
                 'description' => 'A short walkthrough',
                 'status' => 'ready',
@@ -105,7 +104,6 @@ it('flattens the JSON:API envelope, exposing meta.available_actions and relation
         ->and($video->mimeType)->toBe('video/mp4')
         ->and($video->processingStatus)->toBe('completed')
         ->and($video->orientation)->toBe('landscape')
-        ->and($video->sourceFetchInProgress)->toBeFalse()
         ->and($video->createdAt)->toBe('2025-01-15T10:00:00Z')
         ->and($video->updatedAt)->toBe('2025-01-15T10:05:00Z')
         ->and($video->availableActions)->toBe(['reprocess_video', 'archive_video'])
@@ -139,7 +137,6 @@ it('has empty relationship fields when the server omits relationships (default r
                 'id' => 'vid-1',
                 'type' => 'videos',
                 'attributes' => [
-                    'source_fetch_in_progress' => false,
                     'title' => 'Product demo',
                     'description' => null,
                     'status' => 'ready',
@@ -243,7 +240,6 @@ dataset('envelopeLeakDtos', [
         'attributes' => [
             'title' => 'Test',
             'status' => 'ready',
-            'source_fetch_in_progress' => false,
             'created_at' => '2025-01-01T00:00:00Z',
             'updated_at' => '2025-01-01T00:00:00Z',
         ],

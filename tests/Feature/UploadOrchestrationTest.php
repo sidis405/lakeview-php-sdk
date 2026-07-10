@@ -165,7 +165,6 @@ function finalizedVideoEnvelope(): array
             'id' => 'vid-1',
             'type' => 'videos',
             'attributes' => [
-                'source_fetch_in_progress' => false,
                 'title' => 'clip.mp4',
                 'status' => 'queued',
                 'created_at' => '2025-01-01T00:00:00Z',

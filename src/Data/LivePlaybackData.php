@@ -8,10 +8,14 @@ namespace Lakeview\Sdk\Data;
  * Flat DTO for a Live Playback resource.
  *
  * Projects the JSON:API `live-playback` envelope onto flat fields. `playable`
- * gates whether the player should attach; `masterUrl` is the HLS master
- * manifest and is null until the stream is actually playable. `sessionRef`
- * echoes the viewer session handle when one was supplied. All envelope
- * knowledge lives in {@see fromJsonApi()}.
+ * gates whether the player should attach. `masterUrl` is the Laravel-signed
+ * HLS manifest for a normal-latency stream (present while live or draining), or
+ * the relay box's LL-HLS URL carrying a signed viewer token for a realtime
+ * stream (present only while live). `whepUrl` is the relay box's WebRTC (WHEP)
+ * URL for a live realtime stream, the primary low-latency surface with
+ * `masterUrl` as its fallback; it is always null for a standard-latency stream.
+ * `sessionRef` echoes the viewer session handle when one was supplied. All
+ * envelope knowledge lives in {@see fromJsonApi()}.
  */
 class LivePlaybackData
 {
@@ -21,6 +25,7 @@ class LivePlaybackData
         public readonly string $id,
         public readonly bool $playable,
         public readonly ?string $masterUrl,
+        public readonly ?string $whepUrl,
         public readonly ?string $sessionRef,
     ) {}
 
@@ -38,6 +43,7 @@ class LivePlaybackData
             id: (string) ($data['id'] ?? ''),
             playable: (bool) ($attrs['playable'] ?? false),
             masterUrl: isset($attrs['master_url']) ? (string) $attrs['master_url'] : null,
+            whepUrl: isset($attrs['whep_url']) ? (string) $attrs['whep_url'] : null,
             sessionRef: isset($attrs['session_ref']) ? (string) $attrs['session_ref'] : null,
         );
     }

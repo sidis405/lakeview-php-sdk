@@ -51,6 +51,11 @@ class LiveStreamsResource extends BaseResource
      * ingest credential (`ingestServerUrl` and `ingestStreamKey`), which the API
      * discloses only on this reserve response.
      *
+     * `latency_tier` accepts `normal` or `low_latency` here; `realtime` is
+     * rejected on encoder reserve because the v1 relay plane is bridged/meeting
+     * streams only, though reads can surface `realtime` after the server mints
+     * it for a meeting stream.
+     *
      * @param  array{title: string, dvr_mode?: bool, latency_tier?: string}  $payload  The reserve body.
      */
     public function reserve(array $payload): LiveStreamData
