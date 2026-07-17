@@ -16,6 +16,8 @@ use Lakeview\Sdk\Data\ExportVideoData;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
+use Lakeview\Sdk\Data\LiveTranscriptData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\PlaybackData;
@@ -294,6 +296,8 @@ const DTO_GATE_EXCLUSIONS = [
     WebhookSecretData::class => 'FINDING: the one-time `signing_secret` this DTO carries appears nowhere in the frozen spec, and its source WebhookEndpointResource is an attribute-less stub; nothing to gate against.',
     ExportObjectData::class => 'FINDING: the export manifest pins `objects.items` as the open schema `{}` in every response variant, so the object-entry field set is unconstrained by the contract; nothing to gate against.',
     ExportManifestData::class => 'The manifest is a flattening projection of a bespoke, example-derived inline shape (nested export{} and counts{} groups plus arrays collapsed into flat scalars); it mirrors no 1:1 field schema. Its gate-able child element is covered by ExportVideoData.',
+    LiveTranscriptData::class => 'Nested projection of LivePlaybackResource.attributes.transcript, not a standalone resource schema.',
+    LiveTranscriptConnectionData::class => 'Nested projection of LivePlaybackResource.attributes.transcript.connection, not a standalone resource schema.',
 ];
 
 /**
@@ -433,6 +437,9 @@ const DTO_DERIVED_PARAMETERS = [
         'ingestServerUrl' => 'Flattened from LiveStreamCredentialResource.attributes.ingest.server_url; disclosed once on reserve, absent from the base resource.',
         'ingestStreamKey' => 'Flattened from LiveStreamCredentialResource.attributes.ingest.stream_key; disclosed once on reserve.',
         'availableActions' => 'Action slugs from data.meta.available_actions.',
+    ],
+    'LivePlaybackData' => [
+        'transcript' => 'The live transcript attribute is landing in the server contract in parallel with this SDK change.',
     ],
     'ImportData' => [
         'rollupLanded' => 'Flattened from attributes.rollup.landed (sibling of the rollup->rollupTotal alias).',
