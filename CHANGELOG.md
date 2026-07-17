@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.2.0...v0.2.1) (2026-07-17)
+
+
+### Features
+
+* add typed live transcript playback data ([#17](https://github.com/sidis405/lakeview-php-sdk/issues/17)) ([9dc8a2a](https://github.com/sidis405/lakeview-php-sdk/commit/9dc8a2a6b240d3da6895ad05cc34ba55a9c80011))
+
 ## [0.2.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.1.1...v0.2.0) (2026-07-10)
 
 
