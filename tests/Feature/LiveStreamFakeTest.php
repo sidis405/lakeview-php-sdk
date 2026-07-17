@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
+use Lakeview\Sdk\Data\LiveTranscriptData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
@@ -272,6 +274,16 @@ it('flattens the live playback envelope', function (): void {
                     'master_url' => 'https://cdn.test/ls-1/master.m3u8',
                     'whep_url' => 'https://relay.test/ls-1/whep?token=view',
                     'session_ref' => 'sess-abc',
+                    'transcript' => [
+                        'channel' => 'live.ls-1.transcript',
+                        'event' => 'transcript.utterance',
+                        'connection' => [
+                            'key' => 'reverb-public-key',
+                            'host' => 'reverb.example.test',
+                            'port' => 443,
+                            'scheme' => 'https',
+                        ],
+                    ],
                 ],
             ],
         ], 200),
@@ -285,7 +297,15 @@ it('flattens the live playback envelope', function (): void {
         ->and($playback->playable)->toBeTrue()
         ->and($playback->masterUrl)->toBe('https://cdn.test/ls-1/master.m3u8')
         ->and($playback->whepUrl)->toBe('https://relay.test/ls-1/whep?token=view')
-        ->and($playback->sessionRef)->toBe('sess-abc');
+        ->and($playback->sessionRef)->toBe('sess-abc')
+        ->and($playback->transcript)->toBeInstanceOf(LiveTranscriptData::class)
+        ->and($playback->transcript->channel)->toBe('live.ls-1.transcript')
+        ->and($playback->transcript->event)->toBe('transcript.utterance')
+        ->and($playback->transcript->connection)->toBeInstanceOf(LiveTranscriptConnectionData::class)
+        ->and($playback->transcript->connection->key)->toBe('reverb-public-key')
+        ->and($playback->transcript->connection->host)->toBe('reverb.example.test')
+        ->and($playback->transcript->connection->port)->toBe(443)
+        ->and($playback->transcript->connection->scheme)->toBe('https');
 });
 
 it('treats an unplayable live playback resource as not playable with a null master url', function (): void {
@@ -309,7 +329,8 @@ it('treats an unplayable live playback resource as not playable with a null mast
     expect($playback->playable)->toBeFalse()
         ->and($playback->masterUrl)->toBeNull()
         ->and($playback->whepUrl)->toBeNull()
-        ->and($playback->sessionRef)->toBeNull();
+        ->and($playback->sessionRef)->toBeNull()
+        ->and($playback->transcript)->toBeNull();
 });
 
 it('reads recording_pending while a relay stream is waiting for its VOD', function (): void {
