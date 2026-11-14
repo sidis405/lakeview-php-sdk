@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.4...v0.3.5) (2026-11-14)
+
+
+### Refactors
+
+* pacing rules live in one place ([#41](https://github.com/sidis405/lakeview-php-sdk/issues/41)) ([cc79d40](https://github.com/sidis405/lakeview-php-sdk/commit/cc79d409aa9baab18f7de11099124f697ebf033d))
+
 ## [0.3.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.3...v0.3.4) (2026-11-14)
 
 
