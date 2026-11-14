@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Closure;
+use Lakeview\Sdk\Concerns\PacesOperationPolls;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
@@ -34,18 +35,12 @@ use Saloon\Http\Connector;
  *
  * The library export has its own poll loop instead of the generic {@see Operation}
  * handle because only `/exports/{id}` carries `meta.manifest`; `/operations/{id}`
- * drops it. The loop otherwise follows `Operation::wait()` (same clamp and default).
+ * drops it.
  */
 class ExportsResource extends BaseResource
 {
+    use PacesOperationPolls;
     use SendsTypedRequests;
-
-    /**
-     * Stops a misbehaving server forcing an unbounded sleep. Matches {@see Operation::MAX_POLL_AFTER_SECONDS}.
-     */
-    private const int MAX_POLL_AFTER_SECONDS = 300;
-
-    private const int DEFAULT_POLL_AFTER_SECONDS = 2;
 
     private readonly ExportDownloader $downloader;
 
@@ -109,7 +104,7 @@ class ExportsResource extends BaseResource
         string $destinationDir,
         array $tiers = [],
         ?Closure $onProgress = null,
-        int $maxPolls = 600,
+        int $maxPolls = self::DEFAULT_MAX_POLLS,
     ): ExportDownloadOutcome {
         $initial = $this->sendFor(new CreateExportRequest($tiers), OperationData::class);
 
@@ -166,14 +161,5 @@ class ExportsResource extends BaseResource
             $latestOperation->status ?? '',
             $maxPolls,
         );
-    }
-
-    private function pollWaitFor(OperationData $operation): int
-    {
-        $hint = $operation->pollAfterSeconds;
-
-        $wait = ($hint !== null && $hint > 0) ? $hint : self::DEFAULT_POLL_AFTER_SECONDS;
-
-        return min($wait, self::MAX_POLL_AFTER_SECONDS);
     }
 }

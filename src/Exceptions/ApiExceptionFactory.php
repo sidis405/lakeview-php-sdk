@@ -21,8 +21,7 @@ final class ApiExceptionFactory
 {
     /**
      * A hostile server can send a Retry-After years in the future. Clamping keeps a
-     * consumer that sleeps on `retryAfterSeconds` from hanging. Matches the
-     * connector's own 300s clamp.
+     * consumer that sleeps on `retryAfterSeconds`, and the connector's own retry, from hanging.
      */
     private const int MAX_RETRY_AFTER_SECONDS = 300;
 
