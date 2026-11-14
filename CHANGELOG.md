@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.2...v0.3.3) (2026-11-14)
+
+
+### Refactors
+
+* resource methods get their DTO through one typed send helper ([#35](https://github.com/sidis405/lakeview-php-sdk/issues/35)) ([f0ebf4c](https://github.com/sidis405/lakeview-php-sdk/commit/f0ebf4c22cdf200ac46a5d67c3316b1230d49b67)), closes [#34](https://github.com/sidis405/lakeview-php-sdk/issues/34)
+
 ## [0.3.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.1...v0.3.2) (2026-11-14)
 
 
