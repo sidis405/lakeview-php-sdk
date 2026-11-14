@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
@@ -23,6 +24,8 @@ use Saloon\Http\BaseResource;
 
 class WebhookEndpointsResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     /**
      * @return PaginatedCollection<WebhookEndpointData>
      *
@@ -30,8 +33,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function list(): PaginatedCollection
     {
-        /** @var PaginatedCollection<WebhookEndpointData> */
-        return $this->connector->send(new ListWebhookEndpointsRequest)->throw()->dto();
+        return $this->sendForCollection(new ListWebhookEndpointsRequest, WebhookEndpointData::class);
     }
 
     /**
@@ -41,8 +43,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function create(array $payload): WebhookEndpointData
     {
-        /** @var WebhookEndpointData */
-        return $this->connector->send(new CreateWebhookEndpointRequest($payload))->throw()->dto();
+        return $this->sendFor(new CreateWebhookEndpointRequest($payload), WebhookEndpointData::class);
     }
 
     /**
@@ -50,8 +51,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function get(string $webhookEndpointId): WebhookEndpointData
     {
-        /** @var WebhookEndpointData */
-        return $this->connector->send(new GetWebhookEndpointRequest($webhookEndpointId))->throw()->dto();
+        return $this->sendFor(new GetWebhookEndpointRequest($webhookEndpointId), WebhookEndpointData::class);
     }
 
     /**
@@ -63,8 +63,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function update(string $webhookEndpointId, array $payload): WebhookEndpointData
     {
-        /** @var WebhookEndpointData */
-        return $this->connector->send(new UpdateWebhookEndpointRequest($webhookEndpointId, $payload))->throw()->dto();
+        return $this->sendFor(new UpdateWebhookEndpointRequest($webhookEndpointId, $payload), WebhookEndpointData::class);
     }
 
     /**
@@ -82,8 +81,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function rotateSecret(string $webhookEndpointId): WebhookSecretData
     {
-        /** @var WebhookSecretData */
-        return $this->connector->send(new RotateWebhookEndpointSecretRequest($webhookEndpointId))->throw()->dto();
+        return $this->sendFor(new RotateWebhookEndpointSecretRequest($webhookEndpointId), WebhookSecretData::class);
     }
 
     /**
@@ -95,8 +93,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function deadLetters(): PaginatedCollection
     {
-        /** @var PaginatedCollection<WebhookDeadLetterData> */
-        return $this->connector->send(new ListWebhookDeadLettersRequest)->throw()->dto();
+        return $this->sendForCollection(new ListWebhookDeadLettersRequest, WebhookDeadLetterData::class);
     }
 
     /**
@@ -106,8 +103,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function replayDeadLetter(string $deadLetterId): WebhookDeadLetterData
     {
-        /** @var WebhookDeadLetterData */
-        return $this->connector->send(new ReplayWebhookDeadLetterRequest($deadLetterId))->throw()->dto();
+        return $this->sendFor(new ReplayWebhookDeadLetterRequest($deadLetterId), WebhookDeadLetterData::class);
     }
 
     /**
@@ -117,7 +113,6 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function deliveryAttempts(): PaginatedCollection
     {
-        /** @var PaginatedCollection<WebhookDeliveryAttemptData> */
-        return $this->connector->send(new ListWebhookDeliveryAttemptsRequest)->throw()->dto();
+        return $this->sendForCollection(new ListWebhookDeliveryAttemptsRequest, WebhookDeliveryAttemptData::class);
     }
 }

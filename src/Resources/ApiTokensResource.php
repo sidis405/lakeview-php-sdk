@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
@@ -14,6 +15,8 @@ use Saloon\Http\BaseResource;
 
 class ApiTokensResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     /**
      * Always a single complete page: the server does not paginate. Listed tokens never carry the plaintext.
      *
@@ -23,8 +26,7 @@ class ApiTokensResource extends BaseResource
      */
     public function list(): PaginatedCollection
     {
-        /** @var PaginatedCollection<ApiTokenData> */
-        return $this->connector->send(new ListApiTokensRequest)->throw()->dto();
+        return $this->sendForCollection(new ListApiTokensRequest, ApiTokenData::class);
     }
 
     /**
@@ -37,8 +39,7 @@ class ApiTokensResource extends BaseResource
      */
     public function create(array $payload): ApiTokenData
     {
-        /** @var ApiTokenData */
-        return $this->connector->send(new CreateApiTokenRequest($payload))->throw()->dto();
+        return $this->sendFor(new CreateApiTokenRequest($payload), ApiTokenData::class);
     }
 
     /**
