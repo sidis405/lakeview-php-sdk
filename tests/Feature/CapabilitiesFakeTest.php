@@ -22,7 +22,7 @@ it('drives the capabilities request against a faked response', function (): void
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'fake-token');
+    $connector = fakeConnector();
 
     $response = $connector->send(new GetCapabilitiesRequest);
 

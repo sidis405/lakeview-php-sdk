@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\ApiTokens\CreateApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
@@ -65,7 +64,7 @@ it('never exposes a plaintext token on a listed token', function (): void {
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $page = $connector->send(new ListApiTokensRequest)->dto();
 
     expect($page->items[0]->plainTextToken)->toBeNull();
@@ -95,7 +94,7 @@ it('sends the issue body as the JSON payload', function (): void {
         ], 201),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $connector->send(new CreateApiTokenRequest(['name' => 'CI deploy token', 'abilities' => ['videos:read']]));
 
     Saloon::assertSent(fn (CreateApiTokenRequest $request): bool => $request->body()->all() === ['name' => 'CI deploy token', 'abilities' => ['videos:read']]);

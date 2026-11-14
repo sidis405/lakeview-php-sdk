@@ -12,7 +12,6 @@ use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Http\GuzzleStoragePutSender;
 use Lakeview\Sdk\Http\StoragePutException;
 use Lakeview\Sdk\Http\StoragePutSender;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
@@ -30,7 +29,7 @@ use Saloon\Laravel\Facades\Saloon;
  */
 function uploadsResourceWith(FakeStoragePutSender $sender, int $maxPartAttempts = 3): UploadsResource
 {
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
 
     $uploader = new MultipartUploader(
         sender: $sender,

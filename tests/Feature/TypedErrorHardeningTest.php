@@ -15,7 +15,6 @@ use Lakeview\Sdk\Exceptions\ServerErrorException;
 use Lakeview\Sdk\Exceptions\ServerException;
 use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
@@ -43,7 +42,7 @@ function exceptionForRawBody(string $body, int $status): LakeviewRequestExceptio
         GetCapabilitiesRequest::class => MockResponse::make($body, $status),
     ]);
 
-    return (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+    return fakeConnector(tries: 1)
         ->send(new GetCapabilitiesRequest)
         ->toException();
 }
@@ -78,12 +77,12 @@ function recordedSleepsFor(array|string $body, int $status, array $headers = [])
         GetCapabilitiesRequest::class => MockResponse::make($body, $status, $headers),
     ]);
 
-    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+    $exception = fakeConnector(tries: 1)
         ->send(new GetCapabilitiesRequest)
         ->toException();
 
     $sleeper = new RecordingSleeper;
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', sleeper: $sleeper);
+    $connector = fakeConnector(sleeper: $sleeper);
 
     $connector->handleRetry($exception, new GetCapabilitiesRequest);
 
@@ -208,7 +207,7 @@ it('clamps a far-future HTTP-date Retry-After on the exception member', function
         GetCapabilitiesRequest::class => MockResponse::make($body, 503, ['Retry-After' => $header]),
     ]);
 
-    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+    $exception = fakeConnector(tries: 1)
         ->send(new GetCapabilitiesRequest)
         ->toException();
 
@@ -258,7 +257,7 @@ it('preserves the transport sender exception as the cause chain', function (): v
         GetCapabilitiesRequest::class => MockResponse::make(['errors' => [['code' => 'server_error']]], 500),
     ]);
 
-    $response = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+    $response = fakeConnector(tries: 1)
         ->send(new GetCapabilitiesRequest);
 
     $cause = new RuntimeException('connection reset');

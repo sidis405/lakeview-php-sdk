@@ -6,7 +6,6 @@ use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use Saloon\Http\Faking\MockResponse;
@@ -132,7 +131,7 @@ it('accepts a canonical ApiError envelope and maps it to a typed SDK exception',
     Saloon::fake([
         GetCapabilitiesRequest::class => MockResponse::make($body, 404),
     ]);
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1);
+    $connector = fakeConnector(tries: 1);
     $exception = $connector->send(new GetCapabilitiesRequest)->toException();
 
     expect($exception)->toBeInstanceOf(LakeviewRequestException::class)

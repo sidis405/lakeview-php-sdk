@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
 use Saloon\Http\Faking\MockResponse;
@@ -39,7 +38,7 @@ it('stamps an Idempotency-Key on a mutating request', function (): void {
         CreateUploadSessionRequest::class => MockResponse::make(idempotencyPlanEnvelope(), 201),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $connector->send(new CreateUploadSessionRequest(idempotencyCreateBody()));
 
     $key = $mock->getLastPendingRequest()->headers()->get('Idempotency-Key');
@@ -53,7 +52,7 @@ it('does not stamp an Idempotency-Key on a read request', function (): void {
         GetCapabilitiesRequest::class => MockResponse::make(['data' => ['type' => 'capabilities', 'attributes' => []]], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $connector->send(new GetCapabilitiesRequest);
 
     expect($mock->getLastPendingRequest()->headers()->get('Idempotency-Key'))->toBeNull();
@@ -66,7 +65,7 @@ it('resends the same Idempotency-Key when a mutating request is retried', functi
     ]);
 
     // tries: 2 so the 503 retries once and the 201 succeeds.
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok', tries: 2, retryInterval: 0);
+    $connector = fakeConnector(tries: 2, retryInterval: 0);
     $connector->send(new CreateUploadSessionRequest(idempotencyCreateBody()));
 
     $recorded = $mock->getRecordedResponses();

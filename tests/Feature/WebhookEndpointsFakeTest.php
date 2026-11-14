@@ -8,7 +8,6 @@ use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Data\WebhookSecretData;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\WebhookEndpoints\CreateWebhookEndpointRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\DeleteWebhookEndpointRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\GetWebhookEndpointRequest;
@@ -77,7 +76,7 @@ it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
         GetWebhookEndpointRequest::class => MockResponse::make(['data' => webhookEndpointResource()], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $endpoint = $connector->send(new GetWebhookEndpointRequest('whe-1'))->dto();
 
     expect($endpoint)->toBeInstanceOf(WebhookEndpointData::class)

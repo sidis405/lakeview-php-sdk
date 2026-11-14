@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Search\SearchRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
@@ -47,7 +46,7 @@ it('projects an unavailable-index search response into SearchResultData', functi
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $result = $connector->send(new SearchRequest('hello'))->dto();
 
     expect($result->items)->toBe([])
@@ -69,7 +68,7 @@ it('sends the required q term and merges optional filters as query params', func
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $connector->send(new SearchRequest('keynote', [
         'video_id' => 'vid-1',
         'language' => 'en',

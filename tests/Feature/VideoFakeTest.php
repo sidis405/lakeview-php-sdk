@@ -11,7 +11,6 @@ use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
 use Saloon\Http\Faking\MockResponse;
@@ -82,7 +81,7 @@ it('flattens the JSON:API envelope, exposing meta.available_actions and relation
         GetVideoRequest::class => MockResponse::make(videoEnvelope(), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
 
     expect($video)->toBeInstanceOf(VideoData::class)
@@ -110,7 +109,7 @@ it('sets renditions to an empty array when included is absent', function (): voi
         GetVideoRequest::class => MockResponse::make(videoEnvelope(), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
 
     expect($video->renditions)->toBe([]);
@@ -145,7 +144,7 @@ it('has empty relationship fields when the server omits relationships (default r
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
 
     expect($video->renditionIds)->toBe([])
@@ -165,7 +164,7 @@ it('hydrates included renditions into typed RenditionData DTOs', function (): vo
         GetVideoRequest::class => MockResponse::make($envelope, 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
 
     expect($video->renditions)->toHaveCount(2);
@@ -195,7 +194,7 @@ it('only hydrates included resources that are referenced in the relationships', 
         GetVideoRequest::class => MockResponse::make($envelope, 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
 
     // Only rnd-1 is in relationships.renditions.
@@ -257,7 +256,7 @@ it('flattens a renditions list response into a paginated collection of flat DTOs
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $page = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
 
     expect($page)->toBeInstanceOf(PaginatedCollection::class)
@@ -279,7 +278,7 @@ it('returns an empty collection when the renditions list is empty', function ():
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $page = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
 
     expect($page)->toBeInstanceOf(PaginatedCollection::class)

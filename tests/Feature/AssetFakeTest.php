@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\AssetData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Assets\AttachAssetRequest;
 use Lakeview\Sdk\Requests\Assets\DeleteAssetRequest;
 use Lakeview\Sdk\Requests\Assets\GetAssetRequest;
@@ -83,7 +82,7 @@ it('sends the caption language and file as multipart body parts', function (): v
         ], 201),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $connector->send(new AttachAssetRequest('vid-1', 'en', "WEBVTT\n\nHi", 'captions.vtt'));
 
     $parts = $mock->getLastPendingRequest()->body()->all();
