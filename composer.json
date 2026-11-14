@@ -14,10 +14,13 @@
         "saloonphp/saloon": "^4.0"
     },
     "require-dev": {
+        "evilmartians/lefthook": "^2.2",
         "laravel/pint": "^1.18",
         "opis/json-schema": "^2.6",
         "orchestra/testbench": "^11.1",
         "pestphp/pest": "^3.7",
+        "phpstan/phpstan": "^2.3",
+        "rector/rector": "^2.8",
         "saloonphp/laravel-plugin": "^4.3"
     },
     "autoload": {
@@ -31,6 +34,29 @@
         }
     },
     "scripts": {
+        "lint": [
+            "rector --no-progress-bar",
+            "pint --parallel"
+        ],
+        "lint:check": [
+            "rector --dry-run --no-progress-bar",
+            "pint --parallel --test"
+        ],
+        "types:check": [
+            "phpstan analyse --no-progress --memory-limit=1G"
+        ],
+        "test": [
+            "pest --exclude-group=live"
+        ],
+        "q": [
+            "Composer\\Config::disableProcessTimeout",
+            "@lint:check",
+            "@types:check",
+            "@test"
+        ],
+        "post-install-cmd": [
+            "lefthook install"
+        ],
         "sync-spec": "git -C ../lakeview fetch --quiet origin main && git -C ../lakeview show origin/main:openapi/v1.json > openapi/v1.json"
     },
     "config": {

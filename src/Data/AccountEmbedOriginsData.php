@@ -24,7 +24,7 @@ class AccountEmbedOriginsData
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            origins: array_values(array_map('strval', (array) ($attrs['origins'] ?? []))),
+            origins: array_values(array_map(strval(...), (array) ($attrs['origins'] ?? []))),
         );
     }
 }

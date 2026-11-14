@@ -98,9 +98,7 @@ it('sends the issue body as the JSON payload', function (): void {
     $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
     $connector->send(new CreateApiTokenRequest(['name' => 'CI deploy token', 'abilities' => ['videos:read']]));
 
-    Saloon::assertSent(function (CreateApiTokenRequest $request): bool {
-        return $request->body()->all() === ['name' => 'CI deploy token', 'abilities' => ['videos:read']];
-    });
+    Saloon::assertSent(fn (CreateApiTokenRequest $request): bool => $request->body()->all() === ['name' => 'CI deploy token', 'abilities' => ['videos:read']]);
 });
 
 it('Lakeview::apiTokens()->revoke() sends DeleteApiTokenRequest and returns void on 204', function (): void {

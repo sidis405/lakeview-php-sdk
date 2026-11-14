@@ -20,13 +20,13 @@ class CheckDuplicateUploadRequest extends Request
         return '/uploads/duplicate-check';
     }
 
-    protected function defaultQuery(): array
-    {
-        return ['content_hash' => $this->contentHash];
-    }
-
     public function createDtoFromResponse(Response $response): DuplicateContentData
     {
         return DuplicateContentData::fromJsonApi((array) $response->json('data'));
+    }
+
+    protected function defaultQuery(): array
+    {
+        return ['content_hash' => $this->contentHash];
     }
 }

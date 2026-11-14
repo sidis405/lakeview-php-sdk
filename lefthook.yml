@@ -1,0 +1,27 @@
+pre-commit:
+    parallel: true
+    commands:
+        pint:
+            glob: '*.php'
+            run: vendor/bin/pint --test {staged_files}
+        rector:
+            glob: '*.php'
+            run: vendor/bin/rector process --dry-run --no-progress-bar {staged_files}
+
+commit-msg:
+    commands:
+        conventional:
+            run: >
+                head -n1 {1} | grep -qE '^(Merge |Revert "|fixup! |squash! |amend! )|^(feat|fix|perf|refactor|docs|chore|test|build|ci|style|revert)(\([a-z0-9._/-]+\))?!?: [^ ].*'
+                || (echo "ERROR: commit subject must be a conventional commit, e.g. 'refactor(uploads): share one part loop'. Allowed types: feat fix perf refactor docs chore test build ci style revert." && exit 1)
+        no-co-author:
+            run: >
+                grep -qiE '^Co-Authored-By:' {1}
+                && echo "ERROR: Co-Authored-By trailers are not allowed."
+                && exit 1
+                || true
+
+pre-push:
+    commands:
+        quality:
+            run: composer q

@@ -18,13 +18,13 @@ use Saloon\Http\Connector;
 class Operation
 {
     /** Clamps the server's poll_after_seconds so a hostile server cannot force an unbounded sleep. */
-    private const MAX_POLL_AFTER_SECONDS = 300;
+    private const int MAX_POLL_AFTER_SECONDS = 300;
 
     /** Used when the hint is missing or non-positive, so polling is never back-to-back. */
-    private const DEFAULT_POLL_AFTER_SECONDS = 2;
+    private const int DEFAULT_POLL_AFTER_SECONDS = 2;
 
     /** Bounds wait() so a stuck server cannot loop it forever. Callers can raise it per call. */
-    private const DEFAULT_MAX_POLLS = 600;
+    private const int DEFAULT_MAX_POLLS = 600;
 
     private readonly Sleeper $sleeper;
 
@@ -91,7 +91,7 @@ class Operation
             }
         }
 
-        throw new OperationTimedOutException($this->id, $this->latest?->status ?? '', $maxPolls);
+        throw new OperationTimedOutException($this->id, $this->latest->status ?? '', $maxPolls);
     }
 
     /** @throws OperationFailedException */

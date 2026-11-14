@@ -37,7 +37,7 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
 
     $path = sys_get_temp_dir().'/lkv-preview-'.bin2hex(random_bytes(6)).'.mp4';
     file_put_contents($path, '0123456789');
-    register_shutdown_function(static fn () => @unlink($path));
+    register_shutdown_function(static fn (): bool => @unlink($path));
 
     $cost = Lakeview::uploads()->preview($path);
 
@@ -92,7 +92,7 @@ it('projects a deny verdict with an overage and a reason, the case the preview e
 
     $path = sys_get_temp_dir().'/lkv-preview-'.bin2hex(random_bytes(6)).'.mp4';
     file_put_contents($path, '0123456789');
-    register_shutdown_function(static fn () => @unlink($path));
+    register_shutdown_function(static fn (): bool => @unlink($path));
 
     $cost = Lakeview::uploads()->preview($path);
 
@@ -120,7 +120,7 @@ it('fails loud when a dry-run 200 carries no cost envelope', function (): void {
 
     $path = sys_get_temp_dir().'/lkv-preview-'.bin2hex(random_bytes(6)).'.mp4';
     file_put_contents($path, '0123456789');
-    register_shutdown_function(static fn () => @unlink($path));
+    register_shutdown_function(static fn (): bool => @unlink($path));
 
     expect(fn () => Lakeview::uploads()->preview($path))
         ->toThrow(InvalidArgumentException::class);

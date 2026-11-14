@@ -26,7 +26,7 @@ it('fails naming the request when it hydrates a different DTO than asked for', f
         }
     };
 
-    expect(fn () => $resource->video())->toThrow(
+    expect(fn (): VideoData => $resource->video())->toThrow(
         LogicException::class,
         GetOperationRequest::class.' hydrated '.OperationData::class.', expected '.VideoData::class.'.',
     );

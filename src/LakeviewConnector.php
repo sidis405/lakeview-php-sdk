@@ -18,6 +18,9 @@ use Throwable;
 
 class LakeviewConnector extends Connector
 {
+    /** Clamps the server's retry delay so a hostile server cannot force an unbounded sleep. */
+    private const int MAX_RETRY_AFTER_SECONDS = 300;
+
     public ?int $tries = 3;
 
     public ?int $retryInterval = 250;
@@ -26,9 +29,6 @@ class LakeviewConnector extends Connector
 
     /** The consumer owns the error envelope: a final 401 or 422 comes back as a Response, not an exception. */
     public ?bool $throwOnMaxTries = false;
-
-    /** Clamps the server's retry delay so a hostile server cannot force an unbounded sleep. */
-    private const MAX_RETRY_AFTER_SECONDS = 300;
 
     protected Sleeper $sleeper;
 
@@ -53,24 +53,6 @@ class LakeviewConnector extends Connector
     public function resolveBaseUrl(): string
     {
         return rtrim($this->baseUrl, '/');
-    }
-
-    /** Without a token the request goes out unauthenticated and the API answers 401. */
-    protected function defaultAuth(): ?Authenticator
-    {
-        if ($this->token === null || $this->token === '') {
-            return null;
-        }
-
-        return new TokenAuthenticator($this->token);
-    }
-
-    /** @return array<string, string> */
-    protected function defaultHeaders(): array
-    {
-        return [
-            'Accept' => 'application/vnd.api+json',
-        ];
     }
 
     /** Even a body with no recognizable `code` maps to a typed fallback, never Saloon's generic RequestException. */
@@ -103,5 +85,23 @@ class LakeviewConnector extends Connector
         }
 
         return $shouldRetry;
+    }
+
+    /** Without a token the request goes out unauthenticated and the API answers 401. */
+    protected function defaultAuth(): ?Authenticator
+    {
+        if ($this->token === null || $this->token === '') {
+            return null;
+        }
+
+        return new TokenAuthenticator($this->token);
+    }
+
+    /** @return array<string, string> */
+    protected function defaultHeaders(): array
+    {
+        return [
+            'Accept' => 'application/vnd.api+json',
+        ];
     }
 }

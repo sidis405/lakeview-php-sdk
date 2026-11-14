@@ -32,7 +32,7 @@ function tempGetFile(string $content = 'fake-bytes'): string
 {
     $path = sys_get_temp_dir().'/lkv-get-'.bin2hex(random_bytes(6));
     file_put_contents($path, $content);
-    register_shutdown_function(static fn () => @unlink($path));
+    register_shutdown_function(static fn (): bool => @unlink($path));
 
     return $path;
 }
@@ -67,7 +67,7 @@ it('creates the destination parent directory when it does not exist', function (
 
     @mkdir(dirname($nestedPath), 0755, true);
     file_put_contents($nestedPath, 'a');
-    register_shutdown_function(static fn () => @unlink($nestedPath));
+    register_shutdown_function(static fn (): bool => @unlink($nestedPath));
 
     $sender = guzzleGetSenderWith([new Response(200, [])], $history);
     $sender->download('https://storage.test/obj', $nestedPath);
@@ -161,7 +161,7 @@ it('removes the partial destination file when a bad response is received', funct
     $history = [];
     $path = sys_get_temp_dir().'/lkv-partial-'.bin2hex(random_bytes(6)).'.mp4';
     file_put_contents($path, 'partial bytes already on disk');
-    register_shutdown_function(static fn () => @unlink($path));
+    register_shutdown_function(static fn (): bool => @unlink($path));
 
     $sender = guzzleGetSenderWith([new Response(403, [], 'forbidden')], $history);
 
@@ -180,7 +180,7 @@ it('surfaces a truncated response as a retryable null-status failure when Conten
     $sender = guzzleGetSenderWith([new Response(200, ['Content-Length' => '100'], '')], $history);
 
     $path = sys_get_temp_dir().'/lkv-trunc-'.bin2hex(random_bytes(6));
-    register_shutdown_function(static fn () => @unlink($path));
+    register_shutdown_function(static fn (): bool => @unlink($path));
 
     $caught = null;
 

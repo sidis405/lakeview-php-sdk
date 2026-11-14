@@ -43,9 +43,7 @@ class OperationData
 
         // The wire contract falls back to document meta when the attribute is null.
         $pollAfter = $attrs['poll_after_seconds'] ?? null;
-        if ($pollAfter === null) {
-            $pollAfter = $documentMeta['poll_after_seconds'] ?? null;
-        }
+        $pollAfter ??= $documentMeta['poll_after_seconds'] ?? null;
 
         return new self(
             id: (string) ($data['id'] ?? ''),

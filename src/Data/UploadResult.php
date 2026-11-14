@@ -19,6 +19,6 @@ class UploadResult
 
     public function isComplete(): bool
     {
-        return $this->video !== null;
+        return $this->video instanceof VideoData;
     }
 }

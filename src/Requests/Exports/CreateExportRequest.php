@@ -32,6 +32,14 @@ class CreateExportRequest extends Request implements HasBody
         return '/exports';
     }
 
+    public function createDtoFromResponse(Response $response): OperationData
+    {
+        return OperationData::fromJsonApi(
+            data: (array) $response->json('data'),
+            documentMeta: (array) $response->json('meta', []),
+        );
+    }
+
     /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
@@ -40,13 +48,5 @@ class CreateExportRequest extends Request implements HasBody
         }
 
         return ['tiers' => $this->tiers];
-    }
-
-    public function createDtoFromResponse(Response $response): OperationData
-    {
-        return OperationData::fromJsonApi(
-            data: (array) $response->json('data'),
-            documentMeta: (array) $response->json('meta', []),
-        );
     }
 }

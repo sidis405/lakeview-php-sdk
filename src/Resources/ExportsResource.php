@@ -43,9 +43,9 @@ class ExportsResource extends BaseResource
     /**
      * Stops a misbehaving server forcing an unbounded sleep. Matches {@see Operation::MAX_POLL_AFTER_SECONDS}.
      */
-    private const MAX_POLL_AFTER_SECONDS = 300;
+    private const int MAX_POLL_AFTER_SECONDS = 300;
 
-    private const DEFAULT_POLL_AFTER_SECONDS = 2;
+    private const int DEFAULT_POLL_AFTER_SECONDS = 2;
 
     private readonly ExportDownloader $downloader;
 
@@ -77,7 +77,7 @@ class ExportsResource extends BaseResource
      * Each object lands at `$destinationDir/$object->key`.
      *
      * @param  list<string>  $tiers  Empty means all tiers.
-     * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
+     * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      */
@@ -89,9 +89,7 @@ class ExportsResource extends BaseResource
     ): ExportDownloadOutcome {
         $manifest = $this->manifestForVideo($videoId, $tiers);
 
-        $refetch = function () use ($videoId, $tiers): ExportManifestData {
-            return $this->manifestForVideo($videoId, $tiers);
-        };
+        $refetch = (fn (): ExportManifestData => $this->manifestForVideo($videoId, $tiers));
 
         return $this->downloader->download($manifest, $destinationDir, $refetch, $onProgress);
     }
@@ -100,7 +98,7 @@ class ExportsResource extends BaseResource
      * Blocks until the export Operation succeeds. Each object lands at `$destinationDir/$object->key`.
      *
      * @param  list<string>  $tiers  Empty means all tiers.
-     * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
+     * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
      * @param  int  $maxPolls  Bounds the wait on a stuck server.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
@@ -119,9 +117,7 @@ class ExportsResource extends BaseResource
 
         $manifest = $this->waitForExport($exportId, $maxPolls);
 
-        $refetch = function () use ($exportId, $maxPolls): ExportManifestData {
-            return $this->waitForExport($exportId, $maxPolls);
-        };
+        $refetch = (fn (): ExportManifestData => $this->waitForExport($exportId, $maxPolls));
 
         return $this->downloader->download($manifest, $destinationDir, $refetch, $onProgress);
     }
@@ -167,7 +163,7 @@ class ExportsResource extends BaseResource
 
         throw new OperationTimedOutException(
             $exportId,
-            $latestOperation?->status ?? '',
+            $latestOperation->status ?? '',
             $maxPolls,
         );
     }

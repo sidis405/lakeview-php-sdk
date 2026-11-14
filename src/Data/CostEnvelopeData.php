@@ -42,7 +42,7 @@ class CostEnvelopeData
         }
 
         $meters = array_map(
-            static fn (array $meter): CostMeterData => CostMeterData::fromArray($meter),
+            CostMeterData::fromArray(...),
             (array) ($cost['meters'] ?? []),
         );
 

@@ -31,8 +31,8 @@ class ExportObjectData
         return new self(
             videoId: (string) ($object['video_id'] ?? ''),
             kind: (string) ($object['kind'] ?? ''),
-            type: isset($object['type']) && $object['type'] !== null ? (string) $object['type'] : null,
-            language: isset($object['language']) && $object['language'] !== null ? (string) $object['language'] : null,
+            type: isset($object['type']) ? (string) $object['type'] : null,
+            language: isset($object['language']) ? (string) $object['language'] : null,
             key: (string) ($object['key'] ?? ''),
             url: (string) ($object['url'] ?? ''),
         );

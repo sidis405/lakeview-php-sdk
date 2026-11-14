@@ -32,14 +32,14 @@ class UpdateAudioTrackRequest extends Request implements HasBody
         return "/audio-tracks/{$this->encodePathParameter($this->audioTrackId)}";
     }
 
+    public function createDtoFromResponse(Response $response): AudioTrackData
+    {
+        return AudioTrackData::fromJsonApi((array) $response->json('data'));
+    }
+
     /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;
-    }
-
-    public function createDtoFromResponse(Response $response): AudioTrackData
-    {
-        return AudioTrackData::fromJsonApi((array) $response->json('data'));
     }
 }

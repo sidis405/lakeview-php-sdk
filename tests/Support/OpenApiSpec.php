@@ -14,7 +14,7 @@ use RuntimeException;
  */
 final class OpenApiSpec
 {
-    private const URI = 'https://lakeview.test/openapi/v1.json';
+    private const string URI = 'https://lakeview.test/openapi/v1.json';
 
     private static ?Validator $validator = null;
 
@@ -51,7 +51,7 @@ final class OpenApiSpec
     {
         $error = $result->error();
 
-        if ($error === null) {
+        if (! $error instanceof \Opis\JsonSchema\Errors\ValidationError) {
             return '(valid)';
         }
 
@@ -85,7 +85,7 @@ final class OpenApiSpec
 
     private static function validator(): Validator
     {
-        if (self::$validator === null) {
+        if (! self::$validator instanceof Validator) {
             self::$validator = new Validator;
             self::$validator->resolver()->registerRaw(json_decode(self::json(), false), self::URI);
         }
@@ -98,7 +98,6 @@ final class OpenApiSpec
      */
     private static function spec(): array
     {
-        /** @var array<string, mixed> */
         return self::$spec ??= json_decode(self::json(), true);
     }
 

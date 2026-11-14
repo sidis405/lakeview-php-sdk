@@ -263,8 +263,8 @@ it('fires byte-level progress after each part, ending at the file size', functio
 
     expect($events)->toHaveCount(3);
 
-    expect(array_map(fn (UploadProgress $p) => $p->bytesUploaded, $events))->toBe([4, 8, 10]);
-    expect(array_map(fn (UploadProgress $p) => $p->partsCompleted, $events))->toBe([1, 2, 3]);
+    expect(array_map(fn (UploadProgress $p): int => $p->bytesUploaded, $events))->toBe([4, 8, 10]);
+    expect(array_map(fn (UploadProgress $p): int => $p->partsCompleted, $events))->toBe([1, 2, 3]);
 
     $last = $events[2];
     expect($last->bytesUploaded)->toBe($last->totalBytes)
@@ -298,7 +298,7 @@ it('surfaces the failure when a part exhausts all retry attempts and never final
     // Part 1 always fails.
     $sender = new FakeStoragePutSender(['https://storage.test/uploads/u-1/parts/1' => 99]);
 
-    expect(fn () => uploadsResourceWith($sender, maxPartAttempts: 3)->start(tempUploadFile()))
+    expect(fn (): UploadResult => uploadsResourceWith($sender, maxPartAttempts: 3)->start(tempUploadFile()))
         ->toThrow(RuntimeException::class);
 
     // Exactly maxPartAttempts attempts on part 1, then it gives up before finalize.
@@ -337,7 +337,7 @@ it('pauses after the current part when the progress callback returns false, with
     $result = uploadsResourceWith($sender)->start(
         tempUploadFile(),
         // Return false strictly after the first part.
-        onProgress: static fn (UploadProgress $progress) => false,
+        onProgress: static fn (UploadProgress $progress): false => false,
     );
 
     expect($result->paused)->toBeTrue()
@@ -436,7 +436,7 @@ it('fails fast on a non-retryable 4xx without exhausting the retry attempts', fu
         failureStatus: 403,
     );
 
-    expect(fn () => uploadsResourceWith($sender, maxPartAttempts: 3)->start(tempUploadFile()))
+    expect(fn (): UploadResult => uploadsResourceWith($sender, maxPartAttempts: 3)->start(tempUploadFile()))
         ->toThrow(StoragePutException::class);
 
     expect($sender->attempts)->toBe(1)
@@ -473,12 +473,12 @@ it('waits a capped exponential backoff between part retries', function (): void 
 });
 
 it('throws when the upload plan response is missing the data object', function (): void {
-    expect(fn () => UploadPlan::fromResponse([], ['part_size' => 4, 'total_parts' => 3]))
+    expect(fn (): UploadPlan => UploadPlan::fromResponse([], ['part_size' => 4, 'total_parts' => 3]))
         ->toThrow(InvalidArgumentException::class);
 });
 
 it('throws when the upload plan meta carries a zero part_size', function (): void {
-    expect(fn () => UploadPlan::fromResponse(uploadSessionResource(), ['part_size' => 0, 'total_parts' => 3]))
+    expect(fn (): UploadPlan => UploadPlan::fromResponse(uploadSessionResource(), ['part_size' => 0, 'total_parts' => 3]))
         ->toThrow(InvalidArgumentException::class);
 });
 
@@ -490,14 +490,14 @@ it('throws when a create response omits the meta part_size, rather than planning
         ], 201),
     ]);
 
-    expect(fn () => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile()))
+    expect(fn (): UploadResult => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile()))
         ->toThrow(InvalidArgumentException::class);
 
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
 
 it('throws when starting an upload for an empty file', function (): void {
-    expect(fn () => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile('')))
+    expect(fn (): UploadResult => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile('')))
         ->toThrow(InvalidArgumentException::class);
 });
 
@@ -509,7 +509,7 @@ it('throws when the plan asks for a part past the end of the file', function ():
 
     // The file holds only 4 bytes but the plan (part_size 4, total_parts 3)
     // expects 12. Part 2 starts at EOF and must be refused, not truncated.
-    expect(fn () => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile('0123')))
+    expect(fn (): UploadResult => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile('0123')))
         ->toThrow(RuntimeException::class);
 
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
@@ -591,7 +591,7 @@ it('pauses during resume after the current part, without finalizing', function (
     $result = uploadsResourceWith($sender)->resume(
         'u-1',
         tempUploadFile(),
-        onProgress: static fn (UploadProgress $progress) => false,
+        onProgress: static fn (UploadProgress $progress): false => false,
     );
 
     expect($result->paused)->toBeTrue()

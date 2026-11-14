@@ -14,7 +14,7 @@ function tempUploadFile(string $content = '0123456789', string $suffix = '.mp4')
 {
     $path = sys_get_temp_dir().'/lkv-upload-'.bin2hex(random_bytes(6)).$suffix;
     file_put_contents($path, $content);
-    register_shutdown_function(static fn () => @unlink($path));
+    register_shutdown_function(static fn (): bool => @unlink($path));
 
     return $path;
 }

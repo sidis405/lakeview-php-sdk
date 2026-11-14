@@ -49,7 +49,7 @@ class ExportManifestData
         $rawObjects = is_array($manifest['objects'] ?? null) ? array_values($manifest['objects']) : [];
 
         /** @var list<string> $tiers */
-        $tiers = is_array($export['tiers'] ?? null) ? array_values(array_map('strval', $export['tiers'])) : [];
+        $tiers = is_array($export['tiers'] ?? null) ? array_values(array_map(strval(...), $export['tiers'])) : [];
 
         return new self(
             scope: (string) ($export['scope'] ?? ''),
@@ -57,8 +57,8 @@ class ExportManifestData
             expiresInSeconds: (int) ($export['expires_in_seconds'] ?? 0),
             videoCount: (int) ($counts['videos'] ?? 0),
             objectCount: (int) ($counts['objects'] ?? 0),
-            videos: array_map(static fn (array $v): ExportVideoData => ExportVideoData::fromArray($v), $rawVideos),
-            objects: array_map(static fn (array $o): ExportObjectData => ExportObjectData::fromArray($o), $rawObjects),
+            videos: array_map(ExportVideoData::fromArray(...), $rawVideos),
+            objects: array_map(ExportObjectData::fromArray(...), $rawObjects),
         );
     }
 
