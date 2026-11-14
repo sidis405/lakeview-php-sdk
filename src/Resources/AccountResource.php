@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Requests\Account\GetAccountOverageBudgetRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountStorageRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountUsageRequest;
+use Lakeview\Sdk\Requests\Account\UpdateAccountOverageBudgetRequest;
 use Saloon\Http\BaseResource;
 
 /**
  * The Account resource grouping.
  *
- * Reached via `Lakeview::account()`. Surfaces the read-only account telemetry:
- * the storage sync status and the billed-capacity usage meters.
+ * Reached via `Lakeview::account()`. Surfaces the account telemetry (the storage
+ * sync status and the billed-capacity usage meters) and the self-set overage budget.
  */
 class AccountResource extends BaseResource
 {
@@ -45,5 +48,29 @@ class AccountResource extends BaseResource
     {
         /** @var UsageStatsData */
         return $this->connector->send(new GetAccountUsageRequest)->throw()->dto();
+    }
+
+    /**
+     * Fetch the self-set monthly overage budget and the projected overage against it.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function overageBudget(): AccountOverageBudgetData
+    {
+        /** @var AccountOverageBudgetData */
+        return $this->connector->send(new GetAccountOverageBudgetRequest)->throw()->dto();
+    }
+
+    /**
+     * Set the monthly overage budget in dollars, or clear it with `null`.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function updateOverageBudget(?float $budgetDollars): AccountOverageBudgetData
+    {
+        /** @var AccountOverageBudgetData */
+        return $this->connector
+            ->send(new UpdateAccountOverageBudgetRequest(['budget_dollars' => $budgetDollars]))
+            ->throw()->dto();
     }
 }

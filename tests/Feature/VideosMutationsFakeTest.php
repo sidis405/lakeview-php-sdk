@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\VideoData;
@@ -13,9 +14,12 @@ use Lakeview\Sdk\Requests\Videos\DeleteVideoRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoPlaybackRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
 use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
+use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
 use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
+use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
 // ---------------------------------------------------------------------------
@@ -297,5 +301,56 @@ it('omits viewer_ref from the playback query when not provided', function (): vo
 
     Saloon::assertSent(function (GetVideoPlaybackRequest $request): bool {
         return $request->query()->get('viewer_ref') === null;
+    });
+});
+
+// ---------------------------------------------------------------------------
+// v1.videos.captionTranslations.store
+// ---------------------------------------------------------------------------
+
+it('requests caption translations and flattens each language into CaptionTranslationData', function (): void {
+    $body = [
+        'data' => [
+            ['id' => 'ct-fr', 'type' => 'caption-translations', 'attributes' => ['language' => 'fr', 'status' => 'queued', 'detail' => null]],
+            ['id' => 'ct-de', 'type' => 'caption-translations', 'attributes' => ['language' => 'de', 'status' => 'skipped', 'detail' => 'A German caption already exists.']],
+        ],
+        'meta' => [
+            'cost' => [
+                'meters' => [['meter' => 'translation.units', 'estimated_quantity' => 1, 'unit' => 'language']],
+                'would_incur_overage' => false,
+                'would_cross_budget' => false,
+                'verdict' => 'allowed',
+                'reason' => null,
+                'estimated_cost' => null,
+                'actual_cost' => null,
+            ],
+        ],
+    ];
+    expect($body)->toMatchResponseSchema('post', '/v1/videos/{video}/caption-translations', 202);
+    Saloon::fake([RequestCaptionTranslationRequest::class => MockResponse::make($body, 202)]);
+
+    $translations = Lakeview::videos()->requestCaptionTranslations('vid-1', ['fr', 'de'], audioTrackId: 'at-2');
+
+    expect($translations)->toHaveCount(2)
+        ->and($translations[0])->toBeInstanceOf(CaptionTranslationData::class)
+        ->and($translations[0]->id)->toBe('ct-fr')
+        ->and($translations[0]->language)->toBe('fr')
+        ->and($translations[0]->status)->toBe('queued')
+        ->and($translations[0]->detail)->toBeNull()
+        ->and($translations[1]->status)->toBe('skipped')
+        ->and($translations[1]->detail)->toBe('A German caption already exists.');
+
+    Saloon::assertSent(function (RequestCaptionTranslationRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::POST
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid-1/caption-translations'
+            && $sent->body()->all() === [
+                'target_languages' => ['fr', 'de'],
+                'audio_track_id' => 'at-2',
+                'retranslate' => false,
+                'force' => false,
+            ]
+            && $sent->headers()->get('Idempotency-Key') !== null;
     });
 });

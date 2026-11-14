@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\PlaybackData;
@@ -18,6 +19,7 @@ use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
 use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
+use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
 use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
 use Saloon\Http\BaseResource;
@@ -184,5 +186,35 @@ class VideosResource extends BaseResource
 
         /** @var PlaybackData */
         return $this->connector->send($request)->throw()->dto();
+    }
+
+    /**
+     * Request a translated caption track for each target language.
+     *
+     * Translates the Video's primary audio track unless `$audioTrackId` names
+     * another. A language that already has a caption is `skipped` unless
+     * `$retranslate` is set, and a re-translate over a human-edited translation
+     * `requires_confirmation` unless `$force` is also set. Each language comes
+     * back as one {@see CaptionTranslationData}.
+     *
+     * @param  list<string>  $targetLanguages  BCP-47 language tags, e.g. `['fr', 'pt-BR']`.
+     * @return list<CaptionTranslationData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function requestCaptionTranslations(
+        string $videoId,
+        array $targetLanguages,
+        ?string $audioTrackId = null,
+        bool $retranslate = false,
+        bool $force = false,
+    ): array {
+        /** @var list<CaptionTranslationData> */
+        return $this->connector->send(new RequestCaptionTranslationRequest($videoId, [
+            'target_languages' => $targetLanguages,
+            'audio_track_id' => $audioTrackId,
+            'retranslate' => $retranslate,
+            'force' => $force,
+        ]))->throw()->dto();
     }
 }

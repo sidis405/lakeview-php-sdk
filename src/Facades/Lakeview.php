@@ -9,6 +9,7 @@ use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Resources\AccountResource;
 use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
+use Lakeview\Sdk\Resources\AudioTracksResource;
 use Lakeview\Sdk\Resources\ExportsResource;
 use Lakeview\Sdk\Resources\ImportsResource;
 use Lakeview\Sdk\Resources\LiveStreamsResource;
@@ -31,6 +32,7 @@ use Lakeview\Sdk\Resources\WebhookEndpointsResource;
  * @method static AccountResource account()
  * @method static ApiTokensResource apiTokens()
  * @method static AssetsResource assets()
+ * @method static AudioTracksResource audioTracks()
  * @method static RenditionsResource renditions()
  * @method static ImportsResource imports()
  * @method static SearchResource search()

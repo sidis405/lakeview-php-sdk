@@ -4,7 +4,7 @@ Hand-written PHP SDK for the frozen [Lakeview](https://withlakeview.com) `/api/v
 
 Composer package: `lakeview/laravel-sdk` (MIT).
 
-The SDK covers all 50 operations of the frozen v1 contract across 12 resource groupings (Videos, Uploads, Operations, Exports, Live Streams, Webhook Endpoints, Account, API Tokens, Assets, Renditions, Imports, Search). Coverage is enforced by a test that diffs every Saloon `Request` class against the committed `openapi/v1.json` snapshot, so the SDK cannot silently drift behind the contract.
+The SDK covers all 50 operations of the frozen v1 contract across 13 resource groupings (Videos, Uploads, Operations, Exports, Live Streams, Webhook Endpoints, Account, API Tokens, Assets, Audio Tracks, Renditions, Imports, Search). Coverage is enforced by a test that diffs every Saloon `Request` class against the committed `openapi/v1.json` snapshot, so the SDK cannot silently drift behind the contract.
 
 ## Installation
 
@@ -61,7 +61,7 @@ $result = Lakeview::uploads()->start(
 $video = $result->video; // null if the upload was paused mid-flight
 ```
 
-See `resources/boost/skills/lakeview-sdk/SKILL.md` for the full surface (upload pause/resume, cost dry-runs, operation polling internals, all 12 resources).
+See `resources/boost/skills/lakeview-sdk/SKILL.md` for the full surface (upload pause/resume, cost dry-runs, operation polling internals, all 13 resources).
 
 ## Error handling
 

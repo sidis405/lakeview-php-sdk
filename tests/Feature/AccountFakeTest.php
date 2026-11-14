@@ -2,13 +2,18 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
+use Lakeview\Sdk\Requests\Account\GetAccountOverageBudgetRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountStorageRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountUsageRequest;
+use Lakeview\Sdk\Requests\Account\UpdateAccountOverageBudgetRequest;
+use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
 // ---------------------------------------------------------------------------
@@ -135,4 +140,73 @@ it('leaves usage meters empty and entitlement null when the server omits them', 
 
     expect($usage->meters)->toBe([])
         ->and($usage->liveStreaming)->toBeNull();
+});
+
+// ---------------------------------------------------------------------------
+// Overage budget
+// ---------------------------------------------------------------------------
+
+it('Lakeview::account()->overageBudget() fetches the overage budget into a flat DTO', function (): void {
+    $body = [
+        'data' => [
+            'id' => 'acct-1',
+            'type' => 'account-overage-budget',
+            'attributes' => [
+                'budget_cents' => 25_000,
+                'projected_overage_cents' => 21_000,
+                'headroom_cents' => 4_000,
+                'state' => 'warn',
+            ],
+        ],
+    ];
+    expect($body)->toMatchResponseSchema('get', '/v1/account/overage-budget', 200);
+    Saloon::fake([GetAccountOverageBudgetRequest::class => MockResponse::make($body, 200)]);
+
+    $budget = Lakeview::account()->overageBudget();
+
+    expect($budget)->toBeInstanceOf(AccountOverageBudgetData::class)
+        ->and($budget->id)->toBe('acct-1')
+        ->and($budget->budgetCents)->toBe(25_000)
+        ->and($budget->projectedOverageCents)->toBe(21_000)
+        ->and($budget->headroomCents)->toBe(4_000)
+        ->and($budget->state)->toBe('warn');
+
+    Saloon::assertSent(function (GetAccountOverageBudgetRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::GET
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/account/overage-budget';
+    });
+});
+
+it('Lakeview::account()->updateOverageBudget(null) sends an explicit null to clear the budget', function (): void {
+    $body = [
+        'data' => [
+            'id' => 'acct-1',
+            'type' => 'account-overage-budget',
+            'attributes' => [
+                'budget_cents' => null,
+                'projected_overage_cents' => 21_000,
+                'headroom_cents' => null,
+                'state' => 'off',
+            ],
+        ],
+    ];
+    expect($body)->toMatchResponseSchema('post', '/v1/account/overage-budget', 200);
+    Saloon::fake([UpdateAccountOverageBudgetRequest::class => MockResponse::make($body, 200)]);
+
+    $budget = Lakeview::account()->updateOverageBudget(null);
+
+    expect($budget->budgetCents)->toBeNull()
+        ->and($budget->headroomCents)->toBeNull()
+        ->and($budget->state)->toBe('off');
+
+    Saloon::assertSent(function (UpdateAccountOverageBudgetRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::POST
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/account/overage-budget'
+            && $sent->body()->all() === ['budget_dollars' => null]
+            && $sent->headers()->get('Idempotency-Key') !== null;
+    });
 });

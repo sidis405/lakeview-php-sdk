@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Resources;
 use Closure;
 use InvalidArgumentException;
 use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
@@ -15,6 +16,7 @@ use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
+use Lakeview\Sdk\Requests\Uploads\CheckDuplicateUploadRequest;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\GetUploadSessionRequest;
@@ -145,6 +147,18 @@ class UploadsResource extends BaseResource
     {
         /** @var UploadSessionData */
         return $this->connector->send(new GetUploadSessionRequest($uploadSessionId))->throw()->dto();
+    }
+
+    /**
+     * Check whether content with this SHA-256 hash (64 lowercase hex characters)
+     * is already in the library. The answer is advisory: it never blocks an upload.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function checkDuplicate(string $contentHash): DuplicateContentData
+    {
+        /** @var DuplicateContentData */
+        return $this->connector->send(new CheckDuplicateUploadRequest($contentHash))->throw()->dto();
     }
 
     /**

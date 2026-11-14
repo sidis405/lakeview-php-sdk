@@ -30,7 +30,7 @@ the module count doesn't justify it).
 |---|---|
 | `LakeviewConnector` | The single transport boundary: versioned base URL, Bearer token, JSON:API media type, retry posture (3 tries, exponential backoff, server `Retry-After`/`meta.retry_after_seconds` honored through the `Sleeper` seam, clamped to 300s). Failed responses are returned, not thrown; `getRequestException` maps to the typed taxonomy when the caller opts into throwing. |
 | `Lakeview` + `Facades\Lakeview` + `LakeviewSdkServiceProvider` | Standard Laravel package wiring: config-driven singleton, facade, `lakeview.webhook` middleware alias. |
-| `Resources/*` (12) | Named entry points per contract area; thin fan-out to Request classes. `UploadsResource`/`ExportsResource` also orchestrate multi-step flows. |
+| `Resources/*` (13) | Named entry points per contract area; thin fan-out to Request classes. `UploadsResource`/`ExportsResource`/`AudioTracksResource` also orchestrate multi-step flows. |
 | `Requests/*` (51) | One Saloon Request per spec operation (plus one declared twin: upload create / dry-run preview share `POST /uploads`). Each pins its `operationId`. |
 | `Data/*` | Flat readonly projections of the JSON:API envelopes, hand-written `fromJsonApi()` hydration, `SerializesToArray` for array output. Hand-written beats codegen here: 50 operations, and the envelope flattening is the SDK's main ergonomic value. |
 | `Exceptions/*` | Typed taxonomy mirroring the contract exactly: one final class per error `code` (18), one abstract base per `meta.category` (7), `UnknownApiException` fallback. `ApiExceptionFactory` guarantees a caller never sees an untyped error, even on malformed bodies. |
