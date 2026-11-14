@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Resources;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\PaginatedCollection;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
 use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
@@ -22,7 +23,7 @@ use Saloon\Http\BaseResource;
  * Reached via `Lakeview::liveStreams()` (or `$lakeview->liveStreams()`). Each
  * method maps a natural operation name to the underlying Request, so callers
  * never construct Request objects directly. Every method throws
- * `\LogicException` if the server returns a 4xx or 5xx response.
+ * {@see LakeviewRequestException} if the server returns a 4xx or 5xx response.
  */
 class LiveStreamsResource extends BaseResource
 {
@@ -34,7 +35,7 @@ class LiveStreamsResource extends BaseResource
     public function list(): PaginatedCollection
     {
         /** @var PaginatedCollection<LiveStreamData> */
-        return $this->connector->send(new ListLiveStreamsRequest)->dtoOrFail();
+        return $this->connector->send(new ListLiveStreamsRequest)->throw()->dto();
     }
 
     /**
@@ -43,7 +44,7 @@ class LiveStreamsResource extends BaseResource
     public function get(string $liveStreamId): LiveStreamData
     {
         /** @var LiveStreamData */
-        return $this->connector->send(new GetLiveStreamRequest($liveStreamId))->dtoOrFail();
+        return $this->connector->send(new GetLiveStreamRequest($liveStreamId))->throw()->dto();
     }
 
     /**
@@ -61,7 +62,7 @@ class LiveStreamsResource extends BaseResource
     public function reserve(array $payload): LiveStreamData
     {
         /** @var LiveStreamData */
-        return $this->connector->send(new CreateLiveStreamRequest($payload))->dtoOrFail();
+        return $this->connector->send(new CreateLiveStreamRequest($payload))->throw()->dto();
     }
 
     /**
@@ -70,7 +71,7 @@ class LiveStreamsResource extends BaseResource
     public function goLive(string $liveStreamId): LiveStreamData
     {
         /** @var LiveStreamData */
-        return $this->connector->send(new GoLiveRequest($liveStreamId))->dtoOrFail();
+        return $this->connector->send(new GoLiveRequest($liveStreamId))->throw()->dto();
     }
 
     /**
@@ -79,7 +80,7 @@ class LiveStreamsResource extends BaseResource
     public function end(string $liveStreamId): LiveStreamData
     {
         /** @var LiveStreamData */
-        return $this->connector->send(new EndLiveStreamRequest($liveStreamId))->dtoOrFail();
+        return $this->connector->send(new EndLiveStreamRequest($liveStreamId))->throw()->dto();
     }
 
     /**
@@ -90,7 +91,7 @@ class LiveStreamsResource extends BaseResource
     public function meeting(array $payload): LiveStreamData
     {
         /** @var LiveStreamData */
-        return $this->connector->send(new CreateMeetingBridgeRequest($payload))->dtoOrFail();
+        return $this->connector->send(new CreateMeetingBridgeRequest($payload))->throw()->dto();
     }
 
     /**
@@ -107,6 +108,6 @@ class LiveStreamsResource extends BaseResource
         }
 
         /** @var LivePlaybackData */
-        return $this->connector->send($request)->dtoOrFail();
+        return $this->connector->send($request)->throw()->dto();
     }
 }

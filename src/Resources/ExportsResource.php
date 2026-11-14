@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Resources;
 use Closure;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
@@ -93,12 +94,12 @@ class ExportsResource extends BaseResource
      *
      * @param  list<string>  $tiers  Tier filters (empty = all tiers).
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function manifestForVideo(string $videoId, array $tiers = []): ExportManifestData
     {
         /** @var ExportManifestData */
-        return $this->connector->send(new ExportVideoRequest($videoId, $tiers))->dtoOrFail();
+        return $this->connector->send(new ExportVideoRequest($videoId, $tiers))->throw()->dto();
     }
 
     /**
@@ -112,7 +113,7 @@ class ExportsResource extends BaseResource
      * @param  list<string>  $tiers  Tier filters (empty = all tiers).
      * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
      *
-     * @throws \LogicException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      */
     public function video(
         string $videoId,
@@ -143,7 +144,7 @@ class ExportsResource extends BaseResource
      * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
      * @param  int  $maxPolls  Safety bound on the number of polls before giving up on a stuck server.
      *
-     * @throws \LogicException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Operation does not resolve within `$maxPolls`.
      */
@@ -154,7 +155,7 @@ class ExportsResource extends BaseResource
         int $maxPolls = 600,
     ): ExportDownloadOutcome {
         /** @var OperationData $initial */
-        $initial = $this->connector->send(new CreateExportRequest($tiers))->dtoOrFail();
+        $initial = $this->connector->send(new CreateExportRequest($tiers))->throw()->dto();
 
         $exportId = $initial->id;
 
@@ -190,7 +191,7 @@ class ExportsResource extends BaseResource
 
         for ($poll = 0; $poll < $maxPolls; $poll++) {
             /** @var ExportPollResult $pollResult */
-            $pollResult = $this->connector->send(new GetExportRequest($exportId))->dtoOrFail();
+            $pollResult = $this->connector->send(new GetExportRequest($exportId))->throw()->dto();
 
             $latestOperation = $pollResult->operation;
 

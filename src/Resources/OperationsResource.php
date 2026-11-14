@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Operations\Operation;
@@ -43,8 +44,8 @@ class OperationsResource extends BaseResource
      * snapshot.
      *
      * Building the handle sends no request, so this does not itself touch the
-     * network; the wrapped `refresh()`/`wait()` calls throw `\LogicException` if
-     * the server returns a 4xx or 5xx response.
+     * network; the wrapped `refresh()`/`wait()` calls throw
+     * {@see LakeviewRequestException} if the server returns a 4xx or 5xx response.
      */
     public function get(string $operationId): Operation
     {
@@ -59,7 +60,7 @@ class OperationsResource extends BaseResource
      * `cancelled`, {@see OperationTimedOutException} when it never reaches a
      * terminal status within the poll budget.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function wait(string $operationId): OperationData
     {
@@ -71,11 +72,11 @@ class OperationsResource extends BaseResource
      * its post-cancel state; cancellation is not necessarily instantaneous, so
      * the returned status may still be transient.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function cancel(string $operationId): OperationData
     {
         /** @var OperationData */
-        return $this->connector->send(new CancelOperationRequest($operationId))->dtoOrFail();
+        return $this->connector->send(new CancelOperationRequest($operationId))->throw()->dto();
     }
 }

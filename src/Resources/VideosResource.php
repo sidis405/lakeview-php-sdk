@@ -9,6 +9,7 @@ use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\DeleteVideoRequest;
@@ -42,7 +43,7 @@ class VideosResource extends BaseResource
      *
      * @param  array<string>  $include  Relationship names to include (maps to `?include=...`).
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function get(string $videoId, array $include = []): VideoData
     {
@@ -53,7 +54,7 @@ class VideosResource extends BaseResource
         }
 
         /** @var VideoData */
-        return $this->connector->send($request)->dtoOrFail();
+        return $this->connector->send($request)->throw()->dto();
     }
 
     /**
@@ -63,12 +64,12 @@ class VideosResource extends BaseResource
      * collection without server-side pagination, so the returned
      * {@see PaginatedCollection} is always a single complete page.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function renditions(string $videoId): PaginatedCollection
     {
         /** @var PaginatedCollection<RenditionData> */
-        return $this->connector->send(new ListVideoRenditionsRequest($videoId))->dtoOrFail();
+        return $this->connector->send(new ListVideoRenditionsRequest($videoId))->throw()->dto();
     }
 
     /**
@@ -80,12 +81,12 @@ class VideosResource extends BaseResource
      *
      * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string}  $attributes
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function create(array $attributes): VideoData
     {
         /** @var VideoData */
-        return $this->connector->send(new CreateVideoRequest($attributes))->dtoOrFail();
+        return $this->connector->send(new CreateVideoRequest($attributes))->throw()->dto();
     }
 
     /**
@@ -97,23 +98,24 @@ class VideosResource extends BaseResource
      *
      * @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string}  $attributes
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function update(string $videoId, array $attributes): VideoData
     {
         /** @var VideoData */
-        return $this->connector->send(new UpdateVideoRequest($videoId, $attributes))->dtoOrFail();
+        return $this->connector->send(new UpdateVideoRequest($videoId, $attributes))->throw()->dto();
     }
 
     /**
      * Delete a Video.
      *
-     * The server returns 204 with no body, so there is no DTO. A failure
-     * surfaces as a `\LogicException` via the typed-exception factory.
+     * The server returns 204 with no body, so there is no DTO.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function delete(string $videoId): void
     {
-        $this->connector->send(new DeleteVideoRequest($videoId))->dtoOrFail();
+        $this->connector->send(new DeleteVideoRequest($videoId))->throw();
     }
 
     /**
@@ -122,45 +124,45 @@ class VideosResource extends BaseResource
      * Archiving is synchronous: the updated Video is returned directly as a flat
      * {@see VideoData} with `archivedAt` and `archivedReason` populated.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function archive(string $videoId): VideoData
     {
         /** @var VideoData */
-        return $this->connector->send(new ArchiveVideoRequest($videoId))->dtoOrFail();
+        return $this->connector->send(new ArchiveVideoRequest($videoId))->throw()->dto();
     }
 
     /**
      * Reprocess a Video's Source from scratch. Async: returns the initial {@see OperationData} handle.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function reprocess(string $videoId): OperationData
     {
         /** @var OperationData */
-        return $this->connector->send(new ReprocessVideoRequest($videoId))->dtoOrFail();
+        return $this->connector->send(new ReprocessVideoRequest($videoId))->throw()->dto();
     }
 
     /**
      * Retry only the failed stages of a Video's processing. Async: returns the initial {@see OperationData} handle.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function retryFailed(string $videoId): OperationData
     {
         /** @var OperationData */
-        return $this->connector->send(new RetryFailedVideoRequest($videoId))->dtoOrFail();
+        return $this->connector->send(new RetryFailedVideoRequest($videoId))->throw()->dto();
     }
 
     /**
      * Replace a Video's Source and reprocess it. Async: returns the initial {@see OperationData} handle.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function replaceSource(string $videoId): OperationData
     {
         /** @var OperationData */
-        return $this->connector->send(new ReplaceVideoSourceRequest($videoId))->dtoOrFail();
+        return $this->connector->send(new ReplaceVideoSourceRequest($videoId))->throw()->dto();
     }
 
     /**
@@ -170,7 +172,7 @@ class VideosResource extends BaseResource
      * Pass `$viewerRef` to scope the issued token to a viewer for analytics
      * attribution (maps to `?viewer_ref=...`).
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function playback(string $videoId, ?string $viewerRef = null): PlaybackData
     {
@@ -181,6 +183,6 @@ class VideosResource extends BaseResource
         }
 
         /** @var PlaybackData */
-        return $this->connector->send($request)->dtoOrFail();
+        return $this->connector->send($request)->throw()->dto();
     }
 }

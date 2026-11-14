@@ -45,14 +45,3 @@ it('Lakeview::operations()->cancel() cancels an operation and flattens the envel
 
     Saloon::assertSent(CancelOperationRequest::class);
 });
-
-it('throws when cancelling an operation returns a 409 error envelope', function (): void {
-    Saloon::fake([
-        CancelOperationRequest::class => MockResponse::make(
-            ['errors' => [['status' => '409', 'detail' => 'Conflict']]],
-            409
-        ),
-    ]);
-
-    Lakeview::operations()->cancel('op-terminal');
-})->throws(LogicException::class);

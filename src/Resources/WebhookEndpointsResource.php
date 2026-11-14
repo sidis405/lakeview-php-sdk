@@ -9,6 +9,7 @@ use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Data\WebhookSecretData;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\WebhookEndpoints\CreateWebhookEndpointRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\DeleteWebhookEndpointRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\GetWebhookEndpointRequest;
@@ -35,12 +36,12 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @return PaginatedCollection<WebhookEndpointData>
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function list(): PaginatedCollection
     {
         /** @var PaginatedCollection<WebhookEndpointData> */
-        return $this->connector->send(new ListWebhookEndpointsRequest)->dtoOrFail();
+        return $this->connector->send(new ListWebhookEndpointsRequest)->throw()->dto();
     }
 
     /**
@@ -49,23 +50,23 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function create(array $payload): WebhookEndpointData
     {
         /** @var WebhookEndpointData */
-        return $this->connector->send(new CreateWebhookEndpointRequest($payload))->dtoOrFail();
+        return $this->connector->send(new CreateWebhookEndpointRequest($payload))->throw()->dto();
     }
 
     /**
      * Fetch a single webhook endpoint by its ID.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function get(string $webhookEndpointId): WebhookEndpointData
     {
         /** @var WebhookEndpointData */
-        return $this->connector->send(new GetWebhookEndpointRequest($webhookEndpointId))->dtoOrFail();
+        return $this->connector->send(new GetWebhookEndpointRequest($webhookEndpointId))->throw()->dto();
     }
 
     /**
@@ -73,34 +74,34 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function update(string $webhookEndpointId, array $payload): WebhookEndpointData
     {
         /** @var WebhookEndpointData */
-        return $this->connector->send(new UpdateWebhookEndpointRequest($webhookEndpointId, $payload))->dtoOrFail();
+        return $this->connector->send(new UpdateWebhookEndpointRequest($webhookEndpointId, $payload))->throw()->dto();
     }
 
     /**
      * Delete a webhook endpoint. The server replies `204 No Content`.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function delete(string $webhookEndpointId): void
     {
-        $this->connector->send(new DeleteWebhookEndpointRequest($webhookEndpointId))->dtoOrFail();
+        $this->connector->send(new DeleteWebhookEndpointRequest($webhookEndpointId))->throw();
     }
 
     /**
      * Rotate a webhook endpoint's signing secret, returning the one-time
      * plaintext secret that is never read back afterwards.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function rotateSecret(string $webhookEndpointId): WebhookSecretData
     {
         /** @var WebhookSecretData */
-        return $this->connector->send(new RotateWebhookEndpointSecretRequest($webhookEndpointId))->dtoOrFail();
+        return $this->connector->send(new RotateWebhookEndpointSecretRequest($webhookEndpointId))->throw()->dto();
     }
 
     /**
@@ -109,23 +110,23 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @return PaginatedCollection<WebhookDeadLetterData>
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function deadLetters(): PaginatedCollection
     {
         /** @var PaginatedCollection<WebhookDeadLetterData> */
-        return $this->connector->send(new ListWebhookDeadLettersRequest)->dtoOrFail();
+        return $this->connector->send(new ListWebhookDeadLettersRequest)->throw()->dto();
     }
 
     /**
      * Replay a dead-lettered delivery by re-enqueuing its frozen envelope.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function replayDeadLetter(string $deadLetterId): WebhookDeadLetterData
     {
         /** @var WebhookDeadLetterData */
-        return $this->connector->send(new ReplayWebhookDeadLetterRequest($deadLetterId))->dtoOrFail();
+        return $this->connector->send(new ReplayWebhookDeadLetterRequest($deadLetterId))->throw()->dto();
     }
 
     /**
@@ -133,11 +134,11 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @return PaginatedCollection<WebhookDeliveryAttemptData>
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function deliveryAttempts(): PaginatedCollection
     {
         /** @var PaginatedCollection<WebhookDeliveryAttemptData> */
-        return $this->connector->send(new ListWebhookDeliveryAttemptsRequest)->dtoOrFail();
+        return $this->connector->send(new ListWebhookDeliveryAttemptsRequest)->throw()->dto();
     }
 }

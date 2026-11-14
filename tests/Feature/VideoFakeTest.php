@@ -9,6 +9,7 @@ use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
+use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
@@ -325,16 +326,21 @@ it('returns an empty collection when the renditions list is empty', function ():
 // VideosResource — error handling
 // ---------------------------------------------------------------------------
 
-it('throws when the server returns a 404 error envelope for videos()->get()', function (): void {
+it('resource methods throw the typed exception', function (): void {
     Saloon::fake([
         GetVideoRequest::class => MockResponse::make(
-            ['errors' => [['status' => '404', 'detail' => 'Not Found']]],
+            ['errors' => [['status' => '404', 'code' => 'resource_not_found', 'detail' => 'Not Found']]],
             404
         ),
     ]);
 
-    Lakeview::videos()->get('missing-id');
-})->throws(LogicException::class);
+    expect(fn () => Lakeview::videos()->get('missing-id'))->toThrow(
+        function (ResourceNotFoundException $exception): void {
+            expect($exception->getStatus())->toBe(404)
+                ->and($exception->errorCode)->toBe('resource_not_found');
+        },
+    );
+});
 
 it('Lakeview::videos() returns a VideosResource that sends GetVideoRequest', function (): void {
     Saloon::fake([
