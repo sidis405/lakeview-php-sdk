@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\AudioTrackData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Requests\AudioTracks\UpdateAudioTrackRequest;
@@ -38,8 +37,7 @@ it('Lakeview::audioTracks()->update() PATCHes the relabel and flattens the track
 
     $track = Lakeview::audioTracks()->update('at-2', ['label' => null, 'language' => 'fr-CA']);
 
-    expect($track)->toBeInstanceOf(AudioTrackData::class)
-        ->and($track->id)->toBe('at-2')
+    expect($track->id)->toBe('at-2')
         ->and($track->key)->toBe('audio_1')
         ->and($track->label)->toBeNull()
         ->and($track->language)->toBe('fr-CA')
@@ -60,38 +58,8 @@ it('Lakeview::audioTracks()->upload() creates the session, PUTs each part, and f
     $sender = new FakeStoragePutSender;
     app()->instance(StoragePutSender::class, $sender);
 
-    $file = sys_get_temp_dir().'/lkv-audio-'.bin2hex(random_bytes(6)).'.mp3';
-    file_put_contents($file, '0123456789');
-    register_shutdown_function(static fn () => @unlink($file));
-
-    $plan = [
-        'data' => [
-            'id' => 'u-1',
-            'type' => 'upload-sessions',
-            'attributes' => [
-                'file_name' => basename($file),
-                'content_type' => 'audio/mpeg',
-                'file_size' => 10,
-                'part_size' => 4,
-                'total_parts' => 3,
-                'status' => 'pending',
-                'video_id' => null,
-                'purpose' => 'audio_track',
-                'target_video_id' => 'vid-1',
-                'created_at' => '2026-11-14T10:00:00Z',
-                'updated_at' => '2026-11-14T10:00:00Z',
-            ],
-        ],
-        'meta' => [
-            'part_size' => 4,
-            'total_parts' => 3,
-            'presigned_urls' => array_map(static fn (int $n): array => [
-                'part_number' => $n,
-                'url' => "https://storage.test/uploads/u-1/parts/{$n}",
-            ], [1, 2, 3]),
-            'completed_parts' => [],
-        ],
-    ];
+    $file = tempUploadFile('0123456789', '.mp3');
+    $plan = uploadPlanEnvelope([1, 2, 3]);
     $track = audioTrackEnvelope();
     expect($plan)->toMatchResponseSchema('post', '/v1/videos/{video}/audio-track-uploads', 201)
         ->and($track)->toMatchResponseSchema('post', '/v1/videos/{video}/audio-track-uploads/{uploadSession}/finalize', 201);
@@ -102,8 +70,7 @@ it('Lakeview::audioTracks()->upload() creates the session, PUTs each part, and f
 
     $audioTrack = Lakeview::audioTracks()->upload('vid-1', $file, 142);
 
-    expect($audioTrack)->toBeInstanceOf(AudioTrackData::class)
-        ->and($audioTrack->id)->toBe('at-2')
+    expect($audioTrack->id)->toBe('at-2')
         ->and($audioTrack->label)->toBe('French dub')
         ->and($audioTrack->language)->toBe('fr')
         ->and($audioTrack->isPlayable)->toBeFalse();

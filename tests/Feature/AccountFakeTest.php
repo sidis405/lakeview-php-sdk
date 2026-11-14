@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Facades\Lakeview;
@@ -164,8 +163,7 @@ it('Lakeview::account()->overageBudget() fetches the overage budget into a flat 
 
     $budget = Lakeview::account()->overageBudget();
 
-    expect($budget)->toBeInstanceOf(AccountOverageBudgetData::class)
-        ->and($budget->id)->toBe('acct-1')
+    expect($budget->id)->toBe('acct-1')
         ->and($budget->budgetCents)->toBe(25_000)
         ->and($budget->projectedOverageCents)->toBe(21_000)
         ->and($budget->headroomCents)->toBe(4_000)

@@ -49,7 +49,7 @@ class AudioTracksResource extends BaseResource
         /** @var UploadPlan $plan */
         $plan = $this->connector->send(new CreateAudioTrackUploadRequest($videoId, [
             'file_name' => basename($filePath),
-            'file_size' => $this->fileSize($filePath),
+            'file_size' => MultipartUploader::fileSize($filePath),
             'content_type' => $this->contentType($filePath),
         ]))->throw()->dto();
 
@@ -76,22 +76,6 @@ class AudioTracksResource extends BaseResource
         return $this->connector->send(new UpdateAudioTrackRequest($audioTrackId, $attributes))->throw()->dto();
     }
 
-    private function fileSize(string $filePath): int
-    {
-        $fileSize = filesize($filePath);
-
-        if ($fileSize === false || $fileSize === 0) {
-            throw new InvalidArgumentException(
-                "Cannot read '{$filePath}': the file is missing, unreadable, or empty."
-            );
-        }
-
-        return $fileSize;
-    }
-
-    /**
-     * The content types the audio-track encode accepts, by file extension.
-     */
     private function contentType(string $filePath): string
     {
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));

@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Upload;
 use Closure;
 use GuzzleHttp\Psr7\LimitStream;
 use GuzzleHttp\Psr7\Utils;
+use InvalidArgumentException;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Http\StoragePutException;
@@ -45,6 +46,25 @@ class MultipartUploader
         ?Sleeper $sleeper = null,
     ) {
         $this->sleeper = $sleeper ?? new RealSleeper;
+    }
+
+    /**
+     * The size of a local file about to be uploaded. A missing or empty file is
+     * refused here, before a session is created that could never be finalized.
+     *
+     * @throws InvalidArgumentException When the file is missing, unreadable, or empty.
+     */
+    public static function fileSize(string $filePath): int
+    {
+        $fileSize = filesize($filePath);
+
+        if ($fileSize === false || $fileSize === 0) {
+            throw new InvalidArgumentException(
+                "Cannot read '{$filePath}': the file is missing, unreadable, or empty."
+            );
+        }
+
+        return $fileSize;
     }
 
     /**

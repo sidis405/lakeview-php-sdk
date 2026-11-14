@@ -216,17 +216,9 @@ class UploadsResource extends BaseResource
      */
     private function createPayloadFor(string $filePath, ?string $contentType): array
     {
-        $fileSize = filesize($filePath);
-
-        if ($fileSize === false || $fileSize === 0) {
-            throw new InvalidArgumentException(
-                "Cannot read '{$filePath}': the file is missing, unreadable, or empty."
-            );
-        }
-
         return [
             'file_name' => basename($filePath),
-            'file_size' => $fileSize,
+            'file_size' => MultipartUploader::fileSize($filePath),
             'content_type' => $contentType ?? $this->guessContentType($filePath),
         ];
     }

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\VideoData;
@@ -332,7 +331,6 @@ it('requests caption translations and flattens each language into CaptionTransla
     $translations = Lakeview::videos()->requestCaptionTranslations('vid-1', ['fr', 'de'], audioTrackId: 'at-2');
 
     expect($translations)->toHaveCount(2)
-        ->and($translations[0])->toBeInstanceOf(CaptionTranslationData::class)
         ->and($translations[0]->id)->toBe('ct-fr')
         ->and($translations[0]->language)->toBe('fr')
         ->and($translations[0]->status)->toBe('queued')

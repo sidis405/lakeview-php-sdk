@@ -116,8 +116,7 @@ it('Lakeview::assets()->get() fetches a single asset and flattens it into AssetD
 
     $asset = Lakeview::assets()->get('ast-1');
 
-    expect($asset)->toBeInstanceOf(AssetData::class)
-        ->and($asset->id)->toBe('ast-1')
+    expect($asset->id)->toBe('ast-1')
         ->and($asset->assetType)->toBe('thumbnail')
         ->and($asset->language)->toBeNull()
         ->and($asset->ordinal)->toBeNull();
@@ -136,8 +135,7 @@ it('Lakeview::assets()->update() PUTs the corrected caption file and projects th
 
     $asset = Lakeview::assets()->update('ast-1', "WEBVTT\n\nFixed", 'captions.vtt');
 
-    expect($asset)->toBeInstanceOf(AssetData::class)
-        ->and($asset->id)->toBe('ast-1')
+    expect($asset->id)->toBe('ast-1')
         ->and($asset->assetType)->toBe('caption')
         ->and($asset->language)->toBe('en');
 

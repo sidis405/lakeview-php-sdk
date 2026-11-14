@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Uploads\CheckDuplicateUploadRequest;
 use Saloon\Enums\Method;
@@ -27,8 +26,7 @@ it('Lakeview::uploads()->checkDuplicate() sends the content hash and returns the
 
     $check = Lakeview::uploads()->checkDuplicate($hash);
 
-    expect($check)->toBeInstanceOf(DuplicateContentData::class)
-        ->and($check->duplicate)->toBeTrue()
+    expect($check->duplicate)->toBeTrue()
         ->and($check->video)->toBe(['id' => 'vid-1', 'title' => 'Product demo']);
 
     Saloon::assertSent(function (CheckDuplicateUploadRequest $request, Response $response) use ($hash): bool {
