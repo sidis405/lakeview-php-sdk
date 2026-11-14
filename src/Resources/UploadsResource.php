@@ -12,6 +12,7 @@ use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
@@ -61,9 +62,8 @@ class UploadsResource extends BaseResource
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
      * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
      *
-     * @throws \LogicException When any `/api/v1` call returns a 4xx or 5xx (the HTTP status and body are
-     *                         reachable via the thrown exception's `getPrevious()`, which is the wrapped
-     *                         Saloon `RequestException` and its `getResponse()`).
+     * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx (the HTTP status and body are
+     *                                  reachable via the exception's `getResponse()`).
      * @throws InvalidArgumentException When the file is missing, empty, or its content type cannot be
      *                                  derived and no `$contentType` override was given.
      */
@@ -77,7 +77,7 @@ class UploadsResource extends BaseResource
         /** @var UploadPlan $plan */
         $plan = $this->connector->send(
             new CreateUploadSessionRequest($this->createPayloadFor($filePath, $contentType))
-        )->dtoOrFail();
+        )->throw()->dto();
 
         return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
     }
@@ -91,7 +91,7 @@ class UploadsResource extends BaseResource
      * incur overage?"). The cost shape matches the one a real `start()` surfaces on
      * success and a quota denial returns, so a caller can size the spend up front.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws InvalidArgumentException When the file is missing, empty, or its content type
      *                                  cannot be derived and no `$contentType` override was given.
      */
@@ -100,7 +100,7 @@ class UploadsResource extends BaseResource
         /** @var CostEnvelopeData */
         return $this->connector->send(
             new PreviewUploadSessionRequest($this->createPayloadFor($filePath, $contentType))
-        )->dtoOrFail();
+        )->throw()->dto();
     }
 
     /**
@@ -110,7 +110,7 @@ class UploadsResource extends BaseResource
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
      * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
      *
-     * @throws \LogicException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      */
     public function resume(
         string $uploadSessionId,
@@ -120,7 +120,7 @@ class UploadsResource extends BaseResource
         ?int $folderId = null,
     ): UploadResult {
         /** @var UploadPlan $plan */
-        $plan = $this->connector->send(new ResumeUploadSessionRequest($uploadSessionId))->dtoOrFail();
+        $plan = $this->connector->send(new ResumeUploadSessionRequest($uploadSessionId))->throw()->dto();
 
         return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
     }
@@ -128,23 +128,23 @@ class UploadsResource extends BaseResource
     /**
      * Cancel an upload session.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function cancel(string $uploadSessionId): UploadSessionData
     {
         /** @var UploadSessionData */
-        return $this->connector->send(new CancelUploadSessionRequest($uploadSessionId))->dtoOrFail();
+        return $this->connector->send(new CancelUploadSessionRequest($uploadSessionId))->throw()->dto();
     }
 
     /**
      * Fetch the current state of an upload session.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function get(string $uploadSessionId): UploadSessionData
     {
         /** @var UploadSessionData */
-        return $this->connector->send(new GetUploadSessionRequest($uploadSessionId))->dtoOrFail();
+        return $this->connector->send(new GetUploadSessionRequest($uploadSessionId))->throw()->dto();
     }
 
     /**
@@ -190,7 +190,7 @@ class UploadsResource extends BaseResource
         }
 
         /** @var VideoData */
-        return $this->connector->send(new FinalizeUploadSessionRequest($uploadSessionId, $payload))->dtoOrFail();
+        return $this->connector->send(new FinalizeUploadSessionRequest($uploadSessionId, $payload))->throw()->dto();
     }
 
     /**

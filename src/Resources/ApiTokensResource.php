@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Data\PaginatedCollection;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\ApiTokens\CreateApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
@@ -29,12 +30,12 @@ class ApiTokensResource extends BaseResource
      *
      * @return PaginatedCollection<ApiTokenData>
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function list(): PaginatedCollection
     {
         /** @var PaginatedCollection<ApiTokenData> */
-        return $this->connector->send(new ListApiTokensRequest)->dtoOrFail();
+        return $this->connector->send(new ListApiTokensRequest)->throw()->dto();
     }
 
     /**
@@ -46,23 +47,23 @@ class ApiTokensResource extends BaseResource
      *
      * @param  array{name: string, preset?: string, abilities?: array<string>}  $payload  The issue body.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function create(array $payload): ApiTokenData
     {
         /** @var ApiTokenData */
-        return $this->connector->send(new CreateApiTokenRequest($payload))->dtoOrFail();
+        return $this->connector->send(new CreateApiTokenRequest($payload))->throw()->dto();
     }
 
     /**
      * Revoke one of the caller's API tokens.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response,
-     *                         including the not-found returned for a token id
-     *                         that belongs to another user or never existed.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response,
+     *                                  including the not-found returned for a token id
+     *                                  that belongs to another user or never existed.
      */
     public function revoke(string $tokenId): void
     {
-        $this->connector->send(new DeleteApiTokenRequest($tokenId))->dtoOrFail();
+        $this->connector->send(new DeleteApiTokenRequest($tokenId))->throw();
     }
 }

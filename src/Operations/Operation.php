@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Operations;
 
 use InvalidArgumentException;
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
@@ -81,12 +82,12 @@ class Operation
     /**
      * Poll the Operation once, store the snapshot, and return it.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function refresh(): OperationData
     {
         /** @var OperationData $data */
-        $data = $this->connector->send(new GetOperationRequest($this->id))->dtoOrFail();
+        $data = $this->connector->send(new GetOperationRequest($this->id))->throw()->dto();
 
         return $this->latest = $data;
     }
@@ -105,14 +106,13 @@ class Operation
      * {@see self::fromData()}), the terminal outcome is resolved without an
      * opening network poll.
      *
-     * Throws `\LogicException` if the server returns a 4xx or 5xx response.
-     *
      * @param  int  $maxPolls  Safety bound on the number of polls before giving up on a stuck server.
      *
      * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws OperationFailedException When the Operation reaches a terminal failure.
      * @throws UnexpectedOperationStatusException When a poll reports a status that is neither terminal nor transient.
      * @throws OperationTimedOutException When the Operation does not reach a terminal status within `$maxPolls`.
+     * @throws LakeviewRequestException When a poll returns a 4xx or 5xx response.
      */
     public function wait(int $maxPolls = self::DEFAULT_MAX_POLLS): OperationData
     {

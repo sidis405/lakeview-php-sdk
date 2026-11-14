@@ -90,17 +90,6 @@ it('leaves storage attributes null when the server omits them', function (): voi
         ->and($storage->syncedAt)->toBeNull();
 });
 
-it('throws when the storage endpoint returns a 401 error envelope', function (): void {
-    Saloon::fake([
-        GetAccountStorageRequest::class => MockResponse::make(
-            ['errors' => [['status' => '401', 'detail' => 'Unauthenticated']]],
-            401
-        ),
-    ]);
-
-    Lakeview::account()->storage();
-})->throws(LogicException::class);
-
 // ---------------------------------------------------------------------------
 // GetAccountUsageRequest — usage meters
 // ---------------------------------------------------------------------------

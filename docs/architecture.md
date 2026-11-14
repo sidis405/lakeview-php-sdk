@@ -42,10 +42,8 @@ the module count doesn't justify it).
 
 ## Load-bearing flows
 
-**Read**: `Lakeview::videos()->get($id)` → connector → Request → `dtoOrFail()` →
-flat DTO. On 4xx/5xx, `dtoOrFail()` throws `\LogicException` whose `getPrevious()`
-is the typed exception; `$response->throw()` on raw sends throws the typed
-exception directly.
+**Read**: `Lakeview::videos()->get($id)` → connector → Request → `throw()->dto()` →
+flat DTO. On 4xx/5xx, `throw()` raises the typed exception.
 
 **Async mutation**: `reprocess()`-style calls return `OperationData` (202); wrap in
 `Operation::fromData()` or use `operations()->get($id)` and `->wait()` — polling

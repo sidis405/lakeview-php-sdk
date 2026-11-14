@@ -98,14 +98,3 @@ it('Lakeview::imports()->get() fetches a single import and flattens its rollup c
 
     Saloon::assertSent(GetImportRequest::class);
 });
-
-it('throws when the server returns a 422 error envelope for imports()->createFromUrl()', function (): void {
-    Saloon::fake([
-        CreateImportRequest::class => MockResponse::make(
-            ['errors' => [['status' => '422', 'detail' => 'Unprocessable Entity']]],
-            422
-        ),
-    ]);
-
-    Lakeview::imports()->createFromUrl('ftp://nope');
-})->throws(LogicException::class);

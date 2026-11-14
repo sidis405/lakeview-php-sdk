@@ -188,43 +188,7 @@ $cancelled = Lakeview::operations()->cancel($operationId); // OperationData
 
 Every failed `/api/v1` response is mapped to a typed exception in `Lakeview\Sdk\Exceptions\`. The base is `LakeviewRequestException` (extends Saloon's `RequestException`, so `getResponse()` still works).
 
-**Resource helpers do not throw the typed exception directly.** Every resource method (`Lakeview::uploads()->start()`, `Lakeview::videos()->get()`, etc.) calls Saloon's `dtoOrFail()` internally, which wraps every failure in a plain `\LogicException` — the typed exception rides as `getPrevious()`. Catch `\LogicException` and unwrap it to branch by class:
-
-```php
-use Lakeview\Sdk\Exceptions\RateLimitedException;
-use Lakeview\Sdk\Exceptions\StorageQuotaExceededException;
-use Lakeview\Sdk\Exceptions\LakeviewRequestException;
-
-try {
-    $result = Lakeview::uploads()->start($filePath);
-} catch (\LogicException $e) {
-    $typed = $e->getPrevious();
-
-    if ($typed instanceof StorageQuotaExceededException) {
-        // $typed->remediation — actionable next step from the quota denial.
-        // $typed->detail also carries the server's instance-specific message.
-    } elseif ($typed instanceof RateLimitedException) {
-        sleep($typed->retryAfterSeconds ?? 60);
-        // retry
-    } elseif ($typed instanceof LakeviewRequestException) {
-        // catch-all for any other API error
-    } else {
-        throw $e; // not a Lakeview API failure — rethrow
-    }
-}
-```
-
-The only route that throws the typed exception directly (no `\LogicException` wrapper) is a raw connector send followed by `$response->throw()`:
-
-```php
-$response = Lakeview::connector()->send(new GetVideoRequest($videoId));
-
-try {
-    $video = $response->throw()->dto();
-} catch (StorageQuotaExceededException|RateLimitedException $e) {
-    // caught directly — no getPrevious() unwrap needed here
-}
-```
+Resource methods throw the typed exception.
 
 **Agent-grade members on every exception:**
 

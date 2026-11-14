@@ -67,23 +67,7 @@ See `resources/boost/skills/lakeview-sdk/SKILL.md` for the full surface (upload 
 
 Every failed `/api/v1` response maps to a typed exception under `Lakeview\Sdk\Exceptions\` — one per API error code (`RateLimitedException`, `StorageQuotaExceededException`, `ValidationFailedException`, and so on), all extending `LakeviewRequestException`. Each carries agent-grade members: `errorCode`, `category`, `title`, `detail`, `remediation`, `retryable`, `retryAfterSeconds`, `docsUrl`.
 
-How you catch the typed exception depends on how you called the API:
-
-- **Resource helpers** (`Lakeview::videos()->get()`, `Lakeview::uploads()->start()`, etc.) call Saloon's `dtoOrFail()` internally, which wraps every failure in a plain `\LogicException`. The typed exception rides as `getPrevious()`:
-
-  ```php
-  try {
-      $video = Lakeview::videos()->get($videoId);
-  } catch (\LogicException $e) {
-      $typed = $e->getPrevious();
-
-      if ($typed instanceof RateLimitedException) {
-          sleep($typed->retryAfterSeconds ?? 60);
-      }
-  }
-  ```
-
-- **Raw connector sends** followed by `$response->throw()` throw the typed exception directly, with no wrapper to unwrap.
+Resource methods throw the typed exception.
 
 Retryable errors (`retryable === true`) are retried automatically by the connector, honoring the server's requested delay; only the final failure after all attempts raises an exception.
 

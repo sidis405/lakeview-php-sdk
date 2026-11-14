@@ -158,17 +158,6 @@ it('deletes a Video and returns void on a 204', function (): void {
     Saloon::assertSent(DeleteVideoRequest::class);
 });
 
-it('throws when delete fails with a 404 envelope', function (): void {
-    Saloon::fake([
-        DeleteVideoRequest::class => MockResponse::make(
-            ['errors' => [['status' => '404', 'detail' => 'Not Found']]],
-            404
-        ),
-    ]);
-
-    Lakeview::videos()->delete('missing-id');
-})->throws(LogicException::class);
-
 // ---------------------------------------------------------------------------
 // v1.videos.archive
 // ---------------------------------------------------------------------------

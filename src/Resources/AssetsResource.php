@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Data\AssetData;
 use Lakeview\Sdk\Data\PaginatedCollection;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\Assets\AttachAssetRequest;
 use Lakeview\Sdk\Requests\Assets\DeleteAssetRequest;
 use Lakeview\Sdk\Requests\Assets\GetAssetRequest;
@@ -28,45 +29,45 @@ class AssetsResource extends BaseResource
      * so the returned {@see PaginatedCollection} is always a single complete
      * page.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function forVideo(string $videoId): PaginatedCollection
     {
         /** @var PaginatedCollection<AssetData> */
-        return $this->connector->send(new ListVideoAssetsRequest($videoId))->dtoOrFail();
+        return $this->connector->send(new ListVideoAssetsRequest($videoId))->throw()->dto();
     }
 
     /**
      * Attach a caption Asset to a Video by uploading a WebVTT or SRT file.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function attach(string $videoId, string $language, string $fileContents, string $fileName): AssetData
     {
         /** @var AssetData */
         return $this->connector
             ->send(new AttachAssetRequest($videoId, $language, $fileContents, $fileName))
-            ->dtoOrFail();
+            ->throw()->dto();
     }
 
     /**
      * Fetch a single Asset by its ID.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function get(string $assetId): AssetData
     {
         /** @var AssetData */
-        return $this->connector->send(new GetAssetRequest($assetId))->dtoOrFail();
+        return $this->connector->send(new GetAssetRequest($assetId))->throw()->dto();
     }
 
     /**
      * Detach an Asset from its Video. The server replies `204 No Content`.
      *
-     * @throws \LogicException When the server returns a 4xx or 5xx response.
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function delete(string $assetId): void
     {
-        $this->connector->send(new DeleteAssetRequest($assetId))->dtoOrFail();
+        $this->connector->send(new DeleteAssetRequest($assetId))->throw();
     }
 }

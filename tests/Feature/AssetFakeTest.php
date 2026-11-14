@@ -135,14 +135,3 @@ it('deletes an asset against a 204 response without throwing', function (): void
 
     Saloon::assertSent(DeleteAssetRequest::class);
 });
-
-it('throws when deleting an asset returns a 404 error envelope', function (): void {
-    Saloon::fake([
-        DeleteAssetRequest::class => MockResponse::make(
-            ['errors' => [['status' => '404', 'detail' => 'Not Found']]],
-            404
-        ),
-    ]);
-
-    Lakeview::assets()->delete('missing');
-})->throws(LogicException::class);

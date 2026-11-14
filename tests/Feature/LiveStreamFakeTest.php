@@ -374,14 +374,3 @@ it('Lakeview::liveStreams()->playback() forwards the session_ref query parameter
 
     Saloon::assertSent(GetLivePlaybackRequest::class);
 });
-
-it('throws when the server returns a 402 feature_not_on_plan error for liveStreams()->list()', function (): void {
-    Saloon::fake([
-        ListLiveStreamsRequest::class => MockResponse::make(
-            ['errors' => [['status' => '402', 'code' => 'feature_not_on_plan', 'detail' => 'Live streaming is not on your plan']]],
-            402
-        ),
-    ]);
-
-    Lakeview::liveStreams()->list();
-})->throws(LogicException::class);

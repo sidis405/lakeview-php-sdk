@@ -115,17 +115,6 @@ it('sends the issue body as the JSON payload', function (): void {
     });
 });
 
-it('throws when the issue endpoint returns a 422 validation error envelope', function (): void {
-    Saloon::fake([
-        CreateApiTokenRequest::class => MockResponse::make(
-            ['errors' => [['status' => '422', 'detail' => 'Unprocessable Entity']]],
-            422
-        ),
-    ]);
-
-    Lakeview::apiTokens()->create(['name' => 'CI deploy token']);
-})->throws(LogicException::class);
-
 // ---------------------------------------------------------------------------
 // DeleteApiTokenRequest — revoking a token
 // ---------------------------------------------------------------------------

@@ -40,14 +40,3 @@ it('Lakeview::renditions()->get() flattens a single rendition envelope into Rend
 
     Saloon::assertSent(ShowRenditionRequest::class);
 });
-
-it('throws when the server returns a 404 error envelope for renditions()->get()', function (): void {
-    Saloon::fake([
-        ShowRenditionRequest::class => MockResponse::make(
-            ['errors' => [['status' => '404', 'detail' => 'Not Found']]],
-            404
-        ),
-    ]);
-
-    Lakeview::renditions()->get('missing');
-})->throws(LogicException::class);

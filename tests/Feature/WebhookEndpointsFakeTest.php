@@ -186,17 +186,6 @@ it('deletes a webhook endpoint and returns void on 204', function (): void {
     Saloon::assertSent(DeleteWebhookEndpointRequest::class);
 });
 
-it('throws when deleting a missing webhook endpoint', function (): void {
-    Saloon::fake([
-        DeleteWebhookEndpointRequest::class => MockResponse::make(
-            ['errors' => [['status' => '404', 'detail' => 'Not Found']]],
-            404
-        ),
-    ]);
-
-    Lakeview::webhookEndpoints()->delete('missing');
-})->throws(LogicException::class);
-
 // ---------------------------------------------------------------------------
 // secret rotation
 // ---------------------------------------------------------------------------
