@@ -23,7 +23,6 @@ use Lakeview\Sdk\Exceptions\StorageQuotaExceededException;
 use Lakeview\Sdk\Exceptions\UnauthenticatedException;
 use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
@@ -65,7 +64,7 @@ function exceptionForEnvelope(array $body, int $status): LakeviewRequestExceptio
         GetCapabilitiesRequest::class => MockResponse::make($body, $status),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1);
+    $connector = fakeConnector(tries: 1);
 
     return $connector->send(new GetCapabilitiesRequest)->toException();
 }
@@ -144,7 +143,7 @@ it('raises the typed exception immediately for a non-retryable code without retr
         ),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', retryInterval: 0);
+    $connector = fakeConnector(retryInterval: 0);
 
     $response = $connector->send(new GetCapabilitiesRequest);
 
@@ -165,12 +164,7 @@ it('retries a retryable code up to tries, honoring the server delay through the 
 
     $sleeper = new RecordingSleeper;
 
-    $connector = new LakeviewConnector(
-        'https://example.test/api/v1',
-        'token',
-        retryInterval: 0,
-        sleeper: $sleeper,
-    );
+    $connector = fakeConnector(retryInterval: 0, sleeper: $sleeper);
 
     $response = $connector->send(new GetCapabilitiesRequest);
 
@@ -189,12 +183,12 @@ it('honors meta.retry_after_seconds as the minimum backoff', function (): void {
         ),
     ]);
 
-    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+    $exception = fakeConnector(tries: 1)
         ->send(new GetCapabilitiesRequest)
         ->toException();
 
     $sleeper = new RecordingSleeper;
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', sleeper: $sleeper);
+    $connector = fakeConnector(sleeper: $sleeper);
 
     expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
         ->and($sleeper->sleeps)->toBe([30000]);
@@ -214,12 +208,12 @@ it('honors the Retry-After header when the meta carries no delay', function (): 
         ),
     ]);
 
-    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+    $exception = fakeConnector(tries: 1)
         ->send(new GetCapabilitiesRequest)
         ->toException();
 
     $sleeper = new RecordingSleeper;
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', sleeper: $sleeper);
+    $connector = fakeConnector(sleeper: $sleeper);
 
     expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
         ->and($sleeper->sleeps)->toBe([45000]);
@@ -238,11 +232,11 @@ it('respects an explicit meta.retryable false even when the status looks retryab
         ),
     ]);
 
-    $exception = (new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1))
+    $exception = fakeConnector(tries: 1)
         ->send(new GetCapabilitiesRequest)
         ->toException();
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token');
+    $connector = fakeConnector();
 
     expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeFalse();
 });

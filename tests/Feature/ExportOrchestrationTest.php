@@ -14,7 +14,6 @@ use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Http\GuzzleStorageGetSender;
 use Lakeview\Sdk\Http\StorageGetException;
 use Lakeview\Sdk\Http\StorageGetSender;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Resources\ExportsResource;
@@ -154,7 +153,7 @@ function createExportEnvelope(string $id = 'exp-1'): array
  */
 function exportsResourceWith(FakeStorageGetSender $sender, ?RecordingSleeper $sleeper = null): ExportsResource
 {
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
 
     $downloader = new ExportDownloader(
         sender: $sender,

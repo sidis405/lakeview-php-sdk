@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Account\GetAccountEmbedOriginsRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountOverageBudgetRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountStorageRequest;
@@ -77,7 +76,7 @@ it('leaves storage attributes null when the server omits them', function (): voi
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $storage = $connector->send(new GetAccountStorageRequest)->dto();
 
     expect($storage->levelBytes)->toBeNull()
@@ -110,7 +109,7 @@ it('reads the live_streaming entitlement as false when disabled', function (): v
         ]), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $usage = $connector->send(new GetAccountUsageRequest)->dto();
 
     expect($usage->liveStreaming)->toBeFalse();
@@ -123,7 +122,7 @@ it('leaves usage meters empty and entitlement null when the server omits them', 
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $usage = $connector->send(new GetAccountUsageRequest)->dto();
 
     expect($usage->meters)->toBe([])

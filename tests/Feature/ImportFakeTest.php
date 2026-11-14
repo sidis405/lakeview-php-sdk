@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Imports\CreateImportRequest;
 use Lakeview\Sdk\Requests\Imports\GetImportRequest;
 use Saloon\Http\Faking\MockResponse;
@@ -59,7 +58,7 @@ it('sends the url in the JSON body', function (): void {
         ),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $connector->send(new CreateImportRequest('https://cdn.example.com/master.mp4'));
 
     expect($mock->getLastPendingRequest()->body()->all())->toBe(['url' => 'https://cdn.example.com/master.mp4']);

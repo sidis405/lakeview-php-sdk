@@ -8,7 +8,6 @@ use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
 use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
@@ -77,7 +76,7 @@ it('flattens the JSON:API live stream envelope so consumers read flat fields', f
         GetLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope(), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $stream = $connector->send(new GetLiveStreamRequest('ls-1'))->dto();
 
     expect($stream)->toBeInstanceOf(LiveStreamData::class)
@@ -106,7 +105,7 @@ it('reads video_id and archived timestamps once a stream is archived', function 
         ]), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $stream = $connector->send(new GetLiveStreamRequest('ls-1'))->dto();
 
     expect($stream->status)->toBe('archived')
@@ -143,7 +142,7 @@ it('sends the reserve body as the JSON payload', function (): void {
         CreateLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $connector->send(new CreateLiveStreamRequest([
         'title' => 'Launch keynote',
         'dvr_mode' => true,
@@ -164,7 +163,7 @@ it('sends the meeting bridge body as the JSON payload', function (): void {
         CreateMeetingBridgeRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $connector->send(new CreateMeetingBridgeRequest([
         'title' => 'Standup',
         'meeting_url' => 'https://zoom.us/j/123',
@@ -216,7 +215,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (): v
         ]), 201),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $stream = $connector->send(new CreateMeetingBridgeRequest([
         'title' => 'Weekly sync',
         'meeting_url' => 'https://zoom.us/j/123',
@@ -261,7 +260,7 @@ it('flattens the live playback envelope', function (): void {
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $playback = $connector->send(new GetLivePlaybackRequest('ls-1'))->dto();
 
     expect($playback)->toBeInstanceOf(LivePlaybackData::class)
@@ -295,7 +294,7 @@ it('treats an unplayable live playback resource as not playable with a null mast
         ], 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $playback = $connector->send(new GetLivePlaybackRequest('ls-1'))->dto();
 
     expect($playback->playable)->toBeFalse()
@@ -314,7 +313,7 @@ it('reads recording_pending while a relay stream is waiting for its VOD', functi
         ]), 200),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector = fakeConnector();
     $stream = $connector->send(new GetLiveStreamRequest('ls-1'))->dto();
 
     expect($stream)->toBeInstanceOf(LiveStreamData::class)

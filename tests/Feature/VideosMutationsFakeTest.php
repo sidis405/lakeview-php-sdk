@@ -6,7 +6,6 @@ use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\DeleteVideoRequest;
@@ -85,11 +84,6 @@ function playbackEnvelope(array $attrOverrides = []): array
             ], $attrOverrides),
         ],
     ];
-}
-
-function fakeConnector(): LakeviewConnector
-{
-    return new LakeviewConnector('https://example.test/api/v1', 'tok');
 }
 
 it('creates a Video and flattens the 201 envelope into VideoData', function (): void {

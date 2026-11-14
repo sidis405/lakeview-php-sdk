@@ -2,10 +2,17 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\LakeviewConnector;
+use Lakeview\Sdk\Retry\Sleeper;
 use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use Lakeview\Sdk\Tests\TestCase;
 
 uses(TestCase::class)->in('Feature');
+
+function fakeConnector(?int $tries = null, ?int $retryInterval = null, ?Sleeper $sleeper = null): LakeviewConnector
+{
+    return new LakeviewConnector('https://example.test/api/v1', 'tok', $tries, $retryInterval, $sleeper);
+}
 
 /**
  * A 10-byte temp file split into 3 parts at part_size 4 → 4 / 4 / 2 bytes.

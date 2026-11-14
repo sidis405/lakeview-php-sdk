@@ -14,7 +14,7 @@ it('returns the 422 response instead of throwing on a validation error', functio
         ], 422),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', retryInterval: 0);
+    $connector = fakeConnector(retryInterval: 0);
 
     $response = $connector->send(new GetCapabilitiesRequest);
 
@@ -43,7 +43,7 @@ it('returns the last 5xx response after retries are exhausted', function (): voi
         MockResponse::make(['errors' => [['status' => '503']]], 503),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', retryInterval: 0);
+    $connector = fakeConnector(retryInterval: 0);
 
     $response = $connector->send(new GetCapabilitiesRequest);
 

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Exceptions\Request\RequestException;
@@ -18,7 +17,7 @@ function requestExceptionForStatus(int $status): RequestException
         GetCapabilitiesRequest::class => MockResponse::make(['errors' => []], $status),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token', tries: 1);
+    $connector = fakeConnector(tries: 1);
 
     $exception = $connector->send(new GetCapabilitiesRequest)->toException();
 
@@ -28,25 +27,25 @@ function requestExceptionForStatus(int $status): RequestException
 }
 
 it('retries an overloaded API (429)', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token');
+    $connector = fakeConnector();
 
     expect($connector->handleRetry(requestExceptionForStatus(429), new GetCapabilitiesRequest))->toBeTrue();
 });
 
 it('retries a server error (500)', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token');
+    $connector = fakeConnector();
 
     expect($connector->handleRetry(requestExceptionForStatus(500), new GetCapabilitiesRequest))->toBeTrue();
 });
 
 it('does not retry a client error (404)', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token');
+    $connector = fakeConnector();
 
     expect($connector->handleRetry(requestExceptionForStatus(404), new GetCapabilitiesRequest))->toBeFalse();
 });
 
 it('retries a transport fault (FatalRequestException)', function (): void {
-    $connector = new LakeviewConnector('https://example.test/api/v1', 'token');
+    $connector = fakeConnector();
 
     $pendingRequest = $connector->createPendingRequest(new GetCapabilitiesRequest);
     $exception = new FatalRequestException(new Exception('connection reset'), $pendingRequest);

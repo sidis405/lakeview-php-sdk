@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\VideoData;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
 use Saloon\Http\BaseResource;
 use Saloon\Http\Faking\MockResponse;
@@ -16,7 +15,7 @@ it('fails naming the request when it hydrates a different DTO than asked for', f
         MockResponse::make(['data' => ['id' => 'op-1', 'type' => 'operations', 'attributes' => ['status' => 'queued']]], 200),
     ]);
 
-    $resource = new class(new LakeviewConnector('https://example.test/api/v1', 'tok')) extends BaseResource
+    $resource = new class(fakeConnector()) extends BaseResource
     {
         use SendsTypedRequests;
 

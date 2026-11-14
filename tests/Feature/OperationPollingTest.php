@@ -7,7 +7,6 @@ use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
 use Lakeview\Sdk\Resources\OperationsResource;
@@ -60,11 +59,6 @@ function operationEnvelope(
     return $envelope;
 }
 
-function operationConnector(): LakeviewConnector
-{
-    return new LakeviewConnector('https://example.test/api/v1', 'tok');
-}
-
 it('polls until terminal, sleeping each poll_after_seconds, then returns the success result', function (): void {
     Saloon::fake([
         MockResponse::make(operationEnvelope('queued', pollAfter: 1), 200),
@@ -77,7 +71,7 @@ it('polls until terminal, sleeping each poll_after_seconds, then returns the suc
     ]);
 
     $sleeper = new RecordingSleeper;
-    $operation = new Operation(operationConnector(), 'op-1', $sleeper);
+    $operation = new Operation(fakeConnector(), 'op-1', $sleeper);
 
     $result = $operation->wait();
 
@@ -107,7 +101,7 @@ it('raises the terminal error when the Operation fails', function (): void {
     ]);
 
     $sleeper = new RecordingSleeper;
-    $operation = new Operation(operationConnector(), 'op-1', $sleeper);
+    $operation = new Operation(fakeConnector(), 'op-1', $sleeper);
 
     try {
         $operation->wait();
@@ -130,7 +124,7 @@ it('raises when the Operation is cancelled', function (): void {
     ]);
 
     $sleeper = new RecordingSleeper;
-    $operation = new Operation(operationConnector(), 'op-1', $sleeper);
+    $operation = new Operation(fakeConnector(), 'op-1', $sleeper);
 
     try {
         $operation->wait();
@@ -150,7 +144,7 @@ it('falls back to meta.poll_after_seconds when the attribute hint is null', func
     ]);
 
     $sleeper = new RecordingSleeper;
-    (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
+    (new Operation(fakeConnector(), 'op-1', $sleeper))->wait();
 
     expect($sleeper->sleeps)->toBe([5000]);
 });
@@ -162,7 +156,7 @@ it('uses a small default wait when the server supplies no poll_after_seconds', f
     ]);
 
     $sleeper = new RecordingSleeper;
-    (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
+    (new Operation(fakeConnector(), 'op-1', $sleeper))->wait();
 
     expect($sleeper->sleeps)->toBe([2000]);
 });
@@ -174,7 +168,7 @@ it('clamps a hostile poll_after_seconds to the 300s ceiling', function (): void 
     ]);
 
     $sleeper = new RecordingSleeper;
-    (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
+    (new Operation(fakeConnector(), 'op-1', $sleeper))->wait();
 
     expect($sleeper->sleeps)->toBe([300000]);
 });
@@ -187,7 +181,7 @@ it('floors a non-positive poll_after_seconds to the default instead of busy-loop
     ]);
 
     $sleeper = new RecordingSleeper;
-    (new Operation(operationConnector(), 'op-1', $sleeper))->wait();
+    (new Operation(fakeConnector(), 'op-1', $sleeper))->wait();
 
     // A zero or negative hint would otherwise sleep(0) and fire back-to-back
     // polls; both floor to the default wait.
@@ -202,7 +196,7 @@ it('raises a distinct timeout exception when the Operation never reaches a termi
     ]);
 
     $sleeper = new RecordingSleeper;
-    $operation = new Operation(operationConnector(), 'op-1', $sleeper);
+    $operation = new Operation(fakeConnector(), 'op-1', $sleeper);
 
     try {
         $operation->wait(maxPolls: 3);
@@ -227,7 +221,7 @@ it('raises immediately on an empty or malformed 200 body without draining the po
     ]);
 
     $sleeper = new RecordingSleeper;
-    $operation = new Operation(operationConnector(), 'op-1', $sleeper);
+    $operation = new Operation(fakeConnector(), 'op-1', $sleeper);
 
     try {
         $operation->wait(maxPolls: 600);
@@ -246,7 +240,7 @@ it('rejects a non-positive maxPolls before sending any request', function (): vo
         MockResponse::make(operationEnvelope('succeeded'), 200),
     ]);
 
-    $operation = new Operation(operationConnector(), 'op-1', new RecordingSleeper);
+    $operation = new Operation(fakeConnector(), 'op-1', new RecordingSleeper);
 
     expect(fn (): OperationData => $operation->wait(maxPolls: 0))
         ->toThrow(InvalidArgumentException::class);
@@ -260,7 +254,7 @@ it('resolves an already-terminal handle without an opening network poll', functi
     ]);
 
     $snapshot = OperationData::fromJsonApi(operationEnvelope('succeeded', result: ['renditions' => 1])['data']);
-    $handle = Operation::fromData(operationConnector(), $snapshot, new RecordingSleeper);
+    $handle = Operation::fromData(fakeConnector(), $snapshot, new RecordingSleeper);
 
     $result = $handle->wait();
 
@@ -280,7 +274,7 @@ it('raises from an already-terminal failed handle without an opening network pol
         'class' => 'App\\Exceptions\\TranscodeFailed',
         'reason' => 'source codec unsupported',
     ])['data']);
-    $handle = Operation::fromData(operationConnector(), $snapshot, new RecordingSleeper);
+    $handle = Operation::fromData(fakeConnector(), $snapshot, new RecordingSleeper);
 
     expect(fn (): OperationData => $handle->wait())
         ->toThrow(OperationFailedException::class);
@@ -337,7 +331,7 @@ it('builds a handle from an async mutation snapshot ready to wait', function ():
     ]);
 
     $snapshot = OperationData::fromJsonApi(operationEnvelope('queued', id: 'op-7')['data']);
-    $handle = Operation::fromData(operationConnector(), $snapshot, new RecordingSleeper);
+    $handle = Operation::fromData(fakeConnector(), $snapshot, new RecordingSleeper);
 
     expect($handle->id)->toBe('op-7')
         ->and($handle->latest())->toBe($snapshot);
