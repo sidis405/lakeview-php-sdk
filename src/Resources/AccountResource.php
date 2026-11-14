@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Data\AccountEmbedOriginsData;
 use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Requests\Account\GetAccountEmbedOriginsRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountOverageBudgetRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountStorageRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountUsageRequest;
@@ -18,7 +20,8 @@ use Saloon\Http\BaseResource;
  * The Account resource grouping.
  *
  * Reached via `Lakeview::account()`. Surfaces the account telemetry (the storage
- * sync status and the billed-capacity usage meters) and the self-set overage budget.
+ * sync status and the billed-capacity usage meters), the self-set overage budget and
+ * the embed-origin allowlist.
  */
 class AccountResource extends BaseResource
 {
@@ -72,5 +75,18 @@ class AccountResource extends BaseResource
         return $this->connector
             ->send(new UpdateAccountOverageBudgetRequest(['budget_dollars' => $budgetDollars]))
             ->throw()->dto();
+    }
+
+    /**
+     * Fetch the account-wide origins allowed to embed the account's videos, newest first.
+     *
+     * A video with its own origin list uses that list instead.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function embedOrigins(): AccountEmbedOriginsData
+    {
+        /** @var AccountEmbedOriginsData */
+        return $this->connector->send(new GetAccountEmbedOriginsRequest)->throw()->dto();
     }
 }

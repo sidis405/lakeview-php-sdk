@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\AccountEmbedOriginsData;
 use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Data\AssetData;
@@ -200,6 +201,13 @@ function dtoSchemaMappings(): array
             'label' => 'AccountOverageBudgetResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'AccountOverageBudgetResource'],
+            'aliases' => [],
+        ],
+        'AccountEmbedOriginsData' => [
+            'dto' => AccountEmbedOriginsData::class,
+            'label' => 'AccountEmbedOriginsResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'AccountEmbedOriginsResource'],
             'aliases' => [],
         ],
         'DuplicateContentData' => [

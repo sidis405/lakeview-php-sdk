@@ -6,6 +6,7 @@ use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
+use Lakeview\Sdk\Requests\Account\GetAccountEmbedOriginsRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountOverageBudgetRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountStorageRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountUsageRequest;
@@ -208,3 +209,34 @@ it('Lakeview::account()->updateOverageBudget(null) sends an explicit null to cle
             && $sent->headers()->get('Idempotency-Key') !== null;
     });
 });
+
+// ---------------------------------------------------------------------------
+// Embed origins
+// ---------------------------------------------------------------------------
+
+it('Lakeview::account()->embedOrigins() fetches the embed-origin allowlist in server order', function (array $origins): void {
+    $body = [
+        'data' => [
+            'id' => '42',
+            'type' => 'account-embed-origins',
+            'attributes' => ['origins' => $origins],
+        ],
+    ];
+    expect($body)->toMatchResponseSchema('get', '/v1/account/embed-origins', 200);
+    Saloon::fake([GetAccountEmbedOriginsRequest::class => MockResponse::make($body, 200)]);
+
+    $embedOrigins = Lakeview::account()->embedOrigins();
+
+    expect($embedOrigins->id)->toBe('42')
+        ->and($embedOrigins->origins)->toBe($origins);
+
+    Saloon::assertSent(function (GetAccountEmbedOriginsRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::GET
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/account/embed-origins';
+    });
+})->with([
+    'two origins' => [['https://shop.example.com', 'http://localhost:8080']],
+    'no origins' => [[]],
+]);
