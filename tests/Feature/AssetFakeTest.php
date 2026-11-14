@@ -10,7 +10,10 @@ use Lakeview\Sdk\Requests\Assets\AttachAssetRequest;
 use Lakeview\Sdk\Requests\Assets\DeleteAssetRequest;
 use Lakeview\Sdk\Requests\Assets\GetAssetRequest;
 use Lakeview\Sdk\Requests\Assets\ListVideoAssetsRequest;
+use Lakeview\Sdk\Requests\Assets\UpdateAssetRequest;
+use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
 function assetResource(string $id, string $type, ?string $language, ?int $ordinal): array
@@ -113,13 +116,40 @@ it('Lakeview::assets()->get() fetches a single asset and flattens it into AssetD
 
     $asset = Lakeview::assets()->get('ast-1');
 
-    expect($asset)->toBeInstanceOf(AssetData::class)
-        ->and($asset->id)->toBe('ast-1')
+    expect($asset->id)->toBe('ast-1')
         ->and($asset->assetType)->toBe('thumbnail')
         ->and($asset->language)->toBeNull()
         ->and($asset->ordinal)->toBeNull();
 
     Saloon::assertSent(GetAssetRequest::class);
+});
+
+// ---------------------------------------------------------------------------
+// UpdateAssetRequest — in-place caption correction
+// ---------------------------------------------------------------------------
+
+it('Lakeview::assets()->update() PUTs the corrected caption file and projects the asset into AssetData', function (): void {
+    $body = ['data' => assetResource('ast-1', 'caption', 'en', null)];
+    expect($body)->toMatchResponseSchema('put', '/v1/assets/{asset}', 200);
+    Saloon::fake([UpdateAssetRequest::class => MockResponse::make($body, 200)]);
+
+    $asset = Lakeview::assets()->update('ast-1', "WEBVTT\n\nFixed", 'captions.vtt');
+
+    expect($asset->id)->toBe('ast-1')
+        ->and($asset->assetType)->toBe('caption')
+        ->and($asset->language)->toBe('en');
+
+    Saloon::assertSent(function (UpdateAssetRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+        [$file] = $sent->body()->all();
+
+        return $sent->getMethod() === Method::PUT
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/assets/ast-1'
+            && $file->name === 'file'
+            && $file->value === "WEBVTT\n\nFixed"
+            && $file->filename === 'captions.vtt'
+            && $sent->headers()->get('Idempotency-Key') !== null;
+    });
 });
 
 // ---------------------------------------------------------------------------

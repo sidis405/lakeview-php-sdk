@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Resources;
 use Closure;
 use InvalidArgumentException;
 use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
@@ -15,6 +16,7 @@ use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
+use Lakeview\Sdk\Requests\Uploads\CheckDuplicateUploadRequest;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\GetUploadSessionRequest;
@@ -148,6 +150,18 @@ class UploadsResource extends BaseResource
     }
 
     /**
+     * Check whether content with this SHA-256 hash (64 lowercase hex characters)
+     * is already in the library. The answer is advisory: it never blocks an upload.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function checkDuplicate(string $contentHash): DuplicateContentData
+    {
+        /** @var DuplicateContentData */
+        return $this->connector->send(new CheckDuplicateUploadRequest($contentHash))->throw()->dto();
+    }
+
+    /**
      * Upload the plan's parts and, unless paused, finalize into a Video.
      *
      * @param  array<string, mixed>  $sourceMetadata
@@ -202,17 +216,9 @@ class UploadsResource extends BaseResource
      */
     private function createPayloadFor(string $filePath, ?string $contentType): array
     {
-        $fileSize = filesize($filePath);
-
-        if ($fileSize === false || $fileSize === 0) {
-            throw new InvalidArgumentException(
-                "Cannot read '{$filePath}': the file is missing, unreadable, or empty."
-            );
-        }
-
         return [
             'file_name' => basename($filePath),
-            'file_size' => $fileSize,
+            'file_size' => MultipartUploader::fileSize($filePath),
             'content_type' => $contentType ?? $this->guessContentType($filePath),
         ];
     }

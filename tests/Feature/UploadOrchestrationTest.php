@@ -19,63 +19,15 @@ use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\GetUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\ResumeUploadSessionRequest;
 use Lakeview\Sdk\Resources\UploadsResource;
+use Lakeview\Sdk\Tests\Support\FakeStoragePutSender;
 use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Lakeview\Sdk\Upload\MultipartUploader;
-use Psr\Http\Message\StreamInterface;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 // ---------------------------------------------------------------------------
 // Test doubles & fixtures
 // ---------------------------------------------------------------------------
-
-/**
- * An in-memory StoragePutSender standing in for object storage. It records each
- * successful PUT (URL, declared length, the bytes it actually received, and the
- * stream type) and can be scripted to throw a configured number of times per
- * URL so retry behavior is observable. It throws the same {@see StoragePutException}
- * the real sender raises, carrying `$failureStatus` so the uploader's retry
- * classification (transient vs. fail-fast) is exercised faithfully. The synthetic
- * ETag is sequential, which — because parts upload in order and only successful
- * PUTs are recorded — matches part order.
- */
-class FakeStoragePutSender implements StoragePutSender
-{
-    /** @var list<array{url: string, contentLength: int, content: string, streamClass: class-string, streamSize: int|null}> */
-    public array $calls = [];
-
-    public int $attempts = 0;
-
-    /**
-     * @param  array<string, int>  $failuresByUrl  Remaining failures to throw, keyed by URL.
-     * @param  int|null  $failureStatus  HTTP status carried by each thrown failure: 5xx/408/429/null is transient (retried), other 4xx fails fast.
-     */
-    public function __construct(
-        private array $failuresByUrl = [],
-        private readonly ?int $failureStatus = 503,
-    ) {}
-
-    public function upload(string $url, StreamInterface $body, int $contentLength): string
-    {
-        $this->attempts++;
-
-        if (($this->failuresByUrl[$url] ?? 0) > 0) {
-            $this->failuresByUrl[$url]--;
-
-            throw new StoragePutException('scripted storage failure', status: $this->failureStatus);
-        }
-
-        $this->calls[] = [
-            'url' => $url,
-            'contentLength' => $contentLength,
-            'content' => (string) $body,
-            'streamClass' => $body::class,
-            'streamSize' => $body->getSize(),
-        ];
-
-        return 'put-etag-'.count($this->calls);
-    }
-}
 
 /**
  * Build a resource wired with a fake sender and a no-op sleeper, so retry tests
@@ -93,66 +45,6 @@ function uploadsResourceWith(FakeStoragePutSender $sender, int $maxPartAttempts 
     );
 
     return new UploadsResource($connector, $sender, $uploader);
-}
-
-/**
- * A 10-byte temp file split into 3 parts at part_size 4 → 4 / 4 / 2 bytes.
- */
-function tempUploadFile(string $content = '0123456789', string $suffix = '.mp4'): string
-{
-    $path = sys_get_temp_dir().'/lkv-upload-'.bin2hex(random_bytes(6)).$suffix;
-    file_put_contents($path, $content);
-    register_shutdown_function(static fn () => @unlink($path));
-
-    return $path;
-}
-
-/**
- * A single JSON:API upload-session resource object (no `data` wrapper).
- *
- * @return array<string, mixed>
- */
-function uploadSessionResource(array $attrOverrides = []): array
-{
-    return [
-        'id' => 'u-1',
-        'type' => 'upload-sessions',
-        'attributes' => array_merge([
-            'file_name' => 'clip.mp4',
-            'content_type' => 'video/mp4',
-            'file_size' => 10,
-            'part_size' => 4,
-            'total_parts' => 3,
-            'status' => 'pending',
-            'video_id' => null,
-            'created_at' => '2025-01-01T00:00:00Z',
-            'updated_at' => '2025-01-01T00:00:00Z',
-        ], $attrOverrides),
-    ];
-}
-
-/**
- * A create/resume envelope: `data` plus the `meta` carrying part_size, the
- * presigned URLs for `$presignedPartNumbers`, and any `$completedParts`.
- *
- * @param  list<int>  $presignedPartNumbers
- * @param  list<array{part_number: int, etag: string}>  $completedParts
- * @return array<string, mixed>
- */
-function uploadPlanEnvelope(array $presignedPartNumbers, array $completedParts = [], int $partSize = 4, int $totalParts = 3): array
-{
-    return [
-        'data' => uploadSessionResource(),
-        'meta' => [
-            'part_size' => $partSize,
-            'total_parts' => $totalParts,
-            'presigned_urls' => array_map(static fn (int $n): array => [
-                'part_number' => $n,
-                'url' => "https://storage.test/uploads/u-1/parts/{$n}",
-            ], $presignedPartNumbers),
-            'completed_parts' => $completedParts,
-        ],
-    ];
 }
 
 /**

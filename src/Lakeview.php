@@ -12,6 +12,7 @@ use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Resources\AccountResource;
 use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
+use Lakeview\Sdk\Resources\AudioTracksResource;
 use Lakeview\Sdk\Resources\ExportsResource;
 use Lakeview\Sdk\Resources\ImportsResource;
 use Lakeview\Sdk\Resources\LiveStreamsResource;
@@ -145,6 +146,18 @@ class Lakeview
     public function assets(): AssetsResource
     {
         return new AssetsResource($this->connector());
+    }
+
+    /**
+     * The Audio Tracks resource grouping. Its upload's part PUTs use the same
+     * storage PUT sender as {@see uploads()}.
+     */
+    public function audioTracks(): AudioTracksResource
+    {
+        return new AudioTracksResource(
+            $this->connector(),
+            $this->sender ?? new GuzzleStoragePutSender,
+        );
     }
 
     /**

@@ -46,6 +46,7 @@ Lakeview::webhookEndpoints() // WebhookEndpointsResource
 Lakeview::account()          // AccountResource
 Lakeview::apiTokens()        // ApiTokensResource
 Lakeview::assets()           // AssetsResource
+Lakeview::audioTracks()      // AudioTracksResource
 Lakeview::renditions()       // RenditionsResource
 Lakeview::imports()          // ImportsResource
 Lakeview::search()           // SearchResource
@@ -253,6 +254,18 @@ $operation = Lakeview::videos()->reprocess($id);       // OperationData
 $operation = Lakeview::videos()->retryFailed($id);     // OperationData
 $operation = Lakeview::videos()->replaceSource($id);   // OperationData
 $playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData
+$translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
+```
+
+## Account, assets, audio tracks and uploads (quick reference)
+
+```php
+$budget    = Lakeview::account()->overageBudget();              // AccountOverageBudgetData
+$budget    = Lakeview::account()->updateOverageBudget(250.0);   // AccountOverageBudgetData; null clears the budget
+$asset     = Lakeview::assets()->update($assetId, $vtt, 'captions.vtt'); // AssetData; corrects a caption in place
+$track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durationSeconds: 142); // AudioTrackData
+$track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
+$check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData
 ```
 
 ## Discovery: confirm against the live contract

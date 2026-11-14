@@ -11,6 +11,7 @@ use Lakeview\Sdk\Requests\Assets\AttachAssetRequest;
 use Lakeview\Sdk\Requests\Assets\DeleteAssetRequest;
 use Lakeview\Sdk\Requests\Assets\GetAssetRequest;
 use Lakeview\Sdk\Requests\Assets\ListVideoAssetsRequest;
+use Lakeview\Sdk\Requests\Assets\UpdateAssetRequest;
 use Saloon\Http\BaseResource;
 
 /**
@@ -18,7 +19,7 @@ use Saloon\Http\BaseResource;
  *
  * Reached via `Lakeview::assets()`. Assets are the derived artifacts attached to
  * a Video (caption tracks, thumbnails). The video-scoped list and attach
- * operations live here, alongside the standalone show and delete.
+ * operations live here, alongside the standalone show, update and delete.
  */
 class AssetsResource extends BaseResource
 {
@@ -59,6 +60,20 @@ class AssetsResource extends BaseResource
     {
         /** @var AssetData */
         return $this->connector->send(new GetAssetRequest($assetId))->throw()->dto();
+    }
+
+    /**
+     * Correct a caption Asset in place by uploading a replacement WebVTT or SRT
+     * file. The language and track stay those of the existing caption.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function update(string $assetId, string $fileContents, string $fileName): AssetData
+    {
+        /** @var AssetData */
+        return $this->connector
+            ->send(new UpdateAssetRequest($assetId, $fileContents, $fileName))
+            ->throw()->dto();
     }
 
     /**

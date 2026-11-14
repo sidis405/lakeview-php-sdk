@@ -8,8 +8,7 @@ use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
-use Opis\JsonSchema\ValidationResult;
-use Opis\JsonSchema\Validator;
+use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -29,123 +28,7 @@ use Saloon\Laravel\Facades\Saloon;
  * A spec-valid payload flowing cleanly into a populated DTO proves end-to-end
  * contract<->SDK compatibility. A deliberately malformed body must be REJECTED,
  * proving the validator is genuinely strict rather than vacuously green.
- *
- * OpenAPI 3.1 schemas are JSON Schema 2020-12. The whole spec document is
- * registered under a stable base URI so internal `$ref`s (`#/components/schemas/X`)
- * resolve; response bodies are validated by JSON-pointer into the live spec tree.
  */
-
-/**
- * The base URI the whole frozen spec document is registered under, so that both
- * `#/components/schemas/...` and `#/paths/...` fragments resolve against it.
- */
-const FIXTURE_SPEC_URI = 'https://lakeview.test/openapi/v1.json';
-
-/**
- * A validator with the entire frozen spec registered as one schema document.
- */
-function fixtureValidator(): Validator
-{
-    $spec = json_decode(
-        (string) file_get_contents(dirname(__DIR__, 2).'/openapi/v1.json'),
-        false,
-    );
-
-    $validator = new Validator;
-    $validator->resolver()->registerRaw($spec, FIXTURE_SPEC_URI);
-
-    return $validator;
-}
-
-/**
- * The decoded spec as an associative array (for locating content types etc.).
- *
- * @return array<string, mixed>
- */
-function fixtureSpecArray(): array
-{
-    /** @var array<string, mixed> $spec */
-    $spec = json_decode(
-        (string) file_get_contents(dirname(__DIR__, 2).'/openapi/v1.json'),
-        true,
-    );
-
-    return $spec;
-}
-
-/**
- * Escape one JSON-pointer reference-token, then percent-encode the characters that
- * are illegal in a URI fragment (path templates carry `{id}` braces).
- */
-function fixturePointerToken(string $token): string
-{
-    $escaped = str_replace(['~', '/'], ['~0', '~1'], $token);
-
-    return strtr($escaped, ['{' => '%7B', '}' => '%7D']);
-}
-
-/**
- * Build the `$ref` URI for the response-body schema of an operation. The response's
- * declared media type is read from the spec (JSON:API operations answer in
- * `application/vnd.api+json`, the plain search surface in `application/json`), so
- * the pointer never hard-codes a content type that could silently mismatch.
- */
-function fixtureResponseSchemaRef(string $path, string $method, string $status): string
-{
-    $spec = fixtureSpecArray();
-
-    /** @var array<string, mixed> $content */
-    $content = $spec['paths'][$path][$method]['responses'][$status]['content']
-        ?? throw new RuntimeException("No response content for {$method} {$path} {$status}.");
-
-    $mediaType = (string) array_key_first($content);
-
-    $segments = ['paths', $path, $method, 'responses', $status, 'content', $mediaType, 'schema'];
-    $pointer = '/'.implode('/', array_map('fixturePointerToken', $segments));
-
-    return FIXTURE_SPEC_URI.'#'.$pointer;
-}
-
-/**
- * The `$ref` URI for a named component schema.
- */
-function fixtureComponentRef(string $schema): string
-{
-    return FIXTURE_SPEC_URI.'#/components/schemas/'.fixturePointerToken($schema);
-}
-
-/**
- * Validate a fixture (decoded as an assoc array) against a spec schema ref and
- * return the opis result. The body is re-decoded into the object graph opis needs.
- *
- * @param  array<string, mixed>  $fixture
- */
-function fixtureValidate(array $fixture, string $schemaRef): ValidationResult
-{
-    $data = json_decode((string) json_encode($fixture), false);
-
-    return fixtureValidator()->validate($data, $schemaRef);
-}
-
-/**
- * A human-readable rendering of an opis validation failure, for actionable messages.
- */
-function fixtureExplain(ValidationResult $result): string
-{
-    $error = $result->error();
-
-    if ($error === null) {
-        return '(valid)';
-    }
-
-    $lines = [$error->message()];
-    foreach ($error->subErrors() as $sub) {
-        $lines[] = '  at /'.implode('/', $sub->data()->fullPath()).': '.$sub->message();
-    }
-
-    return implode("\n", $lines);
-}
-
 it('accepts a canonical JSON:API video read body and hydrates VideoData from it', function (): void {
     $body = [
         'data' => [
@@ -168,10 +51,7 @@ it('accepts a canonical JSON:API video read body and hydrates VideoData from it'
         ],
     ];
 
-    $ref = fixtureResponseSchemaRef('/v1/videos/{video}', 'get', '200');
-    $result = fixtureValidate($body, $ref);
-
-    expect($result->isValid())->toBeTrue(fixtureExplain($result));
+    expect($body)->toMatchResponseSchema('get', '/v1/videos/{video}', 200);
 
     $video = VideoData::fromJsonApi($body['data']);
 
@@ -203,10 +83,7 @@ it('accepts a canonical import rollup body and hydrates ImportData from it', fun
         ],
     ];
 
-    $ref = fixtureResponseSchemaRef('/v1/imports', 'post', '202');
-    $result = fixtureValidate($body, $ref);
-
-    expect($result->isValid())->toBeTrue(fixtureExplain($result));
+    expect($body)->toMatchResponseSchema('post', '/v1/imports', 202);
 
     $import = ImportData::fromJsonApi($body['data'], $body['meta']);
 
@@ -232,10 +109,7 @@ it('accepts a canonical (non-JSON:API) search body and hydrates SearchResultData
         'request_id' => 'req_7c1',
     ];
 
-    $ref = fixtureResponseSchemaRef('/v1/search', 'get', '200');
-    $result = fixtureValidate($body, $ref);
-
-    expect($result->isValid())->toBeTrue(fixtureExplain($result));
+    expect($body)->toMatchResponseSchema('get', '/v1/search', 200);
 
     $search = SearchResultData::fromResponse($body);
 
@@ -264,9 +138,9 @@ it('accepts a canonical ApiError envelope and maps it to a typed SDK exception',
         ]],
     ];
 
-    $result = fixtureValidate($body, fixtureComponentRef('ApiError'));
+    $result = OpenApiSpec::validateComponent($body, 'ApiError');
 
-    expect($result->isValid())->toBeTrue(fixtureExplain($result));
+    expect($result->isValid())->toBeTrue(OpenApiSpec::explain($result));
 
     Saloon::fake([
         GetCapabilitiesRequest::class => MockResponse::make($body, 404),
@@ -295,7 +169,7 @@ it('rejects a malformed error body, proving the validator is strict, not vacuous
         ]],
     ];
 
-    expect(fixtureValidate($missingCode, fixtureComponentRef('ApiError'))->isValid())
+    expect(OpenApiSpec::validateComponent($missingCode, 'ApiError')->isValid())
         ->toBeFalse('ApiError with no `code` must be rejected by the frozen schema.');
 
     // A wrong-typed required field must also be rejected: `retryable` is a boolean.
@@ -312,7 +186,7 @@ it('rejects a malformed error body, proving the validator is strict, not vacuous
         ]],
     ];
 
-    expect(fixtureValidate($wrongType, fixtureComponentRef('ApiError'))->isValid())
+    expect(OpenApiSpec::validateComponent($wrongType, 'ApiError')->isValid())
         ->toBeFalse('ApiError with a non-boolean `meta.retryable` must be rejected.');
 
     // And a video read body missing the required top-level resource `type` must fail,
@@ -324,8 +198,6 @@ it('rejects a malformed error body, proving the validator is strict, not vacuous
         ],
     ];
 
-    $ref = fixtureResponseSchemaRef('/v1/videos/{video}', 'get', '200');
-
-    expect(fixtureValidate($badVideo, $ref)->isValid())
+    expect(OpenApiSpec::validateResponse($badVideo, 'get', '/v1/videos/{video}', 200)->isValid())
         ->toBeFalse('A video resource missing the required `type` member must be rejected.');
 });
