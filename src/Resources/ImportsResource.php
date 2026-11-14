@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\Imports\CreateImportRequest;
@@ -12,6 +13,8 @@ use Saloon\Http\BaseResource;
 
 class ImportsResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     /**
      * `$url` must be http or https. Poll the returned Import with {@see get()} until it is terminal.
      *
@@ -19,8 +22,7 @@ class ImportsResource extends BaseResource
      */
     public function createFromUrl(string $url): ImportData
     {
-        /** @var ImportData */
-        return $this->connector->send(new CreateImportRequest($url))->throw()->dto();
+        return $this->sendFor(new CreateImportRequest($url), ImportData::class);
     }
 
     /**
@@ -28,7 +30,6 @@ class ImportsResource extends BaseResource
      */
     public function get(string $importId): ImportData
     {
-        /** @var ImportData */
-        return $this->connector->send(new GetImportRequest($importId))->throw()->dto();
+        return $this->sendFor(new GetImportRequest($importId), ImportData::class);
     }
 }

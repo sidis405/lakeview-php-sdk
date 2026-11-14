@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
@@ -21,6 +22,8 @@ use Saloon\Http\Connector;
  */
 class OperationsResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     private readonly Sleeper $sleeper;
 
     public function __construct(Connector $connector, ?Sleeper $sleeper = null)
@@ -56,7 +59,6 @@ class OperationsResource extends BaseResource
      */
     public function cancel(string $operationId): OperationData
     {
-        /** @var OperationData */
-        return $this->connector->send(new CancelOperationRequest($operationId))->throw()->dto();
+        return $this->sendFor(new CancelOperationRequest($operationId), OperationData::class);
     }
 }

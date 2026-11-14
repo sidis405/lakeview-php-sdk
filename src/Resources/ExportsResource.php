@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Closure;
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
@@ -37,6 +38,8 @@ use Saloon\Http\Connector;
  */
 class ExportsResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     /**
      * Stops a misbehaving server forcing an unbounded sleep. Matches {@see Operation::MAX_POLL_AFTER_SECONDS}.
      */
@@ -67,8 +70,7 @@ class ExportsResource extends BaseResource
      */
     public function manifestForVideo(string $videoId, array $tiers = []): ExportManifestData
     {
-        /** @var ExportManifestData */
-        return $this->connector->send(new ExportVideoRequest($videoId, $tiers))->throw()->dto();
+        return $this->sendFor(new ExportVideoRequest($videoId, $tiers), ExportManifestData::class);
     }
 
     /**
@@ -111,8 +113,7 @@ class ExportsResource extends BaseResource
         ?Closure $onProgress = null,
         int $maxPolls = 600,
     ): ExportDownloadOutcome {
-        /** @var OperationData $initial */
-        $initial = $this->connector->send(new CreateExportRequest($tiers))->throw()->dto();
+        $initial = $this->sendFor(new CreateExportRequest($tiers), OperationData::class);
 
         $exportId = $initial->id;
 
@@ -136,8 +137,7 @@ class ExportsResource extends BaseResource
         $latestOperation = null;
 
         for ($poll = 0; $poll < $maxPolls; $poll++) {
-            /** @var ExportPollResult $pollResult */
-            $pollResult = $this->connector->send(new GetExportRequest($exportId))->throw()->dto();
+            $pollResult = $this->sendFor(new GetExportRequest($exportId), ExportPollResult::class);
 
             $latestOperation = $pollResult->operation;
 

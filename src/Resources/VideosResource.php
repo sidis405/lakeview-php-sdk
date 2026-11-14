@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PaginatedCollection;
@@ -26,6 +27,8 @@ use Saloon\Http\BaseResource;
 
 class VideosResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     /**
      * Without `$include` (e.g. `['renditions', 'assets']`) the server omits
      * relationships, so `renditionIds` and `renditions` are empty. That keeps a status poll cheap.
@@ -42,19 +45,19 @@ class VideosResource extends BaseResource
             $request->query()->add('include', implode(',', $include));
         }
 
-        /** @var VideoData */
-        return $this->connector->send($request)->throw()->dto();
+        return $this->sendFor($request, VideoData::class);
     }
 
     /**
      * Always a single complete page: the server does not paginate.
      *
+     * @return PaginatedCollection<RenditionData>
+     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function renditions(string $videoId): PaginatedCollection
     {
-        /** @var PaginatedCollection<RenditionData> */
-        return $this->connector->send(new ListVideoRenditionsRequest($videoId))->throw()->dto();
+        return $this->sendForCollection(new ListVideoRenditionsRequest($videoId), RenditionData::class);
     }
 
     /**
@@ -66,8 +69,7 @@ class VideosResource extends BaseResource
      */
     public function create(array $attributes): VideoData
     {
-        /** @var VideoData */
-        return $this->connector->send(new CreateVideoRequest($attributes))->throw()->dto();
+        return $this->sendFor(new CreateVideoRequest($attributes), VideoData::class);
     }
 
     /**
@@ -77,8 +79,7 @@ class VideosResource extends BaseResource
      */
     public function update(string $videoId, array $attributes): VideoData
     {
-        /** @var VideoData */
-        return $this->connector->send(new UpdateVideoRequest($videoId, $attributes))->throw()->dto();
+        return $this->sendFor(new UpdateVideoRequest($videoId, $attributes), VideoData::class);
     }
 
     /**
@@ -96,8 +97,7 @@ class VideosResource extends BaseResource
      */
     public function archive(string $videoId): VideoData
     {
-        /** @var VideoData */
-        return $this->connector->send(new ArchiveVideoRequest($videoId))->throw()->dto();
+        return $this->sendFor(new ArchiveVideoRequest($videoId), VideoData::class);
     }
 
     /**
@@ -107,8 +107,7 @@ class VideosResource extends BaseResource
      */
     public function reprocess(string $videoId): OperationData
     {
-        /** @var OperationData */
-        return $this->connector->send(new ReprocessVideoRequest($videoId))->throw()->dto();
+        return $this->sendFor(new ReprocessVideoRequest($videoId), OperationData::class);
     }
 
     /**
@@ -118,8 +117,7 @@ class VideosResource extends BaseResource
      */
     public function retryFailed(string $videoId): OperationData
     {
-        /** @var OperationData */
-        return $this->connector->send(new RetryFailedVideoRequest($videoId))->throw()->dto();
+        return $this->sendFor(new RetryFailedVideoRequest($videoId), OperationData::class);
     }
 
     /**
@@ -129,8 +127,7 @@ class VideosResource extends BaseResource
      */
     public function replaceSource(string $videoId): OperationData
     {
-        /** @var OperationData */
-        return $this->connector->send(new ReplaceVideoSourceRequest($videoId))->throw()->dto();
+        return $this->sendFor(new ReplaceVideoSourceRequest($videoId), OperationData::class);
     }
 
     /**
@@ -146,8 +143,7 @@ class VideosResource extends BaseResource
             $request->query()->add('viewer_ref', $viewerRef);
         }
 
-        /** @var PlaybackData */
-        return $this->connector->send($request)->throw()->dto();
+        return $this->sendFor($request, PlaybackData::class);
     }
 
     /**

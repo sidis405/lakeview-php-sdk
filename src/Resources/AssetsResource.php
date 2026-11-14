@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\AssetData;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
@@ -16,15 +17,18 @@ use Saloon\Http\BaseResource;
 
 class AssetsResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     /**
      * Always a single complete page: the server does not paginate.
+     *
+     * @return PaginatedCollection<AssetData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function forVideo(string $videoId): PaginatedCollection
     {
-        /** @var PaginatedCollection<AssetData> */
-        return $this->connector->send(new ListVideoAssetsRequest($videoId))->throw()->dto();
+        return $this->sendForCollection(new ListVideoAssetsRequest($videoId), AssetData::class);
     }
 
     /**
@@ -34,10 +38,7 @@ class AssetsResource extends BaseResource
      */
     public function attach(string $videoId, string $language, string $fileContents, string $fileName): AssetData
     {
-        /** @var AssetData */
-        return $this->connector
-            ->send(new AttachAssetRequest($videoId, $language, $fileContents, $fileName))
-            ->throw()->dto();
+        return $this->sendFor(new AttachAssetRequest($videoId, $language, $fileContents, $fileName), AssetData::class);
     }
 
     /**
@@ -45,8 +46,7 @@ class AssetsResource extends BaseResource
      */
     public function get(string $assetId): AssetData
     {
-        /** @var AssetData */
-        return $this->connector->send(new GetAssetRequest($assetId))->throw()->dto();
+        return $this->sendFor(new GetAssetRequest($assetId), AssetData::class);
     }
 
     /**
@@ -57,10 +57,7 @@ class AssetsResource extends BaseResource
      */
     public function update(string $assetId, string $fileContents, string $fileName): AssetData
     {
-        /** @var AssetData */
-        return $this->connector
-            ->send(new UpdateAssetRequest($assetId, $fileContents, $fileName))
-            ->throw()->dto();
+        return $this->sendFor(new UpdateAssetRequest($assetId, $fileContents, $fileName), AssetData::class);
     }
 
     /**

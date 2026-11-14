@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\AccountEmbedOriginsData;
 use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\StorageStatsData;
@@ -18,13 +19,14 @@ use Saloon\Http\BaseResource;
 
 class AccountResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function storage(): StorageStatsData
     {
-        /** @var StorageStatsData */
-        return $this->connector->send(new GetAccountStorageRequest)->throw()->dto();
+        return $this->sendFor(new GetAccountStorageRequest, StorageStatsData::class);
     }
 
     /**
@@ -32,8 +34,7 @@ class AccountResource extends BaseResource
      */
     public function usage(): UsageStatsData
     {
-        /** @var UsageStatsData */
-        return $this->connector->send(new GetAccountUsageRequest)->throw()->dto();
+        return $this->sendFor(new GetAccountUsageRequest, UsageStatsData::class);
     }
 
     /**
@@ -41,8 +42,7 @@ class AccountResource extends BaseResource
      */
     public function overageBudget(): AccountOverageBudgetData
     {
-        /** @var AccountOverageBudgetData */
-        return $this->connector->send(new GetAccountOverageBudgetRequest)->throw()->dto();
+        return $this->sendFor(new GetAccountOverageBudgetRequest, AccountOverageBudgetData::class);
     }
 
     /**
@@ -52,10 +52,10 @@ class AccountResource extends BaseResource
      */
     public function updateOverageBudget(?float $budgetDollars): AccountOverageBudgetData
     {
-        /** @var AccountOverageBudgetData */
-        return $this->connector
-            ->send(new UpdateAccountOverageBudgetRequest(['budget_dollars' => $budgetDollars]))
-            ->throw()->dto();
+        return $this->sendFor(
+            new UpdateAccountOverageBudgetRequest(['budget_dollars' => $budgetDollars]),
+            AccountOverageBudgetData::class,
+        );
     }
 
     /**
@@ -65,7 +65,6 @@ class AccountResource extends BaseResource
      */
     public function embedOrigins(): AccountEmbedOriginsData
     {
-        /** @var AccountEmbedOriginsData */
-        return $this->connector->send(new GetAccountEmbedOriginsRequest)->throw()->dto();
+        return $this->sendFor(new GetAccountEmbedOriginsRequest, AccountEmbedOriginsData::class);
     }
 }

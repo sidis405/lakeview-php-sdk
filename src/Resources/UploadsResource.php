@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Resources;
 
 use Closure;
 use InvalidArgumentException;
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\UploadPlan;
@@ -28,6 +29,8 @@ use Saloon\Http\Connector;
 
 class UploadsResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     private readonly MultipartUploader $uploader;
 
     public function __construct(
@@ -57,10 +60,10 @@ class UploadsResource extends BaseResource
         ?int $folderId = null,
         ?string $contentType = null,
     ): UploadResult {
-        /** @var UploadPlan $plan */
-        $plan = $this->connector->send(
-            new CreateUploadSessionRequest($this->createPayloadFor($filePath, $contentType))
-        )->throw()->dto();
+        $plan = $this->sendFor(
+            new CreateUploadSessionRequest($this->createPayloadFor($filePath, $contentType)),
+            UploadPlan::class,
+        );
 
         return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
     }
@@ -75,10 +78,10 @@ class UploadsResource extends BaseResource
      */
     public function preview(string $filePath, ?string $contentType = null): CostEnvelopeData
     {
-        /** @var CostEnvelopeData */
-        return $this->connector->send(
-            new PreviewUploadSessionRequest($this->createPayloadFor($filePath, $contentType))
-        )->throw()->dto();
+        return $this->sendFor(
+            new PreviewUploadSessionRequest($this->createPayloadFor($filePath, $contentType)),
+            CostEnvelopeData::class,
+        );
     }
 
     /**
@@ -96,8 +99,7 @@ class UploadsResource extends BaseResource
         array $sourceMetadata = [],
         ?int $folderId = null,
     ): UploadResult {
-        /** @var UploadPlan $plan */
-        $plan = $this->connector->send(new ResumeUploadSessionRequest($uploadSessionId))->throw()->dto();
+        $plan = $this->sendFor(new ResumeUploadSessionRequest($uploadSessionId), UploadPlan::class);
 
         return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
     }
@@ -107,8 +109,7 @@ class UploadsResource extends BaseResource
      */
     public function cancel(string $uploadSessionId): UploadSessionData
     {
-        /** @var UploadSessionData */
-        return $this->connector->send(new CancelUploadSessionRequest($uploadSessionId))->throw()->dto();
+        return $this->sendFor(new CancelUploadSessionRequest($uploadSessionId), UploadSessionData::class);
     }
 
     /**
@@ -116,8 +117,7 @@ class UploadsResource extends BaseResource
      */
     public function get(string $uploadSessionId): UploadSessionData
     {
-        /** @var UploadSessionData */
-        return $this->connector->send(new GetUploadSessionRequest($uploadSessionId))->throw()->dto();
+        return $this->sendFor(new GetUploadSessionRequest($uploadSessionId), UploadSessionData::class);
     }
 
     /**
@@ -128,8 +128,7 @@ class UploadsResource extends BaseResource
      */
     public function checkDuplicate(string $contentHash): DuplicateContentData
     {
-        /** @var DuplicateContentData */
-        return $this->connector->send(new CheckDuplicateUploadRequest($contentHash))->throw()->dto();
+        return $this->sendFor(new CheckDuplicateUploadRequest($contentHash), DuplicateContentData::class);
     }
 
     /** @param  array<string, mixed>  $sourceMetadata */
@@ -170,8 +169,7 @@ class UploadsResource extends BaseResource
             $payload['folder_id'] = $folderId;
         }
 
-        /** @var VideoData */
-        return $this->connector->send(new FinalizeUploadSessionRequest($uploadSessionId, $payload))->throw()->dto();
+        return $this->sendFor(new FinalizeUploadSessionRequest($uploadSessionId, $payload), VideoData::class);
     }
 
     /**

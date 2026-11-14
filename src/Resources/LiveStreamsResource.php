@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\PaginatedCollection;
@@ -22,17 +23,17 @@ use Saloon\Http\BaseResource;
  */
 class LiveStreamsResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     /** @return PaginatedCollection<LiveStreamData> */
     public function list(): PaginatedCollection
     {
-        /** @var PaginatedCollection<LiveStreamData> */
-        return $this->connector->send(new ListLiveStreamsRequest)->throw()->dto();
+        return $this->sendForCollection(new ListLiveStreamsRequest, LiveStreamData::class);
     }
 
     public function get(string $liveStreamId): LiveStreamData
     {
-        /** @var LiveStreamData */
-        return $this->connector->send(new GetLiveStreamRequest($liveStreamId))->throw()->dto();
+        return $this->sendFor(new GetLiveStreamRequest($liveStreamId), LiveStreamData::class);
     }
 
     /**
@@ -44,27 +45,23 @@ class LiveStreamsResource extends BaseResource
      */
     public function reserve(array $payload): LiveStreamData
     {
-        /** @var LiveStreamData */
-        return $this->connector->send(new CreateLiveStreamRequest($payload))->throw()->dto();
+        return $this->sendFor(new CreateLiveStreamRequest($payload), LiveStreamData::class);
     }
 
     public function goLive(string $liveStreamId): LiveStreamData
     {
-        /** @var LiveStreamData */
-        return $this->connector->send(new GoLiveRequest($liveStreamId))->throw()->dto();
+        return $this->sendFor(new GoLiveRequest($liveStreamId), LiveStreamData::class);
     }
 
     public function end(string $liveStreamId): LiveStreamData
     {
-        /** @var LiveStreamData */
-        return $this->connector->send(new EndLiveStreamRequest($liveStreamId))->throw()->dto();
+        return $this->sendFor(new EndLiveStreamRequest($liveStreamId), LiveStreamData::class);
     }
 
     /** @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null}  $payload */
     public function meeting(array $payload): LiveStreamData
     {
-        /** @var LiveStreamData */
-        return $this->connector->send(new CreateMeetingBridgeRequest($payload))->throw()->dto();
+        return $this->sendFor(new CreateMeetingBridgeRequest($payload), LiveStreamData::class);
     }
 
     /**
@@ -78,7 +75,6 @@ class LiveStreamsResource extends BaseResource
             $request->query()->add('session_ref', $sessionRef);
         }
 
-        /** @var LivePlaybackData */
-        return $this->connector->send($request)->throw()->dto();
+        return $this->sendFor($request, LivePlaybackData::class);
     }
 }

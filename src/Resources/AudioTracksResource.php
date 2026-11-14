@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use InvalidArgumentException;
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\AudioTrackData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
@@ -18,6 +19,8 @@ use Saloon\Http\Connector;
 
 class AudioTracksResource extends BaseResource
 {
+    use SendsTypedRequests;
+
     private readonly MultipartUploader $uploader;
 
     public function __construct(Connector $connector, StoragePutSender $sender)
@@ -36,20 +39,18 @@ class AudioTracksResource extends BaseResource
      */
     public function upload(string $videoId, string $filePath, int $durationSeconds): AudioTrackData
     {
-        /** @var UploadPlan $plan */
-        $plan = $this->connector->send(new CreateAudioTrackUploadRequest($videoId, [
+        $plan = $this->sendFor(new CreateAudioTrackUploadRequest($videoId, [
             'file_name' => basename($filePath),
             'file_size' => MultipartUploader::fileSize($filePath),
             'content_type' => $this->contentType($filePath),
-        ]))->throw()->dto();
+        ]), UploadPlan::class);
 
         $outcome = $this->uploader->uploadParts($filePath, $plan);
 
-        /** @var AudioTrackData */
-        return $this->connector->send(new FinalizeAudioTrackUploadRequest($videoId, $plan->session->id, [
+        return $this->sendFor(new FinalizeAudioTrackUploadRequest($videoId, $plan->session->id, [
             'declared_duration_seconds' => $durationSeconds,
             'parts' => $outcome->parts,
-        ]))->throw()->dto();
+        ]), AudioTrackData::class);
     }
 
     /**
@@ -61,8 +62,7 @@ class AudioTracksResource extends BaseResource
      */
     public function update(string $audioTrackId, array $attributes): AudioTrackData
     {
-        /** @var AudioTrackData */
-        return $this->connector->send(new UpdateAudioTrackRequest($audioTrackId, $attributes))->throw()->dto();
+        return $this->sendFor(new UpdateAudioTrackRequest($audioTrackId, $attributes), AudioTrackData::class);
     }
 
     private function contentType(string $filePath): string
