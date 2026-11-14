@@ -116,7 +116,7 @@ function moduleKInstantiate(ReflectionClass $reflection): array
 {
     $constructor = $reflection->getConstructor();
 
-    if ($constructor === null) {
+    if (! $constructor instanceof ReflectionMethod) {
         /** @var Request $instance */
         $instance = $reflection->newInstance();
 
@@ -185,8 +185,8 @@ dataset('specOperations', array_map(
  */
 const MODULE_K_EXPECTED_SHARED_SIGNATURES = [
     'POST /uploads' => [
-        'Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest',
-        'Lakeview\Sdk\Requests\Uploads\PreviewUploadSessionRequest',
+        Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest::class,
+        Lakeview\Sdk\Requests\Uploads\PreviewUploadSessionRequest::class,
     ],
 ];
 

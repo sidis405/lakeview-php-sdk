@@ -27,14 +27,14 @@ class CreateWebhookEndpointRequest extends Request implements HasBody
         return '/webhook-endpoints';
     }
 
+    public function createDtoFromResponse(Response $response): WebhookEndpointData
+    {
+        return WebhookEndpointData::fromJsonApi((array) $response->json('data'));
+    }
+
     /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;
-    }
-
-    public function createDtoFromResponse(Response $response): WebhookEndpointData
-    {
-        return WebhookEndpointData::fromJsonApi((array) $response->json('data'));
     }
 }

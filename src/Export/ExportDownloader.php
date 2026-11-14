@@ -19,7 +19,7 @@ use RuntimeException;
 class ExportDownloader
 {
     /** Bounds the re-fetch loop so a server that always answers 403 cannot spin it forever. */
-    private const MAX_REFETCHES_PER_OBJECT = 2;
+    private const int MAX_REFETCHES_PER_OBJECT = 2;
 
     private readonly Sleeper $sleeper;
 
@@ -38,7 +38,7 @@ class ExportDownloader
 
     /**
      * @param  Closure(): ExportManifestData  $refetch  Must return a manifest with re-signed URLs.
-     * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Return false to pause after the current object.
+     * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Return false to pause after the current object.
      */
     public function download(
         ExportManifestData $manifest,
@@ -66,7 +66,7 @@ class ExportDownloader
             $bytesDownloaded += $bytes;
             $objectsCompleted = count($downloadedKeys);
 
-            if ($onProgress !== null) {
+            if ($onProgress instanceof Closure) {
                 $continue = $onProgress(new ExportDownloadProgress(
                     objectsCompleted: $objectsCompleted,
                     totalObjects: $totalObjects,
@@ -88,7 +88,10 @@ class ExportDownloader
         );
     }
 
-    /** @param  array<string, string>  $urlMap  Updated in place on re-fetch. */
+    /**
+     * @param  array<string, string>  $urlMap  Updated in place on re-fetch.
+     * @param  Closure(): ExportManifestData  $refetch
+     */
     private function downloadWithRetry(
         string $key,
         string $startUrl,

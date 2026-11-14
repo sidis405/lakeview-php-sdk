@@ -96,7 +96,7 @@ class MultipartUploader
             $bytesUploaded += $length;
             $partsCompleted++;
 
-            if ($onProgress !== null) {
+            if ($onProgress instanceof Closure) {
                 $continue = $onProgress(new UploadProgress(
                     bytesUploaded: $bytesUploaded,
                     totalBytes: $fileSize,
@@ -173,6 +173,6 @@ class MultipartUploader
 
         usort($merged, static fn (array $a, array $b): int => $a['part_number'] <=> $b['part_number']);
 
-        return array_values($merged);
+        return $merged;
     }
 }

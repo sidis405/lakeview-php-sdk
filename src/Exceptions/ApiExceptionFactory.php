@@ -24,14 +24,14 @@ final class ApiExceptionFactory
      * consumer that sleeps on `retryAfterSeconds` from hanging. Matches the
      * connector's own 300s clamp.
      */
-    private const MAX_RETRY_AFTER_SECONDS = 300;
+    private const int MAX_RETRY_AFTER_SECONDS = 300;
 
     /**
      * The SDK owns category and retryable so a caller is not misled by the envelope.
      *
      * @var array<string, array{class: class-string<LakeviewRequestException>, category: string, retryable: bool}>
      */
-    private const CODE_MAP = [
+    private const array CODE_MAP = [
         'validation_failed' => ['class' => ValidationFailedException::class, 'category' => 'invalid_request', 'retryable' => false],
         'unauthenticated' => ['class' => UnauthenticatedException::class, 'category' => 'authentication', 'retryable' => false],
         'forbidden' => ['class' => ForbiddenException::class, 'category' => 'authorization', 'retryable' => false],

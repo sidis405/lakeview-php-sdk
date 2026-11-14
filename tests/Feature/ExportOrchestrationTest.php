@@ -241,7 +241,7 @@ it('video() pauses after the current object when the progress callback returns f
     $outcome = exportsResourceWith($sender)->video(
         'vid-1',
         $destDir,
-        onProgress: static fn (ExportDownloadProgress $p) => false,
+        onProgress: static fn (ExportDownloadProgress $p): false => false,
     );
 
     expect($outcome->paused)->toBeTrue()
@@ -334,7 +334,7 @@ it('library() throws OperationFailedException when the export is cancelled', fun
         MockResponse::make(exportPollEnvelope('cancelled'), 200),
     ]);
 
-    expect(fn () => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
+    expect(fn (): ExportDownloadOutcome => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
         ->toThrow(OperationFailedException::class);
 });
 
@@ -443,7 +443,7 @@ it('video() exhausts re-fetch budget and surfaces the 403 when the server keeps 
     // Sender always throws 403 for this URL.
     $sender = new FakeStorageGetSender(failuresByUrl: [$urlA => 99]);
 
-    expect(fn () => exportsResourceWith($sender)->video('vid-1', $destDir))
+    expect(fn (): ExportDownloadOutcome => exportsResourceWith($sender)->video('vid-1', $destDir))
         ->toThrow(StorageGetException::class);
 });
 
@@ -596,7 +596,7 @@ it('ExportDownloader rejects an unsafe manifest key and downloads nothing', func
     $sender = new FakeStorageGetSender;
     $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
-    expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
+    expect(fn (): ExportDownloadOutcome => $downloader->download($manifest, tempDestDir(), static fn (): ExportManifestData => $manifest))
         ->toThrow(UnsafeExportKeyException::class);
 
     expect($sender->calls)->toBeEmpty();
@@ -630,7 +630,7 @@ it('ExportDownloader rejects a key whose non-terminal component is a symlink esc
     $sender = new FakeStorageGetSender;
     $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
-    expect(fn () => $downloader->download($manifest, $dest, static fn () => $manifest))
+    expect(fn (): ExportDownloadOutcome => $downloader->download($manifest, $dest, static fn (): ExportManifestData => $manifest))
         ->toThrow(UnsafeExportKeyException::class);
 
     expect($sender->calls)->toBeEmpty()
@@ -672,7 +672,7 @@ it('ExportDownloader retries on a 503 and eventually succeeds, recording the cap
         sleeper: $sleeper,
     );
 
-    $outcome = $downloader->download($manifest, $destDir, static fn () => $manifest);
+    $outcome = $downloader->download($manifest, $destDir, static fn (): ExportManifestData => $manifest);
 
     expect($outcome->downloadedKeys)->toBe([$key]);
     expect($sender->attempts)->toBe(3);
@@ -690,7 +690,7 @@ it('ExportDownloader retries on a null-status transport fault', function (): voi
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 1], failureStatus: null);
     $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
-    $outcome = $downloader->download($manifest, $destDir, static fn () => $manifest);
+    $outcome = $downloader->download($manifest, $destDir, static fn (): ExportManifestData => $manifest);
 
     expect($outcome->downloadedKeys)->toBe([$key]);
     expect($sender->attempts)->toBe(2);
@@ -705,7 +705,7 @@ it('ExportDownloader fails fast on a 404 without any retry', function (): void {
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 99], failureStatus: 404);
     $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
 
-    expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
+    expect(fn (): ExportDownloadOutcome => $downloader->download($manifest, tempDestDir(), static fn (): ExportManifestData => $manifest))
         ->toThrow(StorageGetException::class);
 
     // 404 is permanent, so one attempt and no retries.
@@ -718,17 +718,17 @@ it('library() throws UnexpectedOperationStatusException on an unrecognised poll 
         MockResponse::make(exportPollEnvelope('unknown_status'), 200),
     ]);
 
-    expect(fn () => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
+    expect(fn (): ExportDownloadOutcome => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
         ->toThrow(UnexpectedOperationStatusException::class);
 });
 
 it('library() throws RuntimeException when the export succeeds but meta.manifest is null', function (): void {
     Saloon::fake([
         MockResponse::make(createExportEnvelope(), 202),
-        MockResponse::make(exportPollEnvelope('succeeded', manifest: null), 200),
+        MockResponse::make(exportPollEnvelope('succeeded'), 200),
     ]);
 
-    expect(fn () => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
+    expect(fn (): ExportDownloadOutcome => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
         ->toThrow(RuntimeException::class, 'meta.manifest is null');
 });
 
@@ -747,7 +747,7 @@ it('video() throws a descriptive error when the re-fetched manifest no longer co
 
     $sender = new FakeStorageGetSender(failuresByUrl: [$url => 99]);
 
-    expect(fn () => exportsResourceWith($sender)->video('vid-1', tempDestDir()))
+    expect(fn (): ExportDownloadOutcome => exportsResourceWith($sender)->video('vid-1', tempDestDir()))
         ->toThrow(RuntimeException::class, 'no longer present in the re-fetched manifest');
 });
 

@@ -23,7 +23,7 @@ class PreviewUploadSessionRequest extends Request implements HasBody
     use HasIdempotencyKey;
     use HasJsonBody;
 
-    private const PREFER_DRY_RUN = 'dry-run';
+    private const string PREFER_DRY_RUN = 'dry-run';
 
     protected Method $method = Method::POST;
 
@@ -33,6 +33,11 @@ class PreviewUploadSessionRequest extends Request implements HasBody
     public function resolveEndpoint(): string
     {
         return '/uploads';
+    }
+
+    public function createDtoFromResponse(Response $response): CostEnvelopeData
+    {
+        return CostEnvelopeData::fromArray((array) $response->json('meta.cost', []));
     }
 
     /** @return array<string, string> */
@@ -45,10 +50,5 @@ class PreviewUploadSessionRequest extends Request implements HasBody
     protected function defaultBody(): array
     {
         return $this->payload;
-    }
-
-    public function createDtoFromResponse(Response $response): CostEnvelopeData
-    {
-        return CostEnvelopeData::fromArray((array) $response->json('meta.cost', []));
     }
 }

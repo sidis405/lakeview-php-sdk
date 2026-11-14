@@ -21,7 +21,7 @@ class LakeviewSdkServiceProvider extends ServiceProvider
 
         $this->app->singleton(Lakeview::class, function (Application $app): Lakeview {
             /** @var array{base_url: string, token: ?string, retry: array{tries: int, interval: int}} $config */
-            $config = $app['config']->get('lakeview-sdk');
+            $config = $app->make('config')->get('lakeview-sdk');
 
             return new Lakeview(
                 baseUrl: $config['base_url'],

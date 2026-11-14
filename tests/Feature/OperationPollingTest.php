@@ -145,7 +145,7 @@ it('raises when the Operation is cancelled', function (): void {
 
 it('falls back to meta.poll_after_seconds when the attribute hint is null', function (): void {
     Saloon::fake([
-        MockResponse::make(operationEnvelope('running', pollAfter: null, metaPollAfter: 5), 200),
+        MockResponse::make(operationEnvelope('running', metaPollAfter: 5), 200),
         MockResponse::make(operationEnvelope('succeeded'), 200),
     ]);
 
@@ -157,7 +157,7 @@ it('falls back to meta.poll_after_seconds when the attribute hint is null', func
 
 it('uses a small default wait when the server supplies no poll_after_seconds', function (): void {
     Saloon::fake([
-        MockResponse::make(operationEnvelope('running', pollAfter: null), 200),
+        MockResponse::make(operationEnvelope('running'), 200),
         MockResponse::make(operationEnvelope('succeeded'), 200),
     ]);
 

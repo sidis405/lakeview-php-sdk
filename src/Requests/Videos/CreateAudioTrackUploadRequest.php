@@ -32,17 +32,17 @@ class CreateAudioTrackUploadRequest extends Request implements HasBody
         return "/videos/{$this->encodePathParameter($this->videoId)}/audio-track-uploads";
     }
 
-    /** @return array<string, mixed> */
-    protected function defaultBody(): array
-    {
-        return $this->payload;
-    }
-
     public function createDtoFromResponse(Response $response): UploadPlan
     {
         return UploadPlan::fromResponse(
             data: (array) $response->json('data'),
             meta: (array) $response->json('meta', []),
         );
+    }
+
+    /** @return array<string, mixed> */
+    protected function defaultBody(): array
+    {
+        return $this->payload;
     }
 }

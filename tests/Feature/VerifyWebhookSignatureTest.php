@@ -8,7 +8,7 @@ use Lakeview\Sdk\Http\Middleware\VerifyWebhookSignature;
 beforeEach(function (): void {
     config()->set('lakeview-sdk.webhook.secret', 'test-secret');
 
-    Route::post('/webhook-test', fn () => response('ok'))
+    Route::post('/webhook-test', fn (): Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => response('ok'))
         ->middleware(VerifyWebhookSignature::class);
 });
 
@@ -48,7 +48,7 @@ it('rejects a request with no Signature header', function (): void {
 });
 
 it('rejects every request when no signing secret is configured', function (): void {
-    config()->set('lakeview-sdk.webhook.secret', null);
+    config()->set('lakeview-sdk.webhook.secret');
 
     $body = '{"event":"operation.succeeded","data":{}}';
     $signature = hash_hmac('sha256', $body, 'test-secret');
@@ -68,7 +68,7 @@ it('rejects every request when the configured secret is an empty string', functi
 });
 
 it('verifies through the registered lakeview.webhook middleware alias', function (): void {
-    Route::post('/webhook-alias', fn () => response('ok'))
+    Route::post('/webhook-alias', fn (): Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => response('ok'))
         ->middleware('lakeview.webhook');
 
     $body = '{"event":"operation.succeeded","data":{}}';

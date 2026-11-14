@@ -55,7 +55,7 @@ it('throws when the PUT response carries a blank or missing ETag', function (): 
     $history = [];
     $sender = guzzleSenderWith([new Response(200, [])], $history);
 
-    expect(fn () => $sender->upload('https://storage.test/p/1', Utils::streamFor('abcd'), 4))
+    expect(fn (): string => $sender->upload('https://storage.test/p/1', Utils::streamFor('abcd'), 4))
         ->toThrow(StoragePutException::class);
 });
 

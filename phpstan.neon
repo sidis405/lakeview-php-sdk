@@ -1,0 +1,6 @@
+parameters:
+    level: 8
+    paths:
+        - src
+    # DTOs check the wire defensively, so a docblock type is not proof the payload matches it.
+    treatPhpDocTypesAsCertain: false

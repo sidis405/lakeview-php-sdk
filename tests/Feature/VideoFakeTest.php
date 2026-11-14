@@ -204,7 +204,7 @@ it('only hydrates included resources that are referenced in the relationships', 
 });
 
 dataset('envelopeLeakDtos', [
-    'VideoData' => [fn () => VideoData::fromJsonApi([
+    'VideoData' => [fn (): VideoData => VideoData::fromJsonApi([
         'id' => 'vid-x',
         'type' => 'videos',
         'attributes' => [
@@ -214,22 +214,22 @@ dataset('envelopeLeakDtos', [
             'updated_at' => '2025-01-01T00:00:00Z',
         ],
     ])],
-    'LiveStreamData' => [fn () => LiveStreamData::fromJsonApi([
+    'LiveStreamData' => [fn (): LiveStreamData => LiveStreamData::fromJsonApi([
         'id' => 'ls-1',
         'type' => 'live-streams',
         'attributes' => ['title' => 'Launch keynote', 'status' => 'live'],
     ])],
-    'WebhookEndpointData' => [fn () => WebhookEndpointData::fromJsonApi([
+    'WebhookEndpointData' => [fn (): WebhookEndpointData => WebhookEndpointData::fromJsonApi([
         'id' => 'whe-1',
         'type' => 'webhook-endpoints',
         'attributes' => ['url' => 'https://example.com/hook', 'subscriptions' => ['video.*'], 'status' => 'active'],
     ])],
-    'StorageStatsData' => [fn () => StorageStatsData::fromJsonApi([
+    'StorageStatsData' => [fn (): StorageStatsData => StorageStatsData::fromJsonApi([
         'id' => 'storage-status',
         'type' => 'storage-status',
         'attributes' => [],
     ])],
-    'UsageStatsData' => [fn () => UsageStatsData::fromJsonApi([
+    'UsageStatsData' => [fn (): UsageStatsData => UsageStatsData::fromJsonApi([
         'id' => 'account-usage',
         'type' => 'account-usage',
         'attributes' => [],

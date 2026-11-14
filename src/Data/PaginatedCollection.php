@@ -23,6 +23,7 @@ class PaginatedCollection
     /**
      * @param  array<string, mixed>  $payload
      * @param  callable(array<string, mixed>): mixed  $itemFactory
+     * @return self<mixed>
      */
     public static function fromJsonApi(array $payload, callable $itemFactory): self
     {

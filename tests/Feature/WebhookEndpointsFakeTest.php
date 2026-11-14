@@ -124,10 +124,8 @@ it('creates a webhook endpoint and returns the flat DTO', function (): void {
     expect($endpoint)->toBeInstanceOf(WebhookEndpointData::class)
         ->and($endpoint->id)->toBe('whe-1');
 
-    Saloon::assertSent(function (CreateWebhookEndpointRequest $request): bool {
-        return $request->body()->all()['url'] === 'https://example.com/webhooks/lakeview'
-            && $request->body()->all()['subscriptions'] === ['video.*', 'upload.completed'];
-    });
+    Saloon::assertSent(fn (CreateWebhookEndpointRequest $request): bool => $request->body()->all()['url'] === 'https://example.com/webhooks/lakeview'
+        && $request->body()->all()['subscriptions'] === ['video.*', 'upload.completed']);
 });
 
 it('gets a webhook endpoint by id', function (): void {
@@ -157,9 +155,7 @@ it('updates a webhook endpoint with the full desired state', function (): void {
 
     expect($endpoint->status)->toBe('disabled');
 
-    Saloon::assertSent(function (UpdateWebhookEndpointRequest $request): bool {
-        return $request->body()->all()['subscriptions'] === ['*'];
-    });
+    Saloon::assertSent(fn (UpdateWebhookEndpointRequest $request): bool => $request->body()->all()['subscriptions'] === ['*']);
 });
 
 it('deletes a webhook endpoint and returns void on 204', function (): void {

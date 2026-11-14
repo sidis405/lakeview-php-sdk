@@ -31,14 +31,14 @@ class CreateMeetingBridgeRequest extends Request implements HasBody
         return '/live-streams/meeting';
     }
 
+    public function createDtoFromResponse(Response $response): LiveStreamData
+    {
+        return LiveStreamData::fromJsonApi((array) $response->json('data'));
+    }
+
     /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;
-    }
-
-    public function createDtoFromResponse(Response $response): LiveStreamData
-    {
-        return LiveStreamData::fromJsonApi((array) $response->json('data'));
     }
 }

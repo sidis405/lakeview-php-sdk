@@ -24,14 +24,14 @@ class SearchRequest extends Request
         return '/search';
     }
 
+    public function createDtoFromResponse(Response $response): SearchResultData
+    {
+        return SearchResultData::fromResponse((array) $response->json());
+    }
+
     /** @return array<string, mixed> */
     protected function defaultQuery(): array
     {
         return array_merge(['q' => $this->term], $this->filters);
-    }
-
-    public function createDtoFromResponse(Response $response): SearchResultData
-    {
-        return SearchResultData::fromResponse((array) $response->json());
     }
 }

@@ -31,14 +31,14 @@ class CreateApiTokenRequest extends Request implements HasBody
         return '/account/tokens';
     }
 
+    public function createDtoFromResponse(Response $response): ApiTokenData
+    {
+        return ApiTokenData::fromJsonApi((array) $response->json('data'));
+    }
+
     /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;
-    }
-
-    public function createDtoFromResponse(Response $response): ApiTokenData
-    {
-        return ApiTokenData::fromJsonApi((array) $response->json('data'));
     }
 }

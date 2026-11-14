@@ -26,17 +26,17 @@ class CreateImportRequest extends Request implements HasBody
         return '/imports';
     }
 
-    /** @return array<string, mixed> */
-    protected function defaultBody(): array
-    {
-        return ['url' => $this->url];
-    }
-
     public function createDtoFromResponse(Response $response): ImportData
     {
         return ImportData::fromJsonApi(
             data: (array) $response->json('data'),
             documentMeta: (array) $response->json('meta', []),
         );
+    }
+
+    /** @return array<string, mixed> */
+    protected function defaultBody(): array
+    {
+        return ['url' => $this->url];
     }
 }

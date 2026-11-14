@@ -37,6 +37,11 @@ class AttachAssetRequest extends Request implements HasBody
         return "/videos/{$this->encodePathParameter($this->videoId)}/assets";
     }
 
+    public function createDtoFromResponse(Response $response): AssetData
+    {
+        return AssetData::fromJsonApi((array) $response->json('data'));
+    }
+
     /** @return array<int, MultipartValue> */
     protected function defaultBody(): array
     {
@@ -44,10 +49,5 @@ class AttachAssetRequest extends Request implements HasBody
             new MultipartValue('language', $this->language),
             new MultipartValue('file', $this->fileContents, $this->fileName),
         ];
-    }
-
-    public function createDtoFromResponse(Response $response): AssetData
-    {
-        return AssetData::fromJsonApi((array) $response->json('data'));
     }
 }

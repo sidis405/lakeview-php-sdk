@@ -33,16 +33,16 @@ class UpdateAssetRequest extends Request implements HasBody
         return "/assets/{$this->encodePathParameter($this->assetId)}";
     }
 
+    public function createDtoFromResponse(Response $response): AssetData
+    {
+        return AssetData::fromJsonApi((array) $response->json('data'));
+    }
+
     /** @return array<int, MultipartValue> */
     protected function defaultBody(): array
     {
         return [
             new MultipartValue('file', $this->fileContents, $this->fileName),
         ];
-    }
-
-    public function createDtoFromResponse(Response $response): AssetData
-    {
-        return AssetData::fromJsonApi((array) $response->json('data'));
     }
 }

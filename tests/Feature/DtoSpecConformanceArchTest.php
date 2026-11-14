@@ -276,7 +276,7 @@ function dtoCamelCase(string $snake): string
     $parts = explode('_', $snake);
     $head = array_shift($parts);
 
-    return $head.implode('', array_map('ucfirst', $parts));
+    return $head.implode('', array_map(ucfirst(...), $parts));
 }
 
 /**
@@ -344,7 +344,7 @@ function dtoConstructorParameters(string $dto): array
 {
     $constructor = (new ReflectionClass($dto))->getConstructor();
 
-    if ($constructor === null) {
+    if (! $constructor instanceof ReflectionMethod) {
         return [];
     }
 
@@ -361,13 +361,11 @@ function dtoLoadSpec(): array
 {
     static $spec = null;
 
-    if ($spec === null) {
-        /** @var array<string, mixed> $spec */
-        $spec = json_decode(
-            (string) file_get_contents(dirname(__DIR__, 2).'/openapi/v1.json'),
-            true,
-        );
-    }
+    /** @var array<string, mixed> $spec */
+    $spec ??= json_decode(
+        (string) file_get_contents(dirname(__DIR__, 2).'/openapi/v1.json'),
+        true,
+    );
 
     return $spec;
 }

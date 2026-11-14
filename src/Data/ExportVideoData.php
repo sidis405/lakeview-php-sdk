@@ -22,8 +22,8 @@ class ExportVideoData
     {
         return new self(
             id: (string) ($video['id'] ?? ''),
-            title: isset($video['title']) && $video['title'] !== null ? (string) $video['title'] : null,
-            description: isset($video['description']) && $video['description'] !== null ? (string) $video['description'] : null,
+            title: isset($video['title']) ? (string) $video['title'] : null,
+            description: isset($video['description']) ? (string) $video['description'] : null,
         );
     }
 }

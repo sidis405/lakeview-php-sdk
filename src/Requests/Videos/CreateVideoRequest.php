@@ -31,17 +31,17 @@ class CreateVideoRequest extends Request implements HasBody
         return '/videos';
     }
 
-    /** @return array<string, mixed> */
-    protected function defaultBody(): array
-    {
-        return $this->payload;
-    }
-
     public function createDtoFromResponse(Response $response): VideoData
     {
         return VideoData::fromJsonApi(
             data: (array) $response->json('data'),
             included: (array) $response->json('included', []),
         );
+    }
+
+    /** @return array<string, mixed> */
+    protected function defaultBody(): array
+    {
+        return $this->payload;
     }
 }

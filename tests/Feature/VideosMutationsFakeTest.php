@@ -107,9 +107,7 @@ it('creates a Video and flattens the 201 envelope into VideoData', function (): 
         ->and($video->title)->toBe('Product demo')
         ->and($video->status)->toBe('ready');
 
-    Saloon::assertSent(function (CreateVideoRequest $request): bool {
-        return $request->body()->all() === ['title' => 'Product demo', 'tags' => ['demo']];
-    });
+    Saloon::assertSent(fn (CreateVideoRequest $request): bool => $request->body()->all() === ['title' => 'Product demo', 'tags' => ['demo']]);
 });
 
 it('updates a Video and flattens the 200 envelope into VideoData', function (): void {
@@ -128,9 +126,7 @@ it('updates a Video and flattens the 200 envelope into VideoData', function (): 
     expect($video)->toBeInstanceOf(VideoData::class)
         ->and($video->title)->toBe('Renamed demo');
 
-    Saloon::assertSent(function (UpdateVideoRequest $request): bool {
-        return $request->body()->all() === ['title' => 'Renamed demo', 'tags' => ['demo', 'updated']];
-    });
+    Saloon::assertSent(fn (UpdateVideoRequest $request): bool => $request->body()->all() === ['title' => 'Renamed demo', 'tags' => ['demo', 'updated']]);
 });
 
 it('deletes a Video and returns void on a 204', function (): void {
@@ -258,9 +254,7 @@ it('appends viewer_ref to the playback query when provided', function (): void {
 
     Lakeview::videos()->playback('vid-1', 'viewer-42');
 
-    Saloon::assertSent(function (GetVideoPlaybackRequest $request): bool {
-        return $request->query()->get('viewer_ref') === 'viewer-42';
-    });
+    Saloon::assertSent(fn (GetVideoPlaybackRequest $request): bool => $request->query()->get('viewer_ref') === 'viewer-42');
 });
 
 it('omits viewer_ref from the playback query when not provided', function (): void {
@@ -270,9 +264,7 @@ it('omits viewer_ref from the playback query when not provided', function (): vo
 
     Lakeview::videos()->playback('vid-1');
 
-    Saloon::assertSent(function (GetVideoPlaybackRequest $request): bool {
-        return $request->query()->get('viewer_ref') === null;
-    });
+    Saloon::assertSent(fn (GetVideoPlaybackRequest $request): bool => $request->query()->get('viewer_ref') === null);
 });
 
 it('requests caption translations and flattens each language into CaptionTranslationData', function (): void {

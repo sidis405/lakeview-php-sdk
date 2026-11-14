@@ -33,8 +33,5 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Check formatting
-        run: vendor/bin/pint --test
-
-      - name: Run tests
-        run: vendor/bin/pest --exclude-group=live
+      - name: Quality gate
+        run: composer q

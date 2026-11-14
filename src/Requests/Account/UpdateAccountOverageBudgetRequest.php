@@ -27,14 +27,14 @@ class UpdateAccountOverageBudgetRequest extends Request implements HasBody
         return '/account/overage-budget';
     }
 
+    public function createDtoFromResponse(Response $response): AccountOverageBudgetData
+    {
+        return AccountOverageBudgetData::fromJsonApi((array) $response->json('data'));
+    }
+
     /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;
-    }
-
-    public function createDtoFromResponse(Response $response): AccountOverageBudgetData
-    {
-        return AccountOverageBudgetData::fromJsonApi((array) $response->json('data'));
     }
 }

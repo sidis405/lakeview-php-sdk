@@ -20,7 +20,7 @@ class VerifyWebhookSignature
     public function handle(Request $request, Closure $next): Response
     {
         $secret = config('lakeview-sdk.webhook.secret');
-        $received = $request->header('Signature');
+        $received = $request->headers->get('Signature');
 
         if ($secret === null || $secret === '' || $received === null || $received === '') {
             abort(403);

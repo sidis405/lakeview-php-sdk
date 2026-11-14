@@ -32,18 +32,18 @@ class RequestCaptionTranslationRequest extends Request implements HasBody
         return "/videos/{$this->encodePathParameter($this->videoId)}/caption-translations";
     }
 
+    /** @return array<CaptionTranslationData> */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return array_map(
+            CaptionTranslationData::fromJsonApi(...),
+            (array) $response->json('data', []),
+        );
+    }
+
     /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;
-    }
-
-    /** @return list<CaptionTranslationData> */
-    public function createDtoFromResponse(Response $response): array
-    {
-        return array_map(
-            static fn (array $item): CaptionTranslationData => CaptionTranslationData::fromJsonApi($item),
-            (array) $response->json('data', []),
-        );
     }
 }
