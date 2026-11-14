@@ -28,19 +28,10 @@ function guzzleGetSenderWith(array $queue, array &$history): GuzzleStorageGetSen
     );
 }
 
-function tempGetFile(string $content = 'fake-bytes'): string
-{
-    $path = sys_get_temp_dir().'/lkv-get-'.bin2hex(random_bytes(6));
-    file_put_contents($path, $content);
-    register_shutdown_function(static fn (): bool => @unlink($path));
-
-    return $path;
-}
-
 it('issues a GET with the sink, timeout, and no-redirect options and returns an int byte count', function (): void {
     /** @var list<array<string, mixed>> $history */
     $history = [];
-    $path = tempGetFile();
+    $path = tempUploadFile('fake-bytes', '');
 
     $sender = guzzleGetSenderWith([new Response(200, [])], $history);
     $bytes = $sender->download('https://storage.test/obj', $path);

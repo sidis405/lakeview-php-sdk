@@ -16,52 +16,6 @@ use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-function videoEnvelope(array $overrides = []): array
-{
-    return array_merge([
-        'data' => [
-            'id' => 'vid-1',
-            'type' => 'videos',
-            'attributes' => [
-                'title' => 'Product demo',
-                'description' => 'A short walkthrough',
-                'status' => 'ready',
-                'archived_at' => null,
-                'archived_reason' => null,
-                'orientation' => 'landscape',
-                'duration' => 142,
-                'resolution_width' => 1920,
-                'resolution_height' => 1080,
-                'file_size' => 8_388_608,
-                'mime_type' => 'video/mp4',
-                'processing_status' => 'completed',
-                'processing_stages' => null,
-                'created_at' => '2025-01-15T10:00:00Z',
-                'updated_at' => '2025-01-15T10:05:00Z',
-            ],
-            'relationships' => [
-                'renditions' => [
-                    'data' => [
-                        ['id' => 'rnd-1', 'type' => 'renditions'],
-                        ['id' => 'rnd-2', 'type' => 'renditions'],
-                    ],
-                ],
-                'assets' => [
-                    'data' => [
-                        ['id' => 'ast-1', 'type' => 'assets'],
-                    ],
-                ],
-                'latestProcessingJob' => [
-                    'data' => ['id' => 'job-99', 'type' => 'processing_jobs'],
-                ],
-            ],
-            'meta' => [
-                'available_actions' => ['reprocess_video', 'archive_video'],
-            ],
-        ],
-    ], $overrides);
-}
-
 function renditionResource(string $id, string $kind, string $label, int $bitrate): array
 {
     return [

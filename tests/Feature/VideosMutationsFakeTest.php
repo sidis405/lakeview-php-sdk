@@ -20,53 +20,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-function videoResourceEnvelope(array $attrOverrides = []): array
-{
-    return [
-        'data' => [
-            'id' => 'vid-1',
-            'type' => 'videos',
-            'attributes' => array_merge([
-                'title' => 'Product demo',
-                'description' => 'A short walkthrough',
-                'status' => 'ready',
-                'archived_at' => null,
-                'archived_reason' => null,
-                'orientation' => 'landscape',
-                'duration' => 142,
-                'resolution_width' => 1920,
-                'resolution_height' => 1080,
-                'file_size' => 8_388_608,
-                'mime_type' => 'video/mp4',
-                'processing_status' => 'completed',
-                'processing_stages' => null,
-                'created_at' => '2025-01-15T10:00:00Z',
-                'updated_at' => '2025-01-15T10:05:00Z',
-            ], $attrOverrides),
-            'meta' => ['available_actions' => ['reprocess_video', 'archive_video']],
-        ],
-    ];
-}
-
-function videoOperationEnvelope(string $type, string $status = 'queued', int $pollAfter = 5): array
-{
-    return [
-        'data' => [
-            'id' => 'op-1',
-            'type' => 'operations',
-            'attributes' => [
-                'type' => $type,
-                'status' => $status,
-                'progress' => ['percentage' => 0, 'stages' => []],
-                'result' => null,
-                'error' => null,
-                'poll_after_seconds' => $pollAfter,
-            ],
-        ],
-        'meta' => ['poll_after_seconds' => $pollAfter],
-    ];
-}
-
 function playbackEnvelope(array $attrOverrides = []): array
 {
     return [
@@ -88,7 +41,7 @@ function playbackEnvelope(array $attrOverrides = []): array
 
 it('creates a Video and flattens the 201 envelope into VideoData', function (): void {
     Saloon::fake([
-        CreateVideoRequest::class => MockResponse::make(videoResourceEnvelope(), 201),
+        CreateVideoRequest::class => MockResponse::make(videoEnvelope(), 201),
     ]);
 
     $video = Lakeview::videos()->create([
@@ -107,7 +60,7 @@ it('creates a Video and flattens the 201 envelope into VideoData', function (): 
 it('updates a Video and flattens the 200 envelope into VideoData', function (): void {
     Saloon::fake([
         UpdateVideoRequest::class => MockResponse::make(
-            videoResourceEnvelope(['title' => 'Renamed demo']),
+            videoEnvelope(['title' => 'Renamed demo']),
             200
         ),
     ]);
@@ -138,7 +91,7 @@ it('deletes a Video and returns void on a 204', function (): void {
 it('archives a Video synchronously and returns the updated VideoData', function (): void {
     Saloon::fake([
         ArchiveVideoRequest::class => MockResponse::make(
-            videoResourceEnvelope([
+            videoEnvelope([
                 'status' => 'archived',
                 'archived_at' => '2025-02-01T12:00:00Z',
                 'archived_reason' => 'manual',
@@ -159,7 +112,7 @@ it('archives a Video synchronously and returns the updated VideoData', function 
 
 it('reprocesses a Video and returns the initial Operation handle', function (): void {
     Saloon::fake([
-        ReprocessVideoRequest::class => MockResponse::make(videoOperationEnvelope('transcode'), 202),
+        ReprocessVideoRequest::class => MockResponse::make(operationEnvelope('queued', pollAfter: 5, type: 'transcode'), 202),
     ]);
 
     $operation = Lakeview::videos()->reprocess('vid-1');
@@ -176,7 +129,7 @@ it('reprocesses a Video and returns the initial Operation handle', function (): 
 
 it('retries failed stages and returns the initial Operation handle', function (): void {
     Saloon::fake([
-        RetryFailedVideoRequest::class => MockResponse::make(videoOperationEnvelope('transcode', 'running', 3), 202),
+        RetryFailedVideoRequest::class => MockResponse::make(operationEnvelope('running', pollAfter: 3, type: 'transcode'), 202),
     ]);
 
     $operation = Lakeview::videos()->retryFailed('vid-1');
@@ -191,7 +144,7 @@ it('retries failed stages and returns the initial Operation handle', function ()
 
 it('replaces a Video source and returns the initial Operation handle', function (): void {
     Saloon::fake([
-        ReplaceVideoSourceRequest::class => MockResponse::make(videoOperationEnvelope('replace_source'), 202),
+        ReplaceVideoSourceRequest::class => MockResponse::make(operationEnvelope('queued', pollAfter: 5, type: 'replace_source'), 202),
     ]);
 
     $operation = Lakeview::videos()->replaceSource('vid-1');
