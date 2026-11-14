@@ -10,15 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * List the tenant's webhook dead letters:
- * `GET /api/v1/account/webhook/dead-letters`.
- *
- * Maps to operationId `v1.account.webhook.dead-letters.index`. Each entry is an
- * outbound delivery that exhausted every retry. The response is projected into a
- * single-page {@see PaginatedCollection} of flat {@see WebhookDeadLetterData}
- * DTOs.
- */
 class ListWebhookDeadLettersRequest extends Request
 {
     protected Method $method = Method::GET;
@@ -28,9 +19,7 @@ class ListWebhookDeadLettersRequest extends Request
         return '/account/webhook/dead-letters';
     }
 
-    /**
-     * @return PaginatedCollection<WebhookDeadLetterData>
-     */
+    /** @return PaginatedCollection<WebhookDeadLetterData> */
     public function createDtoFromResponse(Response $response): PaginatedCollection
     {
         return PaginatedCollection::fromJsonApi(

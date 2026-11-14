@@ -12,11 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * List the Assets attached to a Video: `GET /api/v1/videos/{video}/assets`.
- *
- * Maps to operationId `v1.videos.assets.index`. The endpoint returns the full
- * asset collection without server-side pagination; the response is projected
- * into a single-page {@see PaginatedCollection} of flat {@see AssetData} DTOs.
+ * The server does not paginate this list, so it comes back as a single page.
  */
 class ListVideoAssetsRequest extends Request
 {
@@ -31,9 +27,7 @@ class ListVideoAssetsRequest extends Request
         return "/videos/{$this->encodePathParameter($this->videoId)}/assets";
     }
 
-    /**
-     * @return PaginatedCollection<AssetData>
-     */
+    /** @return PaginatedCollection<AssetData> */
     public function createDtoFromResponse(Response $response): PaginatedCollection
     {
         return PaginatedCollection::fromJsonApi(

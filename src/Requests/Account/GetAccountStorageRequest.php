@@ -9,13 +9,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch the account storage sync status: `GET /api/v1/account/storage`.
- *
- * Maps to operationId `v1.account.storage`. The JSON:API envelope is projected
- * into a flat {@see StorageStatsData} DTO, exposing the denormalized level, the
- * authoritative ledger sum, their drift, and whether they agree.
- */
 class GetAccountStorageRequest extends Request
 {
     protected Method $method = Method::GET;

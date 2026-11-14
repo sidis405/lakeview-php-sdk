@@ -5,33 +5,20 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for a Video resource.
- *
- * All JSON:API envelope structure (`data.type`, `data.attributes`,
- * `data.relationships`, `meta.available_actions`) is projected onto flat
- * properties here. Consumers read `$video->title`, `$video->renditionIds`,
- * never the raw envelope. The JSON:API knowledge lives only in
- * {@see fromJsonApi()}.
- *
- * Relationship handling:
- * - `$renditionIds`, `$assetIds`, and `$latestProcessingJobId` are populated
- *   ONLY when the caller requested `?include=` (e.g. via
- *   `videos()->get($id, ['renditions', 'assets'])`). The server omits the
- *   `relationships` key entirely on a plain GET; defaults are empty arrays /
- *   null so a status-poll call never pays the cost of a compound document.
- * - `$renditions` is populated from the top-level `included` array when the
- *   caller requested `?include=renditions`; otherwise it is an empty array.
+ * The server omits relationships unless the request sends `?include=`, so
+ * `$renditionIds`, `$assetIds`, `$latestProcessingJobId` and `$renditions` are
+ * empty or null on a plain GET.
  */
 class VideoData
 {
     use SerializesToArray;
 
     /**
-     * @param  array<string>  $renditionIds  Resource-identifier IDs from relationships.renditions (only when ?include= was sent; default []).
-     * @param  array<string>  $assetIds  Resource-identifier IDs from relationships.assets (only when ?include= was sent; default []).
-     * @param  array<RenditionData>  $renditions  Full typed renditions from included (only when ?include=renditions; default []).
-     * @param  array<string>  $availableActions  Action slugs from data.meta.available_actions.
-     * @param  array<string, mixed>|null  $processingStages  Stage map from data.attributes.processing_stages.
+     * @param  array<string>  $renditionIds
+     * @param  array<string>  $assetIds
+     * @param  array<RenditionData>  $renditions
+     * @param  array<string>  $availableActions
+     * @param  array<string, mixed>|null  $processingStages
      */
     public function __construct(
         public readonly string $id,
@@ -59,11 +46,8 @@ class VideoData
     ) {}
 
     /**
-     * Flatten a JSON:API Video resource and optional included resources into a
-     * flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     * @param  array<int, array<string, mixed>>  $included  Top-level `included` array (when present).
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array<string, mixed>>  $included
      */
     public static function fromJsonApi(array $data, array $included = []): self
     {
@@ -89,8 +73,6 @@ class VideoData
         $latestJobRef = $relationships['latestProcessingJob']['data'] ?? null;
         $latestProcessingJobId = is_array($latestJobRef) ? (string) ($latestJobRef['id'] ?? '') : null;
 
-        // Build a lookup of included resources so compound documents can be
-        // hydrated into typed DTOs without iterating the array repeatedly.
         /** @var array<string, array<string, array<string, mixed>>> $includedIndex */
         $includedIndex = [];
         foreach ($included as $resource) {

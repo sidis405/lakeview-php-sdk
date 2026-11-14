@@ -10,13 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch a single Import by its ID: `GET /api/v1/imports/{import}`.
- *
- * Maps to operationId `v1.imports.show`. The import operation envelope (`data`
- * plus top-level `meta`) is projected into a flat {@see ImportData}. This is the
- * request a caller polls while an import drives toward a terminal status.
- */
 class GetImportRequest extends Request
 {
     use EncodesPathParameters;

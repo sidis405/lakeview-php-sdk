@@ -12,12 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Replay a dead-lettered webhook delivery:
- * `POST /api/v1/account/webhook/dead-letters/{deadLetter}/replay`.
- *
- * Maps to operationId `v1.account.webhook.dead-letters.replay`. The server
- * re-enqueues the frozen envelope and replies `202 Accepted` with the
- * dead-letter resource, projected into a flat {@see WebhookDeadLetterData}.
+ * The server re-enqueues the frozen envelope as it was, not a rebuilt one.
  */
 class ReplayWebhookDeadLetterRequest extends Request
 {

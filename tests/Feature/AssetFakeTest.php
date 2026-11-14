@@ -31,10 +31,6 @@ function assetResource(string $id, string $type, ?string $language, ?int $ordina
     ];
 }
 
-// ---------------------------------------------------------------------------
-// ListVideoAssetsRequest — paginated collection of flat DTOs
-// ---------------------------------------------------------------------------
-
 it('Lakeview::assets()->forVideo() flattens a video assets list into a paginated collection of flat AssetData', function (): void {
     Saloon::fake([
         ListVideoAssetsRequest::class => MockResponse::make([
@@ -61,10 +57,6 @@ it('Lakeview::assets()->forVideo() flattens a video assets list into a paginated
 
     Saloon::assertSent(ListVideoAssetsRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// AttachAssetRequest — multipart caption upload
-// ---------------------------------------------------------------------------
 
 it('Lakeview::assets()->attach() attaches a caption asset and projects the created envelope into AssetData', function (): void {
     Saloon::fake([
@@ -103,10 +95,6 @@ it('sends the caption language and file as multipart body parts', function (): v
         ->and($parts[1]->filename)->toBe('captions.vtt');
 });
 
-// ---------------------------------------------------------------------------
-// GetAssetRequest — single resource
-// ---------------------------------------------------------------------------
-
 it('Lakeview::assets()->get() fetches a single asset and flattens it into AssetData', function (): void {
     Saloon::fake([
         GetAssetRequest::class => MockResponse::make([
@@ -123,10 +111,6 @@ it('Lakeview::assets()->get() fetches a single asset and flattens it into AssetD
 
     Saloon::assertSent(GetAssetRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// UpdateAssetRequest — in-place caption correction
-// ---------------------------------------------------------------------------
 
 it('Lakeview::assets()->update() PUTs the corrected caption file and projects the asset into AssetData', function (): void {
     $body = ['data' => assetResource('ast-1', 'caption', 'en', null)];
@@ -151,10 +135,6 @@ it('Lakeview::assets()->update() PUTs the corrected caption file and projects th
             && $sent->headers()->get('Idempotency-Key') !== null;
     });
 });
-
-// ---------------------------------------------------------------------------
-// DeleteAssetRequest — 204 No Content
-// ---------------------------------------------------------------------------
 
 it('deletes an asset against a 204 response without throwing', function (): void {
     Saloon::fake([

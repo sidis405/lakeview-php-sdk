@@ -5,18 +5,10 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * The full manifest returned by a video or library export.
+ * URLs are signed on read and expire after `expiresInSeconds`. A download that
+ * outlives that re-fetches the manifest; `key` is stable across fetches.
  *
- * A manifest is a point-in-time snapshot of presigned GET URLs. Each URL is
- * signed on read, so a manifest fetched at T=0 carries URLs that expire at
- * T=`expiresInSeconds`. If a download outlives the expiry, the downloader
- * re-fetches the manifest (or re-polls the export Operation) to get freshly
- * signed URLs for the remaining objects — the `key` is stable across fetches
- * and serves as the durable identity for each object.
- *
- * `scope` is `"video"` for a single-video export and `"library"` for a
- * whole-account export. `tiers` are the tier filters that were applied (empty
- * means all tiers were returned).
+ * Empty `tiers` means all tiers were returned.
  */
 class ExportManifestData
 {
@@ -38,10 +30,9 @@ class ExportManifestData
     ) {}
 
     /**
-     * Build a manifest from the plain (non-JSON:API) wire shape returned by
-     * both `GET /videos/{id}/export` and the `meta.manifest` field of `GET /exports/{id}`.
+     * The manifest is plain JSON, not JSON:API.
      *
-     * @param  array<string, mixed>  $manifest  The raw decoded manifest body.
+     * @param  array<string, mixed>  $manifest
      */
     public static function fromArray(array $manifest): self
     {
@@ -71,9 +62,6 @@ class ExportManifestData
         );
     }
 
-    /**
-     * Look up the presigned URL for a key; null when absent.
-     */
     public function urlForKey(string $key): ?string
     {
         foreach ($this->objects as $object) {

@@ -14,12 +14,7 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * Finalize a multipart upload: `POST /api/v1/uploads/{id}/finalize`.
- *
- * Maps to operationId `v1.uploads.finalize`. The body carries the part manifest
- * (`{part_number, etag}` in part order) and the required `source_metadata` key.
- * The server assembles the parts and returns the created Video, projected into
- * a flat {@see VideoData}.
+ * `parts` must be in part order.
  */
 class FinalizeUploadSessionRequest extends Request implements HasBody
 {
@@ -29,9 +24,7 @@ class FinalizeUploadSessionRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{parts: list<array{part_number: int, etag: string}>, source_metadata: array<string, mixed>, folder_id?: int}  $payload  The finalize body.
-     */
+    /** @param  array{parts: list<array{part_number: int, etag: string}>, source_metadata: array<string, mixed>, folder_id?: int}  $payload */
     public function __construct(
         private readonly string $uploadSessionId,
         private readonly array $payload,
@@ -42,9 +35,7 @@ class FinalizeUploadSessionRequest extends Request implements HasBody
         return "/uploads/{$this->encodePathParameter($this->uploadSessionId)}/finalize";
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

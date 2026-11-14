@@ -13,19 +13,8 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * Bring a meeting live through the bridge: `POST /api/v1/live-streams/meeting`.
- *
- * Maps to operationId `v1.live-streams.meeting`. The JSON body carries the
- * meeting URL (the platform is auto-detected), the capture layout, and the
- * start-time choice (`now` or a future `scheduled` time). The 201 response is a
- * `LiveStreamResource` with a populated `bridge` sub-object, projected into a
- * flat {@see LiveStreamData}.
- *
- * This is a mutating request and therefore carries an auto-generated
- * Idempotency-Key so a retried bridge create deduplicates against the original.
- *
- * `scheduled_start_at` is sent only for a `scheduled` start; only keys the
- * caller actually set are passed through.
+ * The server detects the platform from `meeting_url`. Send `scheduled_start_at`
+ * only for a `scheduled` start.
  */
 class CreateMeetingBridgeRequest extends Request implements HasBody
 {
@@ -34,9 +23,7 @@ class CreateMeetingBridgeRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null}  $payload  The bridge create body.
-     */
+    /** @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null}  $payload */
     public function __construct(private readonly array $payload) {}
 
     public function resolveEndpoint(): string
@@ -44,9 +31,7 @@ class CreateMeetingBridgeRequest extends Request implements HasBody
         return '/live-streams/meeting';
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

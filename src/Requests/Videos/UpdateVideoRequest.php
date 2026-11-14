@@ -13,16 +13,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Update a Video's metadata: `PUT /api/v1/videos/{video}`.
- *
- * Maps to operationId `v1.videos.update`. The JSON body is the metadata write
- * shape (`title` and `tags` required; `description`, `orientation` optional).
- * The updated Video is returned as a 200 `VideoResource`, projected into a flat
- * {@see VideoData}.
- *
- * This is a mutating request and carries an auto-generated Idempotency-Key.
- */
 class UpdateVideoRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
@@ -31,9 +21,7 @@ class UpdateVideoRequest extends Request implements HasBody
 
     protected Method $method = Method::PUT;
 
-    /**
-     * @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string}  $payload  The metadata write body.
-     */
+    /** @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string}  $payload */
     public function __construct(
         private readonly string $videoId,
         private readonly array $payload,
@@ -44,9 +32,7 @@ class UpdateVideoRequest extends Request implements HasBody
         return "/videos/{$this->encodePathParameter($this->videoId)}";
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

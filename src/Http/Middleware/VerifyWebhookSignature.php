@@ -9,19 +9,11 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Verifies inbound Lakeview webhook requests using HMAC-SHA256 (public-api-contract §3.4).
+ * The secret is read per request, so a rotated secret applies on the next boot. With cached
+ * config the old secret is accepted until `config:cache` is re-run.
  *
- * Lakeview stamps `hash_hmac('sha256', $rawBody, $secret)` in a `Signature` header; this
- * middleware recomputes the expected digest under the consumer's configured secret and uses
- * `hash_equals` for a constant-time comparison. Missing header, missing secret, or digest
- * mismatch → 403. The secret is read at verify time (not construction time), so a rotated
- * `LAKEVIEW_SDK_WEBHOOK_SECRET` takes effect on the next boot — immediately in a normal app,
- * or after `php artisan config:cache` is re-run when config is cached (a cached old secret
- * keeps being accepted until then).
- *
- * The signature covers the body alone (no timestamp or nonce), which is the server's scheme,
- * so a captured delivery can be replayed under the current secret. Handlers should therefore
- * be idempotent (e.g. dedupe on the webhook/event id) rather than assume exactly-once delivery.
+ * The server signs the body alone, with no timestamp or nonce, so a captured delivery can be
+ * replayed. Handlers should be idempotent (dedupe on the event id).
  */
 class VerifyWebhookSignature
 {

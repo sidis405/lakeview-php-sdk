@@ -10,30 +10,16 @@ use GuzzleHttp\Exception\GuzzleException;
 use Psr\Http\Message\StreamInterface;
 
 /**
- * The default {@see StoragePutSender}, backed by Guzzle (already present as
- * Saloon's transport, so no new dependency).
- *
- * It streams the part body with an explicit `Content-Length` and returns the
- * `ETag` response header verbatim — storage returns it quoted and the finalize
- * manifest expects exactly what storage gave back. Every failure is surfaced as
- * a {@see StoragePutException} carrying the HTTP status (or `null` for a
- * transport fault) so the uploader can classify retryability. A response with a
- * blank or missing ETag is treated as a failure: a finalize manifest assembled
- * from empty ETags would silently corrupt.
+ * The ETag is returned verbatim, quotes included, because finalize expects exactly what
+ * storage gave back. A blank ETag is a failure: a manifest built from it would silently corrupt.
  */
 class GuzzleStoragePutSender implements StoragePutSender
 {
     use ScrubsPresignedUrls;
 
-    /**
-     * Seconds to wait for the TCP connection to storage before giving up.
-     */
     public const DEFAULT_CONNECT_TIMEOUT = 10.0;
 
-    /**
-     * Seconds to wait for a single part PUT to complete. Parts can be large, so
-     * this is generous; a stalled transfer surfaces as a retryable timeout.
-     */
+    /** Generous because parts can be large. A stalled transfer surfaces as a retryable timeout. */
     public const DEFAULT_TRANSFER_TIMEOUT = 300.0;
 
     public function __construct(
@@ -44,8 +30,7 @@ class GuzzleStoragePutSender implements StoragePutSender
 
     public function upload(string $url, StreamInterface $body, int $contentLength): string
     {
-        // Never let the presigned query string (a live credential) reach exception
-        // text or the chained Guzzle exception a consumer might log.
+        // The query string is a live credential. Keep it out of exception text a consumer might log.
         $safeUrl = $this->scrubPresignedUrl($url);
 
         try {
@@ -56,8 +41,7 @@ class GuzzleStoragePutSender implements StoragePutSender
                 ],
                 'connect_timeout' => $this->connectTimeout,
                 'timeout' => $this->transferTimeout,
-                // The presigned URL is the only credential; this request carries no
-                // auth header, so never follow a redirect that could replay it.
+                // The presigned URL is the credential; a redirect would replay it to another host.
                 'allow_redirects' => false,
             ]);
         } catch (BadResponseException $exception) {

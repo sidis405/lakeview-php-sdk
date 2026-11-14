@@ -14,12 +14,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasMultipartBody;
 
-/**
- * Correct a caption Asset in place: `PUT /api/v1/assets/{asset}`.
- *
- * Maps to operationId `v1.assets.update`. The body is multipart form data with
- * the corrected caption file.
- */
 class UpdateAssetRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
@@ -39,9 +33,7 @@ class UpdateAssetRequest extends Request implements HasBody
         return "/assets/{$this->encodePathParameter($this->assetId)}";
     }
 
-    /**
-     * @return array<int, MultipartValue>
-     */
+    /** @return array<int, MultipartValue> */
     protected function defaultBody(): array
     {
         return [

@@ -30,10 +30,6 @@ function importEnvelope(string $status, array $rollup): array
     ];
 }
 
-// ---------------------------------------------------------------------------
-// CreateImportRequest — remote-fetch ingestion (202 Accepted)
-// ---------------------------------------------------------------------------
-
 it('Lakeview::imports()->createFromUrl() creates an import from a URL and flattens the operation envelope into ImportData', function (): void {
     Saloon::fake([
         CreateImportRequest::class => MockResponse::make(
@@ -73,10 +69,6 @@ it('sends the url in the JSON body and stamps an Idempotency-Key', function (): 
     expect($pending->body()->all())->toBe(['url' => 'https://cdn.example.com/master.mp4'])
         ->and($pending->headers()->get('Idempotency-Key'))->toMatch(IMPORT_UUID_PATTERN);
 });
-
-// ---------------------------------------------------------------------------
-// GetImportRequest — poll an in-flight import
-// ---------------------------------------------------------------------------
 
 it('Lakeview::imports()->get() fetches a single import and flattens its rollup counts', function (): void {
     Saloon::fake([

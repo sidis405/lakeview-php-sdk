@@ -13,12 +13,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Request caption translations for a Video:
- * `POST /api/v1/videos/{video}/caption-translations`.
- *
- * Maps to operationId `v1.videos.captionTranslations.store`.
- */
 class RequestCaptionTranslationRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
@@ -27,9 +21,7 @@ class RequestCaptionTranslationRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{target_languages: list<string>, audio_track_id?: ?string, retranslate?: bool, force?: bool, dry_run?: bool}  $payload  The translation body.
-     */
+    /** @param  array{target_languages: list<string>, audio_track_id?: ?string, retranslate?: bool, force?: bool, dry_run?: bool}  $payload */
     public function __construct(
         private readonly string $videoId,
         private readonly array $payload,
@@ -40,17 +32,13 @@ class RequestCaptionTranslationRequest extends Request implements HasBody
         return "/videos/{$this->encodePathParameter($this->videoId)}/caption-translations";
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;
     }
 
-    /**
-     * @return list<CaptionTranslationData>
-     */
+    /** @return list<CaptionTranslationData> */
     public function createDtoFromResponse(Response $response): array
     {
         return array_map(

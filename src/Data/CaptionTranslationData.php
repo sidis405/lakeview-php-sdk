@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-/**
- * Flat DTO for an accepted caption-translation request.
- */
 class CaptionTranslationData
 {
     use SerializesToArray;
@@ -18,11 +15,7 @@ class CaptionTranslationData
         public readonly ?string $detail,
     ) {}
 
-    /**
-     * Flatten a JSON:API caption-translation resource object into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  A single JSON:API resource object.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

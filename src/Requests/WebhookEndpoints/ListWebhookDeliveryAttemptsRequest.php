@@ -10,15 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * List the tenant's webhook delivery attempts:
- * `GET /api/v1/account/webhook/delivery-attempts`.
- *
- * Maps to operationId `v1.account.webhook.delivery-attempts.index`. Each entry
- * records one outbound POST against a subscribed endpoint. The response is
- * projected into a single-page {@see PaginatedCollection} of flat
- * {@see WebhookDeliveryAttemptData} DTOs.
- */
 class ListWebhookDeliveryAttemptsRequest extends Request
 {
     protected Method $method = Method::GET;
@@ -28,9 +19,7 @@ class ListWebhookDeliveryAttemptsRequest extends Request
         return '/account/webhook/delivery-attempts';
     }
 
-    /**
-     * @return PaginatedCollection<WebhookDeliveryAttemptData>
-     */
+    /** @return PaginatedCollection<WebhookDeliveryAttemptData> */
     public function createDtoFromResponse(Response $response): PaginatedCollection
     {
         return PaginatedCollection::fromJsonApi(

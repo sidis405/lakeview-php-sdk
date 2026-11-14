@@ -7,22 +7,16 @@ namespace Lakeview\Sdk\Data;
 use InvalidArgumentException;
 
 /**
- * The create/resume projection: everything the orchestrator needs to upload the
- * remaining parts of a multipart session.
- *
- * The server decides the part size (`meta.part_size`), so the SDK reads it from
- * here rather than hardcoding it. `$presignedUrls` carries the parts that still
- * need a PUT; `$completedParts` carries the parts the server already has stored
- * (their ETags, so a resume can finalize without re-uploading them). Both stay
- * as plain typed arrays — minting a value object per part is over-engineering.
+ * The server decides the part size, so the SDK never hardcodes it.
+ * `$completedParts` carries ETags so a resume can finalize without re-uploading.
  */
 class UploadPlan
 {
     use SerializesToArray;
 
     /**
-     * @param  list<array{part_number: int, url: string}>  $presignedUrls  Parts still needing a PUT.
-     * @param  list<array{part_number: int, etag: string}>  $completedParts  Parts already stored server-side.
+     * @param  list<array{part_number: int, url: string}>  $presignedUrls
+     * @param  list<array{part_number: int, etag: string}>  $completedParts
      */
     public function __construct(
         public readonly UploadSessionData $session,
@@ -33,16 +27,11 @@ class UploadPlan
     ) {}
 
     /**
-     * Build a plan from the create/resume response: the `data` envelope plus the
-     * top-level `meta` carrying part_size, total_parts, and the protocol arrays.
+     * A malformed or dry-run response throws, because a zero-value plan would
+     * split the file into impossible parts.
      *
-     * The `data` object must be present and `meta` must carry a positive
-     * part_size and total_parts. A malformed or dry-run response (e.g. a 200 with
-     * no body) throws rather than projecting a zero-value plan that would later
-     * divide the file into impossible parts.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     * @param  array<string, mixed>  $meta  The top-level `meta` object.
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $meta
      */
     public static function fromResponse(array $data, array $meta): self
     {

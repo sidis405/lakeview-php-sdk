@@ -5,15 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for a single webhook delivery attempt in the delivery log.
- *
- * Records one outbound POST against a subscribed endpoint: which event it
- * carried, its attempt number, the HTTP status the destination returned, the
- * round-trip latency, and the transport error if it never reached a status.
- * `httpStatusCode`, `responseTimeMs`, and `errorMessage` are nullable because a
- * connection that never completed has none of them.
- *
- * All JSON:API knowledge lives only in {@see fromJsonApi()}.
+ * `httpStatusCode` and `responseTimeMs` are null when the connection never
+ * completed.
  */
 class WebhookDeliveryAttemptData
 {
@@ -29,11 +22,7 @@ class WebhookDeliveryAttemptData
         public readonly ?string $createdAt,
     ) {}
 
-    /**
-     * Flatten a JSON:API webhook-delivery-attempts resource into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

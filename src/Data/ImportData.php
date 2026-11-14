@@ -5,16 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for an Import: the operation that ingests a Video from a caller-owned
- * URL. The server projects it as a JSON:API `operations` resource whose
- * `attributes.type` is `import`.
- *
- * Lifecycle is reported through `status` (the same operation lifecycle as
- * {@see OperationData}). Import-specific outcome counts live under
- * `attributes.rollup` and are surfaced here as the flat `$rollup*` fields. The
- * `pollAfterSeconds` hint is read from the top-level document `meta` since the
- * import resource carries no per-attribute poll hint. All JSON:API knowledge
- * lives only in {@see fromJsonApi()}.
+ * `pollAfterSeconds` comes from the document `meta` because the import resource
+ * has no per-attribute poll hint.
  */
 class ImportData
 {
@@ -32,10 +24,8 @@ class ImportData
     ) {}
 
     /**
-     * Flatten a JSON:API import operation document into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     * @param  array<string, mixed>  $documentMeta  The top-level `meta` object; supplies `poll_after_seconds`.
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $documentMeta
      */
     public static function fromJsonApi(array $data, array $documentMeta = []): self
     {

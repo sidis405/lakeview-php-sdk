@@ -18,29 +18,17 @@ use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Saloon\Http\BaseResource;
 
 /**
- * The Live Streams resource grouping.
- *
- * Reached via `Lakeview::liveStreams()` (or `$lakeview->liveStreams()`). Each
- * method maps a natural operation name to the underlying Request, so callers
- * never construct Request objects directly. Every method throws
- * {@see LakeviewRequestException} if the server returns a 4xx or 5xx response.
+ * Every method throws {@see LakeviewRequestException} on a 4xx or 5xx response.
  */
 class LiveStreamsResource extends BaseResource
 {
-    /**
-     * List the caller's Live Streams.
-     *
-     * @return PaginatedCollection<LiveStreamData>
-     */
+    /** @return PaginatedCollection<LiveStreamData> */
     public function list(): PaginatedCollection
     {
         /** @var PaginatedCollection<LiveStreamData> */
         return $this->connector->send(new ListLiveStreamsRequest)->throw()->dto();
     }
 
-    /**
-     * Fetch a single Live Stream by its ID.
-     */
     public function get(string $liveStreamId): LiveStreamData
     {
         /** @var LiveStreamData */
@@ -48,16 +36,11 @@ class LiveStreamsResource extends BaseResource
     }
 
     /**
-     * Reserve an encoder Live Stream. The returned DTO carries the one-time
-     * ingest credential (`ingestServerUrl` and `ingestStreamKey`), which the API
-     * discloses only on this reserve response.
+     * The ingest credential (`ingestServerUrl`, `ingestStreamKey`) is only disclosed
+     * on this response. `latency_tier` is `normal` or `low_latency`; `realtime` is
+     * meeting streams only, so reads can still return it.
      *
-     * `latency_tier` accepts `normal` or `low_latency` here; `realtime` is
-     * rejected on encoder reserve because the v1 relay plane is bridged/meeting
-     * streams only, though reads can surface `realtime` after the server mints
-     * it for a meeting stream.
-     *
-     * @param  array{title: string, dvr_mode?: bool, latency_tier?: string}  $payload  The reserve body.
+     * @param  array{title: string, dvr_mode?: bool, latency_tier?: string}  $payload
      */
     public function reserve(array $payload): LiveStreamData
     {
@@ -65,29 +48,19 @@ class LiveStreamsResource extends BaseResource
         return $this->connector->send(new CreateLiveStreamRequest($payload))->throw()->dto();
     }
 
-    /**
-     * Bring a reserved Live Stream live.
-     */
     public function goLive(string $liveStreamId): LiveStreamData
     {
         /** @var LiveStreamData */
         return $this->connector->send(new GoLiveRequest($liveStreamId))->throw()->dto();
     }
 
-    /**
-     * End a live Live Stream.
-     */
     public function end(string $liveStreamId): LiveStreamData
     {
         /** @var LiveStreamData */
         return $this->connector->send(new EndLiveStreamRequest($liveStreamId))->throw()->dto();
     }
 
-    /**
-     * Bring a meeting live through the bridge.
-     *
-     * @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null}  $payload  The bridge create body.
-     */
+    /** @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null}  $payload */
     public function meeting(array $payload): LiveStreamData
     {
         /** @var LiveStreamData */
@@ -95,9 +68,7 @@ class LiveStreamsResource extends BaseResource
     }
 
     /**
-     * Resolve playback for a Live Stream. Pass `$sessionRef` to bind the
-     * resolution to a viewer session (maps to `?session_ref=...`); the server
-     * echoes it back on the resolved resource.
+     * `$sessionRef` binds the playback to a viewer session; the server echoes it back.
      */
     public function playback(string $liveStreamId, ?string $sessionRef = null): LivePlaybackData
     {

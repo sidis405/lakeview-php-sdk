@@ -13,21 +13,10 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * The fixture-realism gate.
- *
- * The SDK's DTO factories (VideoData::fromJsonApi, ImportData::fromJsonApi,
- * SearchResultData::fromResponse, the typed-exception mapper) are exercised in the
- * fake-based feature tests against hand-written JSON fixtures. Nothing proves those
- * fixtures are shaped the way the real API actually responds — a fixture can drift
- * from the contract and every fake test stays green while production breaks.
- *
- * This gate validates representative response bodies against the ACTUAL response
- * schemas in the frozen openapi/v1.json snapshot (regenerated in the Lakeview
- * monolith, synced here via `composer sync-spec`) using opis/json-schema, then
- * hydrates the corresponding DTO from the same body and asserts the fields land.
- * A spec-valid payload flowing cleanly into a populated DTO proves end-to-end
- * contract<->SDK compatibility. A deliberately malformed body must be REJECTED,
- * proving the validator is genuinely strict rather than vacuously green.
+ * The fake tests run against hand-written fixtures, which can drift from the
+ * real API while every fake test stays green. These bodies are validated against
+ * openapi/v1.json (synced with `composer sync-spec`) and then hydrated into the
+ * DTO. The malformed cases prove the validator is strict, not vacuously green.
  */
 it('accepts a canonical JSON:API video read body and hydrates VideoData from it', function (): void {
     $body = [
@@ -121,8 +110,6 @@ it('accepts a canonical (non-JSON:API) search body and hydrates SearchResultData
 });
 
 it('accepts a canonical ApiError envelope and maps it to a typed SDK exception', function (): void {
-    // The exact shape the API's error renderer emits (mirrors envelopeFor() in
-    // TypedErrorMappingTest): a non-retryable resource_not_found.
     $body = [
         'errors' => [[
             'status' => '404',
@@ -155,8 +142,6 @@ it('accepts a canonical ApiError envelope and maps it to a typed SDK exception',
 });
 
 it('rejects a malformed error body, proving the validator is strict, not vacuous', function (): void {
-    // `code` is a required member of every ApiError error object; drop it and the
-    // envelope must fail validation. If this ever passes, the gate is vacuous.
     $missingCode = [
         'errors' => [[
             'status' => '404',
@@ -172,7 +157,6 @@ it('rejects a malformed error body, proving the validator is strict, not vacuous
     expect(OpenApiSpec::validateComponent($missingCode, 'ApiError')->isValid())
         ->toBeFalse('ApiError with no `code` must be rejected by the frozen schema.');
 
-    // A wrong-typed required field must also be rejected: `retryable` is a boolean.
     $wrongType = [
         'errors' => [[
             'status' => '404',
@@ -189,8 +173,7 @@ it('rejects a malformed error body, proving the validator is strict, not vacuous
     expect(OpenApiSpec::validateComponent($wrongType, 'ApiError')->isValid())
         ->toBeFalse('ApiError with a non-boolean `meta.retryable` must be rejected.');
 
-    // And a video read body missing the required top-level resource `type` must fail,
-    // proving the JSON:API resource schema is enforced too, not just ApiError.
+    // Proves the JSON:API resource schema is enforced too, not just ApiError.
     $badVideo = [
         'data' => [
             'id' => 'vid_9f2',

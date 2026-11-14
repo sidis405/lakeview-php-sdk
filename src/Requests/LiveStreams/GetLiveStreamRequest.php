@@ -11,11 +11,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Fetch a single Live Stream by its ID: `GET /api/v1/live-streams/{liveStream}`.
- *
- * Maps to operationId `v1.live-streams.show`. The JSON:API envelope is projected
- * into a flat {@see LiveStreamData} DTO. The ingest credential is never disclosed
- * on a read, so `$stream->ingestStreamKey` is null here.
+ * Reads never disclose the ingest credential, so `ingestStreamKey` is null here.
  */
 class GetLiveStreamRequest extends Request
 {

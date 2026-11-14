@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-/**
- * Subscription coordinates for diarized utterances from a live stream.
- */
 class LiveTranscriptData
 {
     use SerializesToArray;
@@ -17,9 +14,7 @@ class LiveTranscriptData
         public readonly LiveTranscriptConnectionData $connection,
     ) {}
 
-    /**
-     * @param  array<string, mixed>  $transcript
-     */
+    /** @param  array<string, mixed>  $transcript */
     public static function fromArray(array $transcript): self
     {
         /** @var array<string, mixed> $connection */

@@ -15,8 +15,8 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
     config()->set('lakeview-sdk.base_url', 'https://example.test/api/v1');
     app()->forgetInstance(Lakeview::class);
 
-    // The server answers a dry-run with a meta-only JSON:API document: the cost
-    // envelope rides `meta.cost` and there is no `data` resource.
+    // The server answers a dry-run with a meta-only document: the cost is in
+    // `meta.cost` and there is no `data` resource.
     $mock = Saloon::fake([
         PreviewUploadSessionRequest::class => MockResponse::make([
             'meta' => [
@@ -41,7 +41,6 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
 
     $cost = Lakeview::uploads()->preview($path);
 
-    // The envelope is projected onto a flat DTO, never the raw meta wrapper.
     expect($cost)->toBeInstanceOf(CostEnvelopeData::class)
         ->and($cost->verdict)->toBe('allow')
         ->and($cost->wouldIncurOverage)->toBeFalse()
@@ -54,7 +53,6 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
         ->and($cost->meters[0]->estimatedQuantity)->toBe(10)
         ->and($cost->meters[0]->unit)->toBe('byte');
 
-    // The preview rides the same create body, in dry-run mode.
     $pending = $mock->getLastPendingRequest();
     expect($pending->headers()->get('Prefer'))->toBe('dry-run')
         ->and($pending->body()->all())->toMatchArray([
@@ -63,7 +61,6 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
             'content_type' => 'video/mp4',
         ]);
 
-    // No mutation: the create/finalize writes never fire.
     Saloon::assertSent(PreviewUploadSessionRequest::class);
     Saloon::assertNotSent(CreateUploadSessionRequest::class);
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
@@ -73,10 +70,8 @@ it('projects a deny verdict with an overage and a reason, the case the preview e
     config()->set('lakeview-sdk.base_url', 'https://example.test/api/v1');
     app()->forgetInstance(Lakeview::class);
 
-    // A dry-run that would be refused still returns HTTP 200 with the envelope:
-    // the caller reads the deny verdict rather than catching an exception. This
-    // exercises the (bool) overage cast, the non-null reason branch, and the
-    // estimated_cost passthrough that the allow path leaves null.
+    // A dry-run that would be refused still returns HTTP 200, so the caller
+    // reads the deny verdict instead of catching an exception.
     Saloon::fake([
         PreviewUploadSessionRequest::class => MockResponse::make([
             'meta' => [

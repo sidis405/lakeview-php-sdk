@@ -10,13 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch a single Operation by its ID: `GET /api/v1/operations/{operation}`.
- *
- * The JSON:API envelope is projected into a flat {@see OperationData} DTO, so
- * envelope knowledge stays behind `createDtoFromResponse`. This is the request
- * the Operation handle sends on every poll while waiting for a terminal status.
- */
 class GetOperationRequest extends Request
 {
     use EncodesPathParameters;
@@ -31,8 +24,8 @@ class GetOperationRequest extends Request
     }
 
     /**
-     * The top-level document `meta` is passed alongside `data` so the DTO can
-     * fall back to `meta.poll_after_seconds` when the per-attribute hint is null.
+     * Document `meta` is passed so the DTO can fall back to
+     * `meta.poll_after_seconds` when the attribute is null.
      */
     public function createDtoFromResponse(Response $response): OperationData
     {

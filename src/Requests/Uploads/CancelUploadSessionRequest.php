@@ -11,12 +11,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Cancel an upload session: `POST /api/v1/uploads/{id}/cancel`.
- *
- * Maps to operationId `v1.uploads.cancel`. Returns the cancelled session,
- * projected into a flat {@see UploadSessionData}.
- */
 class CancelUploadSessionRequest extends Request
 {
     use EncodesPathParameters;

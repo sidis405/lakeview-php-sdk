@@ -8,9 +8,6 @@ use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-/**
- * The UUID shape the SDK mints for each idempotency key: 8-4-4-4-12 hex.
- */
 const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
 
 function idempotencyCreateBody(): array

@@ -6,10 +6,7 @@ use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 
 /**
- * The live end-to-end proof: it exercises the connector's base URL, Bearer auth, and
- * JSON:API headers together against a real Lakeview API and a real Sanctum token.
- *
- * It cannot run in CI (no live API there), so it skips unless both env vars are set:
+ * CI has no live API, so this skips unless both env vars are set:
  *   LAKEVIEW_SDK_BASE_URL  e.g. https://lakeview.test/api/v1
  *   LAKEVIEW_SDK_TOKEN     a real Sanctum personal access token
  */

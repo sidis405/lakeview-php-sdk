@@ -9,14 +9,10 @@ use Lakeview\Sdk\Http\StoragePutSender;
 use Psr\Http\Message\StreamInterface;
 
 /**
- * An in-memory StoragePutSender standing in for object storage. It records each
- * successful PUT (URL, declared length, the bytes it actually received, and the
- * stream type) and can be scripted to throw a configured number of times per
- * URL so retry behavior is observable. It throws the same {@see StoragePutException}
- * the real sender raises, carrying `$failureStatus` so the uploader's retry
- * classification (transient vs. fail-fast) is exercised faithfully. The synthetic
- * ETag is sequential, which — because parts upload in order and only successful
- * PUTs are recorded — matches part order.
+ * Throws the same StoragePutException as the real sender, so the uploader's
+ * transient vs. fail-fast classification is exercised. The sequential ETag
+ * matches part order because parts upload in order and only successful PUTs
+ * are recorded.
  */
 class FakeStoragePutSender implements StoragePutSender
 {

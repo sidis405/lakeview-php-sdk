@@ -30,10 +30,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * Build the JSON:API error envelope the server emits for a code, mirroring the shape
- * the API's error renderer produces. A retryable code carries a
- * `retry_after_seconds`; a non-retryable one does not.
- *
  * @return array<string, mixed>
  */
 function envelopeFor(string $code, int $status, string $category, bool $retryable, ?int $retryAfter = null): array
@@ -61,8 +57,7 @@ function envelopeFor(string $code, int $status, string $category, bool $retryabl
 }
 
 /**
- * Send one faked response and return its mapped exception without entering the retry
- * loop (tries=1 returns the response, then toException() maps it).
+ * tries=1 returns the response without entering the retry loop.
  */
 function exceptionForEnvelope(array $body, int $status): LakeviewRequestException
 {

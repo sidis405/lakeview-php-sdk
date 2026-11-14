@@ -5,6 +5,6 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Exceptions;
 
 /**
- * A typed fallback for an error whose `code` is missing or not in the known taxonomy, so the SDK never throws an untyped error off a malformed body.
+ * Fallback for a missing or unknown `code`, so the SDK never throws an untyped error.
  */
 final class UnknownApiException extends LakeviewRequestException {}

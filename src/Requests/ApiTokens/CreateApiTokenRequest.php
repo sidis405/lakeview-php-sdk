@@ -13,13 +13,8 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * Issue an API token: `POST /api/v1/account/tokens`.
- *
- * Maps to operationId `v1.account.tokens.store`. The JSON body declares a
- * human-readable name plus exactly one of a coarse preset (`read-only`, `full`)
- * or an explicit list of ability strings. The response carries the plaintext
- * token once; it is projected onto {@see ApiTokenData::$plainTextToken} and
- * cannot be read again.
+ * Send exactly one of `preset` or `abilities`. The plaintext token is in this
+ * response only and cannot be read again.
  */
 class CreateApiTokenRequest extends Request implements HasBody
 {
@@ -28,9 +23,7 @@ class CreateApiTokenRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{name: string, preset?: string, abilities?: array<string>}  $payload  The issue body.
-     */
+    /** @param  array{name: string, preset?: string, abilities?: array<string>}  $payload */
     public function __construct(private readonly array $payload) {}
 
     public function resolveEndpoint(): string
@@ -38,9 +31,7 @@ class CreateApiTokenRequest extends Request implements HasBody
         return '/account/tokens';
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

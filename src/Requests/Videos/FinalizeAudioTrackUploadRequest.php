@@ -13,12 +13,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Finalize a standalone-audio Upload Session:
- * `POST /api/v1/videos/{video}/audio-track-uploads/{uploadSession}/finalize`.
- *
- * Maps to operationId `v1.videos.audio-track-uploads.finalize`.
- */
 class FinalizeAudioTrackUploadRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
@@ -27,9 +21,7 @@ class FinalizeAudioTrackUploadRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{declared_duration_seconds: int, parts: list<array{part_number: int, etag: string}>}  $payload  The finalize body.
-     */
+    /** @param  array{declared_duration_seconds: int, parts: list<array{part_number: int, etag: string}>}  $payload */
     public function __construct(
         private readonly string $videoId,
         private readonly string $uploadSessionId,
@@ -44,9 +36,7 @@ class FinalizeAudioTrackUploadRequest extends Request implements HasBody
         return "/videos/{$videoId}/audio-track-uploads/{$uploadSessionId}/finalize";
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

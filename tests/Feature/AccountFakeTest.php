@@ -16,10 +16,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 function storageEnvelope(array $attributes = []): array
 {
     return [
@@ -56,10 +52,6 @@ function usageEnvelope(array $attributes = []): array
     ];
 }
 
-// ---------------------------------------------------------------------------
-// GetAccountStorageRequest — storage sync status
-// ---------------------------------------------------------------------------
-
 it('Lakeview::account()->storage() flattens the storage sync status envelope into a flat DTO', function (): void {
     Saloon::fake([
         GetAccountStorageRequest::class => MockResponse::make(storageEnvelope(), 200),
@@ -94,10 +86,6 @@ it('leaves storage attributes null when the server omits them', function (): voi
         ->and($storage->inSync)->toBeNull()
         ->and($storage->syncedAt)->toBeNull();
 });
-
-// ---------------------------------------------------------------------------
-// GetAccountUsageRequest — usage meters
-// ---------------------------------------------------------------------------
 
 it('Lakeview::account()->usage() flattens the usage envelope into a flat DTO', function (): void {
     Saloon::fake([
@@ -141,10 +129,6 @@ it('leaves usage meters empty and entitlement null when the server omits them', 
     expect($usage->meters)->toBe([])
         ->and($usage->liveStreaming)->toBeNull();
 });
-
-// ---------------------------------------------------------------------------
-// Overage budget
-// ---------------------------------------------------------------------------
 
 it('Lakeview::account()->overageBudget() fetches the overage budget into a flat DTO', function (): void {
     $body = [
@@ -209,10 +193,6 @@ it('Lakeview::account()->updateOverageBudget(null) sends an explicit null to cle
             && $sent->headers()->get('Idempotency-Key') !== null;
     });
 });
-
-// ---------------------------------------------------------------------------
-// Embed origins
-// ---------------------------------------------------------------------------
 
 it('Lakeview::account()->embedOrigins() fetches the embed-origin allowlist in server order', function (array $origins): void {
     $body = [

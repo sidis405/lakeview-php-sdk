@@ -9,11 +9,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch the account overage budget: `GET /api/v1/account/overage-budget`.
- *
- * Maps to operationId `v1.account.overage-budget.show`.
- */
 class GetAccountOverageBudgetRequest extends Request
 {
     protected Method $method = Method::GET;

@@ -12,16 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Retry only the failed stages of a Video's processing:
- * `POST /api/v1/videos/{video}/retry-failed`.
- *
- * Maps to operationId `v1.videos.retryFailed`. Unlike a full reprocess this
- * resumes only the incomplete work. It is async: the server returns a 202 with
- * an Operation handle, projected into the initial {@see OperationData} snapshot.
- * The document `meta.poll_after_seconds` is passed through for the poll loop.
- *
- * This is a bodyless mutating request and carries an auto-generated
- * Idempotency-Key.
+ * Unlike a reprocess, this resumes only the stages that failed.
  */
 class RetryFailedVideoRequest extends Request
 {

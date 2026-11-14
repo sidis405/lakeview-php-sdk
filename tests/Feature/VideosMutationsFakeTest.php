@@ -21,10 +21,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 function videoResourceEnvelope(array $attrOverrides = []): array
 {
     return [
@@ -96,10 +92,6 @@ function fakeConnector(): LakeviewConnector
     return new LakeviewConnector('https://example.test/api/v1', 'tok');
 }
 
-// ---------------------------------------------------------------------------
-// v1.videos.store
-// ---------------------------------------------------------------------------
-
 it('creates a Video and flattens the 201 envelope into VideoData', function (): void {
     Saloon::fake([
         CreateVideoRequest::class => MockResponse::make(videoResourceEnvelope(), 201),
@@ -119,10 +111,6 @@ it('creates a Video and flattens the 201 envelope into VideoData', function (): 
         return $request->body()->all() === ['title' => 'Product demo', 'tags' => ['demo']];
     });
 });
-
-// ---------------------------------------------------------------------------
-// v1.videos.update
-// ---------------------------------------------------------------------------
 
 it('updates a Video and flattens the 200 envelope into VideoData', function (): void {
     Saloon::fake([
@@ -145,10 +133,6 @@ it('updates a Video and flattens the 200 envelope into VideoData', function (): 
     });
 });
 
-// ---------------------------------------------------------------------------
-// v1.videos.destroy
-// ---------------------------------------------------------------------------
-
 it('deletes a Video and returns void on a 204', function (): void {
     Saloon::fake([
         DeleteVideoRequest::class => MockResponse::make([], 204),
@@ -160,10 +144,6 @@ it('deletes a Video and returns void on a 204', function (): void {
 
     Saloon::assertSent(DeleteVideoRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// v1.videos.archive
-// ---------------------------------------------------------------------------
 
 it('archives a Video synchronously and returns the updated VideoData', function (): void {
     Saloon::fake([
@@ -186,10 +166,6 @@ it('archives a Video synchronously and returns the updated VideoData', function 
 
     Saloon::assertSent(ArchiveVideoRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// v1.videos.reprocess / retryFailed / replaceSource — async Operation handles
-// ---------------------------------------------------------------------------
 
 it('reprocesses a Video and returns the initial Operation handle', function (): void {
     Saloon::fake([
@@ -236,10 +212,6 @@ it('replaces a Video source and returns the initial Operation handle', function 
 
     Saloon::assertSent(ReplaceVideoSourceRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// v1.videos.playback.show
-// ---------------------------------------------------------------------------
 
 it('fetches the playback handle and flattens it into PlaybackData', function (): void {
     Saloon::fake([
@@ -302,10 +274,6 @@ it('omits viewer_ref from the playback query when not provided', function (): vo
         return $request->query()->get('viewer_ref') === null;
     });
 });
-
-// ---------------------------------------------------------------------------
-// v1.videos.captionTranslations.store
-// ---------------------------------------------------------------------------
 
 it('requests caption translations and flattens each language into CaptionTranslationData', function (): void {
     $body = [

@@ -13,11 +13,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Relabel an audio track: `PATCH /api/v1/audio-tracks/{audioTrack}`.
- *
- * Maps to operationId `v1.audio-tracks.update`.
- */
 class UpdateAudioTrackRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
@@ -26,9 +21,7 @@ class UpdateAudioTrackRequest extends Request implements HasBody
 
     protected Method $method = Method::PATCH;
 
-    /**
-     * @param  array{label?: ?string, language?: ?string}  $payload  The relabel body.
-     */
+    /** @param  array{label?: ?string, language?: ?string}  $payload */
     public function __construct(
         private readonly string $audioTrackId,
         private readonly array $payload = [],
@@ -39,9 +32,7 @@ class UpdateAudioTrackRequest extends Request implements HasBody
         return "/audio-tracks/{$this->encodePathParameter($this->audioTrackId)}";
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

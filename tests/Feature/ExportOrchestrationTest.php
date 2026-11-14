@@ -22,17 +22,6 @@ use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Test doubles
-// ---------------------------------------------------------------------------
-
-/**
- * An in-memory StorageGetSender. Records each successful download (url,
- * destinationPath, bytes) and writes a deterministic content string to the
- * destination file so assertions can verify the file exists on disk. Can be
- * scripted to throw a {@see StorageGetException} a set number of times per URL,
- * which exercises the re-fetch-on-expiry and transient-retry paths.
- */
 class FakeStorageGetSender implements StorageGetSender
 {
     /** @var list<array{url: string, destinationPath: string, bytes: int}> */
@@ -75,13 +64,9 @@ class FakeStorageGetSender implements StorageGetSender
     }
 }
 
-// ---------------------------------------------------------------------------
-// Fixture builders
-// ---------------------------------------------------------------------------
-
 /**
- * Build the plain manifest wire body (the whole response body from
- * `GET /videos/{id}/export` or the `meta.manifest` in `GET /exports/{id}`).
+ * The whole `GET /videos/{id}/export` body, and also `meta.manifest` in
+ * `GET /exports/{id}`.
  *
  * @param  list<array{key: string, url: string, kind?: string, video_id?: string}>  $objectSpecs
  */
@@ -112,9 +97,6 @@ function exportManifestBody(array $objectSpecs, string $scope = 'video', int $ex
 }
 
 /**
- * Build a `GET /exports/{id}` response envelope with the given status and
- * an optional manifest in `meta.manifest`.
- *
  * @param  array<string, mixed>|null  $manifest  Wire manifest body or null while running.
  * @param  string|array{class?: string|null, reason?: string|null}|null  $error  /exports/{id} sends error as a plain string; /operations/{id} sends {class, reason}.
  */
@@ -145,9 +127,6 @@ function exportPollEnvelope(
     ];
 }
 
-/**
- * Build a `POST /exports` 202 response (initial queued Operation, no manifest).
- */
 function createExportEnvelope(string $id = 'exp-1'): array
 {
     return [
@@ -171,8 +150,7 @@ function createExportEnvelope(string $id = 'exp-1'): array
 }
 
 /**
- * Build a resource wired with a FakeStorageGetSender and a no-op or recording
- * sleeper, so tests never block on real wall-clock waits.
+ * The sleepers only record, so tests never block on real waits.
  */
 function exportsResourceWith(FakeStorageGetSender $sender, ?RecordingSleeper $sleeper = null): ExportsResource
 {
@@ -186,9 +164,6 @@ function exportsResourceWith(FakeStorageGetSender $sender, ?RecordingSleeper $sl
     return new ExportsResource($connector, $sender, $downloader, $sleeper ?? new RecordingSleeper);
 }
 
-/**
- * Create a temporary directory that is cleaned up on shutdown.
- */
 function tempDestDir(): string
 {
     $dir = sys_get_temp_dir().'/lkv-export-'.bin2hex(random_bytes(6));
@@ -206,10 +181,6 @@ function tempDestDir(): string
 
     return $dir;
 }
-
-// ---------------------------------------------------------------------------
-// AC1 — single-video manifest fetch and local assembly
-// ---------------------------------------------------------------------------
 
 it('manifestForVideo fetches the manifest without downloading any objects', function (): void {
     $manifest = exportManifestBody([
@@ -309,10 +280,6 @@ it('video() fires progress with accumulating byte counts after each object', fun
         ->and($events[1]->bytesDownloaded)->toBeGreaterThan($events[0]->bytesDownloaded);
 });
 
-// ---------------------------------------------------------------------------
-// AC2 — whole-library async export: Operation polling lifecycle
-// ---------------------------------------------------------------------------
-
 it('library() creates an export, polls until succeeded, then downloads the manifest', function (): void {
     $destDir = tempDestDir();
     $objects = [['key' => 'users/u1/videos/v1/source.mp4', 'url' => 'https://storage.test/source.mp4']];
@@ -357,7 +324,7 @@ it('library() throws OperationFailedException when the export fails', function (
             ->and($exception->errorReason)->toBe('no objects to export');
     }
 
-    // Nothing was downloaded — the failure halted before the download phase.
+    // The failure halts before the download phase.
     expect($sender->calls)->toBeEmpty();
 });
 
@@ -395,10 +362,6 @@ it('library() throws OperationTimedOutException when the export never reaches a 
     expect($sleeper->sleeps)->toBe([1000, 1000]);
 });
 
-// ---------------------------------------------------------------------------
-// AC3 — re-fetch on expiry: video() and library() both paths
-// ---------------------------------------------------------------------------
-
 it('video() re-fetches the manifest when a presigned URL returns 403 and retries with the fresh URL', function (): void {
     $destDir = tempDestDir();
 
@@ -426,7 +389,6 @@ it('video() re-fetches the manifest when a presigned URL returns 403 and retries
         ->and($outcome->downloadedKeys)->toBe([$key])
         ->and(file_exists($destDir.'/'.$key))->toBeTrue();
 
-    // The successful download used the fresh URL.
     expect($sender->calls)->toHaveCount(1)
         ->and($sender->calls[0]['url'])->toBe($urlAp);
 
@@ -460,7 +422,6 @@ it('library() re-polls GET /exports/{id} when a presigned URL returns 403 and re
     expect($outcome->paused)->toBeFalse()
         ->and($outcome->downloadedKeys)->toBe([$key]);
 
-    // The successful download used the fresh URL.
     expect($sender->calls[0]['url'])->toBe($urlAp);
 });
 
@@ -521,10 +482,6 @@ it('video() re-fetches carry fresh URLs for ALL remaining objects, not just the 
     expect($usedUrls)->toBe([$urlA1p, $urlA2p]);
 });
 
-// ---------------------------------------------------------------------------
-// AC4 — tiers: query params and create body
-// ---------------------------------------------------------------------------
-
 it('sends or omits the ?tiers= query param for video() based on the caller-specified tiers', function (?array $tiers, ?string $expectedQuery): void {
     $destDir = tempDestDir();
     $manifest = exportManifestBody([['key' => 'k/a.mp4', 'url' => 'https://storage.test/a.mp4']]);
@@ -576,10 +533,6 @@ it('sends or omits tiers in the POST /exports body for library() based on the ca
     'tiers omitted' => [null, []],
 ]);
 
-// ---------------------------------------------------------------------------
-// DTO projection — manifest shape is parsed correctly
-// ---------------------------------------------------------------------------
-
 it('projects the manifest body into a typed ExportManifestData', function (): void {
     $raw = exportManifestBody([
         ['key' => 'users/u1/v1/source.mp4', 'url' => 'https://storage.test/source.mp4', 'kind' => 'source'],
@@ -608,10 +561,6 @@ it('urlForKey returns the presigned URL for a given key and null for an unknown 
         ->and($manifest->urlForKey('k/missing.mp4'))->toBeNull();
 });
 
-// ---------------------------------------------------------------------------
-// Wiring — service provider binding + facade entry point
-// ---------------------------------------------------------------------------
-
 it('binds GuzzleStorageGetSender as the StorageGetSender contract', function (): void {
     expect(app(StorageGetSender::class))->toBeInstanceOf(GuzzleStorageGetSender::class);
 });
@@ -634,10 +583,6 @@ it('Lakeview::exports() returns an ExportsResource that uses the bound sender', 
 
     Saloon::assertSent(ExportVideoRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// P1 regression — path traversal (zip-slip) guard
-// ---------------------------------------------------------------------------
 
 it('ExportDownloader rejects an unsafe manifest key and downloads nothing', function (string $key, ?string $escapeTarget): void {
     if ($escapeTarget !== null) {
@@ -695,10 +640,6 @@ it('ExportDownloader rejects a key whose non-terminal component is a symlink esc
     @rmdir($outside);
 });
 
-// ---------------------------------------------------------------------------
-// P1 — export error plain-string normalisation
-// ---------------------------------------------------------------------------
-
 it('GetExportRequest normalises a plain-string error so errorReason is populated', function (): void {
     Saloon::fake([
         MockResponse::make(createExportEnvelope(), 202),
@@ -713,10 +654,6 @@ it('GetExportRequest normalises a plain-string error so errorReason is populated
             ->and($exception->errorClass)->toBeNull();
     }
 });
-
-// ---------------------------------------------------------------------------
-// P2 — transient retry + backoff arm
-// ---------------------------------------------------------------------------
 
 it('ExportDownloader retries on a 503 and eventually succeeds, recording the capped-exponential backoff', function (): void {
     $destDir = tempDestDir();
@@ -771,7 +708,7 @@ it('ExportDownloader fails fast on a 404 without any retry', function (): void {
     expect(fn () => $downloader->download($manifest, tempDestDir(), static fn () => $manifest))
         ->toThrow(StorageGetException::class);
 
-    // 404 is permanent — one attempt only, no retries.
+    // 404 is permanent, so one attempt and no retries.
     expect($sender->attempts)->toBe(1);
 });
 
@@ -795,16 +732,12 @@ it('library() throws RuntimeException when the export succeeds but meta.manifest
         ->toThrow(RuntimeException::class, 'meta.manifest is null');
 });
 
-// ---------------------------------------------------------------------------
-// P2 — stale URL when key is absent from the re-fetched manifest
-// ---------------------------------------------------------------------------
-
 it('video() throws a descriptive error when the re-fetched manifest no longer contains the expired key', function (): void {
     $url = 'https://storage.test/source.mp4';
     $key = 'users/u1/v1/source.mp4';
 
     $manifestA = exportManifestBody([['key' => $key, 'url' => $url]]);
-    // Re-fetch returns a manifest with a different key — original key is gone.
+    // The re-fetched manifest no longer has the original key.
     $manifestEmpty = exportManifestBody([['key' => 'users/u1/v1/other.mp4', 'url' => 'https://storage.test/other.mp4']]);
 
     Saloon::fake([
@@ -817,10 +750,6 @@ it('video() throws a descriptive error when the re-fetched manifest no longer co
     expect(fn () => exportsResourceWith($sender)->video('vid-1', tempDestDir()))
         ->toThrow(RuntimeException::class, 'no longer present in the re-fetched manifest');
 });
-
-// ---------------------------------------------------------------------------
-// P3 — library() refetch re-enters waitForExport on a non-terminal re-poll
-// ---------------------------------------------------------------------------
 
 it('library() refetch closure re-polls until terminal when the export is still running during a re-fetch', function (): void {
     $destDir = tempDestDir();

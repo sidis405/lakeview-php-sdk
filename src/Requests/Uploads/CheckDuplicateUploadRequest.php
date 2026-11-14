@@ -9,11 +9,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Check for duplicate uploaded content: `GET /api/v1/uploads/duplicate-check`.
- *
- * Maps to operationId `v1.uploads.duplicate-check`.
- */
 class CheckDuplicateUploadRequest extends Request
 {
     protected Method $method = Method::GET;

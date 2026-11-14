@@ -10,12 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch a single webhook endpoint: `GET /api/v1/webhook-endpoints/{webhookEndpoint}`.
- *
- * Maps to operationId `v1.webhook-endpoints.show`. The JSON:API envelope is
- * projected into a flat {@see WebhookEndpointData}.
- */
 class GetWebhookEndpointRequest extends Request
 {
     use EncodesPathParameters;

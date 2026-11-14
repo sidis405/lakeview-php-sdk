@@ -10,15 +10,8 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
 /**
- * Delete a Video: `DELETE /api/v1/videos/{video}`.
- *
- * Maps to operationId `v1.videos.destroy`. The server returns a 204 with no
- * body, so there is no DTO to project; the resource method returns void and a
- * failure surfaces as a typed exception.
- *
- * This is a mutating request and carries an auto-generated Idempotency-Key so a
- * retried delete replays the original outcome rather than erroring on an
- * already-deleted Video.
+ * The Idempotency-Key makes a retried delete replay the original outcome instead
+ * of failing on an already-deleted Video.
  */
 class DeleteVideoRequest extends Request
 {

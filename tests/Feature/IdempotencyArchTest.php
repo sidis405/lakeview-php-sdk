@@ -7,10 +7,7 @@ use PHPUnit\Framework\Assert;
 use Saloon\Enums\Method;
 
 /**
- * Discover every concrete Saloon Request class shipped under src/Requests and derive
- * its fully-qualified class name from the path under the Lakeview\Sdk\Requests namespace.
- *
- * @return array<string, string> map of relative label => FQCN
+ * @return array<string, string> relative label => FQCN
  */
 function discoverRequestClasses(): array
 {
@@ -42,9 +39,8 @@ function discoverRequestClasses(): array
 }
 
 /**
- * Read a request's default HTTP method without instantiating it. Some requests have
- * required constructor arguments, so reflection over the default property value is the
- * only safe way to inspect them.
+ * Some requests have required constructor arguments, so the method is read
+ * from the default property value instead of an instance.
  */
 function requestMethod(string $fqcn): Method
 {

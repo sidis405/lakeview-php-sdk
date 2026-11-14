@@ -17,14 +17,9 @@ use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 /**
- * A single `operations` JSON:API document. `pollAfter` lands on the attribute
- * (the authoritative hint); pass `metaPollAfter` to also seed the document meta
- * fallback. `result` and `error` mirror the wire contract's optional payloads.
+ * `pollAfter` is the authoritative attribute hint; `metaPollAfter` seeds the
+ * document meta fallback.
  *
  * @param  array<string, mixed>|null  $result
  * @param  array{class?: string|null, reason?: string|null}|null  $error
@@ -68,10 +63,6 @@ function operationConnector(): LakeviewConnector
     return new LakeviewConnector('https://example.test/api/v1', 'tok');
 }
 
-// ---------------------------------------------------------------------------
-// wait() — happy path with transition over several polls
-// ---------------------------------------------------------------------------
-
 it('polls until terminal, sleeping each poll_after_seconds, then returns the success result', function (): void {
     Saloon::fake([
         MockResponse::make(operationEnvelope('queued', pollAfter: 1), 200),
@@ -103,10 +94,6 @@ it('polls until terminal, sleeping each poll_after_seconds, then returns the suc
 
     Saloon::assertSentCount(3);
 });
-
-// ---------------------------------------------------------------------------
-// wait() — terminal failure raises
-// ---------------------------------------------------------------------------
 
 it('raises the terminal error when the Operation fails', function (): void {
     Saloon::fake([
@@ -153,10 +140,6 @@ it('raises when the Operation is cancelled', function (): void {
     // Terminal on the first poll, so it never slept.
     expect($sleeper->sleeps)->toBe([]);
 });
-
-// ---------------------------------------------------------------------------
-// Polling pace — meta fallback, default, and clamp
-// ---------------------------------------------------------------------------
 
 it('falls back to meta.poll_after_seconds when the attribute hint is null', function (): void {
     Saloon::fake([
@@ -209,10 +192,6 @@ it('floors a non-positive poll_after_seconds to the default instead of busy-loop
     expect($sleeper->sleeps)->toBe([2000, 2000]);
 });
 
-// ---------------------------------------------------------------------------
-// wait() — exhaustion against a stuck server
-// ---------------------------------------------------------------------------
-
 it('raises a distinct timeout exception when the Operation never reaches a terminal status', function (): void {
     Saloon::fake([
         MockResponse::make(operationEnvelope('running', pollAfter: 1), 200),
@@ -232,18 +211,12 @@ it('raises a distinct timeout exception when the Operation never reaches a termi
             ->and($exception->maxPolls)->toBe(3);
     }
 
-    // The timeout is type-distinct from a genuine failure.
     expect($exception)->not->toBeInstanceOf(OperationFailedException::class);
 
-    // It polled the full budget but did not sleep after the final poll: one fewer
-    // sleep than polls.
+    // No sleep after the final poll, so one fewer sleep than polls.
     Saloon::assertSentCount(3);
     expect($sleeper->sleeps)->toBe([1000, 1000]);
 });
-
-// ---------------------------------------------------------------------------
-// wait() — fail fast on an unknown / empty status
-// ---------------------------------------------------------------------------
 
 it('raises immediately on an empty or malformed 200 body without draining the poll budget', function (): void {
     Saloon::fake([
@@ -265,10 +238,6 @@ it('raises immediately on an empty or malformed 200 body without draining the po
     Saloon::assertSentCount(1);
     expect($sleeper->sleeps)->toBe([]);
 });
-
-// ---------------------------------------------------------------------------
-// wait() — guards
-// ---------------------------------------------------------------------------
 
 it('rejects a non-positive maxPolls before sending any request', function (): void {
     Saloon::fake([
@@ -317,24 +286,14 @@ it('raises from an already-terminal failed handle without an opening network pol
     Saloon::assertSentCount(0);
 });
 
-// ---------------------------------------------------------------------------
-// RealSleeper — real construction smoke test
-// ---------------------------------------------------------------------------
-
 it('constructs a real RealSleeper and treats a non-positive duration as a no-op', function (): void {
     $sleeper = new RealSleeper;
 
     expect($sleeper)->toBeInstanceOf(Sleeper::class);
 
-    // A zero duration must return without pausing, which is what the poll loop
-    // relies on; exercising the real class guards against a mock hiding a missing
-    // dependency.
+    // The poll loop relies on a zero duration returning without pausing.
     expect($sleeper->sleep(0))->toBeNull();
 });
-
-// ---------------------------------------------------------------------------
-// OperationData — projection and helpers
-// ---------------------------------------------------------------------------
 
 it('flattens the operations envelope and prefers the attribute poll hint over meta', function (): void {
     $data = OperationData::fromJsonApi(
@@ -361,10 +320,6 @@ it('marks succeeded, failed, and cancelled as terminal but queued and running as
         ->and($terminal('queued'))->toBeFalse()
         ->and($terminal('running'))->toBeFalse();
 });
-
-// ---------------------------------------------------------------------------
-// Handle construction and resource entry point
-// ---------------------------------------------------------------------------
 
 it('builds a handle from an async mutation snapshot ready to wait', function (): void {
     Saloon::fake([

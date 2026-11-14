@@ -11,18 +11,9 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Fetch a single Video by its ID: `GET /api/v1/videos/{video}`.
- *
- * Maps to operationId `v1.videos.show`. The JSON:API envelope is projected
- * into a flat {@see VideoData} DTO — consumers call `$response->dto()` and
- * receive typed, flat fields. All envelope knowledge is behind
- * `createDtoFromResponse`.
- *
- * The server omits `data.relationships` and `included` unless the caller
- * appends `?include=` (e.g. `?include=renditions,assets`). When absent,
- * `$video->renditionIds`, `$video->assetIds`, `$video->latestProcessingJobId`,
- * and `$video->renditions` are empty/null. Use {@see VideosResource::get()}
- * with the `$include` parameter rather than setting query params directly.
+ * The server omits `data.relationships` and `included` unless `?include=` is
+ * sent, so `renditionIds`, `assetIds`, `latestProcessingJobId` and `renditions`
+ * are empty without it. Pass `$include` to VideosResource::get().
  */
 class GetVideoRequest extends Request
 {

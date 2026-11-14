@@ -12,21 +12,10 @@ use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
 use Saloon\Http\BaseResource;
 
-/**
- * The ApiTokens resource grouping.
- *
- * Reached via `Lakeview::apiTokens()`. Lists, issues, and revokes the tenant's
- * personal access tokens. The plaintext value is revealed exactly once, at issue
- * time, on {@see ApiTokenData::$plainTextToken}.
- */
 class ApiTokensResource extends BaseResource
 {
     /**
-     * List the caller's API tokens.
-     *
-     * The endpoint returns the full collection without server-side pagination, so
-     * the returned {@see PaginatedCollection} is always a single complete page.
-     * Listed tokens never carry the plaintext.
+     * Always a single complete page: the server does not paginate. Listed tokens never carry the plaintext.
      *
      * @return PaginatedCollection<ApiTokenData>
      *
@@ -39,13 +28,10 @@ class ApiTokensResource extends BaseResource
     }
 
     /**
-     * Issue an API token scoped to a preset or an explicit list of abilities.
+     * Pass a `preset` (`read-only`, `full`) or `abilities`, never both. The plaintext
+     * is only on this response's `$plainTextToken` and cannot be read again.
      *
-     * Pass either a `preset` (`read-only`, `full`) or an `abilities` list, never
-     * both. The returned {@see ApiTokenData} carries the one-time plaintext value
-     * on `$plainTextToken`; capture it now because it cannot be read again.
-     *
-     * @param  array{name: string, preset?: string, abilities?: array<string>}  $payload  The issue body.
+     * @param  array{name: string, preset?: string, abilities?: array<string>}  $payload
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -56,11 +42,8 @@ class ApiTokensResource extends BaseResource
     }
 
     /**
-     * Revoke one of the caller's API tokens.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response,
-     *                                  including the not-found returned for a token id
-     *                                  that belongs to another user or never existed.
+     *                                  including a 404 for another user's token id.
      */
     public function revoke(string $tokenId): void
     {

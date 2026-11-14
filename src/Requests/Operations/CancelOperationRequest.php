@@ -11,14 +11,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Request cancellation of an in-flight Operation:
- * `POST /api/v1/operations/{operation}/cancel`.
- *
- * Maps to operationId `v1.operations.cancel`. The request carries no body. The
- * server returns the Operation in its post-cancel state, projected into a flat
- * {@see OperationData}.
- */
 class CancelOperationRequest extends Request
 {
     use EncodesPathParameters;

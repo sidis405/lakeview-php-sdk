@@ -5,13 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for the account storage sync status resource.
- *
- * Projects the JSON:API `storage-status` envelope onto flat properties. The
- * denormalized counter (`level_bytes`), the authoritative ledger sum
- * (`ledger_bytes`), their difference (`drift_bytes`), and whether the two agree
- * (`in_sync`) let a caller observe any counter drift the daily reconcile
- * corrects. All JSON:API knowledge lives only in {@see fromJsonApi()}.
+ * `ledgerBytes` is authoritative. `levelBytes` is a denormalized counter that a
+ * daily reconcile brings back in line.
  */
 class StorageStatsData
 {
@@ -26,11 +21,7 @@ class StorageStatsData
         public readonly ?string $syncedAt,
     ) {}
 
-    /**
-     * Flatten a JSON:API `storage-status` resource object into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

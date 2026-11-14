@@ -25,13 +25,8 @@ use Lakeview\Sdk\Upload\MultipartUploader;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Test doubles & fixtures
-// ---------------------------------------------------------------------------
-
 /**
- * Build a resource wired with a fake sender and a no-op sleeper, so retry tests
- * never actually sleep.
+ * The sleeper only records, so retry tests never actually sleep.
  */
 function uploadsResourceWith(FakeStoragePutSender $sender, int $maxPartAttempts = 3): UploadsResource
 {
@@ -65,10 +60,6 @@ function finalizedVideoEnvelope(): array
         ],
     ];
 }
-
-// ---------------------------------------------------------------------------
-// Happy path — file in, finalize reached, Video out
-// ---------------------------------------------------------------------------
 
 it('runs the full multipart flow from a file path and returns the created Video', function (): void {
     Saloon::fake([
@@ -120,10 +111,6 @@ it('throws when the content type cannot be derived and no override is given', fu
     $resource->start(tempUploadFile('0123456789', '.bin'));
 })->throws(InvalidArgumentException::class);
 
-// ---------------------------------------------------------------------------
-// Split boundaries — one PUT per part, windowed bytes
-// ---------------------------------------------------------------------------
-
 it('splits the file into one PUT per part with the correct byte windows', function (): void {
     Saloon::fake([
         CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
@@ -138,7 +125,6 @@ it('splits the file into one PUT per part with the correct byte windows', functi
     // Full parts then the remainder: 4 / 4 / 2.
     expect(array_column($sender->calls, 'contentLength'))->toBe([4, 4, 2]);
 
-    // Each part carries exactly its slice of the file.
     expect($sender->calls[0]['content'])->toBe('0123')
         ->and($sender->calls[1]['content'])->toBe('4567')
         ->and($sender->calls[2]['content'])->toBe('89');
@@ -161,10 +147,6 @@ it('reads part_size from the server meta rather than hardcoding it', function ()
         ->and($sender->calls[0]['content'])->toBe('0123456')
         ->and($sender->calls[1]['content'])->toBe('789');
 });
-
-// ---------------------------------------------------------------------------
-// ETag order / finalize manifest
-// ---------------------------------------------------------------------------
 
 it('finalizes with an ascending, complete part manifest and the required source_metadata key', function (): void {
     Saloon::fake([
@@ -220,10 +202,6 @@ it('merges caller source_metadata and folder_id into the finalize body', functio
     });
 });
 
-// ---------------------------------------------------------------------------
-// Resume — upload only the missing parts
-// ---------------------------------------------------------------------------
-
 it('resumes by uploading only the missing parts and finalizes the full manifest', function (): void {
     Saloon::fake([
         ResumeUploadSessionRequest::class => MockResponse::make(
@@ -267,10 +245,6 @@ it('resumes by uploading only the missing parts and finalizes the full manifest'
     });
 });
 
-// ---------------------------------------------------------------------------
-// Progress callbacks — byte-level, monotonic, ends at file size
-// ---------------------------------------------------------------------------
-
 it('fires byte-level progress after each part, ending at the file size', function (): void {
     Saloon::fake([
         CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
@@ -297,10 +271,6 @@ it('fires byte-level progress after each part, ending at the file size', functio
         ->and($last->totalBytes)->toBe(10)
         ->and($last->totalParts)->toBe(3);
 });
-
-// ---------------------------------------------------------------------------
-// Transient part retry with backoff
-// ---------------------------------------------------------------------------
 
 it('retries a transient part failure with backoff and ultimately completes', function (): void {
     Saloon::fake([
@@ -338,10 +308,6 @@ it('surfaces the failure when a part exhausts all retry attempts and never final
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
 
-// ---------------------------------------------------------------------------
-// Streaming — windowed stream over the file, never the whole thing in memory
-// ---------------------------------------------------------------------------
-
 it('hands the sender a windowed LimitStream sized to the part, not the whole file', function (): void {
     Saloon::fake([
         CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
@@ -359,10 +325,6 @@ it('hands the sender a windowed LimitStream sized to the part, not the whole fil
     // The largest stream handed over is one part (4 bytes), never the 10-byte file.
     expect(max(array_column($sender->calls, 'streamSize')))->toBe(4);
 });
-
-// ---------------------------------------------------------------------------
-// Pause / resume
-// ---------------------------------------------------------------------------
 
 it('pauses after the current part when the progress callback returns false, without finalizing', function (): void {
     Saloon::fake([
@@ -411,10 +373,6 @@ it('completes a previously paused upload via resume', function (): void {
         ->and($sender->calls)->toHaveCount(1);
 });
 
-// ---------------------------------------------------------------------------
-// Cancel / get
-// ---------------------------------------------------------------------------
-
 it('cancels a session and returns the cancelled UploadSessionData', function (): void {
     Saloon::fake([
         CancelUploadSessionRequest::class => MockResponse::make(
@@ -448,10 +406,6 @@ it('gets a session and returns the flat UploadSessionData', function (): void {
     Saloon::assertSent(GetUploadSessionRequest::class);
 });
 
-// ---------------------------------------------------------------------------
-// Retry classification — transient is retried, permanent fails fast
-// ---------------------------------------------------------------------------
-
 it('retries a transport fault (null HTTP status) and ultimately completes', function (): void {
     Saloon::fake([
         CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
@@ -476,7 +430,7 @@ it('fails fast on a non-retryable 4xx without exhausting the retry attempts', fu
         FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
     ]);
 
-    // An expired presigned URL → 403 is permanent: one attempt, then give up.
+    // An expired presigned URL gives a permanent 403: one attempt, then give up.
     $sender = new FakeStoragePutSender(
         ['https://storage.test/uploads/u-1/parts/1' => 99],
         failureStatus: 403,
@@ -490,10 +444,6 @@ it('fails fast on a non-retryable 4xx without exhausting the retry attempts', fu
 
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// Backoff schedule — capped exponential between part retries
-// ---------------------------------------------------------------------------
 
 it('waits a capped exponential backoff between part retries', function (): void {
     $sleeper = new RecordingSleeper;
@@ -522,10 +472,6 @@ it('waits a capped exponential backoff between part retries', function (): void 
     expect($sleeper->sleeps)->toBe([10, 20, 40, 50]);
 });
 
-// ---------------------------------------------------------------------------
-// Fail-loud projection — malformed create/resume responses throw
-// ---------------------------------------------------------------------------
-
 it('throws when the upload plan response is missing the data object', function (): void {
     expect(fn () => UploadPlan::fromResponse([], ['part_size' => 4, 'total_parts' => 3]))
         ->toThrow(InvalidArgumentException::class);
@@ -550,10 +496,6 @@ it('throws when a create response omits the meta part_size, rather than planning
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
 
-// ---------------------------------------------------------------------------
-// File-window guards — empty file, file shorter than the plan
-// ---------------------------------------------------------------------------
-
 it('throws when starting an upload for an empty file', function (): void {
     expect(fn () => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile('')))
         ->toThrow(InvalidArgumentException::class);
@@ -566,16 +508,12 @@ it('throws when the plan asks for a part past the end of the file', function ():
     ]);
 
     // The file holds only 4 bytes but the plan (part_size 4, total_parts 3)
-    // expects 12 — part 2 starts at EOF and must be refused, not truncated.
+    // expects 12. Part 2 starts at EOF and must be refused, not truncated.
     expect(fn () => uploadsResourceWith(new FakeStoragePutSender)->start(tempUploadFile('0123')))
         ->toThrow(RuntimeException::class);
 
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// contentType override
-// ---------------------------------------------------------------------------
 
 it('uses an explicit contentType override instead of guessing from the extension', function (): void {
     Saloon::fake([
@@ -599,10 +537,6 @@ it('uses an explicit contentType override instead of guessing from the extension
         return true;
     });
 });
-
-// ---------------------------------------------------------------------------
-// Resume — progress offset & pause
-// ---------------------------------------------------------------------------
 
 it('reports resume progress that includes the already-stored bytes', function (): void {
     Saloon::fake([
@@ -630,7 +564,7 @@ it('reports resume progress that includes the already-stored bytes', function ()
         },
     );
 
-    // One event, for part 3 — but the byte count already credits parts 1 and 2.
+    // One event, for part 3, but the byte count already credits parts 1 and 2.
     expect($events)->toHaveCount(1);
 
     $event = $events[0];
@@ -668,10 +602,6 @@ it('pauses during resume after the current part, without finalizing', function (
 
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// Wiring — service provider binding + facade entry point
-// ---------------------------------------------------------------------------
 
 it('binds GuzzleStoragePutSender as the StoragePutSender contract', function (): void {
     expect(app(StoragePutSender::class))->toBeInstanceOf(GuzzleStoragePutSender::class);

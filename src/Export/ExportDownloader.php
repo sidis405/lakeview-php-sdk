@@ -13,46 +13,18 @@ use Lakeview\Sdk\Retry\Sleeper;
 use RuntimeException;
 
 /**
- * Drives the object-by-object download of an export manifest to a local directory.
- *
- * For each object in the manifest it streams bytes from the presigned URL directly
- * to `$destinationDir/$object->key`, preserving the storage key hierarchy under
- * the destination root so the layout mirrors the account's storage prefix. It
- * never loads a whole object into memory.
- *
- * **Re-fetch on expiry.** Presigned URLs expire after `manifest.expiresInSeconds`.
- * When a long download outlives the expiry, the storage layer returns a 403. On
- * a 403 the downloader calls the injected `$refetch` closure (which the resource
- * re-fetches or re-polls to get freshly signed URLs), updates its internal URL
- * map from the fresh manifest, and retries the current object. Re-fetches per
- * object are bounded at {@see self::MAX_REFETCHES_PER_OBJECT} so a server that
- * keeps returning 403 fails loudly rather than looping forever.
- *
- * Transient failures (transport fault, timeout, 5xx, 408, 429) are retried with
- * capped exponential backoff via an injectable sleeper. Permanent failures (other
- * 4xx) fail fast without retry.
- *
- * After each completed object the caller's `$onProgress` callback receives an
- * {@see ExportDownloadProgress} snapshot. Returning `false` from the callback
- * pauses the run after the current object.
+ * A long download can outlive the presigned URLs, and storage then answers 403. That
+ * triggers a manifest re-fetch for freshly signed URLs and a retry of the current object.
  */
 class ExportDownloader
 {
-    /**
-     * Maximum number of manifest re-fetches per object before giving up on a URL
-     * that keeps returning 403. Bounds the re-fetch loop so an always-expired
-     * server cannot spin forever.
-     */
+    /** Bounds the re-fetch loop so a server that always answers 403 cannot spin it forever. */
     private const MAX_REFETCHES_PER_OBJECT = 2;
 
     private readonly Sleeper $sleeper;
 
     /**
-     * @param  StorageGetSender  $sender  The storage GET seam.
-     * @param  int  $maxObjectAttempts  Transient-retry attempts per re-fetch segment before surfacing the failure. The counter resets on each re-fetch, so the total attempts across re-fetches is `maxObjectAttempts × MAX_REFETCHES_PER_OBJECT`.
-     * @param  int  $retryBaseMs  Base backoff in milliseconds, doubled each attempt.
-     * @param  int  $maxBackoffMs  Ceiling on a single backoff wait so the doubling never runs away.
-     * @param  Sleeper|null  $sleeper  The sleep seam. Defaults to a real wall-clock pause; a test substitutes a recorder.
+     * @param  int  $maxObjectAttempts  Resets on each re-fetch, so one object gets up to `maxObjectAttempts × (MAX_REFETCHES_PER_OBJECT + 1)` attempts.
      */
     public function __construct(
         private readonly StorageGetSender $sender,
@@ -65,11 +37,8 @@ class ExportDownloader
     }
 
     /**
-     * Download every object in `$manifest->objects` to `$destinationDir` and
-     * return an outcome listing the keys written in this run.
-     *
-     * @param  Closure(): ExportManifestData  $refetch  Called when a presigned URL expires mid-download; must return a fresh manifest with re-signed URLs.
-     * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
+     * @param  Closure(): ExportManifestData  $refetch  Must return a manifest with re-signed URLs.
+     * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Return false to pause after the current object.
      */
     public function download(
         ExportManifestData $manifest,
@@ -77,8 +46,7 @@ class ExportDownloader
         Closure $refetch,
         ?Closure $onProgress = null,
     ): ExportDownloadOutcome {
-        // Build a mutable url-by-key map so re-fetches can splice in fresh URLs
-        // for the remaining objects without restarting the iteration.
+        // Re-fetches splice fresh URLs in here, so later objects use them without restarting the loop.
         $urlMap = [];
         foreach ($manifest->objects as $object) {
             $urlMap[$object->key] = $object->url;
@@ -120,16 +88,7 @@ class ExportDownloader
         );
     }
 
-    /**
-     * Download a single object, handling both transient retries (backoff) and
-     * expiry re-fetches (fresh URL via manifest re-fetch), returning bytes written.
-     *
-     * The `$urlMap` is mutated in place when a re-fetch refreshes the URL for this
-     * key, so subsequent objects benefit from the freshest URLs without another
-     * re-fetch call.
-     *
-     * @param  array<string, string>  $urlMap  Mutable map of key → current presigned URL; updated on re-fetch.
-     */
+    /** @param  array<string, string>  $urlMap  Updated in place on re-fetch. */
     private function downloadWithRetry(
         string $key,
         string $startUrl,
@@ -155,8 +114,6 @@ class ExportDownloader
                     $refetchCount++;
                     $freshManifest = ($refetch)();
 
-                    // Splice fresh URLs into the shared map so later objects also
-                    // benefit, then verify the current key is still in the manifest.
                     $keyInFresh = false;
                     foreach ($freshManifest->objects as $freshObject) {
                         $urlMap[$freshObject->key] = $freshObject->url;
@@ -187,13 +144,9 @@ class ExportDownloader
     }
 
     /**
-     * Resolve and validate the local path for a manifest object key.
+     * Manifest keys come from the server and must never write outside the destination.
      *
-     * Rejects keys that are empty, absolute, contain a Windows drive specifier,
-     * include a `..` segment, or resolve outside the canonical destination
-     * directory (defense-in-depth against symlink tricks).
-     *
-     * @throws UnsafeExportKeyException When the key would escape the destination directory.
+     * @throws UnsafeExportKeyException
      */
     private function resolveLocalPath(string $destinationDir, string $key): string
     {
@@ -218,14 +171,8 @@ class ExportDownloader
         $base = realpath($destinationDir) ?: $destinationDir;
         $target = $base.'/'.$key;
 
-        // Canonicalize the deepest ancestor that already exists, not just the
-        // immediate parent: for a multi-segment key like `link/sub/file`, the
-        // parent `link/sub` does not exist yet, so realpath() would return false
-        // and a naive check would fall back to the unresolved string and pass —
-        // even when `link` is a symlink escaping the destination. Walking up to
-        // the first existing directory and resolving that closes the gap, because
-        // the recursive mkdir will follow that same symlink when it creates the
-        // rest of the path.
+        // Resolve the deepest existing ancestor, not the parent. For `link/sub/file` the parent
+        // does not exist yet, so realpath() fails and a symlinked `link` that escapes would pass.
         $ancestor = dirname($target);
         while (($ancestorReal = realpath($ancestor)) === false && $ancestor !== dirname($ancestor)) {
             $ancestor = dirname($ancestor);
@@ -240,10 +187,6 @@ class ExportDownloader
         return $target;
     }
 
-    /**
-     * The backoff for an attempt: base doubled each attempt, capped so the wait
-     * never runs away on a long-failing object.
-     */
     private function backoffMs(int $attempt): int
     {
         return (int) min($this->retryBaseMs * (2 ** ($attempt - 1)), $this->maxBackoffMs);

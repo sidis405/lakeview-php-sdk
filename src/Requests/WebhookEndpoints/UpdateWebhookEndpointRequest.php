@@ -14,11 +14,7 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * Replace a webhook endpoint: `PUT /api/v1/webhook-endpoints/{webhookEndpoint}`.
- *
- * Maps to operationId `v1.webhook-endpoints.update`. The JSON body carries the
- * full desired state (delivery URL, subscription set, optional status). The
- * updated endpoint is projected into a flat {@see WebhookEndpointData}.
+ * PUT replaces the whole endpoint, so send the full desired state.
  */
 class UpdateWebhookEndpointRequest extends Request implements HasBody
 {
@@ -28,9 +24,7 @@ class UpdateWebhookEndpointRequest extends Request implements HasBody
 
     protected Method $method = Method::PUT;
 
-    /**
-     * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload  The replacement body.
-     */
+    /** @param  array{url: string, subscriptions: array<string>, status?: string}  $payload */
     public function __construct(
         private readonly string $webhookEndpointId,
         private readonly array $payload,
@@ -41,9 +35,7 @@ class UpdateWebhookEndpointRequest extends Request implements HasBody
         return "/webhook-endpoints/{$this->encodePathParameter($this->webhookEndpointId)}";
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

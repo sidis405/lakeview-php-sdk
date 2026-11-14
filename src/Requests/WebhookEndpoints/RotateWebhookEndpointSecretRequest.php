@@ -12,13 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Rotate a webhook endpoint's signing secret:
- * `POST /api/v1/webhook-endpoints/{webhookEndpoint}/secret`.
- *
- * Maps to operationId `v1.webhook-endpoints.secret.rotate`. The response is the
- * webhook-endpoints resource carrying the freshly minted plaintext
- * `signing_secret`, returned exactly once. It is projected into a flat
- * {@see WebhookSecretData} so the one-time secret is surfaced explicitly.
+ * The new plaintext `signing_secret` is returned only in this response.
  */
 class RotateWebhookEndpointSecretRequest extends Request
 {

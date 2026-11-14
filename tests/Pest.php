@@ -20,7 +20,7 @@ function tempUploadFile(string $content = '0123456789', string $suffix = '.mp4')
 }
 
 /**
- * A single JSON:API upload-session resource object (no `data` wrapper).
+ * A bare resource object, with no `data` wrapper.
  *
  * @return array<string, mixed>
  */
@@ -44,9 +44,6 @@ function uploadSessionResource(array $attrOverrides = []): array
 }
 
 /**
- * A create/resume envelope: `data` plus the `meta` carrying part_size, the
- * presigned URLs for `$presignedPartNumbers`, and any `$completedParts`.
- *
  * @param  list<int>  $presignedPartNumbers
  * @param  list<array{part_number: int, etag: string}>  $completedParts
  * @return array<string, mixed>

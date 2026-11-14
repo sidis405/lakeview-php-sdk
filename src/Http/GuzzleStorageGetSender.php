@@ -9,29 +9,13 @@ use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\GuzzleException;
 use RuntimeException;
 
-/**
- * The default {@see StorageGetSender}, backed by Guzzle (already present as
- * Saloon's transport, so no new dependency).
- *
- * It streams the object body directly to a local file via Guzzle's `sink` option,
- * so bytes never accumulate in memory. The presigned URL is the only credential,
- * so redirects are disabled to prevent replaying it to an unintended host. Every
- * failure is surfaced as a {@see StorageGetException} carrying the HTTP status
- * (or `null` for a transport fault) so the downloader can classify retryability.
- */
 class GuzzleStorageGetSender implements StorageGetSender
 {
     use ScrubsPresignedUrls;
 
-    /**
-     * Seconds to wait for the TCP connection to storage before giving up.
-     */
     public const DEFAULT_CONNECT_TIMEOUT = 10.0;
 
-    /**
-     * Seconds to wait for the full object to download. Objects can be large, so
-     * this is generous; a stalled transfer surfaces as a retryable timeout.
-     */
+    /** Generous because objects can be large. A stalled transfer surfaces as a retryable timeout. */
     public const DEFAULT_TRANSFER_TIMEOUT = 300.0;
 
     public function __construct(
@@ -48,8 +32,7 @@ class GuzzleStorageGetSender implements StorageGetSender
             throw new RuntimeException("Could not create destination directory {$dir}.");
         }
 
-        // Never let the presigned query string (a live credential) reach exception
-        // text or the chained Guzzle exception a consumer might log.
+        // The query string is a live credential. Keep it out of exception text a consumer might log.
         $safeUrl = $this->scrubPresignedUrl($url);
 
         try {
@@ -57,12 +40,10 @@ class GuzzleStorageGetSender implements StorageGetSender
                 'sink' => $destinationPath,
                 'connect_timeout' => $this->connectTimeout,
                 'timeout' => $this->transferTimeout,
-                // The presigned URL is the only credential; this request carries no
-                // auth header, so never follow a redirect that could replay it.
+                // The presigned URL is the credential; a redirect would replay it to another host.
                 'allow_redirects' => false,
             ]);
         } catch (BadResponseException $exception) {
-            // Remove a partial download so a stale file is not left behind.
             @unlink($destinationPath);
 
             $status = $exception->getResponse()->getStatusCode();
@@ -85,7 +66,7 @@ class GuzzleStorageGetSender implements StorageGetSender
         if ($declared !== '' && $written !== (int) $declared) {
             @unlink($destinationPath);
 
-            // Null status → retryable, so a mid-stream TCP drop is retried by the downloader.
+            // No status means retryable, so the downloader retries a mid-stream TCP drop.
             throw new StorageGetException(
                 "Storage GET from {$safeUrl} was truncated: Content-Length declared {$declared} bytes but {$written} were written.",
             );
