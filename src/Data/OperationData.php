@@ -22,6 +22,7 @@ class OperationData
         public readonly ?string $errorClass,
         public readonly ?string $errorReason,
         public readonly ?int $pollAfterSeconds,
+        public readonly ?string $statusReason = null,
     ) {}
 
     /**
@@ -56,6 +57,7 @@ class OperationData
             errorClass: $errorClass,
             errorReason: $errorReason,
             pollAfterSeconds: $pollAfter !== null ? (int) $pollAfter : null,
+            statusReason: isset($attrs['status_reason']) ? (string) $attrs['status_reason'] : null,
         );
     }
 

@@ -60,7 +60,7 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `VideoData` — a single Video resource.
 - `RenditionData` — an encoded Rendition.
 - `AssetData` — a human-authored or derived Asset attached to a Video.
-- `OperationData` — an async Operation handle (`status`, `progressPercentage`, `progressStages`, `result`, `pollAfterSeconds`).
+- `OperationData` — an async Operation handle (`status`, `statusReason`, `progressPercentage`, `progressStages`, `result`, `pollAfterSeconds`).
 - `UploadSessionData` — a multipart Upload Session.
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.

@@ -395,9 +395,6 @@ const DTO_DERIVED_PARAMETERS = [
         'ingestStreamKey' => 'Flattened from LiveStreamCredentialResource.attributes.ingest.stream_key; disclosed once on reserve.',
         'availableActions' => 'Action slugs from data.meta.available_actions.',
     ],
-    'LivePlaybackData' => [
-        'transcript' => 'The live transcript attribute is landing in the server contract in parallel with this SDK change.',
-    ],
     'ImportData' => [
         'rollupLanded' => 'Flattened from attributes.rollup.landed (sibling of the rollup->rollupTotal alias).',
         'rollupFailed' => 'Flattened from attributes.rollup.failed.',

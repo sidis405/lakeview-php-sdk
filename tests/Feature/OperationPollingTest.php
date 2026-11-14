@@ -32,6 +32,7 @@ function operationEnvelope(
     string $id = 'op-1',
     string $type = 'media.transcode',
     ?int $metaPollAfter = null,
+    ?string $statusReason = null,
 ): array {
     $envelope = [
         'data' => [
@@ -40,6 +41,7 @@ function operationEnvelope(
             'attributes' => [
                 'type' => $type,
                 'status' => $status,
+                'status_reason' => $statusReason,
                 'progress' => [
                     'percentage' => 0,
                     'stages' => [],
@@ -307,6 +309,14 @@ it('flattens the operations envelope and prefers the attribute poll hint over me
         ->and($data->pollAfterSeconds)->toBe(3)
         ->and($data->isTerminal())->toBeFalse()
         ->and($data->isSuccessful())->toBeFalse();
+});
+
+it('carries why a queued Operation is waiting', function (): void {
+    $waiting = OperationData::fromJsonApi(operationEnvelope('queued', statusReason: 'awaiting_capacity')['data']);
+    $running = OperationData::fromJsonApi(operationEnvelope('running')['data']);
+
+    expect($waiting->statusReason)->toBe('awaiting_capacity')
+        ->and($running->statusReason)->toBeNull();
 });
 
 it('marks succeeded, failed, and cancelled as terminal but queued and running as not', function (): void {
