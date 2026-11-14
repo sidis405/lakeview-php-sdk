@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.3...v0.3.4) (2026-11-14)
+
+
+### Refactors
+
+* Operation::refresh() uses the typed send helper ([#38](https://github.com/sidis405/lakeview-php-sdk/issues/38)) ([1d28203](https://github.com/sidis405/lakeview-php-sdk/commit/1d2820369a2c99f944aac54f1d25b0b7eb6fd720))
+
 ## [0.3.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.2...v0.3.3) (2026-11-14)
 
 
