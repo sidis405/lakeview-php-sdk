@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.2.1...v0.3.0) (2026-11-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* resource methods no longer throw \LogicException on a 4xx or 5xx response. Callers that catch \LogicException and unwrap getPrevious() must catch LakeviewRequestException (or a subclass) instead.
+
+### Features
+
+* add account()-&gt;embedOrigins() for the account's embed origins ([#25](https://github.com/sidis405/lakeview-php-sdk/issues/25)) ([4a146fe](https://github.com/sidis405/lakeview-php-sdk/commit/4a146fe74bf09fa3eecdd15d1136fa0b9e47b5b2))
+* resource methods throw the typed Lakeview exception ([#23](https://github.com/sidis405/lakeview-php-sdk/issues/23)) ([7e5fa91](https://github.com/sidis405/lakeview-php-sdk/commit/7e5fa911c0c979b73260d7f4cfce8188a2ae2b91))
+* wire the overage budget, asset update, audio track, duplicate check and caption translation requests ([#24](https://github.com/sidis405/lakeview-php-sdk/issues/24)) ([b59ab42](https://github.com/sidis405/lakeview-php-sdk/commit/b59ab424a3334f282fccfc1dab1b34f4204bca18))
+
 ## [0.2.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.2.0...v0.2.1) (2026-07-17)
 
 
