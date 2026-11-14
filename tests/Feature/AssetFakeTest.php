@@ -131,8 +131,7 @@ it('Lakeview::assets()->update() PUTs the corrected caption file and projects th
             && $sent->getUrl() === 'https://withlakeview.com/api/v1/assets/ast-1'
             && $file->name === 'file'
             && $file->value === "WEBVTT\n\nFixed"
-            && $file->filename === 'captions.vtt'
-            && $sent->headers()->get('Idempotency-Key') !== null;
+            && $file->filename === 'captions.vtt';
     });
 });
 

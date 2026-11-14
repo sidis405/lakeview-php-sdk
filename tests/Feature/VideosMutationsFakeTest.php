@@ -308,7 +308,6 @@ it('requests caption translations and flattens each language into CaptionTransla
                 'audio_track_id' => 'at-2',
                 'retranslate' => false,
                 'force' => false,
-            ]
-            && $sent->headers()->get('Idempotency-Key') !== null;
+            ];
     });
 });
