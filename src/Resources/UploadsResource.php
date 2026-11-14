@@ -26,19 +26,6 @@ use Lakeview\Sdk\Upload\MultipartUploader;
 use Saloon\Http\BaseResource;
 use Saloon\Http\Connector;
 
-/**
- * The Uploads resource grouping.
- *
- * Reached via `Lakeview::uploads()`. Hands the caller the whole direct-to-storage
- * multipart lifecycle behind natural method names: `start()` runs create → PUT
- * each part → finalize end to end from a file path; `resume()` continues an
- * interrupted session by uploading only the missing parts; `cancel()` and
- * `get()` manage the session. No caller-side protocol code is required.
- *
- * The `/api/v1` operations go through the Saloon connector; the part PUTs ride
- * the injected {@see StoragePutSender}. The {@see MultipartUploader} owns the
- * splitting, streaming, progress, pause, and retry behavior.
- */
 class UploadsResource extends BaseResource
 {
     private readonly MultipartUploader $uploader;
@@ -54,18 +41,12 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Run the full multipart flow for a local file: create the session, upload
-     * every part, then finalize into a Video.
-     *
-     * Returns an {@see UploadResult}. If the progress callback paused the run,
-     * the result has `paused === true` and no Video — continue it with
-     * {@see resume()}.
+     * A paused run returns `paused === true` and no Video; continue it with {@see resume()}.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
-     * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
+     * @param  array<string, mixed>  $sourceMetadata  Probe hints merged into the finalize `source_metadata`.
      *
-     * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx (the HTTP status and body are
-     *                                  reachable via the exception's `getResponse()`).
+     * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws InvalidArgumentException When the file is missing, empty, or its content type cannot be
      *                                  derived and no `$contentType` override was given.
      */
@@ -85,13 +66,8 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Preview the storage cost of starting an upload without creating anything.
-     *
-     * Runs the cost-incurring create as a dry-run: the server checks the storage
-     * quota and estimates the cost with no S3 work and no Upload Session row, then
-     * returns the {@see CostEnvelopeData} ("will these N bytes fit, and would they
-     * incur overage?"). The cost shape matches the one a real `start()` surfaces on
-     * success and a quota denial returns, so a caller can size the spend up front.
+     * Dry-run of the create: checks quota and estimates cost, creating nothing.
+     * The cost shape matches what `start()` and a quota denial return.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws InvalidArgumentException When the file is missing, empty, or its content type
@@ -106,11 +82,10 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Resume an interrupted session, uploading only the parts the server is
-     * still missing, then finalize.
+     * Uploads only the parts the server is still missing.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
-     * @param  array<string, mixed>  $sourceMetadata  Optional probe hints merged into the finalize `source_metadata`.
+     * @param  array<string, mixed>  $sourceMetadata  Probe hints merged into the finalize `source_metadata`.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      */
@@ -128,8 +103,6 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Cancel an upload session.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function cancel(string $uploadSessionId): UploadSessionData
@@ -139,8 +112,6 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Fetch the current state of an upload session.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function get(string $uploadSessionId): UploadSessionData
@@ -150,8 +121,8 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Check whether content with this SHA-256 hash (64 lowercase hex characters)
-     * is already in the library. The answer is advisory: it never blocks an upload.
+     * `$contentHash` is a SHA-256 as 64 lowercase hex characters. The answer is
+     * advisory and never blocks an upload.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -161,11 +132,7 @@ class UploadsResource extends BaseResource
         return $this->connector->send(new CheckDuplicateUploadRequest($contentHash))->throw()->dto();
     }
 
-    /**
-     * Upload the plan's parts and, unless paused, finalize into a Video.
-     *
-     * @param  array<string, mixed>  $sourceMetadata
-     */
+    /** @param  array<string, mixed>  $sourceMetadata */
     private function runPlan(
         UploadPlan $plan,
         string $filePath,
@@ -208,9 +175,7 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Build the create body (file_name, file_size, content_type) from a local
-     * file, shared by the real create and the dry-run preview so both price the
-     * same payload.
+     * Shared by `start()` and `preview()` so both price the same payload.
      *
      * @return array{file_name: string, file_size: int, content_type: string}
      */
@@ -224,8 +189,7 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Derive the content type from the file extension, matching the content
-     * types the create endpoint accepts.
+     * Covers only the content types the create endpoint accepts.
      */
     private function guessContentType(string $filePath): string
     {

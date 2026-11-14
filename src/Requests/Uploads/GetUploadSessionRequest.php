@@ -10,12 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch a single upload session by its ID: `GET /api/v1/uploads/{id}`.
- *
- * Maps to operationId `v1.uploads.show`. Projects the JSON:API envelope into a
- * flat {@see UploadSessionData}.
- */
 class GetUploadSessionRequest extends Request
 {
     use EncodesPathParameters;

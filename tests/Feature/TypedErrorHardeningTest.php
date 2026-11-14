@@ -22,9 +22,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * The category bases keyed by the taxonomy `category` string the SDK encodes, used
- * to certify that every mapped leaf lives under the base its category names.
- *
  * @return array<string, class-string<LakeviewRequestException>>
  */
 function categoryBaseClasses(): array
@@ -40,10 +37,6 @@ function categoryBaseClasses(): array
     ];
 }
 
-/**
- * Send a single faked response with a raw (possibly non-JSON) string body and a
- * failing status, then map it to its typed exception without entering the retry loop.
- */
 function exceptionForRawBody(string $body, int $status): LakeviewRequestException
 {
     Saloon::fake([
@@ -56,8 +49,8 @@ function exceptionForRawBody(string $body, int $status): LakeviewRequestExceptio
 }
 
 /**
- * Build the JSON:API error envelope for a code with an explicit `meta`, so a test can
- * make `meta.retryable` contradict the code's intrinsic taxonomy value.
+ * An explicit `meta` lets a test make `meta.retryable` contradict the code's
+ * taxonomy value.
  *
  * @param  array<string, mixed>  $meta
  * @return array<string, mixed>
@@ -75,9 +68,6 @@ function envelopeWithMeta(string $code, array $meta): array
 }
 
 /**
- * Drive handleRetry once against a faked failing response and return the delays the
- * connector recorded through its sleeper, in order.
- *
  * @param  array<string, mixed>|string  $body
  * @param  array<string, string>  $headers
  * @return list<int>
@@ -202,8 +192,8 @@ it('clamps a hostile numeric retry_after_seconds on the exception member so a ca
 });
 
 it('clamps a far-future HTTP-date Retry-After on the exception member', function (): void {
-    // strtotime of a year-3000 date yields a delta of ~3e10 seconds; the member a
-    // consumer might read and sleep on must be bounded, not just the connector's sleep.
+    // A year-3000 date is ~3e10 seconds away. A consumer may sleep on this member,
+    // so it must be bounded too, not just the connector's own sleep.
     $header = 'Sat, 01 Jan 3000 00:00:00 GMT';
 
     $body = [

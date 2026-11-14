@@ -3,10 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Asserts the Boost discovery contract: the SKILL.md ships at the expected
- * path, opens with valid YAML frontmatter delimiters, and carries non-empty
- * `name` and `description` fields. These are the two fields Boost requires to
- * load and surface a skill from a vendor package.
+ * Boost needs a non-empty `name` and `description` in the frontmatter to load
+ * a skill from a vendor package.
  */
 $skillPath = dirname(__DIR__, 2).'/resources/boost/skills/lakeview-sdk/SKILL.md';
 
@@ -31,8 +29,7 @@ it('ships the Boost skill file at the expected discovery path with valid frontma
 it('carries a substantive body that teaches the SDK surface', function () use ($skillPath): void {
     $contents = (string) file_get_contents($skillPath);
 
-    // A smoke guard against accidental truncation or a frontmatter-only file:
-    // the body must still anchor on the core SDK surface this skill exists to teach.
+    // Guards against accidental truncation or a frontmatter-only file.
     expect(strlen($contents))->toBeGreaterThan(2000)
         ->and($contents)->toContain('Lakeview::uploads()')
         ->and($contents)->toContain('operations()->wait(')
@@ -40,11 +37,8 @@ it('carries a substantive body that teaches the SDK surface', function () use ($
 });
 
 /**
- * Extract the key-value pairs from the YAML frontmatter block.
- *
- * Reads only the first `---` delimited block and strips optional surrounding
- * single-quotes so the test does not depend on a full YAML parser. Handles
- * both bare values (`name: foo`) and single-quoted values (`description: 'bar'`).
+ * Parses only flat bare or single-quoted values, so the test does not depend
+ * on a full YAML parser.
  *
  * @return array<string, string>
  */
@@ -66,7 +60,6 @@ function boostSkillParseFrontmatter(string $contents): array
         [$key, $rest] = explode(':', $line, 2);
         $value = trim($rest);
 
-        // Strip surrounding single quotes that YAML uses for multi-word strings.
         if (str_starts_with($value, "'") && str_ends_with($value, "'")) {
             $value = substr($value, 1, -1);
         }

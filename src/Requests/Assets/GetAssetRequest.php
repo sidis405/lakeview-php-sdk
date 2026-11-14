@@ -10,12 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch a single Asset by its ID: `GET /api/v1/assets/{asset}`.
- *
- * Maps to operationId `v1.assets.show`. The JSON:API single-resource envelope
- * is projected into a flat {@see AssetData}.
- */
 class GetAssetRequest extends Request
 {
     use EncodesPathParameters;

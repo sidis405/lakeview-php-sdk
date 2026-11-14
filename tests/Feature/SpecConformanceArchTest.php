@@ -7,21 +7,12 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
 /**
- * Module K: the spec-conformance guard.
- *
- * Asserts that every operation in the frozen OpenAPI contract has a Saloon
- * Request class resolving to the same HTTP method and endpoint path. The
- * contract is a committed snapshot of openapi/v1.json; its gated source of
- * truth lives in the Lakeview application repository, where OpenApiSpecDriftTest
- * keeps it equal to the live code and an oasdiff gate forbids any v1 breaking
- * change. Because v1 only grows additively, a hand-written SDK can only ever
- * lack a newly added operation until its Request class is authored, and this
- * test turns that gap into a red CI check rather than silent drift.
+ * openapi/v1.json is a snapshot of the Lakeview app's spec, where an oasdiff
+ * gate keeps v1 additive. So the SDK can only fall behind by lacking a new
+ * operation, and this test makes that gap a red CI check.
  */
 
 /**
- * Every operation declared in the frozen contract, keyed by operationId.
- *
  * @return array<string, array{operationId: string, signature: string}>
  */
 function moduleKSpecOperations(): array
@@ -51,9 +42,7 @@ function moduleKSpecOperations(): array
 }
 
 /**
- * Collapse a path template to a comparable shape: drop the leading `/v1`
- * version segment (the connector pins it in its base URL) and replace every
- * path parameter with a single placeholder token.
+ * The connector pins `/v1` in its base URL, so it is dropped here.
  */
 function moduleKNormalizePath(string $path): string
 {
@@ -66,10 +55,7 @@ function moduleKNormalizePath(string $path): string
 }
 
 /**
- * The "METHOD path" signature of every concrete Request class under src/Requests,
- * derived by reflecting the class, instantiating it with placeholder arguments,
- * and reading its declared method and resolved endpoint. Keyed by FQCN so every
- * class is accounted for, including any that share a signature with a sibling.
+ * Keyed by FQCN so classes that share a signature are all accounted for.
  *
  * @return array<string, string> FQCN => "METHOD path"
  */
@@ -113,8 +99,6 @@ function moduleKSdkSignaturesByClass(): array
 }
 
 /**
- * The distinct "METHOD path" signatures the SDK implements.
- *
  * @return list<string>
  */
 function moduleKImplementedSignatures(): array
@@ -123,10 +107,8 @@ function moduleKImplementedSignatures(): array
 }
 
 /**
- * Instantiate a Request with placeholder constructor arguments, returning the
- * instance and the scalar placeholders injected so the caller can blank them
- * out of the resolved endpoint. Path ids resolve through these placeholders;
- * body and option arguments fall back to their declared defaults.
+ * Returns the injected placeholders too, so the caller can blank them out of
+ * the resolved endpoint.
  *
  * @return array{0: Request, 1: array<int, string>}
  */
@@ -196,11 +178,8 @@ dataset('specOperations', array_map(
 ));
 
 /**
- * Signatures the SDK deliberately implements with more than one Request class.
- * The only legitimate twin is the upload-session create endpoint, which carries
- * a full create alongside a dry-run cost preview against the same POST /uploads.
- * Each entry is the exact set of FQCNs allowed to share that signature; any
- * unlisted collision is treated as an accidental misroute and fails the guard.
+ * The upload create and its dry-run cost preview share POST /uploads. Any
+ * unlisted collision is treated as a misroute.
  *
  * @var array<string, list<string>>
  */

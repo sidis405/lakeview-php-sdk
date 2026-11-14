@@ -11,12 +11,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * List the caller's API tokens: `GET /api/v1/account/tokens`.
- *
- * Maps to operationId `v1.account.tokens.index`. The endpoint returns the full
- * token collection without server-side pagination; the response is projected
- * into a single-page {@see PaginatedCollection} of flat {@see ApiTokenData} DTOs.
- * The plaintext and hashed values are never present on a listed token.
+ * The server does not paginate this list, so it comes back as a single page.
+ * Listed tokens never carry the plaintext or hashed value.
  */
 class ListApiTokensRequest extends Request
 {
@@ -27,9 +23,7 @@ class ListApiTokensRequest extends Request
         return '/account/tokens';
     }
 
-    /**
-     * @return PaginatedCollection<ApiTokenData>
-     */
+    /** @return PaginatedCollection<ApiTokenData> */
     public function createDtoFromResponse(Response $response): PaginatedCollection
     {
         return PaginatedCollection::fromJsonApi(

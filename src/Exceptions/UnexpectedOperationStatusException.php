@@ -8,14 +8,9 @@ use Lakeview\Sdk\Data\OperationData;
 use RuntimeException;
 
 /**
- * Raised when a polled Operation reports a status that is neither a known terminal
- * (`succeeded`, `failed`, `cancelled`) nor a known transient (`queued`,
- * `running`). A degraded or empty 200 body coerces to an empty status, which is
- * not terminal, so without this guard `wait()` would sleep toward its poll budget
- * against a server that will never resolve. Failing fast surfaces the malformed
- * response immediately instead of draining the budget.
- *
- * It carries the Operation identity and the unexpected status the server reported.
+ * A degraded or empty 200 body coerces to an empty status, which is not terminal.
+ * Without this, `wait()` would poll until its budget ran out against a server
+ * that will never resolve.
  */
 class UnexpectedOperationStatusException extends RuntimeException
 {
@@ -30,9 +25,6 @@ class UnexpectedOperationStatusException extends RuntimeException
         );
     }
 
-    /**
-     * Build the exception from the snapshot whose status could not be classified.
-     */
     public static function fromOperation(OperationData $operation): self
     {
         return new self(

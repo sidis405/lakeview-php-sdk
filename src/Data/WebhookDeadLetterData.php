@@ -5,22 +5,15 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for a webhook dead letter: an outbound delivery that exhausted every
- * retry.
- *
- * Carries the event identity, the per-attempt failure history, and the full
- * frozen event payload so a consumer can inspect what failed and replay it. The
- * owning endpoint FK is the IDOR boundary on the server and is never serialized.
- *
- * All JSON:API knowledge lives only in {@see fromJsonApi()}.
+ * No endpoint id: the server never serializes it because it is the IDOR boundary.
  */
 class WebhookDeadLetterData
 {
     use SerializesToArray;
 
     /**
-     * @param  array<int, mixed>  $errorHistory  Reconstructed per-attempt failure history.
-     * @param  array<string, mixed>  $payload  The frozen event envelope that failed delivery.
+     * @param  array<int, mixed>  $errorHistory
+     * @param  array<string, mixed>  $payload
      */
     public function __construct(
         public readonly string $id,
@@ -32,11 +25,7 @@ class WebhookDeadLetterData
         public readonly ?string $createdAt,
     ) {}
 
-    /**
-     * Flatten a JSON:API webhook-dead-letters resource into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

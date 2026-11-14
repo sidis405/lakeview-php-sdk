@@ -4,13 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Export;
 
-/**
- * Progress snapshot delivered to the caller's progress callback after each
- * successfully downloaded object.
- *
- * `$bytesDownloaded` is the cumulative total across all objects completed in
- * the current run.
- */
+/** `$bytesDownloaded` is cumulative for the current run only. */
 class ExportDownloadProgress
 {
     public function __construct(

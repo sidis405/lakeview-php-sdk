@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-/**
- * Flat DTO for the account overage-budget state.
- */
 class AccountOverageBudgetData
 {
     use SerializesToArray;
@@ -19,11 +16,7 @@ class AccountOverageBudgetData
         public readonly string $state,
     ) {}
 
-    /**
-     * Flatten a JSON:API account-overage-budget resource object into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

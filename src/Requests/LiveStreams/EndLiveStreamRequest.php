@@ -11,16 +11,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * End a live Live Stream: `POST /api/v1/live-streams/{liveStream}/end`.
- *
- * Maps to operationId `v1.live-streams.end`. The transition is synchronous: the
- * 200 response carries the updated `LiveStreamResource`, projected into a flat
- * {@see LiveStreamData}. There is no request body.
- *
- * This is a mutating request and therefore carries an auto-generated
- * Idempotency-Key so a retried end deduplicates against the original.
- */
 class EndLiveStreamRequest extends Request
 {
     use EncodesPathParameters;

@@ -5,15 +5,10 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * A single object entry in an export manifest.
+ * `url` is presigned on read and changes with every manifest fetch. `key` does
+ * not, so it is the object's durable identity.
  *
- * The durable identity of an object across manifest re-fetches is its `key` —
- * the storage path under the account prefix. The `url` is a presigned GET
- * signed on read, so it changes with every manifest fetch; the key does not.
- *
- * `type` and `language` are present for AI-generated artifacts (transcripts,
- * summaries) and are `null` for source files and renditions. `kind` classifies
- * the object (`source`, `poster`, `rendition`, `transcript`, etc.).
+ * `type` and `language` are null except for AI-generated artifacts.
  */
 class ExportObjectData
 {
@@ -29,7 +24,7 @@ class ExportObjectData
     ) {}
 
     /**
-     * @param  array<string, mixed>  $object  A single entry from the manifest `objects` array.
+     * @param  array<string, mixed>  $object
      */
     public static function fromArray(array $object): self
     {

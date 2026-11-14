@@ -11,12 +11,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * List the tenant's webhook endpoints: `GET /api/v1/webhook-endpoints`.
- *
- * Maps to operationId `v1.webhook-endpoints.index`. The endpoint returns the
- * full collection without server-side pagination; the response is projected
- * into a single-page {@see PaginatedCollection} of flat
- * {@see WebhookEndpointData} DTOs.
+ * The server does not paginate this list, so it comes back as a single page.
  */
 class ListWebhookEndpointsRequest extends Request
 {
@@ -27,9 +22,7 @@ class ListWebhookEndpointsRequest extends Request
         return '/webhook-endpoints';
     }
 
-    /**
-     * @return PaginatedCollection<WebhookEndpointData>
-     */
+    /** @return PaginatedCollection<WebhookEndpointData> */
     public function createDtoFromResponse(Response $response): PaginatedCollection
     {
         return PaginatedCollection::fromJsonApi(

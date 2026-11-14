@@ -9,13 +9,6 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
-/**
- * Delete a webhook endpoint: `DELETE /api/v1/webhook-endpoints/{webhookEndpoint}`.
- *
- * Maps to operationId `v1.webhook-endpoints.destroy`. The server replies `204 No
- * Content`, so there is no DTO to project; the resource method returns void and
- * relies on the response throw path to surface a failure.
- */
 class DeleteWebhookEndpointRequest extends Request
 {
     use EncodesPathParameters;

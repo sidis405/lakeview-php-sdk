@@ -12,13 +12,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Create a Video by importing from a caller-owned URL: `POST /api/v1/imports`.
- *
- * Maps to operationId `v1.imports.store`. The JSON body carries the http or
- * https `url` the engine streams. The server replies `202 Accepted` with the
- * import operation, projected into a flat {@see ImportData}.
- */
 class CreateImportRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
@@ -33,9 +26,7 @@ class CreateImportRequest extends Request implements HasBody
         return '/imports';
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return ['url' => $this->url];

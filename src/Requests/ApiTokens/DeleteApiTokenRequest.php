@@ -10,11 +10,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
 /**
- * Revoke an API token: `DELETE /api/v1/account/tokens/{tokenId}`.
- *
- * Maps to operationId `v1.account.tokens.destroy`. Deletes one of the caller's
- * own tokens and returns no content. A token id that belongs to another user or
- * never existed is a not-found.
+ * A token id that belongs to another user or never existed is a not-found.
  */
 class DeleteApiTokenRequest extends Request
 {

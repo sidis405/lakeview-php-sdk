@@ -10,12 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch a single Rendition by its ID: `GET /api/v1/renditions/{rendition}`.
- *
- * Maps to operationId `v1.renditions.show`. The JSON:API single-resource
- * envelope is projected into a flat {@see RenditionData}.
- */
 class ShowRenditionRequest extends Request
 {
     use EncodesPathParameters;

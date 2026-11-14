@@ -24,26 +24,13 @@ use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
 use Saloon\Http\BaseResource;
 
-/**
- * The Videos resource grouping.
- *
- * Reached via `Lakeview::videos()` (or `$lakeview->videos()`). Each method
- * maps a natural operation name to the underlying Request, so callers never
- * construct Request objects directly.
- */
 class VideosResource extends BaseResource
 {
     /**
-     * Fetch a single Video by its ID.
+     * Without `$include` (e.g. `['renditions', 'assets']`) the server omits
+     * relationships, so `renditionIds` and `renditions` are empty. That keeps a status poll cheap.
      *
-     * Returns a flat {@see VideoData} DTO. Pass relationship names in `$include`
-     * (e.g. `['renditions', 'assets']`) to request a compound document: the
-     * server will populate `data.relationships` and top-level `included`, which
-     * the DTO surfaces as `$video->renditionIds` and `$video->renditions`.
-     * Without `$include` those fields are empty/null — the default plain GET
-     * omits relationships entirely, which is correct for a cheap status poll.
-     *
-     * @param  array<string>  $include  Relationship names to include (maps to `?include=...`).
+     * @param  array<string>  $include
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -60,11 +47,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * List the Renditions for a Video.
-     *
-     * The `/api/v1/videos/{video}/renditions` endpoint returns the full
-     * collection without server-side pagination, so the returned
-     * {@see PaginatedCollection} is always a single complete page.
+     * Always a single complete page: the server does not paginate.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -75,11 +58,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Create a Video from metadata alone, before any Source is attached.
-     *
-     * `$attributes` carries the write body: `title` is required; `description`,
-     * `tags`, and `orientation` are optional. The created Video starts Pending
-     * and is returned as a flat {@see VideoData}.
+     * The Video has no Source yet and starts Pending.
      *
      * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string}  $attributes
      *
@@ -92,12 +71,6 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Update a Video's metadata.
-     *
-     * `$attributes` carries the write body: `title` and `tags` are required;
-     * `description` and `orientation` are optional. The updated Video is
-     * returned as a flat {@see VideoData}.
-     *
      * @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
@@ -109,10 +82,6 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Delete a Video.
-     *
-     * The server returns 204 with no body, so there is no DTO.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function delete(string $videoId): void
@@ -121,10 +90,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Archive a Video.
-     *
-     * Archiving is synchronous: the updated Video is returned directly as a flat
-     * {@see VideoData} with `archivedAt` and `archivedReason` populated.
+     * Synchronous: the returned Video already has `archivedAt` and `archivedReason` set.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -135,7 +101,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Reprocess a Video's Source from scratch. Async: returns the initial {@see OperationData} handle.
+     * Reprocesses from scratch. Async: poll the returned Operation.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -146,7 +112,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Retry only the failed stages of a Video's processing. Async: returns the initial {@see OperationData} handle.
+     * Retries only the failed stages. Async: poll the returned Operation.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -157,7 +123,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Replace a Video's Source and reprocess it. Async: returns the initial {@see OperationData} handle.
+     * Async: poll the returned Operation.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -168,11 +134,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Fetch a Video's playback handle (playlist URL, side-channel URLs, caption
-     * tracks, and a short-lived signed token).
-     *
-     * Pass `$viewerRef` to scope the issued token to a viewer for analytics
-     * attribution (maps to `?viewer_ref=...`).
+     * The signed token is short-lived. `$viewerRef` scopes it to a viewer for analytics attribution.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -189,13 +151,9 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Request a translated caption track for each target language.
-     *
-     * Translates the Video's primary audio track unless `$audioTrackId` names
-     * another. A language that already has a caption is `skipped` unless
-     * `$retranslate` is set, and a re-translate over a human-edited translation
-     * `requires_confirmation` unless `$force` is also set. Each language comes
-     * back as one {@see CaptionTranslationData}.
+     * Uses the primary audio track unless `$audioTrackId` names another. A language
+     * with a caption is `skipped` unless `$retranslate`, and retranslating a
+     * human-edited caption `requires_confirmation` unless `$force` is also set.
      *
      * @param  list<string>  $targetLanguages  BCP-47 language tags, e.g. `['fr', 'pt-BR']`.
      * @return list<CaptionTranslationData>

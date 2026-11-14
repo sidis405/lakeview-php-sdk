@@ -10,9 +10,7 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * Turn a faked HTTP status into the RequestException that Saloon would hand to
- * handleRetry. tries=1 so the send returns the failed Response without throwing,
- * then we materialise the exception from it.
+ * tries=1 so the send returns the failed Response without throwing.
  */
 function requestExceptionForStatus(int $status): RequestException
 {

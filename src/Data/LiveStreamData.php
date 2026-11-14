@@ -5,33 +5,19 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for a Live Stream resource.
+ * The ingest credential is disclosed once, on the create response, and is null
+ * on every read.
  *
- * Projects the JSON:API `live-streams` envelope (`data.type`, `data.attributes`)
- * onto flat, typed properties. Consumers read `$stream->status`,
- * `$stream->watchUrl`, never the raw envelope. All envelope knowledge lives in
- * {@see fromJsonApi()}.
- *
- * This DTO also carries the credential and bridge projections so a single type
- * covers every live-stream response shape:
- * - `$ingestServerUrl` / `$ingestStreamKey` come from `attributes.ingest` and
- *   are disclosed once, on the reserve (store) response. They are null on every
- *   read.
- * - `$bridge` is the bot lifecycle sub-object for a meeting-bridge feeder; it is
- *   null for an encoder stream.
- * - `$recordingPending` is true while an ended relay stream's provider
- *   recording is still being polled for, fetched, or transcoded into the VOD.
- *   It distinguishes "the recording is on its way" from "no VOD is coming" on
- *   an ended stream whose `$videoId` is still null, and goes false at every
- *   terminal state.
+ * On an ended stream with no `$videoId` yet, `$recordingPending` tells "the
+ * recording is on its way" apart from "no VOD is coming".
  */
 class LiveStreamData
 {
     use SerializesToArray;
 
     /**
-     * @param  array{status: string, status_label: string, failure_reason: string, platform: string}|null  $bridge  Bot lifecycle sub-object for a bridged stream; null for an encoder.
-     * @param  array<string>  $availableActions  Action slugs from data.meta.available_actions.
+     * @param  array{status: string, status_label: string, failure_reason: string, platform: string}|null  $bridge  Null for an encoder stream.
+     * @param  array<string>  $availableActions
      */
     public function __construct(
         public readonly string $id,
@@ -60,13 +46,7 @@ class LiveStreamData
         public readonly array $availableActions,
     ) {}
 
-    /**
-     * Flatten a JSON:API live-stream resource object into a flat DTO. Works for
-     * both the plain `LiveStreamResource` and the `LiveStreamCredentialResource`
-     * (the latter adds `attributes.ingest`).
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

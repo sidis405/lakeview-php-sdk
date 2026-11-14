@@ -11,16 +11,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Bring a reserved Live Stream live: `POST /api/v1/live-streams/{liveStream}/go-live`.
- *
- * Maps to operationId `v1.live-streams.go-live`. The transition is synchronous:
- * the 200 response carries the updated `LiveStreamResource`, projected into a
- * flat {@see LiveStreamData}. There is no request body.
- *
- * This is a mutating request and therefore carries an auto-generated
- * Idempotency-Key so a retried go-live deduplicates against the original.
- */
 class GoLiveRequest extends Request
 {
     use EncodesPathParameters;

@@ -12,10 +12,6 @@ use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 function tokenResource(string $id, string $name, array $abilities, ?string $plaintext = null): array
 {
     $attributes = [
@@ -35,10 +31,6 @@ function tokenResource(string $id, string $name, array $abilities, ?string $plai
         'attributes' => $attributes,
     ];
 }
-
-// ---------------------------------------------------------------------------
-// ListApiTokensRequest — token listing
-// ---------------------------------------------------------------------------
 
 it('Lakeview::apiTokens()->list() flattens a token list response into a paginated collection of flat DTOs', function (): void {
     Saloon::fake([
@@ -79,10 +71,6 @@ it('never exposes a plaintext token on a listed token', function (): void {
     expect($page->items[0]->plainTextToken)->toBeNull();
 });
 
-// ---------------------------------------------------------------------------
-// CreateApiTokenRequest — issuing a token
-// ---------------------------------------------------------------------------
-
 it('Lakeview::apiTokens()->create() reveals the plaintext token once on the issue response', function (): void {
     Saloon::fake([
         CreateApiTokenRequest::class => MockResponse::make([
@@ -114,10 +102,6 @@ it('sends the issue body as the JSON payload', function (): void {
         return $request->body()->all() === ['name' => 'CI deploy token', 'abilities' => ['videos:read']];
     });
 });
-
-// ---------------------------------------------------------------------------
-// DeleteApiTokenRequest — revoking a token
-// ---------------------------------------------------------------------------
 
 it('Lakeview::apiTokens()->revoke() sends DeleteApiTokenRequest and returns void on 204', function (): void {
     Saloon::fake([

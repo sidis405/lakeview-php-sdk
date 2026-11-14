@@ -12,12 +12,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Resume an interrupted upload session: `POST /api/v1/uploads/{id}/resume`.
- *
- * Maps to operationId `v1.uploads.resume`. The response has the same shape as
- * create — projected into an {@see UploadPlan} — but `presigned_urls` covers
- * only the remaining parts and `completed_parts` carries the ETags of the parts
- * already stored.
+ * `presigned_urls` covers only the remaining parts, and `completed_parts` holds
+ * the ETags of the parts already stored.
  */
 class ResumeUploadSessionRequest extends Request
 {

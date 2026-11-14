@@ -19,10 +19,6 @@ use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 function liveStreamResource(array $attributeOverrides = [], array $overrides = []): array
 {
     return array_merge([
@@ -56,10 +52,6 @@ function liveStreamEnvelope(array $attributeOverrides = []): array
     return ['data' => liveStreamResource($attributeOverrides)];
 }
 
-// ---------------------------------------------------------------------------
-// ListLiveStreamsRequest — paginated collection
-// ---------------------------------------------------------------------------
-
 it('Lakeview::liveStreams()->list() flattens the live streams index into a paginated collection of flat DTOs', function (): void {
     Saloon::fake([
         ListLiveStreamsRequest::class => MockResponse::make([
@@ -79,10 +71,6 @@ it('Lakeview::liveStreams()->list() flattens the live streams index into a pagin
 
     Saloon::assertSent(ListLiveStreamsRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// GetLiveStreamRequest — single-resource flattening
-// ---------------------------------------------------------------------------
 
 it('flattens the JSON:API live stream envelope so consumers read flat fields', function (): void {
     Saloon::fake([
@@ -127,10 +115,6 @@ it('reads video_id and archived timestamps once a stream is archived', function 
         ->and($stream->endedAt)->toBe('2025-01-15T11:00:00Z')
         ->and($stream->archivedAt)->toBe('2025-01-15T11:05:00Z');
 });
-
-// ---------------------------------------------------------------------------
-// CreateLiveStreamRequest — reserve discloses the ingest credential
-// ---------------------------------------------------------------------------
 
 it('Lakeview::liveStreams()->reserve() surfaces the one-time ingest credential on the reserve response', function (): void {
     Saloon::fake([
@@ -196,10 +180,6 @@ it('sends the meeting bridge body as the JSON payload', function (): void {
     ]);
 });
 
-// ---------------------------------------------------------------------------
-// GoLiveRequest / EndLiveStreamRequest — synchronous transitions
-// ---------------------------------------------------------------------------
-
 it('Lakeview::liveStreams()->goLive() and ->end() drive the synchronous transitions', function (): void {
     Saloon::fake([
         GoLiveRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'live']), 200),
@@ -220,10 +200,6 @@ it('Lakeview::liveStreams()->goLive() and ->end() drive the synchronous transiti
     Saloon::assertSent(GoLiveRequest::class);
     Saloon::assertSent(EndLiveStreamRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// CreateMeetingBridgeRequest — bridge sub-object projection
-// ---------------------------------------------------------------------------
 
 it('projects the bridge sub-object on a meeting bridge response', function (): void {
     Saloon::fake([
@@ -258,10 +234,6 @@ it('projects the bridge sub-object on a meeting bridge response', function (): v
             'platform' => 'zoom',
         ]);
 });
-
-// ---------------------------------------------------------------------------
-// GetLivePlaybackRequest — live playback resolution
-// ---------------------------------------------------------------------------
 
 it('flattens the live playback envelope', function (): void {
     Saloon::fake([
@@ -354,10 +326,6 @@ it('leaves recording_pending null when the attribute is absent', function (): vo
 
     expect($stream->recordingPending)->toBeNull();
 });
-
-// ---------------------------------------------------------------------------
-// LiveStreamsResource — facade entry point
-// ---------------------------------------------------------------------------
 
 it('Lakeview::liveStreams()->playback() forwards the session_ref query parameter', function (): void {
     $mock = Saloon::fake([

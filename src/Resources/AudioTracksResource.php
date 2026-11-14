@@ -16,13 +16,6 @@ use Lakeview\Sdk\Upload\MultipartUploader;
 use Saloon\Http\BaseResource;
 use Saloon\Http\Connector;
 
-/**
- * The Audio Tracks resource grouping.
- *
- * Reached via `Lakeview::audioTracks()`. Adds a standalone audio file (a dub, a
- * cleaned mix) to an existing Video as a new audio track, and relabels a track.
- * The upload's part PUTs ride the injected {@see StoragePutSender}.
- */
 class AudioTracksResource extends BaseResource
 {
     private readonly MultipartUploader $uploader;
@@ -35,11 +28,8 @@ class AudioTracksResource extends BaseResource
     }
 
     /**
-     * Upload a local AAC, MP3 or WAV file as a new audio track of a Video:
-     * create the session, upload every part, then finalize.
-     *
      * Lakeview refuses the finalize when `$durationSeconds` is too far from the
-     * Video's own duration, before any encode is spent on the wrong file.
+     * Video's own duration, so no encode is spent on the wrong file.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws InvalidArgumentException When the file is missing or empty, or its extension is not aac, mp3 or wav.
@@ -63,8 +53,7 @@ class AudioTracksResource extends BaseResource
     }
 
     /**
-     * Relabel an audio track. A key left out of `$attributes` is left as it is,
-     * and a key set to `null` clears it.
+     * A key left out of `$attributes` is unchanged; a key set to `null` clears it.
      *
      * @param  array{label?: ?string, language?: ?string}  $attributes
      *

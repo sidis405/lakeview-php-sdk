@@ -5,14 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for an Asset resource: a derived artifact attached to a Video (a
- * caption track, a thumbnail, and so on).
- *
- * Hydrated from a JSON:API `assets` resource object. The resource-level `type`
- * is always `assets` and is discarded; the asset's own kind lives in
- * `attributes.type` and is surfaced here as `$asset->assetType`. Consumers read
- * the flat fields, never the raw envelope. All JSON:API knowledge lives only in
- * {@see fromJsonApi()}.
+ * `$assetType` is `attributes.type`. The resource-level `type` is always
+ * `assets` and is dropped.
  */
 class AssetData
 {
@@ -27,11 +21,7 @@ class AssetData
         public readonly string $origin,
     ) {}
 
-    /**
-     * Flatten a JSON:API asset resource object into a flat DTO.
-     *
-     * @param  array<string, mixed>  $item  A single JSON:API resource object.
-     */
+    /** @param  array<string, mixed>  $item */
     public static function fromJsonApi(array $item): self
     {
         /** @var array<string, mixed> $attrs */

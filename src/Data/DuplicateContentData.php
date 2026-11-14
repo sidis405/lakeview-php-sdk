@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-/**
- * Flat DTO for the advisory duplicate-content check.
- */
 class DuplicateContentData
 {
     use SerializesToArray;
 
     /**
-     * @param  array{id: string, title: string}|null  $video  Existing matching Video pointer on a duplicate hit.
+     * @param  array{id: string, title: string}|null  $video
      */
     public function __construct(
         public readonly string $id,
@@ -20,11 +17,7 @@ class DuplicateContentData
         public readonly ?array $video,
     ) {}
 
-    /**
-     * Flatten a JSON:API content-dedup-check resource object into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

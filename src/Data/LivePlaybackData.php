@@ -5,19 +5,10 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for a Live Playback resource.
- *
- * Projects the JSON:API `live-playback` envelope onto flat fields. `playable`
- * gates whether the player should attach. `masterUrl` is the Laravel-signed
- * HLS manifest for a normal-latency stream (present while live or draining), or
- * the relay box's LL-HLS URL carrying a signed viewer token for a realtime
- * stream (present only while live). `whepUrl` is the relay box's WebRTC (WHEP)
- * URL for a live realtime stream, the primary low-latency surface with
- * `masterUrl` as its fallback; it is always null for a standard-latency stream.
- * `sessionRef` echoes the viewer session handle when one was supplied.
- * `transcript` carries the public channel coordinates for a bridged stream
- * while it is live, and is null for every other stream. All envelope knowledge
- * lives in {@see fromJsonApi()}.
+ * `playable` gates whether the player should attach. For a realtime stream
+ * `whepUrl` is the primary surface and `masterUrl` (LL-HLS) its fallback.
+ * `whepUrl` is always null for a standard-latency stream. `transcript` is set
+ * only for a bridged stream while it is live.
  */
 class LivePlaybackData
 {
@@ -32,11 +23,7 @@ class LivePlaybackData
         public readonly ?LiveTranscriptData $transcript = null,
     ) {}
 
-    /**
-     * Flatten a JSON:API `live-playback` single-resource document into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

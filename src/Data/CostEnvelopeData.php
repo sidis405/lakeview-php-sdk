@@ -7,23 +7,15 @@ namespace Lakeview\Sdk\Data;
 use InvalidArgumentException;
 
 /**
- * Flat DTO for the cost envelope (public-api-contract §4.4): the one shape that
- * answers "what will this spend, and may I spend it".
- *
- * It rides the JSON:API document `meta.cost` in every placement the contract
- * names: the before dry-run preview, a hard-quota denial body, and the terminal
- * Operation's actuals. The SDK reads it from a dry-run preview so a caller can
- * size an expensive upload before starting it. `$verdict` and
- * `$wouldIncurOverage` and `$wouldCrossBudget` come straight from the server's metering gate;
- * `$estimatedCost` and `$actualCost` exist in the schema but stay null until
- * price points are attached, at which point they light up with no shape change.
+ * `$estimatedCost` and `$actualCost` stay null until the server attaches price
+ * points.
  */
 class CostEnvelopeData
 {
     use SerializesToArray;
 
     /**
-     * @param  list<CostMeterData>  $meters  The per-meter quantity breakdown.
+     * @param  list<CostMeterData>  $meters
      */
     public function __construct(
         public readonly array $meters,
@@ -36,13 +28,10 @@ class CostEnvelopeData
     ) {}
 
     /**
-     * Flatten the `meta.cost` envelope into a flat DTO.
+     * A missing `verdict` means the response was not cost-bearing, so this throws
+     * rather than report a spend that was never measured.
      *
-     * The envelope always carries a `verdict`; its absence means the response was
-     * not a cost-bearing one (e.g. a 200 with empty meta), so this throws rather
-     * than projecting an envelope that claims a spend it never measured.
-     *
-     * @param  array<string, mixed>  $cost  The `meta.cost` object from the JSON:API document.
+     * @param  array<string, mixed>  $cost  The document's `meta.cost`.
      */
     public static function fromArray(array $cost): self
     {

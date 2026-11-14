@@ -16,21 +16,9 @@ use Lakeview\Sdk\Requests\Account\GetAccountUsageRequest;
 use Lakeview\Sdk\Requests\Account\UpdateAccountOverageBudgetRequest;
 use Saloon\Http\BaseResource;
 
-/**
- * The Account resource grouping.
- *
- * Reached via `Lakeview::account()`. Surfaces the account telemetry (the storage
- * sync status and the billed-capacity usage meters), the self-set overage budget and
- * the embed-origin allowlist.
- */
 class AccountResource extends BaseResource
 {
     /**
-     * Fetch the account storage sync status.
-     *
-     * Returns a flat {@see StorageStatsData} exposing the denormalized level, the
-     * authoritative ledger sum, their drift, and whether they agree.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function storage(): StorageStatsData
@@ -40,11 +28,6 @@ class AccountResource extends BaseResource
     }
 
     /**
-     * Fetch the account usage meters.
-     *
-     * Returns a flat {@see UsageStatsData} exposing the billed-capacity meter
-     * lines with their plan caps and the declared entitlement flags.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function usage(): UsageStatsData
@@ -54,8 +37,6 @@ class AccountResource extends BaseResource
     }
 
     /**
-     * Fetch the self-set monthly overage budget and the projected overage against it.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function overageBudget(): AccountOverageBudgetData
@@ -65,7 +46,7 @@ class AccountResource extends BaseResource
     }
 
     /**
-     * Set the monthly overage budget in dollars, or clear it with `null`.
+     * Budget is in dollars; `null` clears it.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -78,9 +59,7 @@ class AccountResource extends BaseResource
     }
 
     /**
-     * Fetch the account-wide origins allowed to embed the account's videos, newest first.
-     *
-     * A video with its own origin list uses that list instead.
+     * Newest first. A video with its own origin list uses that list instead.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */

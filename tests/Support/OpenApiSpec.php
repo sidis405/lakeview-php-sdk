@@ -9,12 +9,8 @@ use Opis\JsonSchema\Validator;
 use RuntimeException;
 
 /**
- * Validates a response body against the committed `openapi/v1.json`, so a fake
- * test's fixture is proven to be a body the real API could send.
- *
- * OpenAPI 3.1 schemas are JSON Schema 2020-12. The whole spec is registered as
- * one document under a stable base URI so its internal `$ref`s resolve, and a
- * body is validated by JSON pointer into that tree.
+ * Proves a fake test's fixture is a body the real API could send. The whole
+ * spec is registered as one document so its internal `$ref`s resolve.
  */
 final class OpenApiSpec
 {

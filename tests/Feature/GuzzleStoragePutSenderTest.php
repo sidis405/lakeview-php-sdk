@@ -14,9 +14,6 @@ use Lakeview\Sdk\Http\GuzzleStoragePutSender;
 use Lakeview\Sdk\Http\StoragePutException;
 
 /**
- * Build a real GuzzleStoragePutSender whose transport is a scripted MockHandler,
- * with a history middleware so the options applied to the PUT are observable.
- *
  * @param  list<Response|Throwable>  $queue  Responses/exceptions the handler returns in order.
  * @param  list<array<string, mixed>>  $history  Filled with the recorded transactions.
  */

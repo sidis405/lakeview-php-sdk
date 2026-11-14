@@ -11,17 +11,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Archive a Video: `POST /api/v1/videos/{video}/archive`.
- *
- * Maps to operationId `v1.videos.archive`. Archiving is synchronous: the server
- * returns the updated 200 `VideoResource` directly (not an Operation handle),
- * projected into a flat {@see VideoData} where `archivedAt` and `archivedReason`
- * are now populated.
- *
- * This is a bodyless mutating request and carries an auto-generated
- * Idempotency-Key.
- */
 class ArchiveVideoRequest extends Request
 {
     use EncodesPathParameters;

@@ -27,47 +27,21 @@ use Saloon\Http\BaseResource;
 use Saloon\Http\Connector;
 
 /**
- * The Exports resource grouping.
+ * When a presigned URL expires (403) mid-download, the downloader calls the
+ * `$refetch` closure for re-signed URLs: `video()` refetches the manifest,
+ * `library()` re-polls `/exports/{id}`.
  *
- * Reached via `Lakeview::exports()`. Drives the full export lifecycle: fetch a
- * single-video manifest and reassemble objects locally; or kick off a
- * whole-library async export, poll until complete, and then download.
- *
- * `/api/v1` operations go through the Saloon connector. Object GETs ride the
- * injected {@see StorageGetSender}. The {@see ExportDownloader} owns iteration,
- * streaming, progress, pause, and retry (including re-fetch on expiry).
- *
- * **Re-fetch on expiry.** When a presigned URL returns 403 mid-download, the
- * downloader invokes the `$refetch` closure this resource provides. For
- * `video()`, the refetch re-calls `GET /videos/{id}/export` (a fresh
- * synchronous manifest). For `library()`, the refetch re-polls
- * `GET /exports/{id}` (the same export Operation poll that carries re-signed
- * `meta.manifest` on every successful response).
- *
- * **Poll loop reuse.** The library poll endpoint is `/exports/{id}`, NOT
- * `/operations/{id}`, because only `/exports/{id}` carries `meta.manifest`.
- * The generic {@see Operation} handle cannot be reused here — it polls
- * `/operations/{id}` and discards the manifest. Instead this resource reuses
- * the export subsystem's *components*: {@see OperationData} (its `fromJsonApi`,
- * `isTerminal`/`isTransient`/`isSuccessful`/`pollAfterSeconds`), the
- * {@see Sleeper} seam for pacing, and the export exceptions
- * ({@see OperationFailedException}, {@see OperationTimedOutException},
- * {@see UnexpectedOperationStatusException}). The poll loop mirrors
- * `Operation::wait()` semantics exactly — same clamp, same default, same
- * terminal/transient/unknown branching — but sends {@see GetExportRequest}
- * and returns the terminal manifest.
+ * The library export has its own poll loop instead of the generic {@see Operation}
+ * handle because only `/exports/{id}` carries `meta.manifest`; `/operations/{id}`
+ * drops it. The loop otherwise follows `Operation::wait()` (same clamp and default).
  */
 class ExportsResource extends BaseResource
 {
     /**
-     * The longest server-requested poll delay honored before the next poll.
-     * Mirrors {@see Operation::MAX_POLL_AFTER_SECONDS}.
+     * Stops a misbehaving server forcing an unbounded sleep. Matches {@see Operation::MAX_POLL_AFTER_SECONDS}.
      */
     private const MAX_POLL_AFTER_SECONDS = 300;
 
-    /**
-     * Fallback poll wait when the server supplies no `poll_after_seconds`.
-     */
     private const DEFAULT_POLL_AFTER_SECONDS = 2;
 
     private readonly ExportDownloader $downloader;
@@ -87,12 +61,7 @@ class ExportsResource extends BaseResource
     }
 
     /**
-     * Fetch and return the export manifest for a single video without downloading.
-     *
-     * Useful for inspecting what would be exported, or as a building block for
-     * callers that want to drive their own download loop.
-     *
-     * @param  list<string>  $tiers  Tier filters (empty = all tiers).
+     * @param  list<string>  $tiers  Empty means all tiers.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -103,14 +72,9 @@ class ExportsResource extends BaseResource
     }
 
     /**
-     * Export a single video and download its objects into `$destinationDir`.
+     * Each object lands at `$destinationDir/$object->key`.
      *
-     * Fetches the manifest once, then streams each object to
-     * `$destinationDir/$object->key`, preserving the storage key hierarchy.
-     * When a presigned URL expires mid-download, the manifest endpoint is
-     * re-called to get freshly signed URLs before retrying.
-     *
-     * @param  list<string>  $tiers  Tier filters (empty = all tiers).
+     * @param  list<string>  $tiers  Empty means all tiers.
      * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
@@ -131,18 +95,11 @@ class ExportsResource extends BaseResource
     }
 
     /**
-     * Export the whole account library and download all objects into `$destinationDir`.
+     * Blocks until the export Operation succeeds. Each object lands at `$destinationDir/$object->key`.
      *
-     * Posts to `POST /exports` to queue the export Operation, then polls
-     * `GET /exports/{id}` until the Operation succeeds and `meta.manifest` is
-     * populated. After terminal success, streams each object to
-     * `$destinationDir/$object->key`. When a presigned URL expires mid-download,
-     * the export is re-polled for a fresh manifest rather than fetching a
-     * separate endpoint.
-     *
-     * @param  list<string>  $tiers  Tier filters (empty = all tiers).
+     * @param  list<string>  $tiers  Empty means all tiers.
      * @param  Closure(ExportDownloadProgress): bool|void|null  $onProgress  Called after each object; return false to pause.
-     * @param  int  $maxPolls  Safety bound on the number of polls before giving up on a stuck server.
+     * @param  int  $maxPolls  Bounds the wait on a stuck server.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
@@ -169,17 +126,6 @@ class ExportsResource extends BaseResource
     }
 
     /**
-     * Poll `GET /exports/{id}` until the export Operation reaches a terminal
-     * status, then return the terminal manifest.
-     *
-     * Mirrors `Operation::wait()` semantics: polls immediately, sleeps the
-     * server's `poll_after_seconds` hint (clamped and defaulted), throws on
-     * failure or unknown status, and gives up after `$maxPolls`.
-     *
-     * Does NOT use the generic {@see Operation} handle because only
-     * `/exports/{id}` carries `meta.manifest` — polling `/operations/{id}`
-     * would discard it.
-     *
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
      * @throws UnexpectedOperationStatusException When a poll reports an unrecognised status.
      * @throws OperationTimedOutException When the export does not succeed within `$maxPolls`.
@@ -213,8 +159,7 @@ class ExportsResource extends BaseResource
                 throw UnexpectedOperationStatusException::fromOperation($latestOperation);
             }
 
-            // Skip the wait after the final poll: the loop is about to give up,
-            // so a trailing sleep buys nothing.
+            // A sleep after the final poll would only delay the timeout.
             if ($poll < $maxPolls - 1) {
                 $this->sleeper->sleep($this->pollWaitFor($latestOperation) * 1000);
             }
@@ -227,11 +172,6 @@ class ExportsResource extends BaseResource
         );
     }
 
-    /**
-     * The number of whole seconds to wait before the next poll. Mirrors
-     * `Operation::pollWaitFor()`: honors the server hint (clamped), falling
-     * back to the default for a missing or non-positive value.
-     */
     private function pollWaitFor(OperationData $operation): int
     {
         $hint = $operation->pollAfterSeconds;

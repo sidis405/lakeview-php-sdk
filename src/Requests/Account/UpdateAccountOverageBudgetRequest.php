@@ -12,11 +12,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Set or clear the account overage budget: `POST /api/v1/account/overage-budget`.
- *
- * Maps to operationId `v1.account.overage-budget.update`.
- */
 class UpdateAccountOverageBudgetRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
@@ -24,9 +19,7 @@ class UpdateAccountOverageBudgetRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{budget_dollars?: int|float|null}  $payload  The budget body.
-     */
+    /** @param  array{budget_dollars?: int|float|null}  $payload  A null `budget_dollars` clears the budget. */
     public function __construct(private readonly array $payload = []) {}
 
     public function resolveEndpoint(): string
@@ -34,9 +27,7 @@ class UpdateAccountOverageBudgetRequest extends Request implements HasBody
         return '/account/overage-budget';
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

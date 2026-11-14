@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-/**
- * Flat DTO for a Video audio track.
- */
 class AudioTrackData
 {
     use SerializesToArray;
@@ -20,11 +17,7 @@ class AudioTrackData
         public readonly bool $isPlayable,
     ) {}
 
-    /**
-     * Flatten a JSON:API audio-track resource object into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  A single JSON:API resource object.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * A video entry in an export manifest — metadata only, no objects.
- *
- * Objects for this video are the entries in the manifest's `objects` array
- * where `video_id` matches this video's `id`.
+ * A video's objects are the manifest `objects` whose `video_id` matches `id`.
  */
 class ExportVideoData
 {
@@ -20,9 +17,7 @@ class ExportVideoData
         public readonly ?string $description,
     ) {}
 
-    /**
-     * @param  array<string, mixed>  $video  A single entry from the manifest `videos` array.
-     */
+    /** @param  array<string, mixed>  $video */
     public static function fromArray(array $video): self
     {
         return new self(

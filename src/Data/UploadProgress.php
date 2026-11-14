@@ -5,11 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * A byte-level progress snapshot handed to the caller's `$onProgress` callback
- * after each part completes.
- *
- * The callback may return `false` (strict) to pause the upload after the current
- * part; any other return value lets it continue.
+ * Only a strict `false` from the `$onProgress` callback pauses the upload.
  */
 class UploadProgress
 {

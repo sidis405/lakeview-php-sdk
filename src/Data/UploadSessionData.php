@@ -4,14 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-/**
- * Flat DTO for an Upload Session resource.
- *
- * Projects the JSON:API `upload-sessions` envelope (`data.type`,
- * `data.attributes`) onto flat properties. Consumers read `$session->partSize`,
- * never the raw envelope. The JSON:API knowledge lives only in
- * {@see fromJsonApi()}.
- */
 class UploadSessionData
 {
     use SerializesToArray;
@@ -32,13 +24,10 @@ class UploadSessionData
     ) {}
 
     /**
-     * Flatten a JSON:API upload-session resource object into a flat DTO.
+     * Required fields have no defaults, so a malformed response raises a warning
+     * instead of silent zeros.
      *
-     * Required fields (id, file_name, file_size, part_size, total_parts, status)
-     * are dereferenced directly: a malformed response surfaces loudly rather
-     * than projecting silent empty/zero defaults.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
+     * @param  array<string, mixed>  $data
      */
     public static function fromJsonApi(array $data): self
     {

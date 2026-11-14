@@ -13,9 +13,6 @@ use Lakeview\Sdk\Http\GuzzleStorageGetSender;
 use Lakeview\Sdk\Http\StorageGetException;
 
 /**
- * Build a real GuzzleStorageGetSender whose transport is a scripted MockHandler,
- * with a history middleware so the options applied to the GET are observable.
- *
  * @param  list<Response|Throwable>  $queue  Responses/exceptions the handler returns in order.
  * @param  list<array<string, mixed>>  $history  Filled with the recorded transactions.
  */
@@ -31,13 +28,6 @@ function guzzleGetSenderWith(array $queue, array &$history): GuzzleStorageGetSen
     );
 }
 
-/**
- * A temp file pre-populated with content so `filesize()` returns a known value
- * even when MockHandler does not write to the Guzzle `sink` (MockHandler
- * fulfills the promise but the real CurlHandler/StreamHandler drives sink writes;
- * the unit test verifies that `sink` is passed correctly as an option and that
- * the method returns the file's byte count without throwing).
- */
 function tempGetFile(string $content = 'fake-bytes'): string
 {
     $path = sys_get_temp_dir().'/lkv-get-'.bin2hex(random_bytes(6));
@@ -55,11 +45,8 @@ it('issues a GET with the sink, timeout, and no-redirect options and returns an 
     $sender = guzzleGetSenderWith([new Response(200, [])], $history);
     $bytes = $sender->download('https://storage.test/obj', $path);
 
-    // The return value is filesize($path). Guzzle's pipeline (even with MockHandler)
-    // opens the sink in write mode before handing off to the handler, which truncates
-    // the pre-seeded file. The important thing is that the method returns an int and
-    // does not throw; the actual sink writing is verified by the real Guzzle transport
-    // and by FakeStorageGetSender in ExportOrchestrationTest.
+    // Guzzle opens the sink in write mode before the MockHandler runs, which
+    // truncates the seeded file, so only the return type is checked.
     expect($bytes)->toBeInt();
 
     $options = $history[0]['options'];
@@ -78,7 +65,6 @@ it('creates the destination parent directory when it does not exist', function (
     $history = [];
     $nestedPath = sys_get_temp_dir().'/lkv-get-nested-'.bin2hex(random_bytes(6)).'/deep/obj.mp4';
 
-    // Pre-create so filesize() works even when MockHandler skips sink writes.
     @mkdir(dirname($nestedPath), 0755, true);
     file_put_contents($nestedPath, 'a');
     register_shutdown_function(static fn () => @unlink($nestedPath));
@@ -165,8 +151,8 @@ it('exception messages never contain presigned URL credentials (X-Amz-Signature)
     expect($caught)->toBeInstanceOf(StorageGetException::class);
     expect($caught->getMessage())->not->toContain('X-Amz-Signature')
         ->and($caught->getMessage())->not->toContain('abc123')
-        // The raw Guzzle exception carries the full URL (Guzzle redacts only
-        // userinfo, never the query) — it must not ride along as the cause chain.
+        // Guzzle redacts only userinfo, never the query, so its exception
+        // carries the presigned URL and must not be the previous exception.
         ->and($caught->getPrevious())->toBeNull();
 });
 
@@ -190,7 +176,7 @@ it('removes the partial destination file when a bad response is received', funct
 it('surfaces a truncated response as a retryable null-status failure when Content-Length mismatches bytes written', function (): void {
     /** @var list<array<string, mixed>> $history */
     $history = [];
-    // Declare 100 bytes but MockHandler will write 0 (or whatever the sink receives).
+    // MockHandler writes none of the 100 declared bytes.
     $sender = guzzleGetSenderWith([new Response(200, ['Content-Length' => '100'], '')], $history);
 
     $path = sys_get_temp_dir().'/lkv-trunc-'.bin2hex(random_bytes(6));
@@ -208,6 +194,5 @@ it('surfaces a truncated response as a retryable null-status failure when Conten
         ->and($caught->status())->toBeNull()   // null → retryable
         ->and($caught->isRetryable())->toBeTrue();
 
-    // Partial file must be removed.
     expect(file_exists($path))->toBeFalse();
 });

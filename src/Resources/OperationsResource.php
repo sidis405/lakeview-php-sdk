@@ -16,16 +16,8 @@ use Saloon\Http\BaseResource;
 use Saloon\Http\Connector;
 
 /**
- * The Operations resource grouping.
- *
- * Reached via `Lakeview::operations()`. `get()` hands back a typed
- * {@see Operation} handle the caller can `wait()` on; `wait()` is the shortcut
- * that builds the handle and blocks until the Operation is terminal.
- *
- * The poll waits go through an injectable {@see Sleeper}, the same seam the
- * connector uses for retry delays: production sleeps for real, a test substitutes
- * a recorder to assert the honored `poll_after_seconds` sequence without spending
- * wall-clock time.
+ * The {@see Sleeper} is injectable so tests can assert the honored
+ * `poll_after_seconds` sequence without waiting.
  */
 class OperationsResource extends BaseResource
 {
@@ -39,13 +31,8 @@ class OperationsResource extends BaseResource
     }
 
     /**
-     * Get a handle for an Operation by its ID. The handle has not polled yet;
-     * call `wait()` to drive it to a terminal status, or `refresh()` for a single
-     * snapshot.
-     *
-     * Building the handle sends no request, so this does not itself touch the
-     * network; the wrapped `refresh()`/`wait()` calls throw
-     * {@see LakeviewRequestException} if the server returns a 4xx or 5xx response.
+     * Sends no request. The handle's `refresh()` and `wait()` throw
+     * {@see LakeviewRequestException} on a 4xx or 5xx response.
      */
     public function get(string $operationId): Operation
     {
@@ -53,13 +40,8 @@ class OperationsResource extends BaseResource
     }
 
     /**
-     * Poll an Operation until it reaches a terminal status.
-     *
-     * Returns the terminal {@see OperationData} on success. Raises
-     * {@see OperationFailedException} when the Operation ends `failed` or
-     * `cancelled`, {@see OperationTimedOutException} when it never reaches a
-     * terminal status within the poll budget.
-     *
+     * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
+     * @throws OperationTimedOutException When it is not terminal within the poll budget.
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function wait(string $operationId): OperationData
@@ -68,9 +50,7 @@ class OperationsResource extends BaseResource
     }
 
     /**
-     * Request cancellation of an in-flight Operation. Returns the Operation in
-     * its post-cancel state; cancellation is not necessarily instantaneous, so
-     * the returned status may still be transient.
+     * Cancellation is not instant, so the returned status may still be transient.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */

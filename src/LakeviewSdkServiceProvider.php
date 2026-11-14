@@ -13,13 +13,6 @@ use Lakeview\Sdk\Http\Middleware\VerifyWebhookSignature;
 use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\Http\StoragePutSender;
 
-/**
- * The Laravel integration.
- *
- * Merges and publishes `config/lakeview-sdk.php`, and binds the {@see Lakeview}
- * connector factory as a singleton wired from that config. The `Lakeview` facade
- * resolves this binding.
- */
 class LakeviewSdkServiceProvider extends ServiceProvider
 {
     public function register(): void

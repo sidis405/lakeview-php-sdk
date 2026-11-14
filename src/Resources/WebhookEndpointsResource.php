@@ -21,19 +21,9 @@ use Lakeview\Sdk\Requests\WebhookEndpoints\RotateWebhookEndpointSecretRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\UpdateWebhookEndpointRequest;
 use Saloon\Http\BaseResource;
 
-/**
- * The Webhook Endpoints resource grouping.
- *
- * Reached via `Lakeview::webhookEndpoints()`. Manages the tenant's outbound
- * webhook subscriptions and exposes the two account-level delivery diagnostics
- * (dead letters and delivery attempts), so callers never construct Request
- * objects directly.
- */
 class WebhookEndpointsResource extends BaseResource
 {
     /**
-     * List the tenant's webhook endpoints.
-     *
      * @return PaginatedCollection<WebhookEndpointData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
@@ -45,9 +35,6 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Create a webhook endpoint from a delivery URL, subscription set, and
-     * optional status.
-     *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
@@ -59,8 +46,6 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Fetch a single webhook endpoint by its ID.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function get(string $webhookEndpointId): WebhookEndpointData
@@ -70,7 +55,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Replace a webhook endpoint with the full desired state.
+     * Full replace: send the whole desired state, not a patch.
      *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
@@ -83,8 +68,6 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Delete a webhook endpoint. The server replies `204 No Content`.
-     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function delete(string $webhookEndpointId): void
@@ -93,8 +76,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Rotate a webhook endpoint's signing secret, returning the one-time
-     * plaintext secret that is never read back afterwards.
+     * The plaintext secret is only on this response and cannot be read again.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -105,8 +87,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * List the tenant's webhook dead letters: deliveries that exhausted every
-     * retry.
+     * Dead letters are deliveries that exhausted every retry.
      *
      * @return PaginatedCollection<WebhookDeadLetterData>
      *
@@ -119,7 +100,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Replay a dead-lettered delivery by re-enqueuing its frozen envelope.
+     * Resends the original frozen envelope, not the resource's current state.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -130,8 +111,6 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * List the tenant's webhook delivery attempts.
-     *
      * @return PaginatedCollection<WebhookDeliveryAttemptData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.

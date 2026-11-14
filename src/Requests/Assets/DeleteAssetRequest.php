@@ -9,13 +9,6 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
-/**
- * Detach an Asset from its Video: `DELETE /api/v1/assets/{asset}`.
- *
- * Maps to operationId `v1.assets.destroy`. The server replies `204 No Content`,
- * so there is no DTO to project; the resource method returns void after the
- * connector confirms a success status.
- */
 class DeleteAssetRequest extends Request
 {
     use EncodesPathParameters;

@@ -11,18 +11,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Reprocess a Video's Source from scratch: `POST /api/v1/videos/{video}/reprocess`.
- *
- * Maps to operationId `v1.videos.reprocess`. Reprocessing is async: the server
- * queues the work and returns a 202 with an Operation handle, projected into the
- * initial {@see OperationData} snapshot. Poll the Operation until it reaches a
- * terminal status. The document `meta.poll_after_seconds` is passed through so
- * the poll loop can honor the server's recommended first-poll delay.
- *
- * This is a bodyless mutating request and carries an auto-generated
- * Idempotency-Key.
- */
 class ReprocessVideoRequest extends Request
 {
     use EncodesPathParameters;

@@ -4,30 +4,13 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-/**
- * Flat DTO for an Operation resource: the async handle the API hands back for a
- * long-running mutation (transcode, import, export). It is the projection of the
- * JSON:API `operations` document onto flat, typed fields.
- *
- * The server reports lifecycle through `status`. Terminal statuses are
- * `succeeded`, `failed`, and `cancelled`; `queued` and `running` are not terminal
- * and a caller polls until one of the terminal states is reached. The
- * `pollAfterSeconds` hint is the minimum the caller should wait before the next
- * poll: it comes from `data.attributes.poll_after_seconds`, falling back to the
- * top-level document `meta.poll_after_seconds` when the attribute is null.
- *
- * `result` is left as a flexible array because its shape varies by operation
- * type (a transcode reports rendition and asset counts, an export reports a
- * manifest, and so on). Consumers read into it by key rather than through fixed
- * properties.
- */
 class OperationData
 {
     use SerializesToArray;
 
     /**
-     * @param  array<string, mixed>|null  $progressStages  Stage map from data.attributes.progress.stages.
-     * @param  array<string, mixed>|null  $result  The success payload from data.attributes.result; shape varies by operation type.
+     * @param  array<string, mixed>|null  $progressStages
+     * @param  array<string, mixed>|null  $result  Shape varies by operation type.
      */
     public function __construct(
         public readonly string $id,
@@ -42,10 +25,8 @@ class OperationData
     ) {}
 
     /**
-     * Flatten a JSON:API `operations` single-resource document into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     * @param  array<string, mixed>  $documentMeta  The top-level `meta` object; supplies `poll_after_seconds` when the attribute is null.
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $documentMeta
      */
     public static function fromJsonApi(array $data, array $documentMeta = []): self
     {
@@ -59,8 +40,7 @@ class OperationData
         $errorClass = is_array($error) && isset($error['class']) ? (string) $error['class'] : null;
         $errorReason = is_array($error) && isset($error['reason']) ? (string) $error['reason'] : null;
 
-        // The per-attribute hint is authoritative; the document meta is the
-        // fallback the wire contract defines when the attribute is null.
+        // The wire contract falls back to document meta when the attribute is null.
         $pollAfter = $attrs['poll_after_seconds'] ?? null;
         if ($pollAfter === null) {
             $pollAfter = $documentMeta['poll_after_seconds'] ?? null;
@@ -79,29 +59,20 @@ class OperationData
         );
     }
 
-    /**
-     * Whether the Operation has reached a terminal state and will not change
-     * again. Terminal means `succeeded`, `failed`, or `cancelled`.
-     */
     public function isTerminal(): bool
     {
         return in_array($this->status, ['succeeded', 'failed', 'cancelled'], true);
     }
 
     /**
-     * Whether the Operation is still in progress and worth polling again.
-     * Transient means `queued` or `running`. A status that is neither transient
-     * nor terminal (for example an empty status from a degraded response) is
-     * unknown, and the caller should fail fast rather than keep polling.
+     * A status that is neither transient nor terminal (e.g. empty, from a degraded
+     * response) is unknown. The caller should fail fast instead of polling.
      */
     public function isTransient(): bool
     {
         return in_array($this->status, ['queued', 'running'], true);
     }
 
-    /**
-     * Whether the Operation finished successfully.
-     */
     public function isSuccessful(): bool
     {
         return $this->status === 'succeeded';

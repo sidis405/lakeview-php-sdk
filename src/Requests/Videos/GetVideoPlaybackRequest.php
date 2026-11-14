@@ -10,17 +10,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch a Video's playback handle: `GET /api/v1/videos/{video}/playback`.
- *
- * Maps to operationId `v1.videos.playback.show`. The response is a `playback`
- * resource carrying the playlist URL, the side-channel URLs, the caption tracks,
- * and a short-lived signed token, projected into a flat {@see PlaybackData}.
- *
- * The optional `viewer_ref` query parameter scopes the issued token to a viewer
- * for analytics attribution; pass it via {@see VideosResource::playback()}
- * rather than setting the query directly.
- */
 class GetVideoPlaybackRequest extends Request
 {
     use EncodesPathParameters;

@@ -12,13 +12,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Create a webhook endpoint: `POST /api/v1/webhook-endpoints`.
- *
- * Maps to operationId `v1.webhook-endpoints.store`. The JSON body declares the
- * delivery URL, the subscription set, and an optional status. The created
- * endpoint is projected into a flat {@see WebhookEndpointData}.
- */
 class CreateWebhookEndpointRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
@@ -26,9 +19,7 @@ class CreateWebhookEndpointRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload  The create body.
-     */
+    /** @param  array{url: string, subscriptions: array<string>, status?: string}  $payload */
     public function __construct(private readonly array $payload) {}
 
     public function resolveEndpoint(): string
@@ -36,9 +27,7 @@ class CreateWebhookEndpointRequest extends Request implements HasBody
         return '/webhook-endpoints';
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

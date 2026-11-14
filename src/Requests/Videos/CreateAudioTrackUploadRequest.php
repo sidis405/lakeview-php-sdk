@@ -13,12 +13,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Start a standalone-audio Upload Session for a Video:
- * `POST /api/v1/videos/{video}/audio-track-uploads`.
- *
- * Maps to operationId `v1.videos.audio-track-uploads.store`.
- */
 class CreateAudioTrackUploadRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
@@ -27,9 +21,7 @@ class CreateAudioTrackUploadRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{file_name: string, file_size: int, content_type: string, content_hash?: ?string}  $payload  The upload body.
-     */
+    /** @param  array{file_name: string, file_size: int, content_type: string, content_hash?: ?string}  $payload */
     public function __construct(
         private readonly string $videoId,
         private readonly array $payload,
@@ -40,9 +32,7 @@ class CreateAudioTrackUploadRequest extends Request implements HasBody
         return "/videos/{$this->encodePathParameter($this->videoId)}/audio-track-uploads";
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

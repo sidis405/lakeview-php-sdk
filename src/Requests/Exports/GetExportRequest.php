@@ -13,14 +13,9 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Poll a library export Operation: `GET /api/v1/exports/{id}`.
- *
- * Maps to operationId `v1.exports.show`. Unlike `GET /operations/{id}`, this
- * endpoint carries `meta.manifest` alongside the Operation snapshot — the
- * manifest is populated (and re-signed) on every poll once the Operation
- * succeeds. The resource's poll loop uses this request rather than the generic
- * {@see GetOperationRequest} so that the manifest is never discarded before the
- * downloader can use it.
+ * The poll loop uses this instead of GetOperationRequest because only this
+ * endpoint carries `meta.manifest`, re-signed on every poll once the export
+ * succeeds.
  */
 class GetExportRequest extends Request
 {
@@ -35,18 +30,12 @@ class GetExportRequest extends Request
         return "/exports/{$this->encodePathParameter($this->exportId)}";
     }
 
-    /**
-     * Project the response into an {@see ExportPollResult} holding both the
-     * Operation snapshot and the manifest (null while running, populated on success).
-     */
     public function createDtoFromResponse(Response $response): ExportPollResult
     {
         $data = (array) $response->json('data');
 
-        // /exports/{id} types attributes.error as string|null (plain reason string),
-        // while /operations/{id} sends {class, reason}. Normalise to the object
-        // shape before handing off to OperationData::fromJsonApi so errorReason
-        // is always populated on a failed export.
+        // /exports/{id} sends attributes.error as a plain string, while
+        // /operations/{id} sends {class, reason}. Wrap it so errorReason is set.
         if (is_string($data['attributes']['error'] ?? null)) {
             $data['attributes']['error'] = ['reason' => $data['attributes']['error']];
         }

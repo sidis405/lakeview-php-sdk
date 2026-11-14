@@ -11,15 +11,9 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Fetch the export manifest for a single video: `GET /api/v1/videos/{video}/export`.
- *
- * Maps to operationId `v1.videos.export`. The response is a plain
- * `application/json` object (not a JSON:API envelope) — the whole body IS the
- * manifest, projected into an {@see ExportManifestData}.
- *
- * The optional `tiers` query parameter filters the objects returned: for example
- * `?tiers=renditions,assets` omits the source file. When empty, all tiers are
- * returned and the query parameter is omitted.
+ * The response is plain JSON, not a JSON:API envelope: the whole body is the
+ * manifest. `tiers` filters the objects, e.g. `renditions,assets` leaves out the
+ * source file.
  */
 class ExportVideoRequest extends Request
 {
@@ -27,9 +21,7 @@ class ExportVideoRequest extends Request
 
     protected Method $method = Method::GET;
 
-    /**
-     * @param  list<string>  $tiers  Tier filters to apply (omit for all tiers).
-     */
+    /** @param  list<string>  $tiers */
     public function __construct(
         private readonly string $videoId,
         private readonly array $tiers = [],

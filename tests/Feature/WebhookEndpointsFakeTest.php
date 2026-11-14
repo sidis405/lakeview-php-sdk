@@ -21,10 +21,6 @@ use Lakeview\Sdk\Requests\WebhookEndpoints\UpdateWebhookEndpointRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 function webhookEndpointResource(array $attributeOverrides = []): array
 {
     return [
@@ -76,10 +72,6 @@ function webhookDeliveryAttemptResource(string $id, array $attributeOverrides = 
     ];
 }
 
-// ---------------------------------------------------------------------------
-// WebhookEndpointData — single-resource flattening
-// ---------------------------------------------------------------------------
-
 it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
     Saloon::fake([
         GetWebhookEndpointRequest::class => MockResponse::make(['data' => webhookEndpointResource()], 200),
@@ -97,10 +89,6 @@ it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
         ->and($endpoint->createdAt)->toBe('2025-01-15T10:00:00+00:00')
         ->and($endpoint->updatedAt)->toBe('2025-01-15T10:05:00+00:00');
 });
-
-// ---------------------------------------------------------------------------
-// list / create / get / update / delete
-// ---------------------------------------------------------------------------
 
 it('lists webhook endpoints into a paginated collection of flat DTOs', function (): void {
     Saloon::fake([
@@ -186,10 +174,6 @@ it('deletes a webhook endpoint and returns void on 204', function (): void {
     Saloon::assertSent(DeleteWebhookEndpointRequest::class);
 });
 
-// ---------------------------------------------------------------------------
-// secret rotation
-// ---------------------------------------------------------------------------
-
 it('rotates the signing secret and surfaces the one-time plaintext secret', function (): void {
     Saloon::fake([
         RotateWebhookEndpointSecretRequest::class => MockResponse::make([
@@ -205,10 +189,6 @@ it('rotates the signing secret and surfaces the one-time plaintext secret', func
 
     Saloon::assertSent(RotateWebhookEndpointSecretRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// dead letters
-// ---------------------------------------------------------------------------
 
 it('lists webhook dead letters into a paginated collection of flat DTOs', function (): void {
     Saloon::fake([
@@ -248,10 +228,6 @@ it('replays a dead letter and returns the flat DTO', function (): void {
 
     Saloon::assertSent(ReplayWebhookDeadLetterRequest::class);
 });
-
-// ---------------------------------------------------------------------------
-// delivery attempts
-// ---------------------------------------------------------------------------
 
 it('lists delivery attempts and maps nullable fields', function (): void {
     Saloon::fake([

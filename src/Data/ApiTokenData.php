@@ -5,20 +5,15 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for an API Token resource.
- *
- * Projects the JSON:API `api-tokens` envelope onto flat properties. The list and
- * issue surfaces share this shape; the plaintext token value is revealed exactly
- * once at issue time and is carried on `$plainTextToken`. On a listed token the
- * server never includes the plaintext, so `$plainTextToken` is null. All JSON:API
- * knowledge lives only in {@see fromJsonApi()}.
+ * The server reveals the plaintext token once, on the issue response. On a
+ * listed token `$plainTextToken` is null.
  */
 class ApiTokenData
 {
     use SerializesToArray;
 
     /**
-     * @param  array<string>  $abilities  The `resource:verb` ability strings the token was minted with.
+     * @param  array<string>  $abilities  `resource:verb` strings.
      */
     public function __construct(
         public readonly string $id,
@@ -29,14 +24,7 @@ class ApiTokenData
         public readonly ?string $plainTextToken,
     ) {}
 
-    /**
-     * Flatten a JSON:API `api-tokens` resource object into a flat DTO.
-     *
-     * The `token` attribute is present only on the issue response and carries the
-     * one-time plaintext value; it is absent on every listed token.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

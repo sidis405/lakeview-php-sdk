@@ -12,14 +12,6 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-/**
- * Open a multipart upload session: `POST /api/v1/uploads`.
- *
- * Maps to operationId `v1.uploads.store`. The JSON body declares the file
- * (name, size, content type, optional probe hints). The response carries the
- * server-decided part size and the presigned URLs for every part, projected
- * into an {@see UploadPlan}.
- */
 class CreateUploadSessionRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
@@ -27,9 +19,7 @@ class CreateUploadSessionRequest extends Request implements HasBody
 
     protected Method $method = Method::POST;
 
-    /**
-     * @param  array{file_name: string, file_size: int, content_type: string}  $payload  The create body.
-     */
+    /** @param  array{file_name: string, file_size: int, content_type: string}  $payload */
     public function __construct(private readonly array $payload) {}
 
     public function resolveEndpoint(): string
@@ -37,9 +27,7 @@ class CreateUploadSessionRequest extends Request implements HasBody
         return '/uploads';
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
         return $this->payload;

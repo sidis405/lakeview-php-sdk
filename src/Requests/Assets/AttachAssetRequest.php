@@ -15,11 +15,7 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasMultipartBody;
 
 /**
- * Attach a caption Asset to a Video: `POST /api/v1/videos/{video}/assets`.
- *
- * Maps to operationId `v1.videos.assets.store`. The body is multipart form data:
- * a BCP-47 `language` tag and the uploaded WebVTT or SRT `file`. The created
- * asset is projected into a flat {@see AssetData}.
+ * `language` is a BCP-47 tag and `file` is WebVTT or SRT.
  */
 class AttachAssetRequest extends Request implements HasBody
 {
@@ -41,9 +37,7 @@ class AttachAssetRequest extends Request implements HasBody
         return "/videos/{$this->encodePathParameter($this->videoId)}/assets";
     }
 
-    /**
-     * @return array<int, MultipartValue>
-     */
+    /** @return array<int, MultipartValue> */
     protected function defaultBody(): array
     {
         return [

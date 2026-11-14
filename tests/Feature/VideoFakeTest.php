@@ -17,10 +17,6 @@ use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 function videoEnvelope(array $overrides = []): array
 {
     return array_merge([
@@ -81,10 +77,6 @@ function renditionResource(string $id, string $kind, string $label, int $bitrate
     ];
 }
 
-// ---------------------------------------------------------------------------
-// GetVideoRequest — single-resource flattening
-// ---------------------------------------------------------------------------
-
 it('flattens the JSON:API envelope, exposing meta.available_actions and relationship IDs as flat DTO fields', function (): void {
     Saloon::fake([
         GetVideoRequest::class => MockResponse::make(videoEnvelope(), 200),
@@ -113,10 +105,6 @@ it('flattens the JSON:API envelope, exposing meta.available_actions and relation
         ->and($video->latestProcessingJobId)->toBe('job-99');
 });
 
-// ---------------------------------------------------------------------------
-// Relationships — resource identifiers
-// ---------------------------------------------------------------------------
-
 it('sets renditions to an empty array when included is absent', function (): void {
     Saloon::fake([
         GetVideoRequest::class => MockResponse::make(videoEnvelope(), 200),
@@ -128,9 +116,7 @@ it('sets renditions to an empty array when included is absent', function (): voi
     expect($video->renditions)->toBe([]);
 });
 
-// The server omits the 'relationships' key entirely on a plain GET without
-// ?include= (VideoApiReadTest::the base document omits relationships and
-// included). The SDK must handle the absent key with empty defaults.
+// The server omits 'relationships' entirely on a GET without ?include=.
 it('has empty relationship fields when the server omits relationships (default response shape)', function (): void {
     Saloon::fake([
         GetVideoRequest::class => MockResponse::make([
@@ -155,7 +141,6 @@ it('has empty relationship fields when the server omits relationships (default r
                     'updated_at' => '2025-01-15T10:05:00Z',
                 ],
                 'meta' => ['available_actions' => ['reprocess_video']],
-                // no 'relationships' key — matches the server's default GET shape
             ],
         ], 200),
     ]);
@@ -168,10 +153,6 @@ it('has empty relationship fields when the server omits relationships (default r
         ->and($video->latestProcessingJobId)->toBeNull()
         ->and($video->renditions)->toBe([]);
 });
-
-// ---------------------------------------------------------------------------
-// Compound document — hydrate included resources into typed DTOs
-// ---------------------------------------------------------------------------
 
 it('hydrates included renditions into typed RenditionData DTOs', function (): void {
     $envelope = videoEnvelope();
@@ -205,7 +186,6 @@ it('hydrates included renditions into typed RenditionData DTOs', function (): vo
 
 it('only hydrates included resources that are referenced in the relationships', function (): void {
     $envelope = videoEnvelope();
-    // Include an extra rendition not referenced in relationships
     $envelope['included'] = [
         renditionResource('rnd-1', 'hls', '1080p', 5_000_000),
         renditionResource('rnd-99', 'hls', '480p', 1_000_000), // not in relationships
@@ -218,21 +198,10 @@ it('only hydrates included resources that are referenced in the relationships', 
     $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
     $video = $connector->send(new GetVideoRequest('vid-1'))->dto();
 
-    // Only rnd-1 is in relationships.renditions, so only one hydrated
+    // Only rnd-1 is in relationships.renditions.
     expect($video->renditions)->toHaveCount(1)
         ->and($video->renditions[0]->id)->toBe('rnd-1');
 });
-
-// ---------------------------------------------------------------------------
-// DTO envelope-leak guard
-//
-// Consolidates the per-DTO "toArray() does not leak the JSON:API envelope"
-// checks that used to live one-per-file next to each resource's fake test
-// (VideoFakeTest, LiveStreamFakeTest, WebhookEndpointsFakeTest, AccountFakeTest
-// for both its DTOs) into a single dataset-driven guard. Every entry hydrates
-// its DTO from a minimal fixture and asserts none of the four JSON:API
-// envelope keys survive into toArray().
-// ---------------------------------------------------------------------------
 
 dataset('envelopeLeakDtos', [
     'VideoData' => [fn () => VideoData::fromJsonApi([
@@ -268,8 +237,7 @@ dataset('envelopeLeakDtos', [
 ]);
 
 it('does not expose raw JSON:API envelope fields through toArray() on any resource DTO', function (Closure $hydrate): void {
-    // toArray() is the serialization path consumers use; the envelope must not
-    // bleed through it so downstream code never sees data/type/attributes/etc.
+    // Consumers serialize through toArray(), so the envelope must not leak there.
     $keys = array_keys($hydrate()->toArray());
 
     expect($keys)->not->toContain('data')
@@ -278,10 +246,6 @@ it('does not expose raw JSON:API envelope fields through toArray() on any resour
         ->and($keys)->not->toContain('relationships')
         ->and($keys)->not->toContain('links');
 })->with('envelopeLeakDtos');
-
-// ---------------------------------------------------------------------------
-// ListVideoRenditionsRequest — paginated collection
-// ---------------------------------------------------------------------------
 
 it('flattens a renditions list response into a paginated collection of flat DTOs', function (): void {
     Saloon::fake([
@@ -321,10 +285,6 @@ it('returns an empty collection when the renditions list is empty', function ():
     expect($page)->toBeInstanceOf(PaginatedCollection::class)
         ->and($page->items)->toBe([]);
 });
-
-// ---------------------------------------------------------------------------
-// VideosResource — error handling
-// ---------------------------------------------------------------------------
 
 it('resource methods throw the typed exception', function (): void {
     Saloon::fake([

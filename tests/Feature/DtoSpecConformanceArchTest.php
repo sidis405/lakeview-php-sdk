@@ -38,57 +38,22 @@ use Lakeview\Sdk\Data\WebhookSecretData;
 use PHPUnit\Framework\Assert;
 
 /**
- * The DTO field-drift gate.
+ * Nothing else keeps the hand-written DTOs equal to openapi/v1.json, so this
+ * fails on field drift in both directions:
+ *   1. Every schema attribute needs a DTO constructor parameter, or the DTO
+ *      silently drops data the server sends.
+ *   2. Every constructor parameter must match a spec attribute (camelCase or
+ *      alias), the resource `id`, or an entry in DTO_DERIVED_PARAMETERS.
  *
- * The 25 flat DTOs under src/Data are hand-maintained mirrors of the JSON:API
- * (and a few plain-JSON) response schemas in the frozen openapi/v1.json snapshot.
- * That snapshot is regenerated in the Lakeview monolith and synced into this SDK
- * via `composer sync-spec`; nothing else keeps the DTO field set equal to the
- * contract. This gate turns silent field-level drift into a red CI check, in both
- * directions:
- *
- *   Direction 1 (contract -> DTO): every attribute the frozen schema declares must
- *   have a constructor parameter on the mirroring DTO. When the contract grows an
- *   attribute the DTO does not carry, the DTO is silently dropping data the server
- *   now sends; this fails loudly and names the missing field.
- *
- *   Direction 2 (DTO -> contract): every constructor parameter must be traceable to
- *   a spec attribute (by camelCase), to the resource `id`, or to an explicit,
- *   per-DTO allowlist of SDK-side/derived fields (relationship-derived ids,
- *   meta-derived actions, sub-object flattenings, document-meta fallbacks). An
- *   unlisted extra parameter means the DTO claims a field the contract does not
- *   define, and fails.
- *
- * Structure discovered in openapi/v1.json (design is built from the real shapes,
- * not assumption):
- *   - JSON:API resource schemas (VideoResource, OperationResource, ...) carry their
- *     field set under `properties.attributes.properties`; the resource `id`/`type`
- *     live as top-level `properties` and are handled separately.
- *   - A few schemas are flat, non-JSON:API shapes: `OperationCost` (the cost
- *     envelope), its nested `meters.items`, the plain `/v1/search` response
- *     envelope, and the export manifest's nested `videos.items`.
- *   - Some DTO parameters flatten a nested spec sub-object into several scalar
- *     fields (e.g. `attributes.progress` -> progressPercentage + progressStages,
- *     `attributes.rollup` -> rollupTotal/Landed/Failed/Skipped). These are captured
- *     with an alias (one representative parameter satisfies direction 1) plus
- *     allowlist entries for the remaining flattened fields.
- *
- * Pure reflection + JSON parsing; no HTTP, no opis.
+ * A DTO that flattens a sub-object (e.g. `attributes.rollup` onto
+ * rollupTotal/Landed/Failed/Skipped) aliases it to one parameter and
+ * allowlists the rest.
  */
 
 /**
- * Every DTO that mirrors a spec schema, mapped to the schema's location in
- * openapi/v1.json.
- *
- * `mode` selects how the field set is read from the located node:
- *   - 'jsonapi': fields are the keys of `properties.attributes.properties`
- *     (the resource `id`/`type` envelope is handled separately).
- *   - 'flat':    fields are the keys of `properties` (a plain, non-JSON:API shape).
- *
- * `path` is the sequence of keys from the spec root to the schema node.
- * `aliases` maps a snake_case spec field to the DTO parameter that carries it when
- * the DTO renames it or projects a sub-object onto a representative parameter (so
- * a plain camelCase match would miss it).
+ * `mode` 'jsonapi' reads fields from `properties.attributes.properties`; 'flat'
+ * reads them from `properties`. `aliases` maps a spec field to the DTO parameter
+ * that carries it when a plain camelCase match would miss it.
  *
  * @return array<string, array{dto: class-string, label: string, mode: string, path: list<string>, aliases: array<string, string>}>
  */
@@ -285,9 +250,8 @@ function dtoSchemaMappings(): array
 }
 
 /**
- * DTOs under src/Data deliberately NOT field-gated, each with the reason. Kept
- * explicit so a completeness check can prove every DTO is either mapped or
- * consciously excluded — a newly added DTO cannot silently escape the gate.
+ * Explicit so the completeness check can prove a new DTO cannot silently
+ * escape the gate.
  *
  * @var array<class-string, string>
  */
@@ -298,8 +262,7 @@ const DTO_GATE_EXCLUSIONS = [
     UploadResult::class => 'SDK-side upload result value; not a projection of any response schema.',
     PaginatedCollection::class => 'Generic list wrapper (data items only), not a mirror of a single resource schema.',
 
-    // Underspecified / example-snapshot spec shapes with nothing stable to gate against.
-    // These are honest FINDINGS, reported by the WP4 gate rather than papered over:
+    // Spec shapes too underspecified to gate against.
     WebhookEndpointData::class => 'FINDING: WebhookEndpointResource in the frozen spec is an attribute-less stub (only id/type); the response schema declares none of the fields the endpoint actually returns (url, subscriptions, status, is_default, timestamps), so there is no attribute schema to gate the DTO against.',
     WebhookSecretData::class => 'FINDING: the one-time `signing_secret` this DTO carries appears nowhere in the frozen spec, and its source WebhookEndpointResource is an attribute-less stub; nothing to gate against.',
     ExportObjectData::class => 'FINDING: the export manifest pins `objects.items` as the open schema `{}` in every response variant, so the object-entry field set is unconstrained by the contract; nothing to gate against.',
@@ -308,10 +271,6 @@ const DTO_GATE_EXCLUSIONS = [
     LiveTranscriptConnectionData::class => 'Nested projection of LivePlaybackResource.attributes.transcript.connection, not a standalone resource schema.',
 ];
 
-/**
- * Convert a snake_case spec field key to the camelCase constructor-parameter name
- * the DTO convention uses (e.g. poll_after_seconds -> pollAfterSeconds).
- */
 function dtoCamelCase(string $snake): string
 {
     $parts = explode('_', $snake);
@@ -321,8 +280,6 @@ function dtoCamelCase(string $snake): string
 }
 
 /**
- * Walk the decoded spec to the schema node a mapping points at.
- *
  * @param  array<string, mixed>  $spec
  * @param  list<string>  $path
  * @return array<string, mixed>
@@ -351,8 +308,6 @@ function dtoResolveSchemaNode(array $spec, array $path): array
 }
 
 /**
- * The set of spec field keys a mapping exposes, read according to its mode.
- *
  * @param  array{mode: string, path: list<string>}  $mapping
  * @return list<string>
  */
@@ -382,8 +337,6 @@ function dtoSpecFieldKeys(array $mapping): array
 }
 
 /**
- * The constructor parameter names of a DTO.
- *
  * @param  class-string  $dto
  * @return list<string>
  */
@@ -402,8 +355,6 @@ function dtoConstructorParameters(string $dto): array
 }
 
 /**
- * Load and cache the decoded frozen spec.
- *
  * @return array<string, mixed>
  */
 function dtoLoadSpec(): array
@@ -422,10 +373,8 @@ function dtoLoadSpec(): array
 }
 
 /**
- * Per-DTO allowlist of constructor parameters that are legitimately NOT a direct
- * mirror of a spec attribute: relationship-derived ids, included-hydrated DTOs,
- * meta-derived fields, sub-object flattenings, and document-meta fallbacks. Every
- * entry is justified; an unlisted extra parameter fails direction 2.
+ * Parameters that are not a direct mirror of a spec attribute. An unlisted
+ * extra parameter fails direction 2.
  *
  * @var array<string, array<string, string>>
  */
@@ -490,7 +439,6 @@ it('accounts for every DTO constructor parameter against the frozen contract', f
     $params = dtoConstructorParameters($mapping['dto']);
     $dto = $mapping['dto'];
 
-    // Every parameter a spec field is expected to satisfy (camelCase or aliased).
     $expectedFromSpec = array_map(
         static fn (string $key): string => $mapping['aliases'][$key] ?? dtoCamelCase($key),
         $specKeys,

@@ -5,22 +5,15 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Flat DTO for the account usage resource.
- *
- * Projects the JSON:API `account-usage` envelope onto flat properties. The
- * `meters` carry the billed-capacity lines (storage, processing, semantic
- * searches) with their plan caps as read from the usage counters; `budget`
- * carries the live overage-budget state when present; `liveStreaming` surfaces
- * the only declared entitlement flag. All JSON:API knowledge lives only in
- * {@see fromJsonApi()}.
+ * `liveStreaming` is the only entitlement flag the server declares.
  */
 class UsageStatsData
 {
     use SerializesToArray;
 
     /**
-     * @param  array<int, array<string, mixed>>  $meters  Billed-capacity meter lines with their caps.
-     * @param  array<string, mixed>|null  $budget  Live overage-budget state.
+     * @param  array<int, array<string, mixed>>  $meters
+     * @param  array<string, mixed>|null  $budget
      */
     public function __construct(
         public readonly string $id,
@@ -29,11 +22,7 @@ class UsageStatsData
         public readonly ?bool $liveStreaming,
     ) {}
 
-    /**
-     * Flatten a JSON:API `account-usage` resource object into a flat DTO.
-     *
-     * @param  array<string, mixed>  $data  The `data` object from the JSON:API envelope.
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         /** @var array<string, mixed> $attrs */

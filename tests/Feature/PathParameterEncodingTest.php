@@ -8,12 +8,9 @@ use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 
 /**
- * Guards MED-severity path-injection: a consumer may route their own
- * untrusted input into an id (`videos()->get($userSuppliedId)`). Without
- * percent-encoding, a value containing '/', '..', '?', or '#' would rewrite
- * the resolved endpoint or splice in a query string under the caller's
- * bearer token. Every parameterized Request must run its path parameter(s)
- * through {@see EncodesPathParameters}.
+ * A consumer may pass untrusted input as an id. Unencoded, '/', '..', '?' or
+ * '#' would rewrite the endpoint or add a query string under the caller's
+ * bearer token, so every parameterized Request uses {@see EncodesPathParameters}.
  */
 const PATH_INJECTION_PAYLOAD = '../account/api-tokens';
 

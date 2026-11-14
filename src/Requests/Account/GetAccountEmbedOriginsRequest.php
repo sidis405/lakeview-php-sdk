@@ -9,11 +9,6 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/**
- * Fetch the account embed origins: `GET /api/v1/account/embed-origins`.
- *
- * Maps to operationId `v1.account.embed-origins`.
- */
 class GetAccountEmbedOriginsRequest extends Request
 {
     protected Method $method = Method::GET;
