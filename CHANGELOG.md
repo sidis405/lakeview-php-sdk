@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.1...v0.3.2) (2026-11-14)
+
+
+### Features
+
+* carry Operation status_reason; sync the spec from lakeview origin/main ([#32](https://github.com/sidis405/lakeview-php-sdk/issues/32)) ([624acc3](https://github.com/sidis405/lakeview-php-sdk/commit/624acc3217fe959df0bbade7b2dc34dbf2425583)), closes [#31](https://github.com/sidis405/lakeview-php-sdk/issues/31)
+
 ## [0.3.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.0...v0.3.1) (2026-11-14)
 
 
