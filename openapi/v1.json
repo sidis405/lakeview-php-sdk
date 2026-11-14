@@ -6329,8 +6329,8 @@
                         "type": "object",
                         "properties": {
                             "origins": {
-                                "type": "object",
-                                "additionalProperties": {
+                                "type": "array",
+                                "items": {
                                     "type": "string"
                                 }
                             }
