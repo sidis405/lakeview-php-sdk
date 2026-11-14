@@ -262,6 +262,7 @@ $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']
 ```php
 $budget    = Lakeview::account()->overageBudget();              // AccountOverageBudgetData
 $budget    = Lakeview::account()->updateOverageBudget(250.0);   // AccountOverageBudgetData; null clears the budget
+$origins   = Lakeview::account()->embedOrigins();               // AccountEmbedOriginsData; ->origins is list<string>, newest first
 $asset     = Lakeview::assets()->update($assetId, $vtt, 'captions.vtt'); // AssetData; corrects a caption in place
 $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durationSeconds: 142); // AudioTrackData
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
