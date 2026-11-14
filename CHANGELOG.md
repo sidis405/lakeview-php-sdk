@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.0...v0.3.1) (2026-11-14)
+
+
+### Documentation
+
+* cut the README to what a client needs; comments say why only ([#28](https://github.com/sidis405/lakeview-php-sdk/issues/28)) ([a5b4299](https://github.com/sidis405/lakeview-php-sdk/commit/a5b42998146c9b237ed95394f04037b76c670e31)), closes [#27](https://github.com/sidis405/lakeview-php-sdk/issues/27)
+
 ## [0.3.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.2.1...v0.3.0) (2026-11-14)
 
 
