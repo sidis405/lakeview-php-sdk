@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Operations;
 
 use InvalidArgumentException;
+use Lakeview\Sdk\Concerns\PacesOperationPolls;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
@@ -18,16 +19,8 @@ use Saloon\Http\Connector;
 
 class Operation
 {
+    use PacesOperationPolls;
     use SendsTypedRequests;
-
-    /** Clamps the server's poll_after_seconds so a hostile server cannot force an unbounded sleep. */
-    private const int MAX_POLL_AFTER_SECONDS = 300;
-
-    /** Used when the hint is missing or non-positive, so polling is never back-to-back. */
-    private const int DEFAULT_POLL_AFTER_SECONDS = 2;
-
-    /** Bounds wait() so a stuck server cannot loop it forever. Callers can raise it per call. */
-    private const int DEFAULT_MAX_POLLS = 600;
 
     private readonly Sleeper $sleeper;
 
@@ -102,14 +95,5 @@ class Operation
         }
 
         throw OperationFailedException::fromOperation($data);
-    }
-
-    private function pollWaitFor(OperationData $data): int
-    {
-        $hint = $data->pollAfterSeconds;
-
-        $wait = ($hint !== null && $hint > 0) ? $hint : self::DEFAULT_POLL_AFTER_SECONDS;
-
-        return min($wait, self::MAX_POLL_AFTER_SECONDS);
     }
 }

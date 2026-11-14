@@ -8,6 +8,7 @@ use Closure;
 use GuzzleHttp\Psr7\LimitStream;
 use GuzzleHttp\Psr7\Utils;
 use InvalidArgumentException;
+use Lakeview\Sdk\Concerns\BacksOffExponentially;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Http\StoragePutException;
@@ -19,6 +20,8 @@ use Throwable;
 
 class MultipartUploader
 {
+    use BacksOffExponentially;
+
     private readonly Sleeper $sleeper;
 
     public function __construct(
@@ -148,11 +151,6 @@ class MultipartUploader
     private function isRetryable(Throwable $exception): bool
     {
         return $exception instanceof StoragePutException && $exception->isRetryable();
-    }
-
-    private function backoffMs(int $attempt): int
-    {
-        return (int) min($this->retryBaseMs * (2 ** ($attempt - 1)), $this->maxBackoffMs);
     }
 
     private function partLength(int $partNumber, int $partSize, int $fileSize): int

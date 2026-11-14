@@ -18,9 +18,6 @@ use Throwable;
 
 class LakeviewConnector extends Connector
 {
-    /** Clamps the server's retry delay so a hostile server cannot force an unbounded sleep. */
-    private const int MAX_RETRY_AFTER_SECONDS = 300;
-
     public ?int $tries = 3;
 
     public ?int $retryInterval = 250;
@@ -79,8 +76,8 @@ class LakeviewConnector extends Connector
         if ($shouldRetry) {
             $retryAfterSeconds = ApiExceptionFactory::retryAfterSeconds($response);
 
-            if ($retryAfterSeconds !== null && $retryAfterSeconds > 0) {
-                $this->sleeper->sleep(min($retryAfterSeconds, self::MAX_RETRY_AFTER_SECONDS) * 1000);
+            if ($retryAfterSeconds !== null) {
+                $this->sleeper->sleep($retryAfterSeconds * 1000);
             }
         }
 

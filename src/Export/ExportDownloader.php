@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Export;
 
 use Closure;
+use Lakeview\Sdk\Concerns\BacksOffExponentially;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Http\StorageGetException;
 use Lakeview\Sdk\Http\StorageGetSender;
@@ -18,6 +19,8 @@ use RuntimeException;
  */
 class ExportDownloader
 {
+    use BacksOffExponentially;
+
     /** Bounds the re-fetch loop so a server that always answers 403 cannot spin it forever. */
     private const int MAX_REFETCHES_PER_OBJECT = 2;
 
@@ -188,10 +191,5 @@ class ExportDownloader
         }
 
         return $target;
-    }
-
-    private function backoffMs(int $attempt): int
-    {
-        return (int) min($this->retryBaseMs * (2 ** ($attempt - 1)), $this->maxBackoffMs);
     }
 }
