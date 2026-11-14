@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Operations;
 
 use InvalidArgumentException;
+use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
@@ -17,6 +18,8 @@ use Saloon\Http\Connector;
 
 class Operation
 {
+    use SendsTypedRequests;
+
     /** Clamps the server's poll_after_seconds so a hostile server cannot force an unbounded sleep. */
     private const int MAX_POLL_AFTER_SECONDS = 300;
 
@@ -50,10 +53,7 @@ class Operation
     /** @throws LakeviewRequestException */
     public function refresh(): OperationData
     {
-        /** @var OperationData $data */
-        $data = $this->connector->send(new GetOperationRequest($this->id))->throw()->dto();
-
-        return $this->latest = $data;
+        return $this->latest = $this->sendFor(new GetOperationRequest($this->id), OperationData::class);
     }
 
     /**
