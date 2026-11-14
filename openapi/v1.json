@@ -6829,15 +6829,10 @@
                                     "null"
                                 ],
                                 "enum": [
-                                    "clip_generation",
                                     "semantic_search",
                                     "moderation",
-                                    "ai_thumbnails",
-                                    "dubbing",
-                                    "video_to_text",
                                     "additional_track_transcription",
                                     "caption_translation",
-                                    "multimodal_understanding",
                                     "live_streaming",
                                     null
                                 ]
@@ -7712,6 +7707,48 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "transcript": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "channel": {
+                                        "type": "string"
+                                    },
+                                    "event": {
+                                        "type": "string"
+                                    },
+                                    "connection": {
+                                        "type": "object",
+                                        "properties": {
+                                            "key": {
+                                                "type": "string"
+                                            },
+                                            "host": {
+                                                "type": "string"
+                                            },
+                                            "port": {
+                                                "type": "integer"
+                                            },
+                                            "scheme": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "key",
+                                            "host",
+                                            "port",
+                                            "scheme"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "channel",
+                                    "event",
+                                    "connection"
+                                ]
                             }
                         }
                     }
@@ -8111,6 +8148,18 @@
                                     "cancelled"
                                 ]
                             },
+                            "status_reason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "awaiting_capacity",
+                                    "awaiting_source_measurement",
+                                    "awaiting_larger_capacity",
+                                    null
+                                ]
+                            },
                             "progress": {
                                 "type": "object",
                                 "properties": {
@@ -8204,6 +8253,7 @@
                         "required": [
                             "type",
                             "status",
+                            "status_reason",
                             "progress",
                             "result",
                             "error",

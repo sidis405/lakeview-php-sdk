@@ -31,7 +31,7 @@
         }
     },
     "scripts": {
-        "sync-spec": "cp ../lakeview/openapi/v1.json openapi/v1.json"
+        "sync-spec": "git -C ../lakeview fetch --quiet origin main && git -C ../lakeview show origin/main:openapi/v1.json > openapi/v1.json"
     },
     "config": {
         "sort-packages": true,
