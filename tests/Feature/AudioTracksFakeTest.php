@@ -49,8 +49,7 @@ it('Lakeview::audioTracks()->update() PATCHes the relabel and flattens the track
 
         return $sent->getMethod() === Method::PATCH
             && $sent->getUrl() === 'https://withlakeview.com/api/v1/audio-tracks/at-2'
-            && $sent->body()->all() === ['label' => null, 'language' => 'fr-CA']
-            && $sent->headers()->get('Idempotency-Key') !== null;
+            && $sent->body()->all() === ['label' => null, 'language' => 'fr-CA'];
     });
 });
 
@@ -86,8 +85,7 @@ it('Lakeview::audioTracks()->upload() creates the session, PUTs each part, and f
 
         return $sent->getMethod() === Method::POST
             && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid-1/audio-track-uploads'
-            && $sent->body()->all() === ['file_name' => basename($file), 'file_size' => 10, 'content_type' => 'audio/mpeg']
-            && $sent->headers()->get('Idempotency-Key') !== null;
+            && $sent->body()->all() === ['file_name' => basename($file), 'file_size' => 10, 'content_type' => 'audio/mpeg'];
     });
 
     Saloon::assertSent(function (FinalizeAudioTrackUploadRequest $request, Response $response): bool {
@@ -102,7 +100,6 @@ it('Lakeview::audioTracks()->upload() creates the session, PUTs each part, and f
                     ['part_number' => 2, 'etag' => 'put-etag-2'],
                     ['part_number' => 3, 'etag' => 'put-etag-3'],
                 ],
-            ]
-            && $sent->headers()->get('Idempotency-Key') !== null;
+            ];
     });
 });

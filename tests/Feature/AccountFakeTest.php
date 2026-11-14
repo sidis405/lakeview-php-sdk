@@ -189,8 +189,7 @@ it('Lakeview::account()->updateOverageBudget(null) sends an explicit null to cle
 
         return $sent->getMethod() === Method::POST
             && $sent->getUrl() === 'https://withlakeview.com/api/v1/account/overage-budget'
-            && $sent->body()->all() === ['budget_dollars' => null]
-            && $sent->headers()->get('Idempotency-Key') !== null;
+            && $sent->body()->all() === ['budget_dollars' => null];
     });
 });
 

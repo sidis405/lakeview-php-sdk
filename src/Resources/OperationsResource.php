@@ -9,6 +9,7 @@ use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
+use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Operations\CancelOperationRequest;
 use Lakeview\Sdk\Retry\RealSleeper;
@@ -45,6 +46,7 @@ class OperationsResource extends BaseResource
     /**
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When it is not terminal within the poll budget.
+     * @throws UnexpectedOperationStatusException When a poll reports a status that is neither terminal nor transient.
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function wait(string $operationId): OperationData

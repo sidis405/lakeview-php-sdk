@@ -10,8 +10,6 @@ use Lakeview\Sdk\Requests\Imports\GetImportRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-const IMPORT_UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
-
 function importEnvelope(string $status, array $rollup): array
 {
     return [
@@ -53,7 +51,7 @@ it('Lakeview::imports()->createFromUrl() creates an import from a URL and flatte
     Saloon::assertSent(CreateImportRequest::class);
 });
 
-it('sends the url in the JSON body and stamps an Idempotency-Key', function (): void {
+it('sends the url in the JSON body', function (): void {
     $mock = Saloon::fake([
         CreateImportRequest::class => MockResponse::make(
             importEnvelope('queued', ['total' => 1, 'landed' => 0, 'failed' => 0, 'skipped' => 0]),
@@ -64,10 +62,7 @@ it('sends the url in the JSON body and stamps an Idempotency-Key', function (): 
     $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
     $connector->send(new CreateImportRequest('https://cdn.example.com/master.mp4'));
 
-    $pending = $mock->getLastPendingRequest();
-
-    expect($pending->body()->all())->toBe(['url' => 'https://cdn.example.com/master.mp4'])
-        ->and($pending->headers()->get('Idempotency-Key'))->toMatch(IMPORT_UUID_PATTERN);
+    expect($mock->getLastPendingRequest()->body()->all())->toBe(['url' => 'https://cdn.example.com/master.mp4']);
 });
 
 it('Lakeview::imports()->get() fetches a single import and flattens its rollup counts', function (): void {

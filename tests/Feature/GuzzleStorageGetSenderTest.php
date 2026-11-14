@@ -63,11 +63,15 @@ it('issues a GET with the sink, timeout, and no-redirect options and returns an 
 it('creates the destination parent directory when it does not exist', function (): void {
     /** @var list<array<string, mixed>> $history */
     $history = [];
-    $nestedPath = sys_get_temp_dir().'/lkv-get-nested-'.bin2hex(random_bytes(6)).'/deep/obj.mp4';
+    $root = sys_get_temp_dir().'/lkv-get-nested-'.bin2hex(random_bytes(6));
+    $nestedPath = $root.'/deep/obj.mp4';
+    register_shutdown_function(static function () use ($root, $nestedPath): void {
+        @unlink($nestedPath);
+        @rmdir($root.'/deep');
+        @rmdir($root);
+    });
 
-    @mkdir(dirname($nestedPath), 0755, true);
-    file_put_contents($nestedPath, 'a');
-    register_shutdown_function(static fn (): bool => @unlink($nestedPath));
+    expect(is_dir($root))->toBeFalse();
 
     $sender = guzzleGetSenderWith([new Response(200, [])], $history);
     $sender->download('https://storage.test/obj', $nestedPath);
