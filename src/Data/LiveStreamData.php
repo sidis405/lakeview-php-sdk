@@ -16,7 +16,7 @@ final readonly class LiveStreamData
     use SerializesToArray;
 
     /**
-     * @param  array{status: string, status_label: string, failure_reason: string, platform: string}|null  $bridge  Null for an encoder stream.
+     * @param  array{status: string, status_label: string, failure_reason: ?string, platform: string}|null  $bridge  Null for an encoder stream.
      * @param  array<string>  $availableActions
      */
     public function __construct(
@@ -60,7 +60,7 @@ final readonly class LiveStreamData
             $bridge = [
                 'status' => (string) ($attrs['bridge']['status'] ?? ''),
                 'status_label' => (string) ($attrs['bridge']['status_label'] ?? ''),
-                'failure_reason' => (string) ($attrs['bridge']['failure_reason'] ?? ''),
+                'failure_reason' => isset($attrs['bridge']['failure_reason']) ? (string) $attrs['bridge']['failure_reason'] : null,
                 'platform' => (string) ($attrs['bridge']['platform'] ?? ''),
             ];
         }
