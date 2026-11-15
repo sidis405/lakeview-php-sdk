@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.5...v0.5.0) (2026-11-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* UploadResult::$paused and its toArray() key are removed; a paused run has a null $video (isComplete() is false).
+
+### Features
+
+* plain lists, typed search overage and fewer moving parts ([#66](https://github.com/sidis405/lakeview-php-sdk/issues/66)) ([674d18f](https://github.com/sidis405/lakeview-php-sdk/commit/674d18f3f7f359aa5fb08d616dc13605828ef43b))
+
 ## [0.4.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.4...v0.4.5) (2026-11-15)
 
 
