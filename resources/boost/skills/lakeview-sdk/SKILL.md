@@ -206,7 +206,7 @@ Resource methods throw the typed exception.
 
 **Full typed exception list** (one per API error code):
 
-`ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServerErrorException`. An unrecognized code yields `UnknownApiException`.
+`ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveDisabledException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServerErrorException`. An unrecognized code yields `UnknownApiException`.
 
 Non-retryable errors surface immediately. Retryable errors (`$retryable === true`) are retried automatically by the connector up to `lakeview-sdk.retry.tries` times with backoff; only the final failure after all attempts raises the exception.
 

@@ -9,7 +9,9 @@ namespace Lakeview\Sdk\Data;
  * manifest is fetched, and they expire after `expiresInSeconds`. A download that runs longer
  * fetches the manifest again and matches objects by `key`, which stays the same.
  *
- * Empty `tiers` means the export holds every tier.
+ * Every export holds the Source (when the Video has one) and any Assets a person
+ * uploaded. `tiers` lists what was added on top (`renditions`, `assets`); empty means
+ * nothing was added.
  */
 final readonly class ExportManifestData
 {

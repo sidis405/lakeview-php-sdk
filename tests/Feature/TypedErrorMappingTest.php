@@ -11,6 +11,7 @@ use Lakeview\Sdk\Exceptions\LiveAllowanceExhaustedException;
 use Lakeview\Sdk\Exceptions\LiveBridgeDispatchFailedException;
 use Lakeview\Sdk\Exceptions\LiveCapacityUnavailableException;
 use Lakeview\Sdk\Exceptions\LiveConcurrencyLimitReachedException;
+use Lakeview\Sdk\Exceptions\LiveDisabledException;
 use Lakeview\Sdk\Exceptions\LiveStreamStateConflictException;
 use Lakeview\Sdk\Exceptions\MethodNotAllowedException;
 use Lakeview\Sdk\Exceptions\MissingAbilityException;
@@ -107,6 +108,7 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     'live_capacity_unavailable' => ['live_capacity_unavailable', LiveCapacityUnavailableException::class, 503, 'provider', true, 15],
     'live_allowance_exhausted' => ['live_allowance_exhausted', LiveAllowanceExhaustedException::class, 402, 'quota', false, null],
     'live_concurrency_limit_reached' => ['live_concurrency_limit_reached', LiveConcurrencyLimitReachedException::class, 409, 'quota', false, null],
+    'live_disabled' => ['live_disabled', LiveDisabledException::class, 503, 'provider', false, null],
     'live_bridge_dispatch_failed' => ['live_bridge_dispatch_failed', LiveBridgeDispatchFailedException::class, 502, 'provider', true, 15],
     'live_stream_state_conflict' => ['live_stream_state_conflict', LiveStreamStateConflictException::class, 409, 'invalid_request', false, null],
     'server_error' => ['server_error', ServerErrorException::class, 500, 'server', true, 5],
