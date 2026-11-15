@@ -52,8 +52,11 @@ return [
     | The signing secret used by the VerifyWebhookSignature middleware to
     | authenticate inbound Lakeview webhook requests. Lakeview computes
     | hash_hmac('sha256', $rawBody, $secret) and stamps it in a `Signature`
-    | header; this value is what the middleware checks against. Rotating the
-    | secret here immediately rejects replays signed under the old value.
+    | header; this value is what the middleware checks against.
+    |
+    | To rotate, set a list ['new', 'old']: deliveries queued before the
+    | rotation still carry the old signature. Remove the old secret once
+    | those retries have drained.
     |
     */
 

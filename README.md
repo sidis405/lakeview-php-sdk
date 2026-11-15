@@ -58,7 +58,7 @@ Route::post('/webhooks/lakeview', HandleLakeviewWebhook::class)
     ->middleware('lakeview.webhook');
 ```
 
-It returns 403 when the header is missing, the secret is unset, or the digest does not match. A rotated secret takes effect on the next request.
+It returns 403 when the header is missing, the secret is unset, or the digest does not match. A rotated secret takes effect on the next request. To rotate without rejecting deliveries already queued under the old secret, set `webhook.secret` to `['new', 'old']` and drop the old one once those retries drain.
 
 ## Testing your app
 
