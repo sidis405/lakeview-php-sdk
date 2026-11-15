@@ -8720,7 +8720,7 @@
                                 "description": "The relay recording gap: true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
                             },
                             "latency_tier": {
-                                "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                                "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
                                 "$ref": "#/components/schemas/LiveStreamLatencyTier"
                             },
                             "feed_connected": {
@@ -8799,8 +8799,8 @@
             },
             "LiveStreamLatencyTier": {
                 "type": "string",
-                "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. Only {@see Normal} is currently served over HLS. {@see LowLatency} is defined but unused: the shape is reserved so the column and the allocator already speak it, ahead of the LL-HLS build. {@see Realtime} is the relay plane: the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
-                "enum": ["normal", "low_latency", "realtime"],
+                "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. {@see Normal} is served over HLS. {@see Realtime} is the relay plane: the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                "enum": ["normal", "realtime"],
                 "title": "LiveStreamLatencyTier"
             },
             "LiveStreamResource": {
@@ -8853,7 +8853,7 @@
                                 "description": "The relay recording gap: true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
                             },
                             "latency_tier": {
-                                "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                                "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
                                 "$ref": "#/components/schemas/LiveStreamLatencyTier"
                             },
                             "feed_connected": {
@@ -9360,7 +9360,7 @@
             },
             "ReserveLiveStreamData": {
                 "type": "object",
-                "description": "Ownership is stamped from the authenticated caller, never the body. `low_latency` is accepted\nalthough only `normal` is served in v1, so the shape already fits the LL-HLS build. `realtime`\nis rejected: the relay plane is bridged-only.",
+                "description": "Ownership is stamped from the authenticated caller, never the body. An encoder reserve can only\npick `normal`: `realtime` is refused because the relay plane serves bridged streams only.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -9371,8 +9371,8 @@
                     },
                     "latency_tier": {
                         "type": "string",
-                        "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. Only {@see Normal} is currently served over HLS. {@see LowLatency} is defined but unused: the shape is reserved so the column and the allocator already speak it, ahead of the LL-HLS build. {@see Realtime} is the relay plane: the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |",
-                        "enum": ["normal", "low_latency"]
+                        "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. {@see Normal} is served over HLS. {@see Realtime} is the relay plane: the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |",
+                        "const": "normal"
                     }
                 },
                 "required": ["title"],

@@ -37,7 +37,7 @@ class LiveStreamsResource extends BaseResource
 
     /**
      * Only this response carries the ingest credentials (`ingestServerUrl`,
-     * `ingestStreamKey`); store them now. `latency_tier` is `normal` or `low_latency`.
+     * `ingestStreamKey`); store them now. A reserve accepts only `normal` for `latency_tier`.
      * Reads can also return `realtime`, which only meeting streams use.
      *
      * @param  array{title: string, dvr_mode?: bool, latency_tier?: string}  $payload
