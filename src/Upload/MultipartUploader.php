@@ -22,12 +22,6 @@ class MultipartUploader
     use BacksOffExponentially;
     use PausesWithJitter;
 
-    public function __construct(
-        private readonly int $maxPartAttempts = 3,
-        private readonly int $retryBaseMs = 100,
-        private readonly int $maxBackoffMs = 30_000,
-    ) {}
-
     /**
      * Refuses an empty file before a session is created that could never be finalized.
      *
@@ -133,7 +127,7 @@ class MultipartUploader
 
                 return PresignedStorage::put($url, $body, $length);
             } catch (Throwable $exception) {
-                if ($attempt >= $this->maxPartAttempts || ! $this->isRetryable($exception)) {
+                if ($attempt >= self::MAX_ATTEMPTS || ! $this->isRetryable($exception)) {
                     throw $exception;
                 }
 

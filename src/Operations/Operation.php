@@ -22,15 +22,19 @@ class Operation
     use PausesWithJitter;
     use SendsTypedRequests;
 
+    private ?OperationData $latest = null;
+
     public function __construct(
         private readonly Connector $connector,
         public readonly string $id,
-        private ?OperationData $latest = null,
     ) {}
 
     public static function fromData(Connector $connector, OperationData $operation): self
     {
-        return new self($connector, $operation->id, $operation);
+        $tracked = new self($connector, $operation->id);
+        $tracked->latest = $operation;
+
+        return $tracked;
     }
 
     public function latest(): ?OperationData

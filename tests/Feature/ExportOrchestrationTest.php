@@ -588,7 +588,7 @@ it('GetExportRequest normalises a plain-string error so errorReason is populated
     }
 });
 
-it('ExportDownloader retries on a 503 and eventually succeeds, recording the capped-exponential backoff', function (): void {
+it('ExportDownloader retries on a 503 and eventually succeeds, doubling the backoff', function (): void {
     $destDir = tempDestDir();
     $url = 'https://storage.test/source.mp4';
     $key = 'users/u1/v1/source.mp4';
@@ -596,13 +596,12 @@ it('ExportDownloader retries on a 503 and eventually succeeds, recording the cap
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
     fakeStorage(failuresByUrl: [$url => 2], failureStatus: 503);
-    $downloader = new ExportDownloader(maxObjectAttempts: 3, retryBaseMs: 100, maxBackoffMs: 30_000);
+    $downloader = new ExportDownloader;
 
     $outcome = $downloader->download($manifest, $destDir, static fn (): ExportManifestData => $manifest);
 
     expect($outcome->downloadedKeys)->toBe([$key]);
     expect(storageAttempts())->toBe(3);
-    // attempt 1 fails → sleep 100ms; attempt 2 fails → sleep 200ms; attempt 3 succeeds.
     expect($this->pauses())->toBe([100, 200]);
 });
 

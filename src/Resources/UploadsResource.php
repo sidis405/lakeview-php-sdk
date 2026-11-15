@@ -32,13 +32,11 @@ class UploadsResource extends BaseResource
 
     private readonly MultipartUploader $uploader;
 
-    public function __construct(
-        Connector $connector,
-        ?MultipartUploader $uploader = null,
-    ) {
+    public function __construct(Connector $connector)
+    {
         parent::__construct($connector);
 
-        $this->uploader = $uploader ?? new MultipartUploader;
+        $this->uploader = new MultipartUploader;
     }
 
     /**

@@ -43,13 +43,11 @@ class ExportsResource extends BaseResource
 
     private readonly ExportDownloader $downloader;
 
-    public function __construct(
-        Connector $connector,
-        ?ExportDownloader $downloader = null,
-    ) {
+    public function __construct(Connector $connector)
+    {
         parent::__construct($connector);
 
-        $this->downloader = $downloader ?? new ExportDownloader;
+        $this->downloader = new ExportDownloader;
     }
 
     /**
