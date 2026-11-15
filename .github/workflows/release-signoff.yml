@@ -1,0 +1,80 @@
+name: Release signoff
+
+# Signoffs normally come only from the local pre-push gate. A release-please PR is
+# opened on GitHub, so no gate ever runs on it and it would stay blocked forever.
+# Its diff is only the changelog and the version manifest, and every commit it
+# releases was signed off when it merged, so this signs that diff and nothing else.
+#
+# pull_request_target runs this file as it is on main, never the PR's copy, so a
+# branch cannot rewrite the check that signs it. Nothing from the PR is checked
+# out or executed: the file list comes from the API.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  statuses: write
+  pull-requests: read
+
+concurrency:
+  group: release-signoff-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sign:
+    if: >-
+      github.event.pull_request.head.ref == 'release-please--branches--main' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sign off a release-only diff
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          head_sha() { gh api "repos/$REPO/pulls/$PR" --jq .head.sha; }
+
+          # The file list is read for the PR's current head; if that is no longer
+          # the commit this run was started for, the list would not describe it.
+          if [[ "$(head_sha)" != "$SHA" ]]; then
+            echo "::error::PR #$PR head moved past $SHA; the run for the new head signs it."
+            exit 1
+          fi
+
+          # A rename lists its old path too, so code moved onto an allowed name fails.
+          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' | sort -u)"
+
+          if [[ -z "$files" ]]; then
+            echo "::error::PR #$PR lists no files; refusing to sign an empty diff."
+            exit 1
+          fi
+
+          unexpected="$(grep -vxF -e CHANGELOG.md -e .release-please-manifest.json <<<"$files" || true)"
+          if [[ -n "$unexpected" ]]; then
+            echo "::error::PR #$PR changes files outside CHANGELOG.md and .release-please-manifest.json; not signed. Run the local gate on it."
+            printf '%s\n' "$unexpected"
+            exit 1
+          fi
+
+          if [[ "$(head_sha)" != "$SHA" ]]; then
+            echo "::error::PR #$PR head moved past $SHA while its files were read; not signed."
+            exit 1
+          fi
+
+          for context in signoff/tests signoff/lint; do
+            gh api --method POST "repos/$REPO/statuses/$SHA" \
+              -f state=success \
+              -f context="$context" \
+              -f description="release-only diff: CHANGELOG.md + .release-please-manifest.json" \
+              -f target_url="${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}" \
+              >/dev/null
+            echo "posted $context on $SHA"
+          done

@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Use a PAT, not the default GITHUB_TOKEN, so the release PR it opens
-      # triggers the required CI checks. Events from GITHUB_TOKEN do not trigger
+      # triggers the PR title check and release-signoff. Events from GITHUB_TOKEN do not trigger
       # other workflows, which would leave the release PR permanently blocked on
       # checks that never run.
       - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
