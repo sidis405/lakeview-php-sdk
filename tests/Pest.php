@@ -313,6 +313,27 @@ function audioTrackEnvelope(array $attrOverrides = []): array
     ];
 }
 
+/**
+ * One `GET /search` result row, the spec's SearchMoment shape.
+ *
+ * @return array<string, mixed>
+ */
+function searchMoment(string $videoId, string $text, float $startSeconds): array
+{
+    return [
+        'video_id' => $videoId,
+        'video_title' => 'Quarterly planning',
+        'audio_track_id' => null,
+        'track_label' => null,
+        'language' => 'en',
+        'start_seconds' => $startSeconds,
+        'end_seconds' => $startSeconds + 4.0,
+        'text' => $text,
+        'score' => 0.87,
+        'deep_link' => "https://withlakeview.com/videos/{$videoId}?t={$startSeconds}",
+    ];
+}
+
 function assetResource(string $id, string $type, ?string $language, ?int $ordinal): array
 {
     return [

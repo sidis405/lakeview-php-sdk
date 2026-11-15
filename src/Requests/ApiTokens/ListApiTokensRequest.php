@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\ApiTokens;
 
+use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\ApiTokenData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The server does not paginate this list, so it comes back as a single page.
+ * The server does not paginate this list, so it comes back whole.
  * Listed tokens never carry the plaintext or hashed value.
  */
 final class ListApiTokensRequest extends Request
 {
+    use HydratesDataList;
+
     protected Method $method = Method::GET;
 
     public function resolveEndpoint(): string
@@ -23,12 +25,9 @@ final class ListApiTokensRequest extends Request
         return '/account/tokens';
     }
 
-    /** @return PaginatedCollection<ApiTokenData> */
-    public function createDtoFromResponse(Response $response): PaginatedCollection
+    /** @return list<ApiTokenData> */
+    public function createDtoFromResponse(Response $response): array
     {
-        return PaginatedCollection::fromJsonApi(
-            payload: (array) $response->json(),
-            itemFactory: static fn (array $item): ApiTokenData => ApiTokenData::fromJsonApi($item),
-        );
+        return $this->listFrom($response, ApiTokenData::fromJsonApi(...));
     }
 }

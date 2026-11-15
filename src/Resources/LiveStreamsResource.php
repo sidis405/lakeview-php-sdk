@@ -7,7 +7,6 @@ namespace Lakeview\Sdk\Resources;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
@@ -25,10 +24,10 @@ class LiveStreamsResource extends BaseResource
 {
     use SendsTypedRequests;
 
-    /** @return PaginatedCollection<LiveStreamData> */
-    public function list(): PaginatedCollection
+    /** @return list<LiveStreamData> */
+    public function list(): array
     {
-        return $this->sendForCollection(new ListLiveStreamsRequest, LiveStreamData::class);
+        return $this->sendForList(new ListLiveStreamsRequest, LiveStreamData::class);
     }
 
     public function get(string $liveStreamId): LiveStreamData

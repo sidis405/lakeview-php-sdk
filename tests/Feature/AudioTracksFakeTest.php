@@ -83,3 +83,27 @@ it('Lakeview::audioTracks()->upload() creates the session, PUTs each part, and f
             ];
     });
 });
+
+it('Lakeview::audioTracks()->upload() skips parts the plan reports as done and still finalizes every part', function (): void {
+    fakeStorage();
+
+    $plan = uploadPlanEnvelope([2, 3], [['part_number' => 1, 'etag' => 'done-etag-1']]);
+    expect($plan)->toMatchResponseSchema('post', '/v1/videos/{video}/audio-track-uploads', 201);
+    Saloon::fake([
+        CreateAudioTrackUploadRequest::class => MockResponse::make($plan, 201),
+        FinalizeAudioTrackUploadRequest::class => MockResponse::make(audioTrackEnvelope(), 201),
+    ]);
+
+    Lakeview::audioTracks()->upload('vid-1', tempUploadFile('0123456789', '.mp3'), 142);
+
+    expect(array_column(storageCalls(), 'url'))->toBe([
+        'https://storage.test/uploads/u-1/parts/2',
+        'https://storage.test/uploads/u-1/parts/3',
+    ]);
+
+    Saloon::assertSent(fn (FinalizeAudioTrackUploadRequest $request, Response $response): bool => $response->getPendingRequest()->body()->all()['parts'] === [
+        ['part_number' => 1, 'etag' => 'done-etag-1'],
+        ['part_number' => 2, 'etag' => 'put-etag-1'],
+        ['part_number' => 3, 'etag' => 'put-etag-2'],
+    ]);
+});

@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Http;
 
 use RuntimeException;
-use Throwable;
 
 final class StorageGetException extends RuntimeException
 {
     public function __construct(
         string $message,
         private readonly ?int $status = null,
-        ?Throwable $previous = null,
     ) {
-        parent::__construct($message, 0, $previous);
+        parent::__construct($message);
     }
 
     /** Null when no response arrived (transport fault or timeout). */

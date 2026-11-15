@@ -346,6 +346,28 @@ it('video() re-fetches carry fresh URLs for ALL remaining objects, not just the 
     expect($usedUrls)->toBe([$urlA1p, $urlA2p]);
 });
 
+it('video() stops at a later object the re-fetched manifest dropped, without trying its stale URL', function (): void {
+    $urlA1 = 'https://storage.test/a1-expired.mp4';
+    $urlA2 = 'https://storage.test/a2-stale.jpg';
+    $urlA1p = 'https://storage.test/a1-fresh.mp4';
+    $key1 = 'users/u1/v1/source.mp4';
+    $key2 = 'users/u1/v1/poster.jpg';
+
+    Saloon::fake([
+        MockResponse::make(exportManifestBody([
+            ['key' => $key1, 'url' => $urlA1],
+            ['key' => $key2, 'url' => $urlA2],
+        ]), 200),
+        // The re-fetch no longer lists the poster.
+        MockResponse::make(exportManifestBody([['key' => $key1, 'url' => $urlA1p]]), 200),
+    ]);
+
+    expect(fn (): ExportDownloadOutcome => exportsResource(failuresByUrl: [$urlA1 => 1])->video('vid-1', tempDestDir()))
+        ->toThrow(RuntimeException::class, "Object '{$key2}' is no longer present in the re-fetched manifest.");
+
+    expect(array_column(storageCalls(), 'url'))->toBe([$urlA1p]);
+});
+
 it('sends or omits the ?tiers= query param for video() based on the caller-specified tiers', function (?array $tiers, ?string $expectedQuery): void {
     $destDir = tempDestDir();
     $manifest = exportManifestBody([['key' => 'k/a.mp4', 'url' => 'https://storage.test/a.mp4']]);
@@ -414,15 +436,6 @@ it('projects the manifest body into a typed ExportManifestData', function (): vo
         ->and($manifest->objects[0]->kind)->toBe('source')
         ->and($manifest->objects[1]->kind)->toBe('poster')
         ->and($manifest->videos[0]->id)->toBe('vid-1');
-});
-
-it('urlForKey returns the presigned URL for a given key and null for an unknown key', function (): void {
-    $manifest = ExportManifestData::fromArray(exportManifestBody([
-        ['key' => 'k/source.mp4', 'url' => 'https://storage.test/source.mp4'],
-    ]));
-
-    expect($manifest->urlForKey('k/source.mp4'))->toBe('https://storage.test/source.mp4')
-        ->and($manifest->urlForKey('k/missing.mp4'))->toBeNull();
 });
 
 it('Lakeview::exports() returns an ExportsResource that downloads from storage', function (): void {

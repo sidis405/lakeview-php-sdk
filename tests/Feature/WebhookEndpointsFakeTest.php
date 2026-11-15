@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
@@ -39,7 +38,7 @@ it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
         ->and($endpoint->signingSecret)->toBeNull();
 });
 
-it('lists webhook endpoints into a paginated collection of flat DTOs', function (): void {
+it('lists webhook endpoints into a list of flat DTOs', function (): void {
     Saloon::fake([
         ListWebhookEndpointsRequest::class => MockResponse::make([
             'data' => [
@@ -49,12 +48,11 @@ it('lists webhook endpoints into a paginated collection of flat DTOs', function 
         ], 200),
     ]);
 
-    $page = Lakeview::webhookEndpoints()->list();
+    $list = Lakeview::webhookEndpoints()->list();
 
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(2)
-        ->and($page->items[0])->toBeInstanceOf(WebhookEndpointData::class)
-        ->and($page->items[0]->id)->toBe('whe-1');
+    expect($list)->toHaveCount(2)
+        ->and($list[0])->toBeInstanceOf(WebhookEndpointData::class)
+        ->and($list[0]->id)->toBe('whe-1');
 
     Saloon::assertSent(ListWebhookEndpointsRequest::class);
 });
@@ -138,19 +136,18 @@ it('rotates the signing secret and surfaces the one-time plaintext secret', func
     Saloon::assertSent(RotateWebhookEndpointSecretRequest::class);
 });
 
-it('lists webhook dead letters into a paginated collection of flat DTOs', function (): void {
+it('lists webhook dead letters into a list of flat DTOs', function (): void {
     Saloon::fake([
         ListWebhookDeadLettersRequest::class => MockResponse::make([
             'data' => [webhookDeadLetterResource('dl-1'), webhookDeadLetterResource('dl-2')],
         ], 200),
     ]);
 
-    $page = Lakeview::webhookEndpoints()->deadLetters();
+    $list = Lakeview::webhookEndpoints()->deadLetters();
 
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(2);
+    expect($list)->toHaveCount(2);
 
-    $first = $page->items[0];
+    $first = $list[0];
     expect($first)->toBeInstanceOf(WebhookDeadLetterData::class)
         ->and($first->id)->toBe('dl-1')
         ->and($first->eventId)->toBe('evt-7')
@@ -192,11 +189,11 @@ it('lists delivery attempts and maps nullable fields', function (): void {
         ], 200),
     ]);
 
-    $page = Lakeview::webhookEndpoints()->deliveryAttempts();
+    $list = Lakeview::webhookEndpoints()->deliveryAttempts();
 
-    expect($page->items)->toHaveCount(2);
+    expect($list)->toHaveCount(2);
 
-    $ok = $page->items[0];
+    $ok = $list[0];
     expect($ok)->toBeInstanceOf(WebhookDeliveryAttemptData::class)
         ->and($ok->id)->toBe('da-1')
         ->and($ok->attemptNumber)->toBe(1)
@@ -204,7 +201,7 @@ it('lists delivery attempts and maps nullable fields', function (): void {
         ->and($ok->responseTimeMs)->toBe(142)
         ->and($ok->errorMessage)->toBeNull();
 
-    $failed = $page->items[1];
+    $failed = $list[1];
     expect($failed->attemptNumber)->toBe(2)
         ->and($failed->httpStatusCode)->toBeNull()
         ->and($failed->responseTimeMs)->toBeNull()

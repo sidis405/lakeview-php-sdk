@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Search returns plain JSON, not JSON:API. Rows stay raw arrays because the
- * contract does not pin their shape.
+ * Search returns plain JSON, not JSON:API. Rows stay raw SearchMoment arrays:
+ * a typed row would be new public API, and this release only fixes types.
  */
 final readonly class SearchResultData
 {
@@ -14,13 +14,14 @@ final readonly class SearchResultData
 
     /**
      * @param  array<int, array<string, mixed>>  $items
+     * @param  bool|null  $overage  Null when the index is unavailable, which omits the field.
      */
     public function __construct(
         public array $items,
         public int $count,
         public string $indexStatus,
         public string $requestId,
-        public ?string $overage,
+        public ?bool $overage,
     ) {}
 
     /** @param  array<string, mixed>  $payload */
@@ -31,7 +32,7 @@ final readonly class SearchResultData
             count: (int) ($payload['count'] ?? 0),
             indexStatus: (string) ($payload['index_status'] ?? ''),
             requestId: (string) ($payload['request_id'] ?? ''),
-            overage: isset($payload['overage']) ? (string) $payload['overage'] : null,
+            overage: isset($payload['overage']) ? (bool) $payload['overage'] : null,
         );
     }
 

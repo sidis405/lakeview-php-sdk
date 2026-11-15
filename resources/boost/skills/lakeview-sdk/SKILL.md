@@ -65,7 +65,7 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
-- `PaginatedCollection` — a typed page wrapper with `nextUrl`/`prevUrl`.
+- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs; the server does not paginate.
 - `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
 
 DTOs are read-only value objects. All properties are `public readonly`.
@@ -91,15 +91,15 @@ $result = Lakeview::uploads()->start(
     contentType: null,       // derived from extension when null
 );
 
-// $result->session is UploadSessionData, $result->video is VideoData, $result->paused is bool
-$video = $result->video; // null when paused
+// $result->session is UploadSessionData, $result->video is VideoData, or null when paused
+$video = $result->video; // $result->isComplete() is false when paused
 ```
 
 Supported content types auto-detected from extension: `video/mp4`, `video/webm`, `video/quicktime` (`.mov`/`.qt`), `video/x-matroska` (`.mkv`). Pass an explicit `$contentType` for any other extension.
 
 ### Resume an interrupted upload
 
-When the progress callback returns `false`, `start()` pauses after the current part and returns `$result->paused === true` with `$result->video === null`. Resume it later:
+When the progress callback returns `false`, `start()` pauses after the current part and returns `$result->video === null` (`$result->isComplete()` is false). Resume it later:
 
 ```php
 $result = Lakeview::uploads()->resume(
@@ -245,7 +245,7 @@ The three outcomes when the server receives a key (section 2 of the API contract
 
 ```php
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
-$renditions = Lakeview::videos()->renditions($id);  // PaginatedCollection<RenditionData>
+$renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]);
 $video     = Lakeview::videos()->update($id, ['title' => 'Updated', 'tags' => []]);
             Lakeview::videos()->delete($id);           // void; 204

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
@@ -27,13 +26,13 @@ class WebhookEndpointsResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * @return PaginatedCollection<WebhookEndpointData>
+     * @return list<WebhookEndpointData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function list(): PaginatedCollection
+    public function list(): array
     {
-        return $this->sendForCollection(new ListWebhookEndpointsRequest, WebhookEndpointData::class);
+        return $this->sendForList(new ListWebhookEndpointsRequest, WebhookEndpointData::class);
     }
 
     /**
@@ -90,13 +89,13 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * Dead letters are deliveries that exhausted every retry.
      *
-     * @return PaginatedCollection<WebhookDeadLetterData>
+     * @return list<WebhookDeadLetterData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function deadLetters(): PaginatedCollection
+    public function deadLetters(): array
     {
-        return $this->sendForCollection(new ListWebhookDeadLettersRequest, WebhookDeadLetterData::class);
+        return $this->sendForList(new ListWebhookDeadLettersRequest, WebhookDeadLetterData::class);
     }
 
     /**
@@ -110,12 +109,12 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * @return PaginatedCollection<WebhookDeliveryAttemptData>
+     * @return list<WebhookDeliveryAttemptData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function deliveryAttempts(): PaginatedCollection
+    public function deliveryAttempts(): array
     {
-        return $this->sendForCollection(new ListWebhookDeliveryAttemptsRequest, WebhookDeliveryAttemptData::class);
+        return $this->sendForList(new ListWebhookDeliveryAttemptsRequest, WebhookDeliveryAttemptData::class);
     }
 }

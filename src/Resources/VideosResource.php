@@ -7,7 +7,6 @@ namespace Lakeview\Sdk\Resources;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\VideoData;
@@ -49,15 +48,15 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Always a single complete page: the server does not paginate.
+     * Always the complete list: the server does not paginate.
      *
-     * @return PaginatedCollection<RenditionData>
+     * @return list<RenditionData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function renditions(string $videoId): PaginatedCollection
+    public function renditions(string $videoId): array
     {
-        return $this->sendForCollection(new ListVideoRenditionsRequest($videoId), RenditionData::class);
+        return $this->sendForList(new ListVideoRenditionsRequest($videoId), RenditionData::class);
     }
 
     /**

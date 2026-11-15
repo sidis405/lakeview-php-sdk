@@ -6,7 +6,6 @@ namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\AssetData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\Assets\AttachAssetRequest;
 use Lakeview\Sdk\Requests\Assets\DeleteAssetRequest;
@@ -20,15 +19,15 @@ class AssetsResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * Always a single complete page: the server does not paginate.
+     * Always the complete list: the server does not paginate.
      *
-     * @return PaginatedCollection<AssetData>
+     * @return list<AssetData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function forVideo(string $videoId): PaginatedCollection
+    public function forVideo(string $videoId): array
     {
-        return $this->sendForCollection(new ListVideoAssetsRequest($videoId), AssetData::class);
+        return $this->sendForList(new ListVideoAssetsRequest($videoId), AssetData::class);
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Concerns;
 
-use Lakeview\Sdk\Data\PaginatedCollection;
 use LogicException;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -43,11 +42,22 @@ trait SendsTypedRequests
      * @template T of object
      *
      * @param  class-string<T>  $item
-     * @return PaginatedCollection<T>
+     * @return list<T>
      */
-    private function sendForCollection(Request $request, string $item): PaginatedCollection
+    private function sendForList(Request $request, string $item): array
     {
-        /** @var PaginatedCollection<T> */
-        return $this->sendFor($request, PaginatedCollection::class);
+        $items = $this->connector->send($request)->throw()->dto();
+
+        if (! is_array($items) || ! array_is_list($items)) {
+            throw new LogicException(sprintf('%s hydrated %s, expected a list of %s.', $request::class, get_debug_type($items), $item));
+        }
+
+        foreach ($items as $element) {
+            if (! $element instanceof $item) {
+                throw new LogicException(sprintf('%s hydrated a list holding %s, expected %s.', $request::class, get_debug_type($element), $item));
+            }
+        }
+
+        return $items;
     }
 }

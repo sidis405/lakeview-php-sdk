@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
-use Lakeview\Sdk\Data\PaginatedCollection;
+use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\RenditionData;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The server does not paginate this list, so it comes back as a single page.
+ * The server does not paginate this list, so it comes back whole.
  */
 final class ListVideoRenditionsRequest extends Request
 {
     use EncodesPathParameters;
+    use HydratesDataList;
 
     protected Method $method = Method::GET;
 
@@ -27,12 +28,9 @@ final class ListVideoRenditionsRequest extends Request
         return "/videos/{$this->encodePathParameter($this->videoId)}/renditions";
     }
 
-    /** @return PaginatedCollection<RenditionData> */
-    public function createDtoFromResponse(Response $response): PaginatedCollection
+    /** @return list<RenditionData> */
+    public function createDtoFromResponse(Response $response): array
     {
-        return PaginatedCollection::fromJsonApi(
-            payload: (array) $response->json(),
-            itemFactory: static fn (array $item): RenditionData => RenditionData::fromJsonApi($item),
-        );
+        return $this->listFrom($response, RenditionData::fromJsonApi(...));
     }
 }

@@ -40,7 +40,7 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * A paused run returns `paused === true` and no Video; continue it with {@see resume()}.
+     * A paused run returns no Video (`isComplete()` is false); continue it with {@see resume()}.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
      * @param  array<string, mixed>  $sourceMetadata  Probe hints merged into the finalize `source_metadata`.
@@ -135,15 +135,15 @@ class UploadsResource extends BaseResource
         array $sourceMetadata,
         ?int $folderId,
     ): UploadResult {
-        $parts = $this->uploader->uploadParts($filePath, $plan, $onProgress, $plan->completedParts);
+        $parts = $this->uploader->uploadParts($filePath, $plan, $onProgress);
 
         if ($parts === null) {
-            return new UploadResult(session: $plan->session, video: null, paused: true);
+            return new UploadResult(session: $plan->session, video: null);
         }
 
         $video = $this->finalize($plan->session->id, $parts, $sourceMetadata, $folderId);
 
-        return new UploadResult(session: $plan->session, video: $video, paused: false);
+        return new UploadResult(session: $plan->session, video: $video);
     }
 
     /**

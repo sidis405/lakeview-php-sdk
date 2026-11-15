@@ -6,7 +6,6 @@ namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ApiTokenData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\ApiTokens\CreateApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
@@ -18,15 +17,15 @@ class ApiTokensResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * Always a single complete page: the server does not paginate. Listed tokens never carry the plaintext.
+     * Always the complete list: the server does not paginate. Listed tokens never carry the plaintext.
      *
-     * @return PaginatedCollection<ApiTokenData>
+     * @return list<ApiTokenData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function list(): PaginatedCollection
+    public function list(): array
     {
-        return $this->sendForCollection(new ListApiTokensRequest, ApiTokenData::class);
+        return $this->sendForList(new ListApiTokensRequest, ApiTokenData::class);
     }
 
     /**

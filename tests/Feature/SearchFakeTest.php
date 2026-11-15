@@ -12,11 +12,11 @@ it('Lakeview::search()->query() projects an available-index search response into
     Saloon::fake([
         SearchRequest::class => MockResponse::make([
             'data' => [
-                ['video_id' => 'vid-1', 'snippet' => 'hello world'],
-                ['video_id' => 'vid-2', 'snippet' => 'hello again'],
+                searchMoment('vid-1', 'hello world', 3.5),
+                searchMoment('vid-2', 'hello again', 41.25),
             ],
             'count' => 2,
-            'overage' => 'none',
+            'overage' => true,
             'index_status' => 'available',
             'request_id' => 'req-123',
         ], 200),
@@ -26,9 +26,9 @@ it('Lakeview::search()->query() projects an available-index search response into
 
     expect($result)->toBeInstanceOf(SearchResultData::class)
         ->and($result->items)->toHaveCount(2)
-        ->and($result->items[0])->toBe(['video_id' => 'vid-1', 'snippet' => 'hello world'])
+        ->and($result->items[0])->toBe(searchMoment('vid-1', 'hello world', 3.5))
         ->and($result->count)->toBe(2)
-        ->and($result->overage)->toBe('none')
+        ->and($result->overage)->toBeTrue()
         ->and($result->indexStatus)->toBe('available')
         ->and($result->requestId)->toBe('req-123')
         ->and($result->isIndexAvailable())->toBeTrue();
@@ -62,7 +62,7 @@ it('sends the required q term and merges optional filters as query params', func
         SearchRequest::class => MockResponse::make([
             'data' => [],
             'count' => 0,
-            'overage' => 'none',
+            'overage' => false,
             'index_status' => 'available',
             'request_id' => 'req-1',
         ], 200),
