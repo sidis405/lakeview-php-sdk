@@ -12,6 +12,6 @@ PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a cop
 
 - Coding standards: `.ai/rules/app.md` (`src/**`), `.ai/rules/tests.md` (`tests/**`), `.ai/rules/domain-language.md` (both).
 - Every public class and method is used by outside callers (Shorelive and clients). A change that breaks a caller is `feat!`.
-- Commit types follow release-please: `feat:` and `fix:` cut a release, and its release PR merges itself once its checks pass (`release-signoff.yml` signs a diff of only `CHANGELOG.md` and `.release-please-manifest.json`). Cleanup that changes no behaviour is `refactor:`, `docs:`, `test:` or `chore:`.
+- Commit types follow release-please: any type with a visible changelog section in `release-please-config.json` (`feat:`, `fix:`, `perf:`, `revert:`, `refactor:`, `docs:`) cuts a release, and its release PR merges itself once its checks pass (`release-signoff.yml` signs a diff of only `CHANGELOG.md` and `.release-please-manifest.json`). Cleanup that must not release is `chore:` or `test:`.
 - `resources/boost/` ships to consumers' Laravel Boost; keep it accurate when the public API changes.
 - Never cite a document by section number. Say the rule in plain words, or quote it.
