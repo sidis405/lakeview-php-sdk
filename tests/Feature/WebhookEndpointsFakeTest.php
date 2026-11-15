@@ -20,57 +20,6 @@ use Lakeview\Sdk\Requests\WebhookEndpoints\UpdateWebhookEndpointRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-function webhookEndpointResource(array $attributeOverrides = []): array
-{
-    return [
-        'id' => 'whe-1',
-        'type' => 'webhook-endpoints',
-        'attributes' => array_merge([
-            'url' => 'https://example.com/webhooks/lakeview',
-            'subscriptions' => ['video.*', 'upload.completed'],
-            'status' => 'active',
-            'is_default' => false,
-            'created_at' => '2025-01-15T10:00:00+00:00',
-            'updated_at' => '2025-01-15T10:05:00+00:00',
-        ], $attributeOverrides),
-    ];
-}
-
-function webhookDeadLetterResource(string $id = 'dl-1'): array
-{
-    return [
-        'id' => $id,
-        'type' => 'webhook-dead-letters',
-        'attributes' => [
-            'event_id' => 'evt-7',
-            'event_type' => 'video.created',
-            'attempt_count' => 5,
-            'error_history' => [
-                ['attempt' => 1, 'error' => 'timeout'],
-                ['attempt' => 2, 'error' => '503'],
-            ],
-            'payload' => ['data' => ['type' => 'video', 'id' => 'vid-1']],
-            'created_at' => '2025-02-01T08:00:00+00:00',
-        ],
-    ];
-}
-
-function webhookDeliveryAttemptResource(string $id, array $attributeOverrides = []): array
-{
-    return [
-        'id' => $id,
-        'type' => 'webhook-delivery-attempts',
-        'attributes' => array_merge([
-            'event_id' => 'evt-7',
-            'attempt_number' => 1,
-            'http_status_code' => 200,
-            'response_time_ms' => 142,
-            'error_message' => null,
-            'created_at' => '2025-02-01T08:00:00+00:00',
-        ], $attributeOverrides),
-    ];
-}
-
 it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
     Saloon::fake([
         GetWebhookEndpointRequest::class => MockResponse::make(['data' => webhookEndpointResource()], 200),
@@ -204,7 +153,7 @@ it('lists webhook dead letters into a paginated collection of flat DTOs', functi
         ->and($first->eventType)->toBe('video.created')
         ->and($first->attemptCount)->toBe(5)
         ->and($first->errorHistory)->toHaveCount(2)
-        ->and($first->payload)->toBe(['data' => ['type' => 'video', 'id' => 'vid-1']])
+        ->and($first->payload)->toBe([['type' => 'video', 'id' => 'vid-1']])
         ->and($first->createdAt)->toBe('2025-02-01T08:00:00+00:00');
 });
 

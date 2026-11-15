@@ -8,25 +8,9 @@ use Lakeview\Sdk\Requests\Renditions\ShowRenditionRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-function renditionShowEnvelope(): array
-{
-    return [
-        'data' => [
-            'id' => 'rnd-1',
-            'type' => 'renditions',
-            'attributes' => [
-                'kind' => 'hls',
-                'resolution_label' => '1080p',
-                'bitrate' => 5_000_000,
-                'status' => 'ready',
-            ],
-        ],
-    ];
-}
-
 it('Lakeview::renditions()->get() flattens a single rendition envelope into RenditionData', function (): void {
     Saloon::fake([
-        ShowRenditionRequest::class => MockResponse::make(renditionShowEnvelope(), 200),
+        ShowRenditionRequest::class => MockResponse::make(['data' => renditionResource('rnd-1', 'hls', '1080p', 5_000_000)], 200),
     ]);
 
     $rendition = Lakeview::renditions()->get('rnd-1');

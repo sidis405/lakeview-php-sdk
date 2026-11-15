@@ -11,23 +11,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-function audioTrackEnvelope(array $attrOverrides = []): array
-{
-    return [
-        'data' => [
-            'id' => 'at-2',
-            'type' => 'audio-tracks',
-            'attributes' => array_merge([
-                'key' => 'audio_1',
-                'label' => 'French dub',
-                'language' => 'fr',
-                'is_primary' => false,
-                'is_playable' => false,
-            ], $attrOverrides),
-        ],
-    ];
-}
-
 it('Lakeview::audioTracks()->update() PATCHes the relabel and flattens the track into AudioTrackData', function (): void {
     $body = audioTrackEnvelope(['label' => null, 'language' => 'fr-CA', 'is_playable' => true]);
     expect($body)->toMatchResponseSchema('patch', '/v1/audio-tracks/{audioTrack}', 200);

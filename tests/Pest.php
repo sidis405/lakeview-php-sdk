@@ -169,7 +169,7 @@ function operationEnvelope(
     ?int $metaPollAfter = null,
     ?string $statusReason = null,
 ): array {
-    $envelope = [
+    return [
         'data' => [
             'id' => $id,
             'type' => 'operations',
@@ -179,20 +179,15 @@ function operationEnvelope(
                 'status_reason' => $statusReason,
                 'progress' => [
                     'percentage' => 0,
-                    'stages' => [],
+                    'stages' => ['transcode' => ['status' => 'pending', 'percentage' => 0]],
                 ],
                 'result' => $result,
                 'error' => $error,
                 'poll_after_seconds' => $pollAfter,
             ],
         ],
+        'meta' => ['poll_after_seconds' => $metaPollAfter],
     ];
-
-    if ($metaPollAfter !== null) {
-        $envelope['meta'] = ['poll_after_seconds' => $metaPollAfter];
-    }
-
-    return $envelope;
 }
 
 /**
@@ -209,8 +204,6 @@ function videoEnvelope(array $attrOverrides = []): array
                 'title' => 'Product demo',
                 'description' => 'A short walkthrough',
                 'status' => 'ready',
-                'archived_at' => null,
-                'archived_reason' => null,
                 'orientation' => 'landscape',
                 'duration' => 142,
                 'resolution_width' => 1920,
@@ -218,7 +211,6 @@ function videoEnvelope(array $attrOverrides = []): array
                 'file_size' => 8_388_608,
                 'mime_type' => 'video/mp4',
                 'processing_status' => 'completed',
-                'processing_stages' => null,
                 'created_at' => '2025-01-15T10:00:00Z',
                 'updated_at' => '2025-01-15T10:05:00Z',
             ], $attrOverrides),
@@ -240,6 +232,332 @@ function videoEnvelope(array $attrOverrides = []): array
             ],
             'meta' => [
                 'available_actions' => ['reprocess_video', 'archive_video'],
+            ],
+        ],
+    ];
+}
+
+function storageEnvelope(array $attributes = []): array
+{
+    return [
+        'data' => [
+            'id' => 'storage-status',
+            'type' => 'storage-status',
+            'attributes' => array_merge([
+                'level_bytes' => 10_737_418_240,
+                'ledger_bytes' => 10_737_418_240,
+                'drift_bytes' => 0,
+                'in_sync' => true,
+                'synced_at' => '2026-06-22T08:00:00Z',
+            ], $attributes),
+        ],
+    ];
+}
+
+function usageEnvelope(array $attributes = []): array
+{
+    return [
+        'data' => [
+            'id' => 'account-usage',
+            'type' => 'account-usage',
+            'attributes' => array_merge([
+                'meters' => [
+                    ['label' => 'Storage', 'meter' => 'storage', 'used' => 10_737_418_240, 'cap' => 107_374_182_400, 'unlimited' => false, 'projected' => null, 'projected_overage' => false],
+                    ['label' => 'Processing', 'meter' => 'processing', 'used' => 42, 'cap' => 1000, 'unlimited' => false, 'projected' => 60, 'projected_overage' => false],
+                ],
+                'entitlements' => [
+                    'live_streaming' => true,
+                ],
+            ], $attributes),
+        ],
+    ];
+}
+
+function tokenResource(string $id, string $name, array $abilities, ?string $plaintext = null): array
+{
+    $attributes = [
+        'name' => $name,
+        'abilities' => $abilities,
+        'last_used_at' => '2026-06-20T12:00:00Z',
+        'created_at' => '2026-06-01T09:00:00Z',
+    ];
+
+    if ($plaintext !== null) {
+        $attributes['token'] = $plaintext;
+    }
+
+    return [
+        'id' => $id,
+        'type' => 'api-tokens',
+        'attributes' => $attributes,
+    ];
+}
+
+function audioTrackEnvelope(array $attrOverrides = []): array
+{
+    return [
+        'data' => [
+            'id' => 'at-2',
+            'type' => 'audio-tracks',
+            'attributes' => array_merge([
+                'key' => 'audio_1',
+                'label' => 'French dub',
+                'language' => 'fr',
+                'is_primary' => false,
+                'is_playable' => false,
+            ], $attrOverrides),
+        ],
+    ];
+}
+
+function assetResource(string $id, string $type, ?string $language, ?int $ordinal): array
+{
+    return [
+        'id' => $id,
+        'type' => 'assets',
+        'attributes' => [
+            'type' => $type,
+            'language' => $language,
+            'ordinal' => $ordinal,
+            'status' => 'ready',
+            'origin' => 'manual',
+        ],
+    ];
+}
+
+/**
+ * The whole `GET /videos/{id}/export` body, and also `meta.manifest` in
+ * `GET /exports/{id}`.
+ *
+ * @param  list<array{key: string, url: string, kind?: string, video_id?: string}>  $objectSpecs
+ */
+function exportManifestBody(array $objectSpecs, string $scope = 'video', int $expiresIn = 3600): array
+{
+    return [
+        'export' => [
+            'scope' => $scope,
+            'tiers' => [],
+            'expires_in_seconds' => $expiresIn,
+        ],
+        'counts' => [
+            'videos' => 1,
+            'objects' => count($objectSpecs),
+        ],
+        'videos' => [
+            ['id' => 'vid-1', 'title' => 'clip.mp4', 'description' => null],
+        ],
+        'objects' => array_map(static fn (array $s): array => [
+            'video_id' => $s['video_id'] ?? 'vid-1',
+            'kind' => $s['kind'] ?? 'source',
+            'type' => null,
+            'language' => null,
+            'key' => $s['key'],
+            'url' => $s['url'],
+        ], $objectSpecs),
+    ];
+}
+
+/**
+ * @param  array<string, mixed>|null  $manifest  Wire manifest body or null while running.
+ * @param  string|array{class?: string|null, reason?: string|null}|null  $error  /exports/{id} sends error as a plain string; /operations/{id} sends {class, reason}.
+ */
+function exportPollEnvelope(
+    string $status,
+    ?array $manifest = null,
+    ?int $pollAfter = 3,
+    string $id = 'exp-1',
+    string|array|null $error = null,
+): array {
+    return [
+        'data' => [
+            'id' => $id,
+            'type' => 'operations',
+            'attributes' => [
+                'type' => 'export',
+                'status' => $status,
+                'progress' => ['percentage' => 0, 'stages' => ['export' => ['status' => 'pending', 'percentage' => 0]]],
+                'result' => null,
+                'error' => $error,
+                'poll_after_seconds' => $pollAfter,
+            ],
+        ],
+        'meta' => [
+            'poll_after_seconds' => $pollAfter,
+            'manifest' => $manifest,
+        ],
+    ];
+}
+
+function createExportEnvelope(string $id = 'exp-1'): array
+{
+    return [
+        'data' => [
+            'id' => $id,
+            'type' => 'operations',
+            'attributes' => [
+                'type' => 'export',
+                'status' => 'queued',
+                'progress' => ['percentage' => 0, 'stages' => ['export' => ['status' => 'pending', 'percentage' => 0]]],
+                'result' => null,
+                'error' => null,
+                'poll_after_seconds' => null,
+            ],
+        ],
+        'meta' => [
+            'poll_after_seconds' => 3,
+            'manifest' => null,
+        ],
+    ];
+}
+
+function liveStreamResource(array $attributeOverrides = [], array $overrides = []): array
+{
+    return array_merge([
+        'id' => 'ls-1',
+        'type' => 'live-streams',
+        'attributes' => array_merge([
+            'title' => 'Launch keynote',
+            'status' => 'live',
+            'feeder_kind' => 'encoder',
+            'video_id' => null,
+            'watch_url' => 'https://watch.test/ls-1',
+            'video_url' => null,
+            'dvr_mode' => true,
+            'latency_tier' => 'normal',
+            'feed_connected' => true,
+            'feed_last_seen_at' => '2025-01-15T10:01:00Z',
+            'reserved_at' => '2025-01-15T09:59:00Z',
+            'feed_connected_at' => '2025-01-15T10:00:30Z',
+            'went_live_at' => '2025-01-15T10:01:00Z',
+            'created_at' => '2025-01-15T09:59:00Z',
+            'updated_at' => '2025-01-15T10:01:00Z',
+        ], $attributeOverrides),
+    ], $overrides);
+}
+
+function liveStreamEnvelope(array $attributeOverrides = []): array
+{
+    return ['data' => liveStreamResource($attributeOverrides)];
+}
+
+function importEnvelope(string $status, array $rollup): array
+{
+    return [
+        'data' => [
+            'id' => 'op-import-1',
+            'type' => 'operations',
+            'attributes' => [
+                'type' => 'import',
+                'status' => $status,
+                'rollup' => $rollup,
+            ],
+        ],
+        'meta' => [
+            'poll_after_seconds' => 3,
+        ],
+    ];
+}
+
+function renditionResource(string $id, string $kind, string $label, int $bitrate): array
+{
+    return [
+        'id' => $id,
+        'type' => 'renditions',
+        'attributes' => [
+            'kind' => $kind,
+            'resolution_label' => $label,
+            'bitrate' => $bitrate,
+            'status' => 'ready',
+        ],
+    ];
+}
+
+function playbackEnvelope(array $attrOverrides = []): array
+{
+    return [
+        'data' => [
+            'id' => 'vid-1',
+            'type' => 'playback',
+            'attributes' => array_merge([
+                'playable' => true,
+                'playlist_url' => 'https://cdn.test/vid-1/playlist.m3u8',
+                'storyboard_url' => 'https://cdn.test/vid-1/storyboard.vtt',
+                'chapters_url' => 'https://cdn.test/vid-1/chapters.vtt',
+                'chapters_json_url' => 'https://cdn.test/vid-1/chapters.json',
+                'captions' => [['lang' => 'en', 'url' => 'https://cdn.test/vid-1/en.vtt']],
+                'token' => 'signed-token-abc',
+            ], $attrOverrides),
+        ],
+    ];
+}
+
+function webhookEndpointResource(array $attributeOverrides = []): array
+{
+    return [
+        'id' => 'whe-1',
+        'type' => 'webhook-endpoints',
+        'attributes' => array_merge([
+            'url' => 'https://example.com/webhooks/lakeview',
+            'subscriptions' => ['video.*', 'upload.completed'],
+            'status' => 'active',
+            'is_default' => false,
+            'created_at' => '2025-01-15T10:00:00+00:00',
+            'updated_at' => '2025-01-15T10:05:00+00:00',
+        ], $attributeOverrides),
+    ];
+}
+
+function webhookDeadLetterResource(string $id = 'dl-1'): array
+{
+    return [
+        'id' => $id,
+        'type' => 'webhook-dead-letters',
+        'attributes' => [
+            'event_id' => 'evt-7',
+            'event_type' => 'video.created',
+            'attempt_count' => 5,
+            'error_history' => [
+                ['attempt' => 1, 'error' => 'timeout'],
+                ['attempt' => 2, 'error' => '503'],
+            ],
+            'payload' => [['type' => 'video', 'id' => 'vid-1']],
+            'created_at' => '2025-02-01T08:00:00+00:00',
+        ],
+    ];
+}
+
+function webhookDeliveryAttemptResource(string $id, array $attributeOverrides = []): array
+{
+    return [
+        'id' => $id,
+        'type' => 'webhook-delivery-attempts',
+        'attributes' => array_merge([
+            'event_id' => 'evt-7',
+            'attempt_number' => 1,
+            'http_status_code' => 200,
+            'response_time_ms' => 142,
+            'error_message' => null,
+            'created_at' => '2025-02-01T08:00:00+00:00',
+        ], $attributeOverrides),
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function capabilitiesEnvelope(): array
+{
+    return [
+        'data' => [
+            [
+                'id' => 'show_video',
+                'type' => 'capabilities',
+                'attributes' => [
+                    'ability' => 'videos:read',
+                    'feature' => null,
+                    'cost_model' => ['meters' => []],
+                    'operation' => ['method' => 'GET', 'path' => '/v1/videos/{video}'],
+                ],
             ],
         ],
     ];

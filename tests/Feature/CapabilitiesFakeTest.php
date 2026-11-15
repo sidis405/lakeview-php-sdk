@@ -11,15 +11,7 @@ use Saloon\Laravel\Facades\Saloon;
 
 it('drives the capabilities request against a faked response', function (): void {
     Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make([
-            'data' => [
-                [
-                    'id' => 'show_video',
-                    'type' => 'capabilities',
-                    'attributes' => ['ability' => 'videos:read'],
-                ],
-            ],
-        ], 200),
+        GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200),
     ]);
 
     $connector = fakeConnector();
@@ -34,15 +26,7 @@ it('drives the capabilities request against a faked response', function (): void
 
 it('Lakeview::capabilities() sends GetCapabilitiesRequest and returns the raw response', function (): void {
     Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make([
-            'data' => [
-                [
-                    'id' => 'show_video',
-                    'type' => 'capabilities',
-                    'attributes' => ['ability' => 'videos:read'],
-                ],
-            ],
-        ], 200),
+        GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200),
     ]);
 
     $response = Lakeview::capabilities();

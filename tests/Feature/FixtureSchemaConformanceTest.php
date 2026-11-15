@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\SearchResultData;
-use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Tests\Support\OpenApiSpec;
@@ -12,78 +10,38 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * The fake tests run against hand-written fixtures, which can drift from the
- * real API while every fake test stays green. These bodies are validated against
- * openapi/v1.json (synced with `composer sync-spec`) and then hydrated into the
- * DTO. The malformed cases prove the validator is strict, not vacuously green.
+ * The fake tests run against the fixture builders in tests/Pest.php, which can
+ * drift from the real API while every fake test stays green. Each builder is
+ * validated here against openapi/v1.json (synced with `composer sync-spec`).
+ * The malformed cases prove the validator is strict, not vacuously green.
  */
-it('accepts a canonical JSON:API video read body and hydrates VideoData from it', function (): void {
-    $body = [
-        'data' => [
-            'id' => 'vid_9f2',
-            'type' => 'videos',
-            'attributes' => [
-                'title' => 'Quarterly all-hands',
-                'description' => null,
-                'status' => 'ready',
-                'orientation' => 'landscape',
-                'duration' => 3600,
-                'resolution_width' => 1920,
-                'resolution_height' => 1080,
-                'file_size' => 734003200,
-                'mime_type' => 'video/mp4',
-                'processing_status' => 'complete',
-                'created_at' => '2026-07-01T10:00:00Z',
-                'updated_at' => '2026-07-01T10:05:00Z',
-            ],
-        ],
-    ];
-
-    expect($body)->toMatchResponseSchema('get', '/v1/videos/{video}', 200);
-
-    $video = VideoData::fromJsonApi($body['data']);
-
-    expect($video->id)->toBe('vid_9f2')
-        ->and($video->title)->toBe('Quarterly all-hands')
-        ->and($video->status)->toBe('ready')
-        ->and($video->duration)->toBe(3600)
-        ->and($video->resolutionWidth)->toBe(1920);
-});
-
-it('accepts a canonical import rollup body and hydrates ImportData from it', function (): void {
-    $body = [
-        'data' => [
-            'id' => 'op_import_42',
-            'type' => 'operations',
-            'attributes' => [
-                'type' => 'import',
-                'status' => 'running',
-                'rollup' => [
-                    'total' => 10,
-                    'landed' => 4,
-                    'failed' => 1,
-                    'skipped' => 2,
-                ],
-            ],
-        ],
-        'meta' => [
-            'poll_after_seconds' => 3,
-        ],
-    ];
-
-    expect($body)->toMatchResponseSchema('post', '/v1/imports', 202);
-
-    $import = ImportData::fromJsonApi($body['data'], $body['meta']);
-
-    expect($import->id)->toBe('op_import_42')
-        ->and($import->type)->toBe('import')
-        ->and($import->status)->toBe('running')
-        ->and($import->rollupTotal)->toBe(10)
-        ->and($import->rollupLanded)->toBe(4)
-        ->and($import->rollupFailed)->toBe(1)
-        ->and($import->rollupSkipped)->toBe(2)
-        ->and($import->pollAfterSeconds)->toBe(3);
-});
+it('builds a body the spec accepts', function (Closure $body, string $method, string $path, int $status): void {
+    expect($body())->toMatchResponseSchema($method, $path, $status);
+})->with([
+    'capabilitiesEnvelope' => [capabilitiesEnvelope(...), 'get', '/v1/capabilities', 200],
+    'uploadSessionResource' => [fn (): array => ['data' => uploadSessionResource()], 'get', '/v1/uploads/{uploadSession}', 200],
+    'uploadPlanEnvelope' => [fn (): array => uploadPlanEnvelope([1, 2, 3]), 'post', '/v1/uploads', 201],
+    'uploadPlanEnvelope resumed' => [fn (): array => uploadPlanEnvelope([3], [['part_number' => 1, 'etag' => 'e1'], ['part_number' => 2, 'etag' => 'e2']]), 'post', '/v1/uploads/{uploadSession}/resume', 200],
+    'operationEnvelope running' => [fn (): array => operationEnvelope('running', pollAfter: 2, metaPollAfter: 2), 'get', '/v1/operations/{operation}', 200],
+    'operationEnvelope failed' => [fn (): array => operationEnvelope('failed', error: ['class' => 'transient', 'reason' => 'worker lost']), 'get', '/v1/operations/{operation}', 200],
+    'videoEnvelope' => [fn (): array => videoEnvelope(), 'get', '/v1/videos/{video}', 200],
+    'storageEnvelope' => [fn (): array => storageEnvelope(), 'get', '/v1/account/storage', 200],
+    'usageEnvelope' => [fn (): array => usageEnvelope(), 'get', '/v1/account/usage', 200],
+    'tokenResource' => [fn (): array => ['data' => [tokenResource('tok-1', 'CI', ['videos:read'])]], 'get', '/v1/account/tokens', 200],
+    'audioTrackEnvelope' => [fn (): array => audioTrackEnvelope(), 'patch', '/v1/audio-tracks/{audioTrack}', 200],
+    'assetResource' => [fn (): array => ['data' => assetResource('ast-1', 'caption', 'en', 0)], 'get', '/v1/assets/{asset}', 200],
+    'exportManifestBody' => [fn (): array => exportManifestBody([['key' => 'vid-1/source.mp4', 'url' => 'https://storage.test/a']]), 'get', '/v1/videos/{video}/export', 200],
+    'createExportEnvelope' => [fn (): array => createExportEnvelope(), 'post', '/v1/exports', 202],
+    'exportPollEnvelope running' => [fn (): array => exportPollEnvelope('running'), 'get', '/v1/exports/{export}', 200],
+    'exportPollEnvelope succeeded' => [fn (): array => exportPollEnvelope('succeeded', exportManifestBody([['key' => 'vid-1/source.mp4', 'url' => 'https://storage.test/a']], 'library')), 'get', '/v1/exports/{export}', 200],
+    'liveStreamEnvelope' => [fn (): array => liveStreamEnvelope(), 'get', '/v1/live-streams/{liveStream}', 200],
+    'importEnvelope' => [fn (): array => importEnvelope('running', ['total' => 10, 'landed' => 4, 'failed' => 1, 'skipped' => 2]), 'post', '/v1/imports', 202],
+    'renditionResource' => [fn (): array => ['data' => renditionResource('rnd-1', 'hls', '1080p', 5_000_000)], 'get', '/v1/renditions/{rendition}', 200],
+    'playbackEnvelope' => [fn (): array => playbackEnvelope(), 'get', '/v1/videos/{video}/playback', 200],
+    'webhookEndpointResource' => [fn (): array => ['data' => webhookEndpointResource()], 'get', '/v1/webhook-endpoints/{webhookEndpoint}', 200],
+    'webhookDeadLetterResource' => [fn (): array => ['data' => [webhookDeadLetterResource()]], 'get', '/v1/account/webhook/dead-letters', 200],
+    'webhookDeliveryAttemptResource' => [fn (): array => ['data' => [webhookDeliveryAttemptResource('att-1')]], 'get', '/v1/account/webhook/delivery-attempts', 200],
+]);
 
 it('accepts a canonical (non-JSON:API) search body and hydrates SearchResultData from it', function (): void {
     $body = [

@@ -20,25 +20,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-function playbackEnvelope(array $attrOverrides = []): array
-{
-    return [
-        'data' => [
-            'id' => 'vid-1',
-            'type' => 'playback',
-            'attributes' => array_merge([
-                'playable' => true,
-                'playlist_url' => 'https://cdn.test/vid-1/playlist.m3u8',
-                'storyboard_url' => 'https://cdn.test/vid-1/storyboard.vtt',
-                'chapters_url' => 'https://cdn.test/vid-1/chapters.vtt',
-                'chapters_json_url' => 'https://cdn.test/vid-1/chapters.json',
-                'captions' => [['lang' => 'en', 'url' => 'https://cdn.test/vid-1/en.vtt']],
-                'token' => 'signed-token-abc',
-            ], $attrOverrides),
-        ],
-    ];
-}
-
 it('creates a Video and flattens the 201 envelope into VideoData', function (): void {
     Saloon::fake([
         CreateVideoRequest::class => MockResponse::make(videoEnvelope(), 201),
