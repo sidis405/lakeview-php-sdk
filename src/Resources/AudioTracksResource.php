@@ -9,7 +9,6 @@ use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\AudioTrackData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
-use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Requests\AudioTracks\UpdateAudioTrackRequest;
 use Lakeview\Sdk\Requests\Videos\CreateAudioTrackUploadRequest;
 use Lakeview\Sdk\Requests\Videos\FinalizeAudioTrackUploadRequest;
@@ -23,11 +22,11 @@ class AudioTracksResource extends BaseResource
 
     private readonly MultipartUploader $uploader;
 
-    public function __construct(Connector $connector, StoragePutSender $sender)
+    public function __construct(Connector $connector)
     {
         parent::__construct($connector);
 
-        $this->uploader = new MultipartUploader($sender);
+        $this->uploader = new MultipartUploader;
     }
 
     /**

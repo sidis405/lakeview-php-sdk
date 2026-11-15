@@ -3,11 +3,9 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Requests\AudioTracks\UpdateAudioTrackRequest;
 use Lakeview\Sdk\Requests\Videos\CreateAudioTrackUploadRequest;
 use Lakeview\Sdk\Requests\Videos\FinalizeAudioTrackUploadRequest;
-use Lakeview\Sdk\Tests\Support\FakeStoragePutSender;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
@@ -54,8 +52,7 @@ it('Lakeview::audioTracks()->update() PATCHes the relabel and flattens the track
 });
 
 it('Lakeview::audioTracks()->upload() creates the session, PUTs each part, and finalizes into AudioTrackData', function (): void {
-    $sender = new FakeStoragePutSender;
-    app()->instance(StoragePutSender::class, $sender);
+    fakeStorage();
 
     $file = tempUploadFile('0123456789', '.mp3');
     $plan = uploadPlanEnvelope([1, 2, 3]);
@@ -74,11 +71,11 @@ it('Lakeview::audioTracks()->upload() creates the session, PUTs each part, and f
         ->and($audioTrack->language)->toBe('fr')
         ->and($audioTrack->isPlayable)->toBeFalse();
 
-    expect(array_column($sender->calls, 'url'))->toBe([
+    expect(array_column(storageCalls(), 'url'))->toBe([
         'https://storage.test/uploads/u-1/parts/1',
         'https://storage.test/uploads/u-1/parts/2',
         'https://storage.test/uploads/u-1/parts/3',
-    ])->and(array_column($sender->calls, 'content'))->toBe(['0123', '4567', '89']);
+    ])->and(array_column(storageCalls(), 'content'))->toBe(['0123', '4567', '89']);
 
     Saloon::assertSent(function (CreateAudioTrackUploadRequest $request, Response $response) use ($file): bool {
         $sent = $response->getPendingRequest();

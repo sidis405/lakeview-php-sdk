@@ -12,27 +12,11 @@ use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Operations\CancelOperationRequest;
-use Lakeview\Sdk\Retry\RealSleeper;
-use Lakeview\Sdk\Retry\Sleeper;
 use Saloon\Http\BaseResource;
-use Saloon\Http\Connector;
 
-/**
- * The {@see Sleeper} is injectable so tests can assert the honored
- * `poll_after_seconds` sequence without waiting.
- */
 class OperationsResource extends BaseResource
 {
     use SendsTypedRequests;
-
-    private readonly Sleeper $sleeper;
-
-    public function __construct(Connector $connector, ?Sleeper $sleeper = null)
-    {
-        parent::__construct($connector);
-
-        $this->sleeper = $sleeper ?? new RealSleeper;
-    }
 
     /**
      * Sends no request. The handle's `refresh()` and `wait()` throw
@@ -40,7 +24,7 @@ class OperationsResource extends BaseResource
      */
     public function get(string $operationId): Operation
     {
-        return new Operation($this->connector, $operationId, $this->sleeper);
+        return new Operation($this->connector, $operationId);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Operations;
 
 use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\PacesOperationPolls;
+use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
@@ -13,29 +14,23 @@ use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
-use Lakeview\Sdk\Retry\RealSleeper;
-use Lakeview\Sdk\Retry\Sleeper;
 use Saloon\Http\Connector;
 
 class Operation
 {
     use PacesOperationPolls;
+    use PausesWithJitter;
     use SendsTypedRequests;
-
-    private readonly Sleeper $sleeper;
 
     public function __construct(
         private readonly Connector $connector,
         public readonly string $id,
-        ?Sleeper $sleeper = null,
         private ?OperationData $latest = null,
-    ) {
-        $this->sleeper = $sleeper ?? new RealSleeper;
-    }
+    ) {}
 
-    public static function fromData(Connector $connector, OperationData $operation, ?Sleeper $sleeper = null): self
+    public static function fromData(Connector $connector, OperationData $operation): self
     {
-        return new self($connector, $operation->id, $sleeper, $operation);
+        return new self($connector, $operation->id, $operation);
     }
 
     public function latest(): ?OperationData
@@ -80,7 +75,7 @@ class Operation
             }
 
             if ($poll < $maxPolls - 1) {
-                $this->sleeper->sleep($this->pollWaitFor($data) * 1000);
+                $this->pause($this->pollWaitFor($data) * 1000);
             }
         }
 

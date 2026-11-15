@@ -6,11 +6,10 @@ namespace Lakeview\Sdk\Export;
 
 use Closure;
 use Lakeview\Sdk\Concerns\BacksOffExponentially;
+use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Data\ExportManifestData;
+use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StorageGetException;
-use Lakeview\Sdk\Http\StorageGetSender;
-use Lakeview\Sdk\Retry\RealSleeper;
-use Lakeview\Sdk\Retry\Sleeper;
 use RuntimeException;
 
 /**
@@ -20,24 +19,19 @@ use RuntimeException;
 class ExportDownloader
 {
     use BacksOffExponentially;
+    use PausesWithJitter;
 
     /** Bounds the re-fetch loop so a server that always answers 403 cannot spin it forever. */
     private const int MAX_REFETCHES_PER_OBJECT = 2;
-
-    private readonly Sleeper $sleeper;
 
     /**
      * @param  int  $maxObjectAttempts  Resets on each re-fetch, so one object gets up to `maxObjectAttempts × (MAX_REFETCHES_PER_OBJECT + 1)` attempts.
      */
     public function __construct(
-        private readonly StorageGetSender $sender,
         private readonly int $maxObjectAttempts = 3,
         private readonly int $retryBaseMs = 100,
         private readonly int $maxBackoffMs = 30_000,
-        ?Sleeper $sleeper = null,
-    ) {
-        $this->sleeper = $sleeper ?? new RealSleeper;
-    }
+    ) {}
 
     /**
      * @param  Closure(): ExportManifestData  $refetch  Must return a manifest with re-signed URLs.
@@ -110,7 +104,7 @@ class ExportDownloader
             $attempt++;
 
             try {
-                return $this->sender->download($url, $localPath);
+                return PresignedStorage::get($url, $localPath);
             } catch (StorageGetException $exception) {
                 if ($exception->isExpired()) {
                     if ($refetchCount >= self::MAX_REFETCHES_PER_OBJECT) {
@@ -144,7 +138,7 @@ class ExportDownloader
                     throw $exception;
                 }
 
-                $this->sleeper->sleep($this->backoffMs($attempt));
+                $this->pause($this->backoffMs($attempt));
             }
         }
     }

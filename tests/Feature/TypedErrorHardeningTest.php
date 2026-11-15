@@ -16,7 +16,6 @@ use Lakeview\Sdk\Exceptions\ServerException;
 use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
-use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -81,12 +80,9 @@ function recordedSleepsFor(array|string $body, int $status, array $headers = [])
         ->send(new GetCapabilitiesRequest)
         ->toException();
 
-    $sleeper = new RecordingSleeper;
-    $connector = fakeConnector(sleeper: $sleeper);
+    fakeConnector()->handleRetry($exception, new GetCapabilitiesRequest);
 
-    $connector->handleRetry($exception, new GetCapabilitiesRequest);
-
-    return $sleeper->sleeps;
+    return test()->pauses();
 }
 
 it('keeps the code map, class hierarchy, and categories from drifting', function (): void {

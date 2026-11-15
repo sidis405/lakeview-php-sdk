@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
+use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Exceptions\ApiExceptionFactory;
-use Lakeview\Sdk\Retry\RealSleeper;
-use Lakeview\Sdk\Retry\Sleeper;
 use Saloon\Contracts\Authenticator;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Exceptions\Request\RequestException;
@@ -18,6 +17,8 @@ use Throwable;
 
 class LakeviewConnector extends Connector
 {
+    use PausesWithJitter;
+
     public ?int $tries = 3;
 
     public ?int $retryInterval = 250;
@@ -27,14 +28,11 @@ class LakeviewConnector extends Connector
     /** The consumer owns the error envelope: a final 401 or 422 comes back as a Response, not an exception. */
     public ?bool $throwOnMaxTries = false;
 
-    protected Sleeper $sleeper;
-
     public function __construct(
         protected string $baseUrl,
         protected ?string $token = null,
         ?int $tries = null,
         ?int $retryInterval = null,
-        ?Sleeper $sleeper = null,
     ) {
         if ($tries !== null) {
             $this->tries = $tries;
@@ -43,8 +41,6 @@ class LakeviewConnector extends Connector
         if ($retryInterval !== null) {
             $this->retryInterval = $retryInterval;
         }
-
-        $this->sleeper = $sleeper ?? new RealSleeper;
     }
 
     public function resolveBaseUrl(): string
@@ -77,7 +73,7 @@ class LakeviewConnector extends Connector
             $retryAfterSeconds = ApiExceptionFactory::retryAfterSeconds($response);
 
             if ($retryAfterSeconds !== null) {
-                $this->sleeper->sleep($retryAfterSeconds * 1000);
+                $this->pause($retryAfterSeconds * 1000);
             }
         }
 
