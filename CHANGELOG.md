@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.5...v0.4.0) (2026-11-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* Data, Request, exception, export, upload, HTTP, connector, facade and service-provider classes are final and can no longer be extended or mocked. DTOs are readonly classes. LakeviewConnector::getRequestException() returns Throwable, not ?Throwable.
+* UploadOutcome and ExportPollResult are removed. MultipartUploader::uploadParts() returns the part list or null when paused, and GetExportRequest's DTO is OperationData.
+* AuthenticationException, RateLimitException and ServerException are removed; catch UnauthenticatedException, RateLimitedException and ServerErrorException, which were their only subclasses.
+* MultipartUploader and ExportDownloader no longer accept attempt or backoff arguments; UploadsResource and ExportsResource no longer accept an injected uploader or downloader; Operation's constructor no longer accepts a third $latest argument (use Operation::fromData()).
+* The Sleeper, RealSleeper, StoragePutSender, StorageGetSender, GuzzleStoragePutSender and GuzzleStorageGetSender classes are removed, along with the constructor parameters that took them: Lakeview $sender/$getSender, LakeviewConnector $sleeper, Operation/Operation::fromData $sleeper, OperationsResource $sleeper, ExportsResource $getSender/$sleeper, UploadsResource and AudioTracksResource $sender, MultipartUploader $sender/$sleeper and ExportDownloader $sender/$sleeper. Fake storage transfers with
+
+### Refactors
+
+* drop constructor parameters that only tests set ([#48](https://github.com/sidis405/lakeview-php-sdk/issues/48)) ([c4c6555](https://github.com/sidis405/lakeview-php-sdk/commit/c4c655574a4f910410ea3f39adb588eb5e1d4b46))
+* fake storage and waits with Laravel's Http and Sleep ([#45](https://github.com/sidis405/lakeview-php-sdk/issues/45)) ([80c3f1a](https://github.com/sidis405/lakeview-php-sdk/commit/80c3f1ad8899bd31fd32dbd3bd11e3b2894f1348))
+* finalize concrete classes and enable Rector privatization ([#51](https://github.com/sidis405/lakeview-php-sdk/issues/51)) ([24c28a1](https://github.com/sidis405/lakeview-php-sdk/commit/24c28a1627be10186c30a365279e51d31778c61f))
+* inline the carry-only upload and export poll results ([#50](https://github.com/sidis405/lakeview-php-sdk/issues/50)) ([399453a](https://github.com/sidis405/lakeview-php-sdk/commit/399453abe8a7d8a196984c1505962052b8cd8b7c))
+* keep each error code's category on its exception class ([#49](https://github.com/sidis405/lakeview-php-sdk/issues/49)) ([e2c0fe6](https://github.com/sidis405/lakeview-php-sdk/commit/e2c0fe61329560a753f3a276402057795d08b329))
+* keep storage transfers out of Http events and global middleware ([#47](https://github.com/sidis405/lakeview-php-sdk/issues/47)) ([cd47b62](https://github.com/sidis405/lakeview-php-sdk/commit/cd47b62a64c604dfc0e5750cf980e3c7d8f692b5))
+
 ## [0.3.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.4...v0.3.5) (2026-11-14)
 
 
