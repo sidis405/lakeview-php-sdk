@@ -57,42 +57,12 @@ final class Operation
      */
     public function wait(int $maxPolls = self::DEFAULT_MAX_POLLS): OperationData
     {
-        if ($maxPolls < 1) {
-            throw new InvalidArgumentException(
-                "wait() needs at least one poll; {$maxPolls} given."
-            );
-        }
+        $this->assertCanPoll(__FUNCTION__, $maxPolls);
 
         if ($this->latest?->isTerminal()) {
-            return $this->resolveTerminal($this->latest);
+            return $this->succeededOrThrow($this->latest);
         }
 
-        for ($poll = 0; $poll < $maxPolls; $poll++) {
-            $data = $this->refresh();
-
-            if ($data->isTerminal()) {
-                return $this->resolveTerminal($data);
-            }
-
-            if (! $data->isTransient()) {
-                throw UnexpectedOperationStatusException::fromOperation($data);
-            }
-
-            if ($poll < $maxPolls - 1) {
-                $this->pause($this->pollWaitFor($data) * 1000);
-            }
-        }
-
-        throw new OperationTimedOutException($this->id, $this->latest->status ?? '', $maxPolls);
-    }
-
-    /** @throws OperationFailedException */
-    private function resolveTerminal(OperationData $data): OperationData
-    {
-        if ($data->isSuccessful()) {
-            return $data;
-        }
-
-        throw OperationFailedException::fromOperation($data);
+        return $this->pollUntilSucceeded($this->id, $maxPolls, $this->refresh(...));
     }
 }

@@ -219,6 +219,17 @@ it('library() throws OperationTimedOutException when the export never reaches a 
     expect($this->pauses())->toBe([1000, 1000]);
 });
 
+it('library() rejects a non-positive maxPolls before creating the export', function (): void {
+    Saloon::fake([
+        MockResponse::make(createExportEnvelope(), 202),
+    ]);
+
+    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir(), maxPolls: 0))
+        ->toThrow(InvalidArgumentException::class);
+
+    Saloon::assertSentCount(0);
+});
+
 it('video() re-fetches the manifest when a presigned URL returns 403 and retries with the fresh URL', function (): void {
     $destDir = tempDestDir();
 

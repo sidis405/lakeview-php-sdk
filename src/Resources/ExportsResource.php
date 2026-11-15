@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Closure;
+use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\PacesOperationPolls;
 use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
@@ -30,9 +31,9 @@ use Saloon\Http\Connector;
  * `$refetch` closure for re-signed URLs: `video()` refetches the manifest,
  * `library()` re-polls `/exports/{id}`.
  *
- * The library export has its own poll loop instead of the generic {@see Operation}
- * handle because only `/exports/{id}` carries `meta.manifest`; `/operations/{id}`
- * drops it.
+ * The library export polls `/exports/{id}` instead of using the generic {@see Operation}
+ * handle because only that route carries `meta.manifest`; `/operations/{id}` drops it.
+ * Both share the poll loop in {@see PacesOperationPolls}.
  */
 class ExportsResource extends BaseResource
 {
@@ -87,6 +88,7 @@ class ExportsResource extends BaseResource
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
      * @param  int  $maxPolls  Bounds the wait on a stuck server.
      *
+     * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Operation does not resolve within `$maxPolls`.
@@ -97,6 +99,8 @@ class ExportsResource extends BaseResource
         ?Closure $onProgress = null,
         int $maxPolls = self::DEFAULT_MAX_POLLS,
     ): ExportDownloadOutcome {
+        $this->assertCanPoll(__FUNCTION__, $maxPolls);
+
         $initial = $this->sendFor(new CreateExportRequest($tiers), OperationData::class);
 
         $exportId = $initial->id;
@@ -110,49 +114,29 @@ class ExportsResource extends BaseResource
 
     /**
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
-     * @throws UnexpectedOperationStatusException When a poll reports an unrecognised status.
+     * @throws UnexpectedOperationStatusException When a poll reports a status that is neither terminal nor transient.
      * @throws OperationTimedOutException When the export does not succeed within `$maxPolls`.
      * @throws RuntimeException When the export succeeds but `meta.manifest` is null.
      */
     private function waitForExport(string $exportId, int $maxPolls): ExportManifestData
     {
-        $latestOperation = null;
+        $lastResponse = null;
 
-        for ($poll = 0; $poll < $maxPolls; $poll++) {
-            $response = $this->connector->send(new GetExportRequest($exportId))->throw();
+        // Only the export poll carries meta.manifest, so keep the response of the poll that succeeded.
+        $this->pollUntilSucceeded($exportId, $maxPolls, function () use ($exportId, &$lastResponse): OperationData {
+            $lastResponse = $this->connector->send(new GetExportRequest($exportId))->throw();
 
-            $latestOperation = $this->dtoFrom($response, OperationData::class);
+            return $this->dtoFrom($lastResponse, OperationData::class);
+        });
 
-            if ($latestOperation->isTerminal()) {
-                if (! $latestOperation->isSuccessful()) {
-                    throw OperationFailedException::fromOperation($latestOperation);
-                }
+        $manifest = $lastResponse?->json('meta.manifest');
 
-                $manifest = $response->json('meta.manifest');
-
-                if (! is_array($manifest)) {
-                    throw new RuntimeException(
-                        "Export {$exportId} succeeded but meta.manifest is null."
-                    );
-                }
-
-                return ExportManifestData::fromArray($manifest);
-            }
-
-            if (! $latestOperation->isTransient()) {
-                throw UnexpectedOperationStatusException::fromOperation($latestOperation);
-            }
-
-            // A sleep after the final poll would only delay the timeout.
-            if ($poll < $maxPolls - 1) {
-                $this->pause($this->pollWaitFor($latestOperation) * 1000);
-            }
+        if (! is_array($manifest)) {
+            throw new RuntimeException(
+                "Export {$exportId} succeeded but meta.manifest is null."
+            );
         }
 
-        throw new OperationTimedOutException(
-            $exportId,
-            $latestOperation->status ?? '',
-            $maxPolls,
-        );
+        return ExportManifestData::fromArray($manifest);
     }
 }
