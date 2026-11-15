@@ -7,7 +7,7 @@ namespace Lakeview\Sdk\Data;
 /**
  * `liveStreaming` is the only entitlement flag the server declares.
  */
-class UsageStatsData
+final readonly class UsageStatsData
 {
     use SerializesToArray;
 
@@ -16,10 +16,10 @@ class UsageStatsData
      * @param  array<string, mixed>|null  $budget
      */
     public function __construct(
-        public readonly string $id,
-        public readonly array $meters,
-        public readonly ?array $budget,
-        public readonly ?bool $liveStreaming,
+        public string $id,
+        public array $meters,
+        public ?array $budget,
+        public ?bool $liveStreaming,
     ) {}
 
     /** @param  array<string, mixed>  $data */

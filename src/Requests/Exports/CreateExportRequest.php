@@ -17,7 +17,7 @@ use Saloon\Traits\Body\HasJsonBody;
  * replay window instead of starting a second export. Empty `tiers` is left out
  * of the body so the server's all-tiers default applies.
  */
-class CreateExportRequest extends Request implements HasBody
+final class CreateExportRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;

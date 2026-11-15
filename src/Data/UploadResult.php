@@ -7,14 +7,14 @@ namespace Lakeview\Sdk\Data;
 /**
  * A paused run has a null `$video`; continue it with `uploads()->resume()`.
  */
-class UploadResult
+final readonly class UploadResult
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly UploadSessionData $session,
-        public readonly ?VideoData $video,
-        public readonly bool $paused,
+        public UploadSessionData $session,
+        public ?VideoData $video,
+        public bool $paused,
     ) {}
 
     public function isComplete(): bool

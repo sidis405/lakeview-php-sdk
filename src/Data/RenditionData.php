@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class RenditionData
+final readonly class RenditionData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly string $kind,
-        public readonly ?string $resolutionLabel,
-        public readonly ?int $bitrate,
-        public readonly string $status,
+        public string $id,
+        public string $kind,
+        public ?string $resolutionLabel,
+        public ?int $bitrate,
+        public string $status,
     ) {}
 
     /** @param  array<string, mixed>  $item */

@@ -15,7 +15,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Throwable;
 
-class LakeviewConnector extends Connector
+final class LakeviewConnector extends Connector
 {
     use PausesWithJitter;
 
@@ -49,7 +49,7 @@ class LakeviewConnector extends Connector
     }
 
     /** Even a body with no recognizable `code` maps to a typed fallback, never Saloon's generic RequestException. */
-    public function getRequestException(Response $response, ?Throwable $senderException): ?Throwable
+    public function getRequestException(Response $response, ?Throwable $senderException): Throwable
     {
         return ApiExceptionFactory::fromResponse($response, $senderException);
     }

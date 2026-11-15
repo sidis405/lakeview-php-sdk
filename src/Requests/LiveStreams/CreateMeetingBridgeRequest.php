@@ -16,7 +16,7 @@ use Saloon\Traits\Body\HasJsonBody;
  * The server detects the platform from `meeting_url`. Send `scheduled_start_at`
  * only for a `scheduled` start.
  */
-class CreateMeetingBridgeRequest extends Request implements HasBody
+final class CreateMeetingBridgeRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;

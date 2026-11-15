@@ -7,7 +7,7 @@ namespace Lakeview\Sdk\Data;
 /**
  * No endpoint id: the server never serializes it because it is the IDOR boundary.
  */
-class WebhookDeadLetterData
+final readonly class WebhookDeadLetterData
 {
     use SerializesToArray;
 
@@ -16,13 +16,13 @@ class WebhookDeadLetterData
      * @param  array<string, mixed>  $payload
      */
     public function __construct(
-        public readonly string $id,
-        public readonly string $eventId,
-        public readonly string $eventType,
-        public readonly int $attemptCount,
-        public readonly array $errorHistory,
-        public readonly array $payload,
-        public readonly ?string $createdAt,
+        public string $id,
+        public string $eventId,
+        public string $eventType,
+        public int $attemptCount,
+        public array $errorHistory,
+        public array $payload,
+        public ?string $createdAt,
     ) {}
 
     /** @param  array<string, mixed>  $data */

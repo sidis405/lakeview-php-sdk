@@ -8,18 +8,18 @@ namespace Lakeview\Sdk\Data;
  * `httpStatusCode` and `responseTimeMs` are null when the connection never
  * completed.
  */
-class WebhookDeliveryAttemptData
+final readonly class WebhookDeliveryAttemptData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly string $eventId,
-        public readonly int $attemptNumber,
-        public readonly ?int $httpStatusCode,
-        public readonly ?int $responseTimeMs,
-        public readonly ?string $errorMessage,
-        public readonly ?string $createdAt,
+        public string $id,
+        public string $eventId,
+        public int $attemptNumber,
+        public ?int $httpStatusCode,
+        public ?int $responseTimeMs,
+        public ?string $errorMessage,
+        public ?string $createdAt,
     ) {}
 
     /** @param  array<string, mixed>  $data */

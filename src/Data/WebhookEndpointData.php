@@ -8,7 +8,7 @@ namespace Lakeview\Sdk\Data;
  * The signing secret is never read back; it appears once, on rotation, as
  * WebhookSecretData.
  */
-class WebhookEndpointData
+final readonly class WebhookEndpointData
 {
     use SerializesToArray;
 
@@ -16,13 +16,13 @@ class WebhookEndpointData
      * @param  array<string>  $subscriptions
      */
     public function __construct(
-        public readonly string $id,
-        public readonly string $url,
-        public readonly array $subscriptions,
-        public readonly string $status,
-        public readonly bool $isDefault,
-        public readonly ?string $createdAt,
-        public readonly ?string $updatedAt,
+        public string $id,
+        public string $url,
+        public array $subscriptions,
+        public string $status,
+        public bool $isDefault,
+        public ?string $createdAt,
+        public ?string $updatedAt,
     ) {}
 
     /** @param  array<string, mixed>  $data */

@@ -18,7 +18,7 @@ use Saloon\Traits\Body\HasJsonBody;
  * with no side effects (no S3 work, no session row). The reply is meta-only, with
  * the cost under `meta.cost`.
  */
-class PreviewUploadSessionRequest extends Request implements HasBody
+final class PreviewUploadSessionRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;

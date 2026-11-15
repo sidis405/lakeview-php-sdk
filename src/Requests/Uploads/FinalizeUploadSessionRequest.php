@@ -16,7 +16,7 @@ use Saloon\Traits\Body\HasJsonBody;
 /**
  * `parts` must be in part order.
  */
-class FinalizeUploadSessionRequest extends Request implements HasBody
+final class FinalizeUploadSessionRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

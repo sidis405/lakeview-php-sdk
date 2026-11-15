@@ -10,17 +10,17 @@ namespace Lakeview\Sdk\Data;
  *
  * `type` and `language` are null except for AI-generated artifacts.
  */
-class ExportObjectData
+final readonly class ExportObjectData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $videoId,
-        public readonly string $kind,
-        public readonly ?string $type,
-        public readonly ?string $language,
-        public readonly string $key,
-        public readonly string $url,
+        public string $videoId,
+        public string $kind,
+        public ?string $type,
+        public ?string $language,
+        public string $key,
+        public string $url,
     ) {}
 
     /**

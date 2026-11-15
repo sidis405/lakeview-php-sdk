@@ -12,7 +12,7 @@ use Saloon\Http\Request;
 /**
  * A token id that belongs to another user or never existed is a not-found.
  */
-class DeleteApiTokenRequest extends Request
+final class DeleteApiTokenRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

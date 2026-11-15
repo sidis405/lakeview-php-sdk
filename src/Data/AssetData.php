@@ -8,17 +8,17 @@ namespace Lakeview\Sdk\Data;
  * `$assetType` is `attributes.type`. The resource-level `type` is always
  * `assets` and is dropped.
  */
-class AssetData
+final readonly class AssetData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly string $assetType,
-        public readonly ?string $language,
-        public readonly ?int $ordinal,
-        public readonly string $status,
-        public readonly string $origin,
+        public string $id,
+        public string $assetType,
+        public ?string $language,
+        public ?int $ordinal,
+        public string $status,
+        public string $origin,
     ) {}
 
     /** @param  array<string, mixed>  $item */

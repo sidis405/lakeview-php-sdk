@@ -9,7 +9,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Lakeview\Sdk\Http\Middleware\VerifyWebhookSignature;
 
-class LakeviewSdkServiceProvider extends ServiceProvider
+final class LakeviewSdkServiceProvider extends ServiceProvider
 {
     public function register(): void
     {

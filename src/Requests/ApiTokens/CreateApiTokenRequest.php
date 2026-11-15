@@ -16,7 +16,7 @@ use Saloon\Traits\Body\HasJsonBody;
  * Send exactly one of `preset` or `abilities`. The plaintext token is in this
  * response only and cannot be read again.
  */
-class CreateApiTokenRequest extends Request implements HasBody
+final class CreateApiTokenRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;

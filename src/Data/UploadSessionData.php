@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class UploadSessionData
+final readonly class UploadSessionData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly string $fileName,
-        public readonly string $contentType,
-        public readonly int $fileSize,
-        public readonly int $partSize,
-        public readonly int $totalParts,
-        public readonly string $status,
-        public readonly ?string $videoId,
-        public readonly string $purpose,
-        public readonly ?string $targetVideoId,
-        public readonly ?string $createdAt,
-        public readonly ?string $updatedAt,
+        public string $id,
+        public string $fileName,
+        public string $contentType,
+        public int $fileSize,
+        public int $partSize,
+        public int $totalParts,
+        public string $status,
+        public ?string $videoId,
+        public string $purpose,
+        public ?string $targetVideoId,
+        public ?string $createdAt,
+        public ?string $updatedAt,
     ) {}
 
     /**

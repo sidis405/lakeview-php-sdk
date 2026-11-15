@@ -11,7 +11,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class ReprocessVideoRequest extends Request
+final class ReprocessVideoRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

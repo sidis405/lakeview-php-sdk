@@ -12,7 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-class CreateImportRequest extends Request implements HasBody
+final class CreateImportRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;

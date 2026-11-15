@@ -7,14 +7,14 @@ namespace Lakeview\Sdk\Data;
 /**
  * The quantity is an estimate on a dry-run and the actual once the work has run.
  */
-class CostMeterData
+final readonly class CostMeterData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $meter,
-        public readonly int $estimatedQuantity,
-        public readonly string $unit,
+        public string $meter,
+        public int $estimatedQuantity,
+        public string $unit,
     ) {}
 
     /**

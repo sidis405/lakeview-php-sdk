@@ -16,7 +16,7 @@ use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
 use Saloon\Http\Connector;
 
-class Operation
+final class Operation
 {
     use PacesOperationPolls;
     use PausesWithJitter;

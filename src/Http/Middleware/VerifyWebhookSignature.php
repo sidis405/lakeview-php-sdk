@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  * The server signs the body alone, with no timestamp or nonce, so a captured delivery can be
  * replayed. Handlers should be idempotent (dedupe on the event id).
  */
-class VerifyWebhookSignature
+final class VerifyWebhookSignature
 {
     public function handle(Request $request, Closure $next): Response
     {

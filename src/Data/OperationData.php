@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class OperationData
+final readonly class OperationData
 {
     use SerializesToArray;
 
@@ -13,16 +13,16 @@ class OperationData
      * @param  array<string, mixed>|null  $result  Shape varies by operation type.
      */
     public function __construct(
-        public readonly string $id,
-        public readonly string $type,
-        public readonly string $status,
-        public readonly ?int $progressPercentage,
-        public readonly ?array $progressStages,
-        public readonly ?array $result,
-        public readonly ?string $errorClass,
-        public readonly ?string $errorReason,
-        public readonly ?int $pollAfterSeconds,
-        public readonly ?string $statusReason = null,
+        public string $id,
+        public string $type,
+        public string $status,
+        public ?int $progressPercentage,
+        public ?array $progressStages,
+        public ?array $result,
+        public ?string $errorClass,
+        public ?string $errorReason,
+        public ?int $pollAfterSeconds,
+        public ?string $statusReason = null,
     ) {}
 
     /**

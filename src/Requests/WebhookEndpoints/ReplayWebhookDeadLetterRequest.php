@@ -14,7 +14,7 @@ use Saloon\Http\Response;
 /**
  * The server re-enqueues the frozen envelope as it was, not a rebuilt one.
  */
-class ReplayWebhookDeadLetterRequest extends Request
+final class ReplayWebhookDeadLetterRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

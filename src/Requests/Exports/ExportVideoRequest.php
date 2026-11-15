@@ -15,7 +15,7 @@ use Saloon\Http\Response;
  * manifest. `tiers` filters the objects, e.g. `renditions,assets` leaves out the
  * source file.
  */
-class ExportVideoRequest extends Request
+final class ExportVideoRequest extends Request
 {
     use EncodesPathParameters;
 

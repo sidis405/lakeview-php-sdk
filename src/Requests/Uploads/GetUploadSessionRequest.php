@@ -10,7 +10,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class GetUploadSessionRequest extends Request
+final class GetUploadSessionRequest extends Request
 {
     use EncodesPathParameters;
 

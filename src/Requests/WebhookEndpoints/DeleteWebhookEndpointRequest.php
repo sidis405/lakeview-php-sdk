@@ -9,7 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
-class DeleteWebhookEndpointRequest extends Request
+final class DeleteWebhookEndpointRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

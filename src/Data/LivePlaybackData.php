@@ -10,17 +10,17 @@ namespace Lakeview\Sdk\Data;
  * `whepUrl` is always null for a standard-latency stream. `transcript` is set
  * only for a bridged stream while it is live.
  */
-class LivePlaybackData
+final readonly class LivePlaybackData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly bool $playable,
-        public readonly ?string $masterUrl,
-        public readonly ?string $whepUrl,
-        public readonly ?string $sessionRef,
-        public readonly ?LiveTranscriptData $transcript = null,
+        public string $id,
+        public bool $playable,
+        public ?string $masterUrl,
+        public ?string $whepUrl,
+        public ?string $sessionRef,
+        public ?LiveTranscriptData $transcript = null,
     ) {}
 
     /** @param  array<string, mixed>  $data */

@@ -8,7 +8,7 @@ namespace Lakeview\Sdk\Data;
  * Check `playable` before building a player; the URLs are null until then.
  * `token` is a short-lived credential the player presents to the playlist origin.
  */
-class PlaybackData
+final readonly class PlaybackData
 {
     use SerializesToArray;
 
@@ -17,15 +17,15 @@ class PlaybackData
      * @param  array<int, mixed>  $audioTracks
      */
     public function __construct(
-        public readonly string $id,
-        public readonly bool $playable,
-        public readonly ?string $playlistUrl,
-        public readonly ?string $storyboardUrl,
-        public readonly ?string $chaptersUrl,
-        public readonly ?string $chaptersJsonUrl,
-        public readonly array $captions,
-        public readonly array $audioTracks,
-        public readonly ?string $token,
+        public string $id,
+        public bool $playable,
+        public ?string $playlistUrl,
+        public ?string $storyboardUrl,
+        public ?string $chaptersUrl,
+        public ?string $chaptersJsonUrl,
+        public array $captions,
+        public array $audioTracks,
+        public ?string $token,
     ) {}
 
     /** @param  array<string, mixed>  $data */

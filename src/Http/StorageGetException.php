@@ -7,7 +7,7 @@ namespace Lakeview\Sdk\Http;
 use RuntimeException;
 use Throwable;
 
-class StorageGetException extends RuntimeException
+final class StorageGetException extends RuntimeException
 {
     public function __construct(
         string $message,

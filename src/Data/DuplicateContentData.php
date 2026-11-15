@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class DuplicateContentData
+final readonly class DuplicateContentData
 {
     use SerializesToArray;
 
@@ -12,9 +12,9 @@ class DuplicateContentData
      * @param  array{id: string, title: string}|null  $video
      */
     public function __construct(
-        public readonly string $id,
-        public readonly bool $duplicate,
-        public readonly ?array $video,
+        public string $id,
+        public bool $duplicate,
+        public ?array $video,
     ) {}
 
     /** @param  array<string, mixed>  $data */

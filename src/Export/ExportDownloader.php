@@ -18,7 +18,7 @@ use RuntimeException;
  * Each re-fetch resets the attempt count, so one object gets up to
  * `MAX_ATTEMPTS × (MAX_REFETCHES_PER_OBJECT + 1)` attempts.
  */
-class ExportDownloader
+final class ExportDownloader
 {
     use BacksOffExponentially;
     use PausesWithJitter;

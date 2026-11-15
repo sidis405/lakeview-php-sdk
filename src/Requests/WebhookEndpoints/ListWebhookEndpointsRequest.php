@@ -13,7 +13,7 @@ use Saloon\Http\Response;
 /**
  * The server does not paginate this list, so it comes back as a single page.
  */
-class ListWebhookEndpointsRequest extends Request
+final class ListWebhookEndpointsRequest extends Request
 {
     protected Method $method = Method::GET;
 

@@ -8,7 +8,7 @@ namespace Lakeview\Sdk\Data;
  * The server reveals the plaintext token once, on the issue response. On a
  * listed token `$plainTextToken` is null.
  */
-class ApiTokenData
+final readonly class ApiTokenData
 {
     use SerializesToArray;
 
@@ -16,12 +16,12 @@ class ApiTokenData
      * @param  array<string>  $abilities  `resource:verb` strings.
      */
     public function __construct(
-        public readonly string $id,
-        public readonly ?string $name,
-        public readonly array $abilities,
-        public readonly ?string $lastUsedAt,
-        public readonly ?string $createdAt,
-        public readonly ?string $plainTextToken,
+        public string $id,
+        public ?string $name,
+        public array $abilities,
+        public ?string $lastUsedAt,
+        public ?string $createdAt,
+        public ?string $plainTextToken,
     ) {}
 
     /** @param  array<string, mixed>  $data */

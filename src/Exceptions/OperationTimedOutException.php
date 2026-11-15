@@ -10,7 +10,7 @@ use RuntimeException;
  * Does not extend OperationFailedException, so a caller can tell a stuck server
  * apart from a real processing failure.
  */
-class OperationTimedOutException extends RuntimeException
+final class OperationTimedOutException extends RuntimeException
 {
     public function __construct(
         public readonly string $operationId,

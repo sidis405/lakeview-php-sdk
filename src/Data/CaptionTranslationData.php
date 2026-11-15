@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class CaptionTranslationData
+final readonly class CaptionTranslationData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly string $language,
-        public readonly string $status,
-        public readonly ?string $detail,
+        public string $id,
+        public string $language,
+        public string $status,
+        public ?string $detail,
     ) {}
 
     /** @param  array<string, mixed>  $data */

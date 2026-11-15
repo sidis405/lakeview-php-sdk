@@ -11,7 +11,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class CancelUploadSessionRequest extends Request
+final class CancelUploadSessionRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

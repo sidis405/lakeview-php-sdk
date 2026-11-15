@@ -18,7 +18,7 @@ use Saloon\Traits\Body\HasJsonBody;
  * `latency_tier` rejects `realtime` here because the v1 relay plane serves only
  * meeting streams, though reads can still return `realtime` for those.
  */
-class CreateLiveStreamRequest extends Request implements HasBody
+final class CreateLiveStreamRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;

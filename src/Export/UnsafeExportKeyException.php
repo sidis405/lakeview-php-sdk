@@ -6,4 +6,4 @@ namespace Lakeview\Sdk\Export;
 
 use RuntimeException;
 
-class UnsafeExportKeyException extends RuntimeException {}
+final class UnsafeExportKeyException extends RuntimeException {}

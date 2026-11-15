@@ -68,6 +68,8 @@ To fake Lakeview responses with `Saloon::fake()`, require the plugin yourself; t
 composer require saloonphp/laravel-plugin --dev
 ```
 
+Every concrete class is `final` except `Lakeview` and the resource classes, which stay open so a test can mock them with Mockery.
+
 ## License
 
 MIT.

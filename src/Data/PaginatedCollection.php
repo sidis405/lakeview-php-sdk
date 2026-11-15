@@ -11,13 +11,13 @@ namespace Lakeview\Sdk\Data;
  *
  * @template TItem
  */
-class PaginatedCollection
+final readonly class PaginatedCollection
 {
     /**
      * @param  array<TItem>  $items
      */
     public function __construct(
-        public readonly array $items,
+        public array $items,
     ) {}
 
     /**

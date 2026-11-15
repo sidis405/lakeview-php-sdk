@@ -16,7 +16,7 @@ use Saloon\Traits\Body\HasJsonBody;
 /**
  * PUT replaces the whole endpoint, so send the full desired state.
  */
-class UpdateWebhookEndpointRequest extends Request implements HasBody
+final class UpdateWebhookEndpointRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

@@ -9,7 +9,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class GetAccountEmbedOriginsRequest extends Request
+final class GetAccountEmbedOriginsRequest extends Request
 {
     protected Method $method = Method::GET;
 

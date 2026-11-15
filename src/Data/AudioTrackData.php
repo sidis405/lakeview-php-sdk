@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class AudioTrackData
+final readonly class AudioTrackData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly string $key,
-        public readonly ?string $label,
-        public readonly ?string $language,
-        public readonly bool $isPrimary,
-        public readonly bool $isPlayable,
+        public string $id,
+        public string $key,
+        public ?string $label,
+        public ?string $language,
+        public bool $isPrimary,
+        public bool $isPlayable,
     ) {}
 
     /** @param  array<string, mixed>  $data */

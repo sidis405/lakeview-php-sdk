@@ -15,7 +15,7 @@ use Saloon\Http\Response;
  * endpoint carries `meta.manifest`, re-signed on every poll once the export
  * succeeds.
  */
-class GetExportRequest extends Request
+final class GetExportRequest extends Request
 {
     use EncodesPathParameters;
 

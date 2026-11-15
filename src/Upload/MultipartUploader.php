@@ -17,7 +17,7 @@ use Lakeview\Sdk\Http\StoragePutException;
 use RuntimeException;
 use Throwable;
 
-class MultipartUploader
+final class MultipartUploader
 {
     use BacksOffExponentially;
     use PausesWithJitter;

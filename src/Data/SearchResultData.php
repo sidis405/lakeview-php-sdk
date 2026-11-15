@@ -8,7 +8,7 @@ namespace Lakeview\Sdk\Data;
  * Search returns plain JSON, not JSON:API. Rows stay raw arrays because the
  * contract does not pin their shape.
  */
-class SearchResultData
+final readonly class SearchResultData
 {
     use SerializesToArray;
 
@@ -16,11 +16,11 @@ class SearchResultData
      * @param  array<int, array<string, mixed>>  $items
      */
     public function __construct(
-        public readonly array $items,
-        public readonly int $count,
-        public readonly string $indexStatus,
-        public readonly string $requestId,
-        public readonly ?string $overage,
+        public array $items,
+        public int $count,
+        public string $indexStatus,
+        public string $requestId,
+        public ?string $overage,
     ) {}
 
     /** @param  array<string, mixed>  $payload */

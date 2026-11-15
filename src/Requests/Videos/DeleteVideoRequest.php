@@ -13,7 +13,7 @@ use Saloon\Http\Request;
  * The Idempotency-Key makes a retried delete replay the original outcome instead
  * of failing on an already-deleted Video.
  */
-class DeleteVideoRequest extends Request
+final class DeleteVideoRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

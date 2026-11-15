@@ -15,7 +15,7 @@ use Saloon\Http\Response;
  * `presigned_urls` covers only the remaining parts, and `completed_parts` holds
  * the ETags of the parts already stored.
  */
-class ResumeUploadSessionRequest extends Request
+final class ResumeUploadSessionRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

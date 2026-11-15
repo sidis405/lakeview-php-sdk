@@ -17,7 +17,7 @@ use Saloon\Traits\Body\HasMultipartBody;
 /**
  * `language` is a BCP-47 tag and `file` is WebVTT or SRT.
  */
-class AttachAssetRequest extends Request implements HasBody
+final class AttachAssetRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
