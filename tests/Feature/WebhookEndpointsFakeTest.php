@@ -153,7 +153,7 @@ it('lists webhook dead letters into a paginated collection of flat DTOs', functi
         ->and($first->eventType)->toBe('video.created')
         ->and($first->attemptCount)->toBe(5)
         ->and($first->errorHistory)->toHaveCount(2)
-        ->and($first->payload)->toBe([['type' => 'video', 'id' => 'vid-1']])
+        ->and($first->payload)->toBe(['data' => ['type' => 'video', 'id' => 'vid-1']])
         ->and($first->createdAt)->toBe('2025-02-01T08:00:00+00:00');
 });
 

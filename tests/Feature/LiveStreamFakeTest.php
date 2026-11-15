@@ -176,7 +176,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (): v
             'bridge' => [
                 'status' => 'dispatching',
                 'status_label' => 'Connecting bot',
-                'failure_reason' => '',
+                'failure_reason' => null,
                 'platform' => 'zoom',
             ],
         ]), 201),
