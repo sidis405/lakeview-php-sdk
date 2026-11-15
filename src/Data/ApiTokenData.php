@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+use SensitiveParameter;
+
 /**
  * The server reveals the plaintext token once, on the issue response. On a
  * listed token `$plainTextToken` is null.
@@ -21,7 +23,7 @@ final readonly class ApiTokenData
         public array $abilities,
         public ?string $lastUsedAt,
         public ?string $createdAt,
-        public ?string $plainTextToken,
+        #[SensitiveParameter] public ?string $plainTextToken,
     ) {}
 
     /** @param  array<string, mixed>  $data */

@@ -54,12 +54,23 @@ function connectFault(Request $request): never
     throw new ConnectException('Connection timed out', new PsrRequest($request->method(), $request->url()));
 }
 
+/** A path in a fresh directory of its own, so a test can see every file a transfer leaves there. */
 function tempStoragePath(): string
 {
-    $path = sys_get_temp_dir().'/lkv-storage-'.bin2hex(random_bytes(6));
-    register_shutdown_function(static fn (): bool => @unlink($path));
+    $dir = sys_get_temp_dir().'/lkv-storage-'.bin2hex(random_bytes(6));
+    mkdir($dir);
+    register_shutdown_function(static function () use ($dir): void {
+        array_map(unlink(...), glob($dir.'/{,.}[!.]*', GLOB_BRACE) ?: []);
+        @rmdir($dir);
+    });
 
-    return $path;
+    return $dir.'/obj';
+}
+
+/** @return list<string> */
+function filesBeside(string $path): array
+{
+    return array_values(array_diff(scandir(dirname($path)) ?: [], ['.', '..']));
 }
 
 it('PUTs the body with its length, binary content type, timeouts and no redirects, returning the ETag verbatim', function (): void {
@@ -122,12 +133,57 @@ it('GETs into the destination with timeouts and no redirects, creating the paren
         ->and($options[0]['connect_timeout'])->toBe(10.0)
         ->and($options[0]['timeout'])->toBe(300.0)
         ->and($options[0]['allow_redirects'])->toBeFalse()
-        ->and($options[0]['sink'])->toBe($path);
+        ->and(dirname((string) $options[0]['sink']))->toBe(realpath(dirname($path)))
+        ->and(basename((string) $options[0]['sink']))->toStartWith('.lkv-')
+        ->and(filesBeside($path))->toBe(['obj.mp4']);
 });
 
-it('classifies a failed GET by its status and leaves no partial file', function (?int $status, bool $retryable, bool $expired): void {
+it('gives the download the mode a plain write would have, not the 0600 of its temp file', function (): void {
     $path = tempStoragePath();
-    file_put_contents($path, 'partial bytes already on disk');
+    $previousUmask = umask(0022);
+
+    try {
+        Http::fake(['storage.test/*' => Http::response('object-bytes', 200)]);
+
+        PresignedStorage::get('https://storage.test/obj', $path);
+    } finally {
+        umask($previousUmask);
+    }
+
+    expect(fileperms($path) & 0777)->toBe(0644);
+});
+
+it('fails before any request when the destination directory cannot hold a temp file', function (): void {
+    $path = tempStoragePath();
+    chmod(dirname($path), 0555);
+
+    try {
+        Http::fake(['storage.test/*' => Http::response('object-bytes', 200)]);
+
+        expect(fn (): int => PresignedStorage::get('https://storage.test/obj', $path))
+            ->toThrow(RuntimeException::class, 'Could not create a temp file in');
+    } finally {
+        chmod(dirname($path), 0755);
+    }
+
+    Http::assertNothingSent();
+});
+
+it('fails a download whose destination is a directory, leaving no temp file', function (): void {
+    $path = tempStoragePath();
+    mkdir($path);
+    register_shutdown_function(static fn (): bool => @rmdir($path));
+
+    Http::fake(['storage.test/*' => Http::response('object-bytes', 200)]);
+
+    expect(fn (): int => PresignedStorage::get('https://storage.test/obj', $path))
+        ->toThrow(RuntimeException::class, 'Could not move the download into')
+        ->and(filesBeside($path))->toBe(['obj']);
+});
+
+it('classifies a failed GET by its status and keeps the previous file', function (?int $status, bool $retryable, bool $expired): void {
+    $path = tempStoragePath();
+    file_put_contents($path, 'previous complete file');
 
     fakeStorageCapturingOptions(static fn (Request $request): mixed => $status === null
         ? connectFault($request)
@@ -139,7 +195,8 @@ it('classifies a failed GET by its status and leaves no partial file', function 
         ->and($caught->status())->toBe($status)
         ->and($caught->isRetryable())->toBe($retryable)
         ->and($caught->isExpired())->toBe($expired)
-        ->and(file_exists($path))->toBeFalse();
+        ->and(file_get_contents($path))->toBe('previous complete file')
+        ->and(filesBeside($path))->toBe(['obj']);
 })->with([
     'expired URL' => [403, false, true],
     'throttled' => [503, true, false],
@@ -156,12 +213,42 @@ it('fails a truncated GET as retryable and removes what was written', function (
     expect($caught)->toBeInstanceOf(StorageGetException::class)
         ->and($caught->status())->toBeNull()
         ->and($caught->isRetryable())->toBeTrue()
-        ->and(file_exists($path))->toBeFalse();
+        ->and(filesBeside($path))->toBe([]);
+});
+
+it('replaces a symlink at the destination instead of writing through it', function (): void {
+    $outside = tempStoragePath();
+    file_put_contents($outside, 'outside file');
+    $path = tempStoragePath();
+    symlink($outside, $path);
+
+    Http::fake(['storage.test/*' => Http::response('object-bytes', 200)]);
+
+    PresignedStorage::get('https://storage.test/obj', $path);
+
+    expect(file_get_contents($outside))->toBe('outside file')
+        ->and(is_link($path))->toBeFalse()
+        ->and(file_get_contents($path))->toBe('object-bytes');
+});
+
+it('leaves a symlinked destination and its target alone when the GET fails', function (): void {
+    $outside = tempStoragePath();
+    file_put_contents($outside, 'outside file');
+    $path = tempStoragePath();
+    symlink($outside, $path);
+
+    Http::fake(['storage.test/*' => Http::response('error body', 503)]);
+
+    catchStorageFailure(static fn (): int => PresignedStorage::get('https://storage.test/obj', $path));
+
+    expect(file_get_contents($outside))->toBe('outside file')
+        ->and(is_link($path))->toBeTrue();
 });
 
 it('never leaks the presigned query into exception text or the cause chain', function (string $scenario): void {
     fakeStorageCapturingOptions(static fn (Request $request): mixed => match ($scenario) {
-        'transport fault' => connectFault($request),
+        'transport fault', 'get transport fault' => connectFault($request),
+        'unexpected error', 'get unexpected error' => throw new LogicException('Failed on '.$request->url()),
         'blank etag' => Http::response('', 200, ['ETag' => '']),
         default => Http::response('denied', 403),
     });
@@ -174,16 +261,7 @@ it('never leaks the presigned query into exception text or the cause chain', fun
         ->and($caught->getMessage())->not->toContain('?')
         ->and($caught->getMessage())->not->toContain('X-Amz-Signature')
         ->and($caught->getPrevious())->toBeNull();
-})->with(['transport fault', 'blank etag', 'denied', 'get denied']);
-
-it('never leaks the presigned query from a GET transport fault', function (): void {
-    fakeStorageCapturingOptions(static fn (Request $request): mixed => connectFault($request));
-
-    $caught = catchStorageFailure(static fn (): int => PresignedStorage::get(SIGNED_URL, tempStoragePath()));
-
-    expect($caught->getMessage())->not->toContain('X-Amz-Signature')
-        ->and($caught->getPrevious())->toBeNull();
-});
+})->with(['transport fault', 'unexpected error', 'blank etag', 'denied', 'get transport fault', 'get unexpected error', 'get denied']);
 
 /**
  * Records every Http client event and global middleware call, which is where Telescope,

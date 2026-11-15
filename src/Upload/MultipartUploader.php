@@ -15,6 +15,7 @@ use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StoragePutException;
 use RuntimeException;
+use SensitiveParameter;
 use Throwable;
 
 final class MultipartUploader
@@ -111,7 +112,7 @@ final class MultipartUploader
     }
 
     /** A fresh stream per attempt, so a partly consumed body never poisons the retry. */
-    private function putWithRetry(string $url, string $filePath, int $offset, int $length): string
+    private function putWithRetry(#[SensitiveParameter] string $url, string $filePath, int $offset, int $length): string
     {
         $attempt = 0;
 

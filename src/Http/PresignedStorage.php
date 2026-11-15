@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Http;
 
 use Closure;
-use GuzzleHttp\Exception\TransferException;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
+use SensitiveParameter;
+use Throwable;
 
 /**
  * Transfers against presigned storage URLs. The query string is a live credential, so it
- * never reaches exception text, and a transport exception is never chained as `previous`
- * because its message carries the full URL.
+ * never reaches exception text, and no transport throwable is chained as `previous` or
+ * allowed to escape, because its message and frames carry the full URL.
  *
  * @internal
  */
@@ -34,7 +34,7 @@ final class PresignedStorage
      *
      * @throws StoragePutException
      */
-    public static function put(string $url, StreamInterface $body, int $contentLength): string
+    public static function put(#[SensitiveParameter] string $url, StreamInterface $body, int $contentLength): string
     {
         $safeUrl = self::scrub($url);
 
@@ -43,7 +43,7 @@ final class PresignedStorage
                 ->withHeaders(['Content-Length' => (string) $contentLength])
                 ->withBody($body, 'application/octet-stream')
                 ->put($url));
-        } catch (ConnectionException|TransferException $exception) {
+        } catch (Throwable $exception) {
             throw new StoragePutException(
                 "Storage PUT to {$safeUrl} failed before a response was received (".$exception::class.').',
             );
@@ -69,11 +69,13 @@ final class PresignedStorage
     }
 
     /**
-     * Returns the bytes written. A failed or truncated transfer leaves no partial file behind.
+     * Returns the bytes written. The body lands in a temp file beside the destination and is
+     * renamed into place only once complete, so the destination is always either its previous
+     * contents or the whole new object, and a symlink there is replaced rather than written through.
      *
      * @throws StorageGetException
      */
-    public static function get(string $url, string $destinationPath): int
+    public static function get(#[SensitiveParameter] string $url, string $destinationPath): int
     {
         $dir = dirname($destinationPath);
 
@@ -81,36 +83,63 @@ final class PresignedStorage
             throw new RuntimeException("Could not create destination directory {$dir}.");
         }
 
+        // tempnam() quietly falls back to the system temp dir when $dir is not writable, and a
+        // rename from there is a cross-filesystem copy, not atomic. Only a sibling temp file will do.
+        $tempPath = @tempnam($dir, '.lkv-');
+
+        if ($tempPath === false || dirname($tempPath) !== realpath($dir)) {
+            if ($tempPath !== false) {
+                @unlink($tempPath);
+            }
+
+            throw new RuntimeException("Could not create a temp file in {$dir}.");
+        }
+
+        try {
+            $written = self::download($url, $tempPath);
+
+            // tempnam creates the file 0600; give it the mode a plain write would have.
+            chmod($tempPath, 0666 & ~umask());
+
+            // rename() warns as well as returning false; the exception below is the one the caller gets.
+            if (! @rename($tempPath, $destinationPath)) {
+                throw new RuntimeException("Could not move the download into {$destinationPath}.");
+            }
+
+            return $written;
+        } finally {
+            // After a successful rename the temp path is gone; this only cleans up a failure.
+            @unlink($tempPath);
+        }
+    }
+
+    /** @throws StorageGetException */
+    private static function download(#[SensitiveParameter] string $url, string $tempPath): int
+    {
         $safeUrl = self::scrub($url);
 
         try {
             $response = self::unobserved(static fn (): Response => self::request()
-                ->sink($destinationPath)
+                ->sink($tempPath)
                 ->get($url));
-        } catch (ConnectionException|TransferException $exception) {
-            @unlink($destinationPath);
-
+        } catch (Throwable $exception) {
             throw new StorageGetException(
                 "Storage GET from {$safeUrl} failed before a response was received (".$exception::class.').',
             );
         }
 
         if ($response->failed()) {
-            @unlink($destinationPath);
-
             throw new StorageGetException(
                 "Storage GET from {$safeUrl} failed with HTTP {$response->status()}.",
                 status: $response->status(),
             );
         }
 
-        clearstatcache(true, $destinationPath);
-        $written = (int) filesize($destinationPath);
+        clearstatcache(true, $tempPath);
+        $written = (int) filesize($tempPath);
         $declared = $response->header('Content-Length');
 
         if ($declared !== '' && $written !== (int) $declared) {
-            @unlink($destinationPath);
-
             // No status means retryable, so the downloader retries a mid-stream TCP drop.
             throw new StorageGetException(
                 "Storage GET from {$safeUrl} was truncated: Content-Length declared {$declared} bytes but {$written} were written.",
@@ -155,7 +184,7 @@ final class PresignedStorage
     }
 
     /** Keeps scheme, host and path, so a logged exception cannot be used to read or overwrite the object. */
-    private static function scrub(string $url): string
+    private static function scrub(#[SensitiveParameter] string $url): string
     {
         return (parse_url($url, PHP_URL_SCHEME) ?? '')
             .'://'.(parse_url($url, PHP_URL_HOST) ?? '')

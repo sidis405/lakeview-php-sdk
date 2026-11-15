@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+use Lakeview\Sdk\Data\ApiTokenData;
+use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Data\WebhookEndpointData;
+use Lakeview\Sdk\Data\WebhookSecretData;
+use Lakeview\Sdk\Export\ExportDownloader;
+use Lakeview\Sdk\Http\PresignedStorage;
+use Lakeview\Sdk\Lakeview;
+use Lakeview\Sdk\LakeviewConnector;
+use Lakeview\Sdk\Upload\MultipartUploader;
+
+it('hides credentials from stack-trace arguments, which error reporters capture', function (string $class, string $method, string $parameter): void {
+    $reflected = collect((new ReflectionMethod($class, $method))->getParameters())
+        ->firstOrFail(fn (ReflectionParameter $candidate): bool => $candidate->getName() === $parameter);
+
+    expect($reflected->getAttributes(SensitiveParameter::class))->toHaveCount(1);
+})->with([
+    'facade token' => [Lakeview::class, '__construct', 'token'],
+    'connector token' => [LakeviewConnector::class, '__construct', 'token'],
+    'storage PUT URL' => [PresignedStorage::class, 'put', 'url'],
+    'storage GET URL' => [PresignedStorage::class, 'get', 'url'],
+    'part upload URL' => [MultipartUploader::class, 'putWithRetry', 'url'],
+    'export object URL' => [ExportDownloader::class, 'downloadWithRetry', 'startUrl'],
+    'export re-signed URL map' => [ExportDownloader::class, 'downloadWithRetry', 'urlMap'],
+    'issued API token' => [ApiTokenData::class, '__construct', 'plainTextToken'],
+    'created webhook secret' => [WebhookEndpointData::class, '__construct', 'signingSecret'],
+    'rotated webhook secret' => [WebhookSecretData::class, '__construct', 'signingSecret'],
+    'live ingest key' => [LiveStreamData::class, '__construct', 'ingestStreamKey'],
+]);

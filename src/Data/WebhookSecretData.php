@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+use SensitiveParameter;
+
 /**
  * The server sends the plaintext secret once, on mint or rotation, and never
  * again. Persist it immediately.
@@ -14,7 +16,7 @@ final readonly class WebhookSecretData
 
     public function __construct(
         public string $endpointId,
-        public string $signingSecret,
+        #[SensitiveParameter] public string $signingSecret,
     ) {}
 
     /** @param  array<string, mixed>  $data */
