@@ -49,6 +49,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -125,6 +135,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -193,6 +213,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -280,6 +310,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -324,7 +364,7 @@
             },
             "post": {
                 "operationId": "v1.account.tokens.store",
-                "description": "Mints a token scoped to either a preset (`read-only`, `full`) or an explicit list of\nabilities, and returns the plaintext token once. Capture it now; it cannot be read again.",
+                "description": "Mints a token scoped to either a preset (`read-only`, `full`) or an explicit list of\nabilities, and returns the plaintext token once. Capture it now; it cannot be read again.\nA token caller can only issue abilities it holds; anything else is a 403 `missing_ability`.",
                 "summary": "Issue an API token",
                 "tags": ["ApiToken"],
                 "requestBody": {
@@ -356,6 +396,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -429,6 +499,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -537,6 +637,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -632,6 +742,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -711,6 +851,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -814,6 +964,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -878,6 +1058,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -959,6 +1169,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1172,6 +1412,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -1294,6 +1564,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The Video is still processing; add an audio track once it is ready.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -1320,6 +1620,34 @@
                             "application/vnd.api+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The action was denied by a hard Quota; the cost envelope rides the document meta.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": ["cost"]
+                                        }
+                                    },
+                                    "required": ["errors", "meta"]
                                 }
                             }
                         }
@@ -1400,6 +1728,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The Upload Session is no longer in the uploading state, or the Video is still processing.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -1442,6 +1800,16 @@
                 "responses": {
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1631,6 +1999,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -1723,6 +2101,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1905,6 +2313,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -2000,6 +2418,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -2087,6 +2535,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -2219,6 +2677,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "429": {
                         "description": "Too many requests; retry after the Retry-After delay.",
                         "content": {
@@ -2270,6 +2738,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -2392,6 +2870,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The caller is already at their simultaneous live stream limit (live_concurrency_limit_reached).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -2434,16 +2942,6 @@
                     },
                     "402": {
                         "description": "The plan does not include live streaming (feature_not_on_plan) or the live-minutes allowance for the period is exhausted (live_allowance_exhausted).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "The caller is already at their simultaneous live stream limit (live_concurrency_limit_reached).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -2529,6 +3027,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "The request failed validation.",
                         "content": {
@@ -2605,6 +3113,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The caller is already at their simultaneous live stream limit (live_concurrency_limit_reached).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -2647,16 +3185,6 @@
                     },
                     "402": {
                         "description": "The plan does not include live streaming or the meeting bridge (feature_not_on_plan) or the live-minutes allowance for the period is exhausted (live_allowance_exhausted).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "The caller is already at their simultaneous live stream limit (live_concurrency_limit_reached).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -2752,6 +3280,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The live stream is not in a state that allows going live (live_stream_state_conflict).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "The request failed validation.",
                         "content": {
@@ -2774,16 +3332,6 @@
                     },
                     "402": {
                         "description": "The plan does not include live streaming (feature_not_on_plan).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "The live stream is not in a state that allows going live (live_stream_state_conflict).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -2859,6 +3407,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "The request failed validation.",
                         "content": {
@@ -2911,6 +3489,16 @@
                 "responses": {
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3006,6 +3594,36 @@
                 "responses": {
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3115,6 +3733,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -3207,6 +3835,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3320,6 +3978,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -3392,6 +4060,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3479,6 +4157,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3622,13 +4310,68 @@
                                             "properties": {
                                                 "data": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "video_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "video_title": {
+                                                                "type": "string"
+                                                            },
+                                                            "audio_track_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "track_label": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "language": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "start_seconds": {
+                                                                "type": "number"
+                                                            },
+                                                            "end_seconds": {
+                                                                "type": "number"
+                                                            },
+                                                            "text": {
+                                                                "type": "string"
+                                                            },
+                                                            "score": {
+                                                                "type": "number"
+                                                            },
+                                                            "deep_link": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "video_id",
+                                                            "video_title",
+                                                            "audio_track_id",
+                                                            "track_label",
+                                                            "language",
+                                                            "start_seconds",
+                                                            "end_seconds",
+                                                            "text",
+                                                            "score",
+                                                            "deep_link"
+                                                        ]
+                                                    }
                                                 },
                                                 "count": {
                                                     "type": "integer"
                                                 },
                                                 "overage": {
-                                                    "type": "string"
+                                                    "type": "boolean"
                                                 },
                                                 "index_status": {
                                                     "type": "string",
@@ -3693,6 +4436,36 @@
                     },
                     "422": {
                         "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "Semantic search is not on the plan (feature_not_on_plan), or the search would exceed the monthly spend budget the account set for itself (spend_budget_exceeded).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The embedding provider is unavailable or its budget breaker is open (provider_budget_exhausted); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3798,6 +4571,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "The requested resource does not exist.",
                         "content": {
@@ -3867,6 +4650,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3987,6 +4780,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "The Upload Session is no longer in the uploading state.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -4088,6 +4911,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -4124,6 +4977,34 @@
                             "application/vnd.api+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The action was denied by a hard Quota; the cost envelope rides the document meta.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": ["cost"]
+                                        }
+                                    },
+                                    "required": ["errors", "meta"]
                                 }
                             }
                         }
@@ -4239,6 +5120,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The Upload Session is no longer in the uploading state.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -4318,6 +5229,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The Upload Session can no longer be cancelled in its current state.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4424,6 +5365,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4546,6 +5497,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -4610,6 +5591,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4705,6 +5716,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4829,6 +5870,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. Another retry, reprocess, archive or source replacement is already running for this Video.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -4892,6 +5963,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. Another retry, reprocess, archive or source replacement is already running for this Video.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5049,6 +6150,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. Another retry, reprocess, archive or source replacement is already running for this Video.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -5170,6 +6301,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The Upload Session is no longer in the uploading state, or another recovery operation is already running for this Video.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -5224,6 +6385,34 @@
                                 }
                             }
                         }
+                    },
+                    "402": {
+                        "description": "The action was denied by a hard Quota; the cost envelope rides the document meta.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": ["cost"]
+                                        }
+                                    },
+                                    "required": ["errors", "meta"]
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -5256,6 +6445,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5350,6 +6549,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -5429,6 +6658,16 @@
                             }
                         }
                     },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -5500,6 +6739,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5592,6 +6841,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -5670,6 +6949,16 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5772,6 +7061,36 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "The principal may not perform this action.",
                         "content": {
@@ -5835,6 +7154,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5921,6 +7270,36 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {

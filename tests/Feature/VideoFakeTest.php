@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\LiveStreamData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UsageStatsData;
@@ -186,7 +185,7 @@ it('does not expose raw JSON:API envelope fields through toArray() on any resour
         ->and($keys)->not->toContain('links');
 })->with('envelopeLeakDtos');
 
-it('flattens a renditions list response into a paginated collection of flat DTOs', function (): void {
+it('flattens a renditions list response into a list of flat DTOs', function (): void {
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
             'data' => [
@@ -197,12 +196,11 @@ it('flattens a renditions list response into a paginated collection of flat DTOs
     ]);
 
     $connector = fakeConnector();
-    $page = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
+    $list = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
 
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(2);
+    expect($list)->toHaveCount(2);
 
-    $item = $page->items[0];
+    $item = $list[0];
     expect($item)->toBeInstanceOf(RenditionData::class)
         ->and($item->id)->toBe('rnd-1')
         ->and($item->kind)->toBe('hls')
@@ -211,7 +209,7 @@ it('flattens a renditions list response into a paginated collection of flat DTOs
         ->and($item->status)->toBe('ready');
 });
 
-it('returns an empty collection when the renditions list is empty', function (): void {
+it('returns an empty list when the video has no renditions', function (): void {
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
             'data' => [],
@@ -219,10 +217,9 @@ it('returns an empty collection when the renditions list is empty', function ():
     ]);
 
     $connector = fakeConnector();
-    $page = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
+    $list = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
 
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toBe([]);
+    expect($list)->toBe([]);
 });
 
 it('resource methods throw the typed exception', function (): void {
@@ -255,17 +252,16 @@ it('Lakeview::videos() returns a VideosResource that sends GetVideoRequest', fun
     Saloon::assertSent(GetVideoRequest::class);
 });
 
-it('Lakeview::videos()->renditions() sends ListVideoRenditionsRequest and returns paginated collection', function (): void {
+it('Lakeview::videos()->renditions() sends ListVideoRenditionsRequest and returns a list of RenditionData', function (): void {
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
             'data' => [renditionResource('rnd-1', 'hls', '1080p', 5_000_000)],
         ], 200),
     ]);
 
-    $page = Lakeview::videos()->renditions('vid-1');
+    $list = Lakeview::videos()->renditions('vid-1');
 
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(1);
+    expect($list)->toHaveCount(1);
 
     Saloon::assertSent(ListVideoRenditionsRequest::class);
 });

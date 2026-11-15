@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\AssetData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Assets\AttachAssetRequest;
 use Lakeview\Sdk\Requests\Assets\DeleteAssetRequest;
@@ -15,7 +14,7 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-it('Lakeview::assets()->forVideo() flattens a video assets list into a paginated collection of flat AssetData', function (): void {
+it('Lakeview::assets()->forVideo() flattens a video assets list into a list of flat AssetData', function (): void {
     Saloon::fake([
         ListVideoAssetsRequest::class => MockResponse::make([
             'data' => [
@@ -25,12 +24,11 @@ it('Lakeview::assets()->forVideo() flattens a video assets list into a paginated
         ], 200),
     ]);
 
-    $page = Lakeview::assets()->forVideo('vid-1');
+    $list = Lakeview::assets()->forVideo('vid-1');
 
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(2);
+    expect($list)->toHaveCount(2);
 
-    $first = $page->items[0];
+    $first = $list[0];
     expect($first)->toBeInstanceOf(AssetData::class)
         ->and($first->id)->toBe('ast-1')
         ->and($first->assetType)->toBe('caption')

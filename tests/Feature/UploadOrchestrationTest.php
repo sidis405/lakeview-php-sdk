@@ -48,7 +48,7 @@ it('runs the full multipart flow from a file path and returns the created Video'
 
     expect($result)->toBeInstanceOf(UploadResult::class)
         ->and($result->isComplete())->toBeTrue()
-        ->and($result->paused)->toBeFalse()
+        ->and(array_keys($result->toArray()))->toBe(['session', 'video'])
         ->and($result->video)->toBeInstanceOf(VideoData::class)
         ->and($result->video->id)->toBe('vid-1')
         ->and($result->session)->toBeInstanceOf(UploadSessionData::class)
@@ -308,8 +308,7 @@ it('pauses after the current part when the progress callback returns false, with
         onProgress: static fn (UploadProgress $progress): false => false,
     );
 
-    expect($result->paused)->toBeTrue()
-        ->and($result->isComplete())->toBeFalse()
+    expect($result->isComplete())->toBeFalse()
         ->and($result->video)->toBeNull()
         // Only the first part was PUT before the pause.
         ->and(storageCalls())->toHaveCount(1);
@@ -545,8 +544,7 @@ it('pauses during resume after the current part, without finalizing', function (
         onProgress: static fn (UploadProgress $progress): false => false,
     );
 
-    expect($result->paused)->toBeTrue()
-        ->and($result->isComplete())->toBeFalse()
+    expect($result->isComplete())->toBeFalse()
         ->and($result->video)->toBeNull()
         // Only the first missing part (part 2) was PUT before the pause.
         ->and(storageCalls())->toHaveCount(1);

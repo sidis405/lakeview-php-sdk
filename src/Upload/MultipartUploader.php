@@ -42,19 +42,17 @@ final class MultipartUploader
     }
 
     /**
-     * On resume the plan holds only the missing parts; `$alreadyDone` counts toward
-     * progress and is merged into the manifest without being re-uploaded. Null means
+     * On resume the plan's URLs cover only the missing parts; its `completedParts` count toward
+     * progress and are merged into the manifest without being re-uploaded. Null means
      * `$onProgress` paused the upload, so there is no manifest to finalize.
      *
      * @param  Closure|null  $onProgress  Return false to pause after the current part.
-     * @param  list<array{part_number: int, etag: string}>  $alreadyDone
      * @return ($onProgress is null ? list<array{part_number: int, etag: string}> : list<array{part_number: int, etag: string}>|null)
      */
     public function uploadParts(
         string $filePath,
         UploadPlan $plan,
         ?Closure $onProgress = null,
-        array $alreadyDone = [],
     ): ?array {
         $fileSize = filesize($filePath);
 
@@ -65,10 +63,10 @@ final class MultipartUploader
         $partSize = $plan->partSize;
 
         $bytesUploaded = 0;
-        foreach ($alreadyDone as $part) {
+        foreach ($plan->completedParts as $part) {
             $bytesUploaded += $this->partLength($part['part_number'], $partSize, $fileSize);
         }
-        $partsCompleted = count($alreadyDone);
+        $partsCompleted = count($plan->completedParts);
 
         $uploaded = [];
 
@@ -104,7 +102,7 @@ final class MultipartUploader
             }
         }
 
-        $parts = [...$alreadyDone, ...$uploaded];
+        $parts = [...$plan->completedParts, ...$uploaded];
 
         usort($parts, static fn (array $a, array $b): int => $a['part_number'] <=> $b['part_number']);
 

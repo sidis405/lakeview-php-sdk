@@ -46,11 +46,11 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
 it('accepts a canonical (non-JSON:API) search body and hydrates SearchResultData from it', function (): void {
     $body = [
         'data' => [
-            ['video_id' => 'vid_1', 'snippet' => 'the roadmap for next quarter', 'start' => 12.5],
-            ['video_id' => 'vid_2', 'snippet' => 'budget review', 'start' => 88.0],
+            searchMoment('vid_1', 'the roadmap for next quarter', 12.5),
+            searchMoment('vid_2', 'budget review', 88.25),
         ],
         'count' => 2,
-        'overage' => 'none',
+        'overage' => false,
         'index_status' => 'available',
         'request_id' => 'req_7c1',
     ];
@@ -61,6 +61,7 @@ it('accepts a canonical (non-JSON:API) search body and hydrates SearchResultData
 
     expect($search->count)->toBe(2)
         ->and($search->items)->toHaveCount(2)
+        ->and($search->overage)->toBeFalse()
         ->and($search->indexStatus)->toBe('available')
         ->and($search->requestId)->toBe('req_7c1')
         ->and($search->isIndexAvailable())->toBeTrue();

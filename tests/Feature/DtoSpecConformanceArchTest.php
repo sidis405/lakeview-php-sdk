@@ -20,7 +20,6 @@ use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
 use Lakeview\Sdk\Data\OperationData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\SearchResultData;
@@ -261,7 +260,6 @@ const DTO_GATE_EXCLUSIONS = [
     UploadPlan::class => 'SDK-side upload orchestration value; not a projection of any response schema.',
     UploadProgress::class => 'SDK-side upload progress value; not a projection of any response schema.',
     UploadResult::class => 'SDK-side upload result value; not a projection of any response schema.',
-    PaginatedCollection::class => 'Generic list wrapper (data items only), not a mirror of a single resource schema.',
 
     // Spec shapes too underspecified to gate against.
     WebhookEndpointData::class => 'FINDING: WebhookEndpointResource in the frozen spec is an attribute-less stub (only id/type); the response schema declares none of the fields the endpoint actually returns (url, subscriptions, status, is_default, timestamps), so there is no attribute schema to gate the DTO against.',

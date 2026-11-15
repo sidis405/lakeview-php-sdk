@@ -6,7 +6,6 @@ use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
@@ -18,7 +17,7 @@ use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-it('Lakeview::liveStreams()->list() flattens the live streams index into a paginated collection of flat DTOs', function (): void {
+it('Lakeview::liveStreams()->list() flattens the live streams index into a list of flat DTOs', function (): void {
     Saloon::fake([
         ListLiveStreamsRequest::class => MockResponse::make([
             'data' => [
@@ -28,12 +27,11 @@ it('Lakeview::liveStreams()->list() flattens the live streams index into a pagin
         ], 200),
     ]);
 
-    $page = Lakeview::liveStreams()->list();
+    $list = Lakeview::liveStreams()->list();
 
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(2)
-        ->and($page->items[0])->toBeInstanceOf(LiveStreamData::class)
-        ->and($page->items[0]->title)->toBe('First');
+    expect($list)->toHaveCount(2)
+        ->and($list[0])->toBeInstanceOf(LiveStreamData::class)
+        ->and($list[0]->title)->toBe('First');
 
     Saloon::assertSent(ListLiveStreamsRequest::class);
 });

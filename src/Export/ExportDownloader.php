@@ -37,11 +37,8 @@ final class ExportDownloader
         Closure $refetch,
         ?Closure $onProgress = null,
     ): ExportDownloadOutcome {
-        // Re-fetches splice fresh URLs in here, so later objects use them without restarting the loop.
-        $urlMap = [];
-        foreach ($manifest->objects as $object) {
-            $urlMap[$object->key] = $object->url;
-        }
+        // A re-fetch replaces this map, so later objects use the re-signed URLs too.
+        $urls = $manifest->urlsByKey();
 
         $downloadedKeys = [];
         $bytesDownloaded = 0;
@@ -49,9 +46,8 @@ final class ExportDownloader
 
         foreach ($manifest->objects as $object) {
             $localPath = $this->resolveLocalPath($destinationDir, $object->key);
-            $url = $urlMap[$object->key] ?? $object->url;
 
-            $bytes = $this->downloadWithRetry($object->key, $url, $localPath, $urlMap, $refetch);
+            ['bytes' => $bytes, 'urls' => $urls] = $this->downloadWithRetry($object->key, $localPath, $urls, $refetch);
 
             $downloadedKeys[] = $object->key;
             $bytesDownloaded += $bytes;
@@ -80,25 +76,28 @@ final class ExportDownloader
     }
 
     /**
-     * @param  array<string, string>  $urlMap  Updated in place on re-fetch.
+     * @param  array<string, string>  $urls  Presigned URL by object key.
      * @param  Closure(): ExportManifestData  $refetch
+     * @return array{bytes: int, urls: array<string, string>} The URL map is the re-fetched one if the URLs expired.
      */
     private function downloadWithRetry(
         string $key,
-        #[SensitiveParameter] string $startUrl,
         string $localPath,
-        #[SensitiveParameter] array &$urlMap,
+        #[SensitiveParameter] array $urls,
         Closure $refetch,
-    ): int {
-        $url = $startUrl;
+    ): array {
         $attempt = 0;
         $refetchCount = 0;
 
         while (true) {
+            // Every key is in the first map; only a re-fetched manifest can drop one.
+            $url = $urls[$key] ?? throw new RuntimeException(
+                "Object '{$key}' is no longer present in the re-fetched manifest."
+            );
             $attempt++;
 
             try {
-                return PresignedStorage::get($url, $localPath);
+                return ['bytes' => PresignedStorage::get($url, $localPath), 'urls' => $urls];
             } catch (StorageGetException $exception) {
                 if ($exception->isExpired()) {
                     if ($refetchCount >= self::MAX_REFETCHES_PER_OBJECT) {
@@ -106,23 +105,7 @@ final class ExportDownloader
                     }
 
                     $refetchCount++;
-                    $freshManifest = ($refetch)();
-
-                    $keyInFresh = false;
-                    foreach ($freshManifest->objects as $freshObject) {
-                        $urlMap[$freshObject->key] = $freshObject->url;
-                        if ($freshObject->key === $key) {
-                            $keyInFresh = true;
-                        }
-                    }
-
-                    if (! $keyInFresh) {
-                        throw new RuntimeException(
-                            "Object '{$key}' is no longer present in the re-fetched manifest."
-                        );
-                    }
-
-                    $url = $urlMap[$key];
+                    $urls = ($refetch)()->urlsByKey();
                     $attempt = 0;
 
                     continue;

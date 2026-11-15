@@ -62,14 +62,11 @@ final readonly class ExportManifestData
         );
     }
 
-    public function urlForKey(string $key): ?string
+    /**
+     * @return array<string, string> Presigned URL by object key.
+     */
+    public function urlsByKey(): array
     {
-        foreach ($this->objects as $object) {
-            if ($object->key === $key) {
-                return $object->url;
-            }
-        }
-
-        return null;
+        return array_column($this->objects, 'url', 'key');
     }
 }

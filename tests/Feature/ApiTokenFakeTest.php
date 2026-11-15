@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\ApiTokenData;
-use Lakeview\Sdk\Data\PaginatedCollection;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\ApiTokens\CreateApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
@@ -11,7 +10,7 @@ use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-it('Lakeview::apiTokens()->list() flattens a token list response into a paginated collection of flat DTOs', function (): void {
+it('Lakeview::apiTokens()->list() flattens a token list response into a list of flat DTOs', function (): void {
     Saloon::fake([
         ListApiTokensRequest::class => MockResponse::make([
             'data' => [
@@ -21,12 +20,11 @@ it('Lakeview::apiTokens()->list() flattens a token list response into a paginate
         ], 200),
     ]);
 
-    $page = Lakeview::apiTokens()->list();
+    $list = Lakeview::apiTokens()->list();
 
-    expect($page)->toBeInstanceOf(PaginatedCollection::class)
-        ->and($page->items)->toHaveCount(2);
+    expect($list)->toHaveCount(2);
 
-    $first = $page->items[0];
+    $first = $list[0];
     expect($first)->toBeInstanceOf(ApiTokenData::class)
         ->and($first->id)->toBe('tok-1')
         ->and($first->name)->toBe('CI deploy token')
@@ -45,9 +43,9 @@ it('never exposes a plaintext token on a listed token', function (): void {
     ]);
 
     $connector = fakeConnector();
-    $page = $connector->send(new ListApiTokensRequest)->dto();
+    $list = $connector->send(new ListApiTokensRequest)->dto();
 
-    expect($page->items[0]->plainTextToken)->toBeNull();
+    expect($list[0]->plainTextToken)->toBeNull();
 });
 
 it('Lakeview::apiTokens()->create() reveals the plaintext token once on the issue response', function (): void {
