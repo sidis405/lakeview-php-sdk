@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.0...v0.5.1) (2026-11-15)
+
+
+### Bug Fixes
+
+* give the signoff step its pushed refs whichever worktree last synced the hook ([#68](https://github.com/sidis405/lakeview-php-sdk/issues/68)) ([c778657](https://github.com/sidis405/lakeview-php-sdk/commit/c77865777b8e9907cd5f550ab7a9747017ff5db9))
+
+
+### Refactors
+
+* and docs: have visible changelog sections, so release-please ([8876e93](https://github.com/sidis405/lakeview-php-sdk/commit/8876e935b6f77497d45858a032e23e32b9b74c90))
+
 ## [0.5.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.5...v0.5.0) (2026-11-15)
 
 
