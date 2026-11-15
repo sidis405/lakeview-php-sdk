@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+use SensitiveParameter;
+
 /**
  * The ingest credential is disclosed once, on the create response, and is null
  * on every read.
@@ -42,7 +44,7 @@ final readonly class LiveStreamData
         public ?string $updatedAt,
         public ?array $bridge,
         public ?string $ingestServerUrl,
-        public ?string $ingestStreamKey,
+        #[SensitiveParameter] public ?string $ingestStreamKey,
         public array $availableActions,
     ) {}
 

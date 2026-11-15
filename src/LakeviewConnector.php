@@ -13,6 +13,7 @@ use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Connector;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
+use SensitiveParameter;
 use Throwable;
 
 final class LakeviewConnector extends Connector
@@ -30,7 +31,7 @@ final class LakeviewConnector extends Connector
 
     public function __construct(
         protected string $baseUrl,
-        protected ?string $token = null,
+        #[SensitiveParameter] protected ?string $token = null,
         ?int $tries = null,
         ?int $retryInterval = null,
     ) {

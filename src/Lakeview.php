@@ -19,12 +19,13 @@ use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
 use Saloon\Http\Response;
+use SensitiveParameter;
 
 class Lakeview
 {
     public function __construct(
         protected string $baseUrl,
-        protected ?string $token = null,
+        #[SensitiveParameter] protected ?string $token = null,
         protected ?int $tries = null,
         protected ?int $retryInterval = null,
     ) {}

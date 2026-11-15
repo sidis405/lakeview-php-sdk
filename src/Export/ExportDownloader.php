@@ -11,6 +11,7 @@ use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StorageGetException;
 use RuntimeException;
+use SensitiveParameter;
 
 /**
  * A long download can outlive the presigned URLs, and storage then answers 403. That
@@ -84,9 +85,9 @@ final class ExportDownloader
      */
     private function downloadWithRetry(
         string $key,
-        string $startUrl,
+        #[SensitiveParameter] string $startUrl,
         string $localPath,
-        array &$urlMap,
+        #[SensitiveParameter] array &$urlMap,
         Closure $refetch,
     ): int {
         $url = $startUrl;
