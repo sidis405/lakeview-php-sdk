@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.1...v0.4.2) (2026-11-15)
+
+
+### Bug Fixes
+
+* keep a null bridge failure_reason as null ([#57](https://github.com/sidis405/lakeview-php-sdk/issues/57)) ([e665f0a](https://github.com/sidis405/lakeview-php-sdk/commit/e665f0a18a9d2d61b04690aba8c7d07aa3e699b8))
+
 ## [0.4.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.0...v0.4.1) (2026-11-15)
 
 
