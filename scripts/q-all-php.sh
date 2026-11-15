@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# Run `composer q` on every PHP version the SDK supports, the way CI's matrix
-# does, from the pre-push gate.
+# Run `composer q` on every PHP version the SDK supports, from the pre-push
+# gate.
 #
 #   scripts/q-all-php.sh            # 8.3, 8.4 and 8.5
 #   scripts/q-all-php.sh 8.4        # just the versions named
 #
-# composer.lock is not committed, so each CI leg resolves the dependencies
+# composer.lock is not committed, so a consumer resolves the dependencies
 # afresh for its own PHP version, and 8.5 can get newer packages than 8.3. The
 # checkout's vendor/ was resolved for one version only, so each leg here copies
 # the tracked files into its own throwaway directory, runs `composer update`

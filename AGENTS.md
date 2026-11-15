@@ -4,7 +4,7 @@ PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a cop
 
 ## Checks
 
-- `composer q` runs everything: Rector and Pint in check mode, PHPStan on `src/`, and Pest without the `live` group. CI runs it on PHP 8.3, 8.4 and 8.5.
+- `composer q` runs everything: Rector and Pint in check mode, PHPStan on `src/`, and Pest without the `live` group.
 - `composer lint` applies Rector and Pint.
 - `composer install` installs the lefthook hooks: Pint and Rector on staged files before a commit, a conventional subject on commit, and before a push `scripts/q-all-php.sh` (`composer q` on PHP 8.3, 8.4 and 8.5 from Herd, each on a fresh resolve) followed by `scripts/signoff-after-push.sh`, which posts the signoff/tests and signoff/lint statuses once the pushed commit lands.
 
@@ -12,6 +12,6 @@ PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a cop
 
 - Coding standards: `.ai/rules/app.md` (`src/**`), `.ai/rules/tests.md` (`tests/**`), `.ai/rules/domain-language.md` (both).
 - Every public class and method is used by outside callers (Shorelive and clients). A change that breaks a caller is `feat!`.
-- Commit types follow release-please: `feat:` and `fix:` cut a release, and its release PR merges itself once CI is green. Cleanup that changes no behaviour is `refactor:`, `docs:`, `test:` or `chore:`.
+- Commit types follow release-please: `feat:` and `fix:` cut a release, and its release PR merges itself once its checks pass (`release-signoff.yml` signs a diff of only `CHANGELOG.md` and `.release-please-manifest.json`). Cleanup that changes no behaviour is `refactor:`, `docs:`, `test:` or `chore:`.
 - `resources/boost/` ships to consumers' Laravel Boost; keep it accurate when the public API changes.
 - Never cite a document by section number. Say the rule in plain words, or quote it.
