@@ -5,7 +5,12 @@
 
 ### ⚠ BREAKING CHANGES
 
-* UploadResult::$paused and its toArray() key are removed; a paused run has a null $video (isComplete() is false).
+* **List endpoints return `list<T>`; `PaginatedCollection` is removed.** `videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `deadLetters()` and `deliveryAttempts()` now return a plain array. Upgrade: replace `$result->items` with `$result`, and drop any `PaginatedCollection` type hints.
+* **`ExportManifestData::urlForKey()` is removed.** Upgrade: use `urlsByKey()[$key]`. A key dropped from a refetched manifest now fails at its turn without trying its stale URL.
+* **`MultipartUploader::uploadParts()` loses its `$alreadyDone` parameter.** It reads the plan's `completedParts`. Upgrade: call `uploadParts($filePath, $plan, $onProgress)` and drop the old third argument.
+* **The `StorageGetException` and `StoragePutException` constructors lose `?Throwable $previous`.** Upgrade: construct them as `new StorageGetException($message, $status)` and drop the trailing argument.
+* **`UploadResult::$paused` and its `toArray()` key are removed.** A paused run has a null `$video`. Upgrade: replace `$result->paused` with `! $result->isComplete()`, and stop reading `paused` from `toArray()`.
+* **`SearchResultData::$overage` is `?bool`, matching what the server sends. It was `?string`.** Upgrade: compare with `=== true` or `=== false` instead of string values. It is still null when the index is unavailable.
 
 ### Features
 
