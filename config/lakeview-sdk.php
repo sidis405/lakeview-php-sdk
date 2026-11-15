@@ -9,8 +9,8 @@ return [
     | Base URL
     |--------------------------------------------------------------------------
     |
-    | The versioned base URL of the Lakeview public API. Every request the SDK
-    | sends is resolved relative to this, so the version is pinned in one place.
+    | The base URL of the Lakeview public API, version included. Every request
+    | path is relative to it, so the API version is set here and nowhere else.
     |
     */
 
@@ -21,8 +21,8 @@ return [
     | API Token
     |--------------------------------------------------------------------------
     |
-    | The Sanctum personal access token presented as a Bearer credential. Leave
-    | null to send unauthenticated (the API will respond 401).
+    | The API Token, sent as a Bearer token on every request. Left null, requests
+    | go out without one and the API answers 401.
     |
     */
 
@@ -33,9 +33,13 @@ return [
     | Retry Posture
     |--------------------------------------------------------------------------
     |
-    | How many times to retry a transient failure (transport faults, 429, 5xx)
-    | and how long to wait, in milliseconds, between attempts. The connector
-    | applies exponential backoff on top of this interval.
+    | `tries` is how many attempts to make in total, and `interval` is the
+    | first wait between them in milliseconds. The wait doubles after each
+    | failed attempt, and a Retry-After delay from the server is added on top.
+    |
+    | A dropped connection is always retried. So is any error whose body sets
+    | `meta.retryable` to true. A body without that flag is retried only on a
+    | 429 or 5xx.
     |
     */
 
@@ -49,14 +53,13 @@ return [
     | Webhook Verification
     |--------------------------------------------------------------------------
     |
-    | The signing secret used by the VerifyWebhookSignature middleware to
-    | authenticate inbound Lakeview webhook requests. Lakeview computes
-    | hash_hmac('sha256', $rawBody, $secret) and stamps it in a `Signature`
-    | header; this value is what the middleware checks against.
+    | The signing secret the VerifyWebhookSignature middleware checks incoming
+    | Lakeview webhooks against. Lakeview sends
+    | hash_hmac('sha256', $rawBody, $secret) in a `Signature` header.
     |
     | To rotate, set a list ['new', 'old']: deliveries queued before the
     | rotation still carry the old signature. Remove the old secret once
-    | those retries have drained.
+    | those deliveries have stopped arriving.
     |
     */
 

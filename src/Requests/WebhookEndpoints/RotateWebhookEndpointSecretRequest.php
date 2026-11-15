@@ -12,7 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The new plaintext `signing_secret` is returned only in this response.
+ * The new `signing_secret` is returned only in this response.
  */
 final class RotateWebhookEndpointSecretRequest extends Request
 {

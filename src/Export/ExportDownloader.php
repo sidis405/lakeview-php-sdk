@@ -14,9 +14,9 @@ use RuntimeException;
 use SensitiveParameter;
 
 /**
- * A long download can outlive the presigned URLs, and storage then answers 403. That
- * triggers a manifest re-fetch for freshly signed URLs and a retry of the current object.
- * Each re-fetch resets the attempt count, so one object gets up to
+ * A long download can outlive its presigned URLs, and storage then answers 403.
+ * On a 403 we ask `$refetch` for freshly signed URLs and try the current object again.
+ * Each re-fetch starts the attempt count over, so one object gets at most
  * `MAX_ATTEMPTS × (MAX_REFETCHES_PER_OBJECT + 1)` attempts.
  */
 final class ExportDownloader
@@ -24,11 +24,11 @@ final class ExportDownloader
     use BacksOffExponentially;
     use PausesWithJitter;
 
-    /** Bounds the re-fetch loop so a server that always answers 403 cannot spin it forever. */
+    /** Caps the re-fetches per object, so storage that always answers 403 can't keep us re-fetching forever. */
     private const int MAX_REFETCHES_PER_OBJECT = 2;
 
     /**
-     * @param  Closure(): ExportManifestData  $refetch  Must return a manifest with re-signed URLs.
+     * @param  Closure(): ExportManifestData  $refetch  Returns the manifest again, with freshly signed URLs.
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Return false to pause after the current object.
      */
     public function download(
@@ -121,7 +121,8 @@ final class ExportDownloader
     }
 
     /**
-     * Manifest keys come from the server and must never write outside the destination.
+     * Object keys come from the server, so a hostile key such as `../../.bashrc` must
+     * never write outside `$destinationDir`.
      *
      * @throws UnsafeExportKeyException
      */
@@ -148,8 +149,9 @@ final class ExportDownloader
         $base = realpath($destinationDir) ?: $destinationDir;
         $target = $base.'/'.$key;
 
-        // Resolve the deepest existing ancestor, not the parent. For `link/sub/file` the parent
-        // does not exist yet, so realpath() fails and a symlinked `link` that escapes would pass.
+        // Resolve the deepest folder that already exists, not just the parent. For `link/sub/file`,
+        // `link/sub` doesn't exist yet, so realpath() on it fails. Checking only the parent would
+        // then let through a symlink `link` that points outside the destination.
         $ancestor = dirname($target);
         while (($ancestorReal = realpath($ancestor)) === false && $ancestor !== dirname($ancestor)) {
             $ancestor = dirname($ancestor);

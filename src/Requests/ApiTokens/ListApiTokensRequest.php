@@ -12,7 +12,7 @@ use Saloon\Http\Response;
 
 /**
  * The server does not paginate this list, so it comes back whole.
- * Listed tokens never carry the plaintext or hashed value.
+ * Listed tokens never include the token value, plain or hashed.
  */
 final class ListApiTokensRequest extends Request
 {

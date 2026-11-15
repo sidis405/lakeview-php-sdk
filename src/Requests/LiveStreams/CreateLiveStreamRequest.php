@@ -13,10 +13,10 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * This response is the only place the one-time ingest credential is disclosed.
- * The Idempotency-Key stops a retried reserve from reserving twice.
- * `latency_tier` rejects `realtime` here because the v1 relay plane serves only
- * meeting streams, though reads can still return `realtime` for those.
+ * This response is the only one that includes the stream key the encoder sends with.
+ * The Idempotency-Key stops a retried create from making a second stream.
+ * `latency_tier` can't be `realtime` here: only meeting-bridged streams use it.
+ * A read of a meeting-bridged stream can still return `realtime`.
  */
 final class CreateLiveStreamRequest extends Request implements HasBody
 {

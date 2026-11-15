@@ -10,8 +10,8 @@ use PHPUnit\Framework\Assert;
 use RuntimeException;
 
 /**
- * Proves a fake test's fixture is a body the real API could send. The whole
- * spec is registered as one document so its internal `$ref`s resolve.
+ * Checks that a test's fake response body is one the real API could send. The whole
+ * spec is loaded as one document so its internal `$ref`s resolve.
  */
 final class OpenApiSpec
 {

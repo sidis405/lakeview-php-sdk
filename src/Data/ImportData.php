@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * `pollAfterSeconds` comes from the document `meta` because the import resource
- * has no per-attribute poll hint.
+ * `pollAfterSeconds` comes from the response's top-level `meta`, because the import's
+ * attributes carry no poll hint.
  */
 final readonly class ImportData
 {

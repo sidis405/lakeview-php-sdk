@@ -7,8 +7,8 @@ namespace Lakeview\Sdk\Data;
 use SensitiveParameter;
 
 /**
- * The server sends the plaintext secret once, on mint or rotation, and never
- * again. Persist it immediately.
+ * The server sends the secret once, when it is created or rotated, and never again.
+ * Store it straight away.
  */
 final readonly class WebhookSecretData
 {

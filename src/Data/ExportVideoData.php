@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * A video's objects are the manifest `objects` whose `video_id` matches `id`.
+ * A video's files are the manifest `objects` whose `video_id` matches this `id`.
  */
 final readonly class ExportVideoData
 {

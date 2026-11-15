@@ -36,8 +36,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * The returned endpoint carries the one-time `signingSecret`; store it now, because no
-     * later read returns it.
+     * The returned endpoint carries its `signingSecret`. Store it now: no later read returns it.
      *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
@@ -57,7 +56,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Full replace: send the whole desired state, not a patch.
+     * Replaces the endpoint's settings: send the full state you want, not only the fields that change.
      *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
@@ -77,7 +76,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * The plaintext secret is only on this response and cannot be read again.
+     * Only this response carries the new secret in plain text. Store it now: it can't be read again.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -87,7 +86,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Dead letters are deliveries that exhausted every retry.
+     * A dead letter is a webhook delivery that failed on every retry.
      *
      * @return list<WebhookDeadLetterData>
      *
@@ -99,7 +98,7 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * Resends the original frozen envelope, not the resource's current state.
+     * Resends the payload exactly as it was first sent, not the resource's current state.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */

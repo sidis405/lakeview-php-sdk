@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Export;
 
-/** `$bytesDownloaded` is cumulative for the current run only. */
+/** `$bytesDownloaded` counts the bytes this run has downloaded so far, not those of earlier runs. */
 final readonly class ExportDownloadProgress
 {
     public function __construct(

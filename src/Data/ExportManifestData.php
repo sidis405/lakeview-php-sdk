@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * URLs are signed on read and expire after `expiresInSeconds`. A download that
- * outlives that re-fetches the manifest; `key` is stable across fetches.
+ * The list of objects in an export. The server signs fresh object URLs each time the
+ * manifest is fetched, and they expire after `expiresInSeconds`. A download that runs longer
+ * fetches the manifest again and matches objects by `key`, which stays the same.
  *
- * Empty `tiers` means all tiers were returned.
+ * Empty `tiers` means the export holds every tier.
  */
 final readonly class ExportManifestData
 {

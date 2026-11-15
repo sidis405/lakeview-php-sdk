@@ -38,16 +38,16 @@ use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use PHPUnit\Framework\Assert;
 
 /**
- * Nothing else keeps the hand-written DTOs equal to openapi/v1.json, so this
- * fails on field drift in both directions:
+ * The DTOs are written by hand, and nothing else keeps their fields in step with
+ * openapi/v1.json. So this file fails when the two disagree, either way:
  *   1. Every schema attribute needs a DTO constructor parameter, or the DTO
- *      silently drops data the server sends.
+ *      quietly drops data the server sends.
  *   2. Every constructor parameter must match a spec attribute (camelCase or
  *      alias), the resource `id`, or an entry in DTO_DERIVED_PARAMETERS.
  *
- * A DTO that flattens a sub-object (e.g. `attributes.rollup` onto
- * rollupTotal/Landed/Failed/Skipped) aliases it to one parameter and
- * allowlists the rest.
+ * A DTO that spreads one sub-object over several parameters (e.g. `attributes.rollup`
+ * onto rollupTotal/Landed/Failed/Skipped) aliases the sub-object to one parameter and
+ * lists the rest in DTO_DERIVED_PARAMETERS.
  */
 
 /**
@@ -74,7 +74,7 @@ function dtoSchemaMappings(): array
             'label' => 'OperationResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'OperationResource'],
-            // `progress` and `error` are nested sub-objects flattened onto scalar fields.
+            // `progress` and `error` are sub-objects spread over scalar parameters.
             'aliases' => ['progress' => 'progressPercentage', 'error' => 'errorClass'],
         ],
         'UploadSessionData' => [
@@ -86,8 +86,9 @@ function dtoSchemaMappings(): array
         ],
         'LiveStreamData' => [
             'dto' => LiveStreamData::class,
-            // Gated against the base resource; the credential-only `ingest` sub-object
-            // (LiveStreamCredentialResource) is projected onto allowlisted fields below.
+            // Checked against the plain resource. The `ingest` sub-object exists only on the
+            // create response (LiveStreamCredentialResource); its fields are listed in
+            // DTO_DERIVED_PARAMETERS below.
             'label' => 'LiveStreamResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'LiveStreamResource'],
@@ -126,8 +127,8 @@ function dtoSchemaMappings(): array
             'label' => 'AssetResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'AssetResource'],
-            // The asset's own kind lives in `attributes.type`; renamed to `assetType`
-            // so it does not collide with the JSON:API resource-level `type`.
+            // The asset's own kind is `attributes.type`. It is renamed to `assetType`
+            // so it does not clash with the JSON:API resource `type`.
             'aliases' => ['type' => 'assetType'],
         ],
         'ImportData' => [
@@ -135,16 +136,16 @@ function dtoSchemaMappings(): array
             'label' => 'ImportOperationResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'ImportOperationResource'],
-            // `rollup` is a nested sub-object flattened onto rollupTotal/Landed/Failed/Skipped.
+            // `rollup` is a sub-object spread over rollupTotal/Landed/Failed/Skipped.
             'aliases' => ['rollup' => 'rollupTotal'],
         ],
         'ApiTokenData' => [
             'dto' => ApiTokenData::class,
-            // The issued-token variant is the superset; it adds the one-time `token`.
+            // The issued-token schema has every field of the listed one, plus the one-time `token`.
             'label' => 'IssuedApiTokenResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'IssuedApiTokenResource'],
-            // The one-time plaintext `token` is surfaced as `plainTextToken`.
+            // The one-time `token` becomes `plainTextToken`.
             'aliases' => ['token' => 'plainTextToken'],
         ],
         'WebhookDeadLetterData' => [
@@ -201,7 +202,7 @@ function dtoSchemaMappings(): array
             'label' => 'AccountUsageResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'AccountUsageResource'],
-            // `entitlements` is a sub-object; only its `live_streaming` flag is projected.
+            // `entitlements` is a sub-object; the DTO keeps only its `live_streaming` flag.
             'aliases' => ['entitlements' => 'liveStreaming'],
         ],
         'CostEnvelopeData' => [
@@ -220,22 +221,22 @@ function dtoSchemaMappings(): array
         ],
         'SearchResultData' => [
             'dto' => SearchResultData::class,
-            // The plain (non-JSON:API) search envelope; anyOf[0] is the index-available
-            // branch carrying the full field set.
+            // Search answers in plain JSON, not JSON:API. anyOf[0] is the response when the
+            // search index is available, and it has every field.
             'label' => 'GET /v1/search 200 (index-available branch)',
             'mode' => 'flat',
             'path' => [
                 'paths', '/v1/search', 'get', 'responses', '200',
                 'content', 'application/json', 'schema', 'anyOf', '0',
             ],
-            // The matched rows arrive under `data`; the DTO surfaces them as `items`.
+            // The matching rows come under `data`; the DTO calls them `items`.
             'aliases' => ['data' => 'items'],
         ],
         'ExportVideoData' => [
             'dto' => ExportVideoData::class,
-            // The export manifest's per-video entry. The `/v1/exports/{export}` variant
-            // pins a real `videos.items` object schema (the `/videos/{id}/export` variant
-            // only pins a single-element prefixItems tuple), so gate against this one.
+            // One video entry in the export manifest. Only the `/v1/exports/{export}` response
+            // defines a real object schema for `videos.items`; the `/videos/{id}/export` one
+            // has just a one-element prefixItems tuple. So the check uses this one.
             'label' => 'GET /v1/exports/{export} 200 meta.manifest.videos.items',
             'mode' => 'flat',
             'path' => [
@@ -250,18 +251,18 @@ function dtoSchemaMappings(): array
 }
 
 /**
- * Explicit so the completeness check can prove a new DTO cannot silently
- * escape the gate.
+ * DTOs this file does not check, each with the reason. The "maps or consciously excludes
+ * every DTO" test fails on any DTO under src/Data that is neither mapped above nor listed here.
  *
  * @var array<class-string, string>
  */
 const DTO_GATE_EXCLUSIONS = [
-    // SDK-side orchestration values with no wire schema behind them.
+    // Values the SDK builds itself; no response schema describes them.
     UploadPlan::class => 'SDK-side upload orchestration value; not a projection of any response schema.',
     UploadProgress::class => 'SDK-side upload progress value; not a projection of any response schema.',
     UploadResult::class => 'SDK-side upload result value; not a projection of any response schema.',
 
-    // Spec shapes too underspecified to gate against.
+    // The spec describes these too loosely to check, or only inside another resource.
     WebhookEndpointData::class => 'FINDING: WebhookEndpointResource in the frozen spec is an attribute-less stub (only id/type); the response schema declares none of the fields the endpoint actually returns (url, subscriptions, status, is_default, timestamps), so there is no attribute schema to gate the DTO against.',
     WebhookSecretData::class => 'FINDING: the one-time `signing_secret` this DTO carries appears nowhere in the frozen spec, and its source WebhookEndpointResource is an attribute-less stub; nothing to gate against.',
     ExportObjectData::class => 'FINDING: the export manifest pins `objects.items` as the open schema `{}` in every response variant, so the object-entry field set is unconstrained by the contract; nothing to gate against.',
@@ -325,8 +326,8 @@ function dtoConstructorParameters(string $dto): array
 }
 
 /**
- * Parameters that are not a direct mirror of a spec attribute. An unlisted
- * extra parameter fails direction 2.
+ * Parameters that don't match a spec attribute one to one. An extra parameter missing
+ * from this list fails check 2.
  *
  * @var array<string, array<string, string>>
  */
@@ -429,7 +430,7 @@ it('maps or consciously excludes every DTO under src/Data, so none escapes the g
 
         $fqcn = 'Lakeview\\Sdk\\Data\\'.$file->getBasename('.php');
 
-        // Traits/interfaces (e.g. SerializesToArray) are not DTOs.
+        // Skips traits and interfaces (e.g. SerializesToArray): they are not DTOs.
         if (! class_exists($fqcn)) {
             continue;
         }

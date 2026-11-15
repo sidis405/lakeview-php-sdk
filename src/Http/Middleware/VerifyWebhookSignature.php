@@ -9,14 +9,18 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The secret is read per request, so a rotated secret applies on the next boot. With cached
- * config the old secret is accepted until `config:cache` is re-run.
+ * Rejects a webhook delivery with 403 unless its `Signature` header is the HMAC-SHA256 of the
+ * body under one of the configured secrets. The secret comes from config, so a rotated secret
+ * takes effect when the app next boots. With cached config, the old secret stays in use until
+ * `config:cache` is run again.
  *
- * The server signs each delivery when it is queued, so retries after a rotation still carry the
- * old signature. A list of secrets keeps those verifying until the old one is removed.
+ * The server signs each delivery when it is queued, so a retry sent after a rotation still
+ * carries the old signature. Configure a list of secrets, old and new, to keep those deliveries
+ * passing until the old secret is removed.
  *
- * The server signs the body alone, with no timestamp or nonce, so a captured delivery can be
- * replayed. Handlers should be idempotent (dedupe on the event id).
+ * The server signs only the body, with no timestamp or nonce, so a captured delivery can be
+ * sent again and still pass. Make handlers safe to run twice, e.g. by ignoring an event id
+ * you have already handled.
  */
 final class VerifyWebhookSignature
 {

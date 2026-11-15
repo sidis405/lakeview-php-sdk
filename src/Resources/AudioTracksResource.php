@@ -30,8 +30,8 @@ class AudioTracksResource extends BaseResource
     }
 
     /**
-     * Lakeview refuses the finalize when `$durationSeconds` is too far from the
-     * Video's own duration, so no encode is spent on the wrong file.
+     * `$durationSeconds` is the audio file's length. Lakeview rejects the upload when it
+     * is too far from the Video's own duration, so no encode is spent on the wrong file.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws InvalidArgumentException When the file is missing or empty, or its extension is not aac, mp3 or wav.

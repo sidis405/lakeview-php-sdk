@@ -3,5 +3,6 @@ parameters:
     level: 8
     paths:
         - src
-    # DTOs check the wire defensively, so a docblock type is not proof the payload matches it.
+    # The DTOs check response data at runtime, because a docblock type does not prove what the
+    # server sent. Treating docblock types as certain would flag those checks as always true.
     treatPhpDocTypesAsCertain: false

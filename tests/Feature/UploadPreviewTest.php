@@ -15,8 +15,8 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
     config()->set('lakeview-sdk.base_url', 'https://example.test/api/v1');
     app()->forgetInstance(Lakeview::class);
 
-    // The server answers a dry-run with a meta-only document: the cost is in
-    // `meta.cost` and there is no `data` resource.
+    // The server answers a dry-run with only `meta`: the cost is in `meta.cost`
+    // and there is no `data`.
     $mock = Saloon::fake([
         PreviewUploadSessionRequest::class => MockResponse::make([
             'meta' => [
@@ -70,8 +70,8 @@ it('projects a deny verdict with an overage and a reason, the case the preview e
     config()->set('lakeview-sdk.base_url', 'https://example.test/api/v1');
     app()->forgetInstance(Lakeview::class);
 
-    // A dry-run that would be refused still returns HTTP 200, so the caller
-    // reads the deny verdict instead of catching an exception.
+    // A dry-run for an upload the server would refuse still returns HTTP 200, so
+    // the caller reads the deny verdict instead of catching an exception.
     Saloon::fake([
         PreviewUploadSessionRequest::class => MockResponse::make([
             'meta' => [
@@ -110,8 +110,8 @@ it('fails loud when a dry-run 200 carries no cost envelope', function (): void {
     config()->set('lakeview-sdk.base_url', 'https://example.test/api/v1');
     app()->forgetInstance(Lakeview::class);
 
-    // A verdict-less meta is not a cost-bearing response; the SDK refuses to
-    // project an envelope that claims a spend it never measured.
+    // A `meta` without a verdict carries no cost, so the SDK throws rather than
+    // build a cost that reports a spend nobody measured.
     Saloon::fake([
         PreviewUploadSessionRequest::class => MockResponse::make([
             'meta' => ['dry_run' => true],

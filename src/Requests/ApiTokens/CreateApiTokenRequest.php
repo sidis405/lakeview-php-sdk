@@ -13,8 +13,8 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * Send exactly one of `preset` or `abilities`. The plaintext token is in this
- * response only and cannot be read again.
+ * Send exactly one of `preset` or `abilities`. The token itself is in this response
+ * only and can't be read again.
  */
 final class CreateApiTokenRequest extends Request implements HasBody
 {

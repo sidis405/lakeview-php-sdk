@@ -24,7 +24,8 @@ final class MultipartUploader
     use PausesWithJitter;
 
     /**
-     * Refuses an empty file before a session is created that could never be finalized.
+     * Rejects a missing or empty file before any upload session exists, because a session
+     * for an empty file could never be finalized.
      *
      * @throws InvalidArgumentException
      */
@@ -42,9 +43,9 @@ final class MultipartUploader
     }
 
     /**
-     * On resume the plan's URLs cover only the missing parts; its `completedParts` count toward
-     * progress and are merged into the manifest without being re-uploaded. Null means
-     * `$onProgress` paused the upload, so there is no manifest to finalize.
+     * On a resume, the plan has URLs only for the parts still missing. Its `completedParts`
+     * count toward progress and go into the returned part list without being uploaded again.
+     * Returns null when `$onProgress` paused the upload: there is no full part list to finalize yet.
      *
      * @param  Closure|null  $onProgress  Return false to pause after the current part.
      * @return ($onProgress is null ? list<array{part_number: int, etag: string}> : list<array{part_number: int, etag: string}>|null)
@@ -75,7 +76,7 @@ final class MultipartUploader
             $offset = ($partNumber - 1) * $partSize;
             $length = $this->partLength($partNumber, $partSize, $fileSize);
 
-            // The file shrank after the session was created. Refuse rather than PUT a truncated body.
+            // The file has shrunk since the session was created. Throw rather than upload a short part.
             if ($offset >= $fileSize || $length <= 0) {
                 throw new RuntimeException(
                     "Part {$partNumber} is out of range for '{$filePath}': offset {$offset}, length {$length}, file size {$fileSize}. The file likely changed after the upload session was created."
@@ -109,7 +110,7 @@ final class MultipartUploader
         return $parts;
     }
 
-    /** A fresh stream per attempt, so a partly consumed body never poisons the retry. */
+    /** Opens a fresh stream for each attempt. A failed attempt may have read part of the body, and reusing it would send the retry short. */
     private function putWithRetry(#[SensitiveParameter] string $url, string $filePath, int $offset, int $length): string
     {
         $attempt = 0;

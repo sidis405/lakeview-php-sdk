@@ -36,9 +36,9 @@ class LiveStreamsResource extends BaseResource
     }
 
     /**
-     * The ingest credential (`ingestServerUrl`, `ingestStreamKey`) is only disclosed
-     * on this response. `latency_tier` is `normal` or `low_latency`; `realtime` is
-     * meeting streams only, so reads can still return it.
+     * Only this response carries the ingest credentials (`ingestServerUrl`,
+     * `ingestStreamKey`); store them now. `latency_tier` is `normal` or `low_latency`.
+     * Reads can also return `realtime`, which only meeting streams use.
      *
      * @param  array{title: string, dvr_mode?: bool, latency_tier?: string}  $payload
      */
@@ -64,7 +64,8 @@ class LiveStreamsResource extends BaseResource
     }
 
     /**
-     * `$sessionRef` binds the playback to a viewer session; the server echoes it back.
+     * `$sessionRef` is your own id for the room session. The server echoes it back for
+     * your bookkeeping and drops a malformed or over-long value. It does not restrict playback.
      */
     public function playback(string $liveStreamId, ?string $sessionRef = null): LivePlaybackData
     {

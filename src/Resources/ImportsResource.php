@@ -16,7 +16,8 @@ class ImportsResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * `$url` must be http or https. Poll the returned Import with {@see get()} until it is terminal.
+     * `$url` must be http or https. Poll the returned Import with {@see get()} until its
+     * status is `succeeded`, `failed` or `cancelled`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */

@@ -153,8 +153,8 @@ function uploadPlanEnvelope(array $presignedPartNumbers, array $completedParts =
 }
 
 /**
- * `pollAfter` is the authoritative attribute hint; `metaPollAfter` seeds the
- * document meta fallback.
+ * `pollAfter` sets the operation's own `poll_after_seconds`, which wins when set.
+ * `metaPollAfter` sets the top-level `meta.poll_after_seconds`, used when the first is null.
  *
  * @param  array<string, mixed>|null  $result
  * @param  array{class?: string|null, reason?: string|null}|null  $error
@@ -382,7 +382,7 @@ function exportManifestBody(array $objectSpecs, string $scope = 'video', int $ex
 }
 
 /**
- * @param  array<string, mixed>|null  $manifest  Wire manifest body or null while running.
+ * @param  array<string, mixed>|null  $manifest  The manifest as the API sends it, or null while the export runs.
  */
 function exportPollEnvelope(
     string $status,

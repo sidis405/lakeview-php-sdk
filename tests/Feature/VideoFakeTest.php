@@ -175,7 +175,7 @@ dataset('envelopeLeakDtos', [
 ]);
 
 it('does not expose raw JSON:API envelope fields through toArray() on any resource DTO', function (Closure $hydrate): void {
-    // Consumers serialize through toArray(), so the envelope must not leak there.
+    // Callers serialize through toArray(), so the JSON:API wrapper keys must not appear there.
     $keys = array_keys($hydrate()->toArray());
 
     expect($keys)->not->toContain('data')

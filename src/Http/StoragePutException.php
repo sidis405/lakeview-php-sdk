@@ -21,7 +21,10 @@ final class StoragePutException extends RuntimeException
         return $this->status;
     }
 
-    /** An expired presigned URL (403) is permanent here and fails fast. */
+    /**
+     * A 403 is never retried: it usually means the presigned URL expired, and the same URL
+     * will keep failing. A 5xx, 408, 429 or a failure with no response is worth another try.
+     */
     public function isRetryable(): bool
     {
         if ($this->status === null) {

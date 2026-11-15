@@ -10,7 +10,7 @@ use Saloon\Http\Response;
 trait HydratesDataList
 {
     /**
-     * List endpoints carry their items under `data`, unpaginated.
+     * List endpoints return every item under `data`, with no pages.
      *
      * @template T of object
      *

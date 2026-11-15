@@ -9,7 +9,7 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * tries=1 so the send returns the failed Response without throwing.
+ * With tries=1 the send returns the failed Response instead of throwing.
  */
 function requestExceptionForStatus(int $status): RequestException
 {

@@ -8,9 +8,9 @@ use Lakeview\Sdk\Data\OperationData;
 use RuntimeException;
 
 /**
- * A degraded or empty 200 body coerces to an empty status, which is not terminal.
- * Without this, `wait()` would poll until its budget ran out against a server
- * that will never resolve.
+ * A broken or empty 200 body leaves the Operation with an empty status, which is
+ * neither queued, running nor finished. `wait()` throws this at once instead of
+ * polling until it runs out of attempts.
  */
 final class UnexpectedOperationStatusException extends RuntimeException
 {

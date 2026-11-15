@@ -40,10 +40,11 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * A paused run returns no Video (`isComplete()` is false); continue it with {@see resume()}.
+     * When `$onProgress` pauses the upload, the result has no Video and `isComplete()` is false.
+     * Continue it later with {@see resume()}.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
-     * @param  array<string, mixed>  $sourceMetadata  Probe hints merged into the finalize `source_metadata`.
+     * @param  array<string, mixed>  $sourceMetadata  What you already know about the file, e.g. `duration_seconds`; sent with the finalize call as `source_metadata`.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws InvalidArgumentException When the file is missing, empty, or its content type cannot be
@@ -65,8 +66,8 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Dry-run of the create: checks quota and estimates cost, creating nothing.
-     * The cost shape matches what `start()` and a quota denial return.
+     * Asks the server whether this upload fits the quota and what it will cost, without creating anything.
+     * The cost comes back in the same shape that `start()` and a quota denial return.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws InvalidArgumentException When the file is missing, empty, or its content type
@@ -84,7 +85,7 @@ class UploadsResource extends BaseResource
      * Uploads only the parts the server is still missing.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
-     * @param  array<string, mixed>  $sourceMetadata  Probe hints merged into the finalize `source_metadata`.
+     * @param  array<string, mixed>  $sourceMetadata  What you already know about the file, e.g. `duration_seconds`; sent with the finalize call as `source_metadata`.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      */
@@ -117,8 +118,8 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * `$contentHash` is a SHA-256 as 64 lowercase hex characters. The answer is
-     * advisory and never blocks an upload.
+     * `$contentHash` is the file's SHA-256 as 64 lowercase hex characters. The answer
+     * is only advice: a duplicate can still be uploaded.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -169,7 +170,8 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Shared by `start()` and `preview()` so both price the same payload.
+     * `start()` and `preview()` both build their payload here, so a preview prices
+     * exactly the upload that `start()` would create.
      *
      * @return array{file_name: string, file_size: int, content_type: string}
      */
@@ -183,7 +185,8 @@ class UploadsResource extends BaseResource
     }
 
     /**
-     * Covers only the content types the create endpoint accepts.
+     * Knows only the video types the create endpoint accepts. For any other file
+     * the caller passes `$contentType`.
      */
     private function guessContentType(string $filePath): string
     {

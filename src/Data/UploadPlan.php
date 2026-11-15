@@ -7,8 +7,9 @@ namespace Lakeview\Sdk\Data;
 use InvalidArgumentException;
 
 /**
- * The server decides the part size, so the SDK never hardcodes it.
- * `$completedParts` carries ETags so a resume can finalize without re-uploading.
+ * How to split a file for a multipart upload. The server picks the part size, so the SDK
+ * never assumes one. On a resume, `$completedParts` holds the ETags of parts already
+ * uploaded, so finalize can include them without uploading them again.
  */
 final readonly class UploadPlan
 {
@@ -27,8 +28,8 @@ final readonly class UploadPlan
     ) {}
 
     /**
-     * A malformed or dry-run response throws, because a zero-value plan would
-     * split the file into impossible parts.
+     * Throws when `data` is empty or `meta` lacks a positive part size and part count, as in
+     * a dry-run response. A plan with zero-sized parts could never cover the file.
      *
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $meta

@@ -11,9 +11,9 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The poll loop uses this instead of GetOperationRequest because only this
- * endpoint carries `meta.manifest`, re-signed on every poll once the export
- * succeeds.
+ * The export wait loop polls this instead of GetOperationRequest, because only this
+ * endpoint returns `meta.manifest`. Once the export succeeds, each poll returns the
+ * manifest with freshly signed URLs.
  */
 final class GetExportRequest extends Request
 {

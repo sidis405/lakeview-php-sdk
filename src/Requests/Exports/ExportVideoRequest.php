@@ -11,9 +11,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The response is plain JSON, not a JSON:API envelope: the whole body is the
- * manifest. `tiers` filters the objects, e.g. `renditions,assets` leaves out the
- * source file.
+ * The whole response body is the manifest, with no `data` wrapper around it.
+ * `tiers` filters the objects, e.g. `renditions,assets` leaves out the source file.
  */
 final class ExportVideoRequest extends Request
 {

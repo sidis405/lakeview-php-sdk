@@ -12,7 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Unlike a reprocess, this resumes only the stages that failed.
+ * Reruns only the processing stages that failed, while a reprocess reruns them all.
  */
 final class RetryFailedVideoRequest extends Request
 {

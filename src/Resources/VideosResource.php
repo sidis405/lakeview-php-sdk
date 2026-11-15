@@ -29,8 +29,9 @@ class VideosResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * Without `$include` (e.g. `['renditions', 'assets']`) the server omits
-     * relationships, so `renditionIds` and `renditions` are empty. That keeps a status poll cheap.
+     * Pass `$include` (e.g. `['renditions', 'assets']`) to load related records.
+     * Without it the server leaves them out, so `renditionIds` and `renditions`
+     * come back empty. That keeps a status poll cheap.
      *
      * @param  array<string>  $include
      *
@@ -48,7 +49,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Always the complete list: the server does not paginate.
+     * Returns every rendition in one response; this endpoint has no pages.
      *
      * @return list<RenditionData>
      *
@@ -60,7 +61,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * The Video has no Source yet and starts Pending.
+     * Creates an empty Video. It has no Source yet, so it stays pending until one is uploaded.
      *
      * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string}  $attributes
      *
@@ -100,7 +101,8 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Reprocesses from scratch. Async: poll the returned Operation.
+     * Processes the Video again from the start. The work runs in the background:
+     * wait for the returned Operation with `operations()->wait()`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -110,7 +112,8 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Retries only the failed stages. Async: poll the returned Operation.
+     * Reruns only the processing stages that failed. The work runs in the background:
+     * wait for the returned Operation with `operations()->wait()`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -120,7 +123,7 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Async: poll the returned Operation.
+     * The work runs in the background: wait for the returned Operation with `operations()->wait()`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -130,7 +133,9 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * The signed token is short-lived. `$viewerRef` scopes it to a viewer for analytics attribution.
+     * The signed token is short-lived. `$viewerRef` is your own id for the viewer.
+     * Lakeview stores it in the token so your analytics can match plays to viewers,
+     * and drops a malformed or over-long value.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -146,9 +151,10 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * Uses the primary audio track unless `$audioTrackId` names another. A language
-     * with a caption is `skipped` unless `$retranslate`, and retranslating a
-     * human-edited caption `requires_confirmation` unless `$force` is also set.
+     * Translates the captions of the primary audio track, or of `$audioTrackId` when given.
+     * A language that already has a caption comes back `skipped`; pass `$retranslate` to
+     * translate it again. A caption a human edited comes back `requires_confirmation`;
+     * pass `$force` as well to overwrite it.
      *
      * @param  list<string>  $targetLanguages  BCP-47 language tags, e.g. `['fr', 'pt-BR']`.
      * @return list<CaptionTranslationData>

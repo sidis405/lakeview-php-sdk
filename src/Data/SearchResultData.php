@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Search returns plain JSON, not JSON:API. Rows stay raw SearchMoment arrays:
- * a typed row would be new public API, and this release only fixes types.
+ * Search returns plain JSON, not JSON:API. Each row is a raw SearchMoment array; a typed
+ * row class would add public API that the SDK must then keep stable.
  */
 final readonly class SearchResultData
 {

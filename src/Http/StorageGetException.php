@@ -31,8 +31,9 @@ final class StorageGetException extends RuntimeException
     }
 
     /**
-     * R2 and S3 answer an elapsed signature with 403. Every 403 counts, permission errors
-     * included, because the downloader's re-fetch cap bounds the loop.
+     * R2 and S3 answer an expired signature with 403. Every 403 counts as expired, permission
+     * errors included: the downloader re-fetches only a few times per object, so a real
+     * permission error still fails soon.
      */
     public function isExpired(): bool
     {

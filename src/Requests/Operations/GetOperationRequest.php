@@ -24,7 +24,7 @@ final class GetOperationRequest extends Request
     }
 
     /**
-     * Document `meta` is passed so the DTO can fall back to
+     * Passes the response's top-level `meta` too, so the DTO can use
      * `meta.poll_after_seconds` when the attribute is null.
      */
     public function createDtoFromResponse(Response $response): OperationData

@@ -27,13 +27,13 @@ use Saloon\Http\BaseResource;
 use Saloon\Http\Connector;
 
 /**
- * When a presigned URL expires (403) mid-download, the downloader calls the
- * `$refetch` closure for re-signed URLs: `video()` refetches the manifest,
- * `library()` re-polls `/exports/{id}`.
+ * Presigned download URLs expire. When one expires mid-download (a 403), the
+ * downloader calls `$refetch` for freshly signed URLs: `video()` fetches the
+ * manifest again, and `library()` polls `/exports/{id}` again.
  *
- * The library export polls `/exports/{id}` instead of using the generic {@see Operation}
- * handle because only that route carries `meta.manifest`; `/operations/{id}` drops it.
- * Both share the poll loop in {@see PacesOperationPolls}.
+ * `library()` polls `/exports/{id}` instead of using the {@see Operation} handle,
+ * because only that route returns `meta.manifest`; `/operations/{id}` leaves it out.
+ * Both use the same poll loop, in {@see PacesOperationPolls}.
  */
 class ExportsResource extends BaseResource
 {
@@ -86,7 +86,7 @@ class ExportsResource extends BaseResource
      *
      * @param  list<string>  $tiers  Empty means all tiers.
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
-     * @param  int  $maxPolls  Bounds the wait on a stuck server.
+     * @param  int  $maxPolls  How many polls to make before giving up on a server that never finishes.
      *
      * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
@@ -114,7 +114,7 @@ class ExportsResource extends BaseResource
 
     /**
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
-     * @throws UnexpectedOperationStatusException When a poll reports a status that is neither terminal nor transient.
+     * @throws UnexpectedOperationStatusException When a poll reports a status other than queued, running, succeeded, failed or cancelled.
      * @throws OperationTimedOutException When the export does not succeed within `$maxPolls`.
      * @throws RuntimeException When the export succeeds but `meta.manifest` is null.
      */
@@ -122,7 +122,7 @@ class ExportsResource extends BaseResource
     {
         $lastResponse = null;
 
-        // Only the export poll carries meta.manifest, so keep the response of the poll that succeeded.
+        // Only `/exports/{id}` returns meta.manifest, so keep the last response and read the manifest from it.
         $this->pollUntilSucceeded($exportId, $maxPolls, function () use ($exportId, &$lastResponse): OperationData {
             $lastResponse = $this->connector->send(new GetExportRequest($exportId))->throw();
 

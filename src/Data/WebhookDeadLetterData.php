@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * No endpoint id: the server never serializes it because it is the IDOR boundary.
+ * Carries no endpoint id. The server leaves it out, so a dead letter can't be used
+ * to find or reach another account's endpoint.
  */
 final readonly class WebhookDeadLetterData
 {
