@@ -1,3 +1,11 @@
+# The git hook calls this launcher. Without it, lefthook bakes the binary path of
+# whichever worktree last synced the hook into the hooks every worktree shares.
+# Once that worktree is removed, the hook falls back to `composer exec lefthook`,
+# which does not pass stdin through: the signoff step then sees no pushed refs
+# and refuses to sign. vendor/bin/lefthook is this worktree's own copy, and it
+# hands stdin to lefthook.
+lefthook: vendor/bin/lefthook
+
 pre-commit:
     parallel: true
     commands:
