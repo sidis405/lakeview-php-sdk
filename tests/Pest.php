@@ -123,7 +123,7 @@ function uploadSessionResource(array $attrOverrides = []): array
             'file_size' => 10,
             'part_size' => 4,
             'total_parts' => 3,
-            'status' => 'pending',
+            'status' => 'uploading',
             'video_id' => null,
             'created_at' => '2025-01-01T00:00:00Z',
             'updated_at' => '2025-01-01T00:00:00Z',
@@ -383,26 +383,23 @@ function exportManifestBody(array $objectSpecs, string $scope = 'video', int $ex
 
 /**
  * @param  array<string, mixed>|null  $manifest  Wire manifest body or null while running.
- * @param  string|array{class?: string|null, reason?: string|null}|null  $error  /exports/{id} sends error as a plain string; /operations/{id} sends {class, reason}.
  */
 function exportPollEnvelope(
     string $status,
     ?array $manifest = null,
     ?int $pollAfter = 3,
     string $id = 'exp-1',
-    string|array|null $error = null,
+    ?string $error = null,
 ): array {
     return [
         'data' => [
             'id' => $id,
-            'type' => 'operations',
+            'type' => 'exports',
             'attributes' => [
                 'type' => 'export',
                 'status' => $status,
-                'progress' => ['percentage' => 0, 'stages' => ['export' => ['status' => 'pending', 'percentage' => 0]]],
-                'result' => null,
+                'rollup' => ['videos' => 1, 'objects' => 1],
                 'error' => $error,
-                'poll_after_seconds' => $pollAfter,
             ],
         ],
         'meta' => [
@@ -417,14 +414,12 @@ function createExportEnvelope(string $id = 'exp-1'): array
     return [
         'data' => [
             'id' => $id,
-            'type' => 'operations',
+            'type' => 'exports',
             'attributes' => [
                 'type' => 'export',
                 'status' => 'queued',
-                'progress' => ['percentage' => 0, 'stages' => ['export' => ['status' => 'pending', 'percentage' => 0]]],
-                'result' => null,
+                'rollup' => ['videos' => 0, 'objects' => 0],
                 'error' => null,
-                'poll_after_seconds' => null,
             ],
         ],
         'meta' => [
@@ -472,7 +467,7 @@ function importEnvelope(string $status, array $rollup): array
     return [
         'data' => [
             'id' => 'op-import-1',
-            'type' => 'operations',
+            'type' => 'imports',
             'attributes' => [
                 'type' => 'import',
                 'status' => $status,
@@ -511,7 +506,7 @@ function playbackEnvelope(array $attrOverrides = []): array
                 'storyboard_url' => 'https://cdn.test/vid-1/storyboard.vtt',
                 'chapters_url' => 'https://cdn.test/vid-1/chapters.vtt',
                 'chapters_json_url' => 'https://cdn.test/vid-1/chapters.json',
-                'captions' => [['lang' => 'en', 'url' => 'https://cdn.test/vid-1/en.vtt']],
+                'captions' => [['language' => 'en', 'label' => 'English', 'url' => 'https://cdn.test/vid-1/en.vtt']],
                 'token' => 'signed-token-abc',
             ], $attrOverrides),
         ],
@@ -544,8 +539,8 @@ function webhookDeadLetterResource(string $id = 'dl-1'): array
             'event_type' => 'video.created',
             'attempt_count' => 5,
             'error_history' => [
-                ['attempt' => 1, 'error' => 'timeout'],
-                ['attempt' => 2, 'error' => '503'],
+                ['attempt' => 1, 'status_code' => null, 'error_message' => 'timeout', 'occurred_at' => '2025-02-01T07:00:00+00:00'],
+                ['attempt' => 2, 'status_code' => 503, 'error_message' => null, 'occurred_at' => '2025-02-01T07:30:00+00:00'],
             ],
             'payload' => ['data' => ['type' => 'video', 'id' => 'vid-1']],
             'created_at' => '2025-02-01T08:00:00+00:00',

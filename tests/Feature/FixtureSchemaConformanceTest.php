@@ -36,7 +36,7 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'exportPollEnvelope succeeded' => [fn (): array => exportPollEnvelope('succeeded', exportManifestBody([['key' => 'vid-1/source.mp4', 'url' => 'https://storage.test/a']], 'library')), 'get', '/v1/exports/{export}', 200],
     'liveStreamEnvelope' => [fn (): array => liveStreamEnvelope(), 'get', '/v1/live-streams/{liveStream}', 200],
     'importEnvelope' => [fn (): array => importEnvelope('running', ['total' => 10, 'landed' => 4, 'failed' => 1, 'skipped' => 2]), 'post', '/v1/imports', 202],
-    'renditionResource' => [fn (): array => ['data' => renditionResource('rnd-1', 'hls', '1080p', 5_000_000)], 'get', '/v1/renditions/{rendition}', 200],
+    'renditionResource' => [fn (): array => ['data' => renditionResource('rnd-1', 'video', '1080p', 5_000_000)], 'get', '/v1/renditions/{rendition}', 200],
     'playbackEnvelope' => [fn (): array => playbackEnvelope(), 'get', '/v1/videos/{video}/playback', 200],
     'webhookEndpointResource' => [fn (): array => ['data' => webhookEndpointResource()], 'get', '/v1/webhook-endpoints/{webhookEndpoint}', 200],
     'webhookDeadLetterResource' => [fn (): array => ['data' => [webhookDeadLetterResource()]], 'get', '/v1/account/webhook/dead-letters', 200],
