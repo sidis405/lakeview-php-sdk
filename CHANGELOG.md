@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.3...v0.4.4) (2026-11-15)
+
+
+### Bug Fixes
+
+* **storage:** download through a temp file and keep credentials out of traces ([#62](https://github.com/sidis405/lakeview-php-sdk/issues/62)) ([e50141e](https://github.com/sidis405/lakeview-php-sdk/commit/e50141ec7adcde866de0c4a4909c3a37a6ad5913))
+
 ## [0.4.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.2...v0.4.3) (2026-11-15)
 
 
