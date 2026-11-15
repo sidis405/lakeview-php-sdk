@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.2...v0.4.3) (2026-11-15)
+
+
+### Bug Fixes
+
+* **webhooks:** keep the create secret and verify against a secret list ([#60](https://github.com/sidis405/lakeview-php-sdk/issues/60)) ([df93467](https://github.com/sidis405/lakeview-php-sdk/commit/df934675435477f514d2efb60d4429f7830a440d))
+
 ## [0.4.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.1...v0.4.2) (2026-11-15)
 
 
