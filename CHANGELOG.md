@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.4...v0.4.5) (2026-11-15)
+
+
+### Bug Fixes
+
+* **exports:** share the Operation poll loop and reject maxPolls &lt; 1 before creating ([#64](https://github.com/sidis405/lakeview-php-sdk/issues/64)) ([af21ef4](https://github.com/sidis405/lakeview-php-sdk/commit/af21ef4dbb49178691d517034efe2513e0823ac6))
+
 ## [0.4.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.3...v0.4.4) (2026-11-15)
 
 
