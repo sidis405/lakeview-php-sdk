@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Exports;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
-use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
-use Lakeview\Sdk\Export\ExportPollResult;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -30,7 +28,7 @@ class GetExportRequest extends Request
         return "/exports/{$this->encodePathParameter($this->exportId)}";
     }
 
-    public function createDtoFromResponse(Response $response): ExportPollResult
+    public function createDtoFromResponse(Response $response): OperationData
     {
         $data = (array) $response->json('data');
 
@@ -40,18 +38,9 @@ class GetExportRequest extends Request
             $data['attributes']['error'] = ['reason' => $data['attributes']['error']];
         }
 
-        $operation = OperationData::fromJsonApi(
+        return OperationData::fromJsonApi(
             data: $data,
             documentMeta: (array) $response->json('meta', []),
-        );
-
-        $rawManifest = $response->json('meta.manifest');
-
-        $manifest = is_array($rawManifest) ? ExportManifestData::fromArray($rawManifest) : null;
-
-        return new ExportPollResult(
-            operation: $operation,
-            manifest: $manifest,
         );
     }
 }

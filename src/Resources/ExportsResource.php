@@ -17,7 +17,6 @@ use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
-use Lakeview\Sdk\Export\ExportPollResult;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
@@ -120,22 +119,24 @@ class ExportsResource extends BaseResource
         $latestOperation = null;
 
         for ($poll = 0; $poll < $maxPolls; $poll++) {
-            $pollResult = $this->sendFor(new GetExportRequest($exportId), ExportPollResult::class);
+            $response = $this->connector->send(new GetExportRequest($exportId))->throw();
 
-            $latestOperation = $pollResult->operation;
+            $latestOperation = $this->dtoFrom($response, OperationData::class);
 
             if ($latestOperation->isTerminal()) {
                 if (! $latestOperation->isSuccessful()) {
                     throw OperationFailedException::fromOperation($latestOperation);
                 }
 
-                if ($pollResult->manifest === null) {
+                $manifest = $response->json('meta.manifest');
+
+                if (! is_array($manifest)) {
                     throw new RuntimeException(
                         "Export {$exportId} succeeded but meta.manifest is null."
                     );
                 }
 
-                return $pollResult->manifest;
+                return ExportManifestData::fromArray($manifest);
             }
 
             if (! $latestOperation->isTransient()) {

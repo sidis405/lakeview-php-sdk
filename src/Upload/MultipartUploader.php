@@ -42,17 +42,19 @@ class MultipartUploader
 
     /**
      * On resume the plan holds only the missing parts; `$alreadyDone` counts toward
-     * progress and is merged into the manifest without being re-uploaded.
+     * progress and is merged into the manifest without being re-uploaded. Null means
+     * `$onProgress` paused the upload, so there is no manifest to finalize.
      *
      * @param  Closure|null  $onProgress  Return false to pause after the current part.
      * @param  list<array{part_number: int, etag: string}>  $alreadyDone
+     * @return ($onProgress is null ? list<array{part_number: int, etag: string}> : list<array{part_number: int, etag: string}>|null)
      */
     public function uploadParts(
         string $filePath,
         UploadPlan $plan,
         ?Closure $onProgress = null,
         array $alreadyDone = [],
-    ): UploadOutcome {
+    ): ?array {
         $fileSize = filesize($filePath);
 
         if ($fileSize === false) {
@@ -96,18 +98,16 @@ class MultipartUploader
                 ));
 
                 if ($continue === false) {
-                    return new UploadOutcome(
-                        parts: $this->mergeManifest($alreadyDone, $uploaded),
-                        paused: true,
-                    );
+                    return null;
                 }
             }
         }
 
-        return new UploadOutcome(
-            parts: $this->mergeManifest($alreadyDone, $uploaded),
-            paused: false,
-        );
+        $parts = [...$alreadyDone, ...$uploaded];
+
+        usort($parts, static fn (array $a, array $b): int => $a['part_number'] <=> $b['part_number']);
+
+        return $parts;
     }
 
     /** A fresh stream per attempt, so a partly consumed body never poisons the retry. */
@@ -146,19 +146,5 @@ class MultipartUploader
         $offset = ($partNumber - 1) * $partSize;
 
         return max(0, min($partSize, $fileSize - $offset));
-    }
-
-    /**
-     * @param  list<array{part_number: int, etag: string}>  $alreadyDone
-     * @param  list<array{part_number: int, etag: string}>  $uploaded
-     * @return list<array{part_number: int, etag: string}>
-     */
-    private function mergeManifest(array $alreadyDone, array $uploaded): array
-    {
-        $merged = [...$alreadyDone, ...$uploaded];
-
-        usort($merged, static fn (array $a, array $b): int => $a['part_number'] <=> $b['part_number']);
-
-        return $merged;
     }
 }

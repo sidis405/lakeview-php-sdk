@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Concerns;
 use Lakeview\Sdk\Data\PaginatedCollection;
 use LogicException;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 trait SendsTypedRequests
 {
@@ -18,10 +19,21 @@ trait SendsTypedRequests
      */
     private function sendFor(Request $request, string $dto): object
     {
-        $result = $this->connector->send($request)->throw()->dto();
+        return $this->dtoFrom($this->connector->send($request)->throw(), $dto);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $dto
+     * @return T
+     */
+    private function dtoFrom(Response $response, string $dto): object
+    {
+        $result = $response->dto();
 
         if (! $result instanceof $dto) {
-            throw new LogicException(sprintf('%s hydrated %s, expected %s.', $request::class, get_debug_type($result), $dto));
+            throw new LogicException(sprintf('%s hydrated %s, expected %s.', $response->getRequest()::class, get_debug_type($result), $dto));
         }
 
         return $result;

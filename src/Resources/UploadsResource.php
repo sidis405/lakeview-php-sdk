@@ -135,13 +135,13 @@ class UploadsResource extends BaseResource
         array $sourceMetadata,
         ?int $folderId,
     ): UploadResult {
-        $outcome = $this->uploader->uploadParts($filePath, $plan, $onProgress, $plan->completedParts);
+        $parts = $this->uploader->uploadParts($filePath, $plan, $onProgress, $plan->completedParts);
 
-        if ($outcome->paused) {
+        if ($parts === null) {
             return new UploadResult(session: $plan->session, video: null, paused: true);
         }
 
-        $video = $this->finalize($plan->session->id, $outcome->parts, $sourceMetadata, $folderId);
+        $video = $this->finalize($plan->session->id, $parts, $sourceMetadata, $folderId);
 
         return new UploadResult(session: $plan->session, video: $video, paused: false);
     }

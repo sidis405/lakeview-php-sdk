@@ -44,11 +44,9 @@ class AudioTracksResource extends BaseResource
             'content_type' => $this->contentType($filePath),
         ]), UploadPlan::class);
 
-        $outcome = $this->uploader->uploadParts($filePath, $plan);
-
         return $this->sendFor(new FinalizeAudioTrackUploadRequest($videoId, $plan->session->id, [
             'declared_duration_seconds' => $durationSeconds,
-            'parts' => $outcome->parts,
+            'parts' => $this->uploader->uploadParts($filePath, $plan),
         ]), AudioTrackData::class);
     }
 
