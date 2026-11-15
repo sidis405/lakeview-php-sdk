@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Tests\Support;
 
 use Opis\JsonSchema\ValidationResult;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Assert;
 use RuntimeException;
 
 /**
@@ -64,6 +65,41 @@ final class OpenApiSpec
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public static function spec(): array
+    {
+        return self::$spec ??= json_decode(self::json(), true);
+    }
+
+    /**
+     * Walks the spec segment by segment so a moved schema names the missing
+     * key instead of failing later on a null.
+     *
+     * @param  list<string>  $path
+     * @return array<string, mixed>
+     */
+    public static function node(array $path): array
+    {
+        $node = self::spec();
+
+        foreach ($path as $key) {
+            Assert::assertIsArray($node, "Expected an object at spec segment `{$key}`.");
+            Assert::assertArrayHasKey(
+                $key,
+                $node,
+                "openapi/v1.json has no `{$key}` on ".implode(' -> ', $path).'; the spec shape moved.'
+            );
+            $node = $node[$key];
+        }
+
+        Assert::assertIsArray($node, 'Expected an object at '.implode(' -> ', $path).'.');
+
+        /** @var array<string, mixed> $node */
+        return $node;
+    }
+
+    /**
      * @param  array<string, mixed>  $body
      */
     private static function validate(array $body, string $pointer): ValidationResult
@@ -91,14 +127,6 @@ final class OpenApiSpec
         }
 
         return self::$validator;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function spec(): array
-    {
-        return self::$spec ??= json_decode(self::json(), true);
     }
 
     private static function json(): string
