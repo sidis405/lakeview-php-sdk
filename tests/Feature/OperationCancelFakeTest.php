@@ -8,30 +8,9 @@ use Lakeview\Sdk\Requests\Operations\CancelOperationRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-function cancelEnvelope(string $status): array
-{
-    return [
-        'data' => [
-            'id' => 'op-1',
-            'type' => 'operations',
-            'attributes' => [
-                'type' => 'transcode',
-                'status' => $status,
-                'progress' => ['percentage' => 40, 'stages' => []],
-                'result' => null,
-                'error' => null,
-                'poll_after_seconds' => null,
-            ],
-        ],
-        'meta' => [
-            'poll_after_seconds' => 5,
-        ],
-    ];
-}
-
 it('Lakeview::operations()->cancel() cancels an operation and flattens the envelope into OperationData', function (): void {
     Saloon::fake([
-        CancelOperationRequest::class => MockResponse::make(cancelEnvelope('cancelled'), 200),
+        CancelOperationRequest::class => MockResponse::make(operationEnvelope('cancelled', type: 'transcode', metaPollAfter: 5), 200),
     ]);
 
     $operation = Lakeview::operations()->cancel('op-1');

@@ -16,49 +16,6 @@ use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-/**
- * `pollAfter` is the authoritative attribute hint; `metaPollAfter` seeds the
- * document meta fallback.
- *
- * @param  array<string, mixed>|null  $result
- * @param  array{class?: string|null, reason?: string|null}|null  $error
- */
-function operationEnvelope(
-    string $status,
-    ?int $pollAfter = null,
-    ?array $result = null,
-    ?array $error = null,
-    string $id = 'op-1',
-    string $type = 'media.transcode',
-    ?int $metaPollAfter = null,
-    ?string $statusReason = null,
-): array {
-    $envelope = [
-        'data' => [
-            'id' => $id,
-            'type' => 'operations',
-            'attributes' => [
-                'type' => $type,
-                'status' => $status,
-                'status_reason' => $statusReason,
-                'progress' => [
-                    'percentage' => 0,
-                    'stages' => [],
-                ],
-                'result' => $result,
-                'error' => $error,
-                'poll_after_seconds' => $pollAfter,
-            ],
-        ],
-    ];
-
-    if ($metaPollAfter !== null) {
-        $envelope['meta'] = ['poll_after_seconds' => $metaPollAfter];
-    }
-
-    return $envelope;
-}
-
 it('polls until terminal, sleeping each poll_after_seconds, then returns the success result', function (): void {
     Saloon::fake([
         MockResponse::make(operationEnvelope('queued', pollAfter: 1), 200),
