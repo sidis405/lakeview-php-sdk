@@ -10,7 +10,7 @@ use InvalidArgumentException;
  * `$estimatedCost` and `$actualCost` stay null until the server attaches price
  * points.
  */
-class CostEnvelopeData
+final readonly class CostEnvelopeData
 {
     use SerializesToArray;
 
@@ -18,13 +18,13 @@ class CostEnvelopeData
      * @param  list<CostMeterData>  $meters
      */
     public function __construct(
-        public readonly array $meters,
-        public readonly bool $wouldIncurOverage,
-        public readonly bool $wouldCrossBudget,
-        public readonly string $verdict,
-        public readonly ?string $reason,
-        public readonly int|float|null $estimatedCost,
-        public readonly int|float|null $actualCost,
+        public array $meters,
+        public bool $wouldIncurOverage,
+        public bool $wouldCrossBudget,
+        public string $verdict,
+        public ?string $reason,
+        public int|float|null $estimatedCost,
+        public int|float|null $actualCost,
     ) {}
 
     /**

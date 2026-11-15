@@ -10,7 +10,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class GetAssetRequest extends Request
+final class GetAssetRequest extends Request
 {
     use EncodesPathParameters;
 

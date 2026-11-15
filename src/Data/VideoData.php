@@ -9,7 +9,7 @@ namespace Lakeview\Sdk\Data;
  * `$renditionIds`, `$assetIds`, `$latestProcessingJobId` and `$renditions` are
  * empty or null on a plain GET.
  */
-class VideoData
+final readonly class VideoData
 {
     use SerializesToArray;
 
@@ -21,28 +21,28 @@ class VideoData
      * @param  array<string, mixed>|null  $processingStages
      */
     public function __construct(
-        public readonly string $id,
-        public readonly string $title,
-        public readonly ?string $description,
-        public readonly string $status,
-        public readonly ?string $archivedAt,
-        public readonly ?string $archivedReason,
-        public readonly ?string $replacedAt,
-        public readonly ?string $orientation,
-        public readonly ?int $duration,
-        public readonly ?int $resolutionWidth,
-        public readonly ?int $resolutionHeight,
-        public readonly ?int $fileSize,
-        public readonly ?string $mimeType,
-        public readonly ?string $processingStatus,
-        public readonly ?array $processingStages,
-        public readonly ?string $createdAt,
-        public readonly ?string $updatedAt,
-        public readonly array $renditionIds,
-        public readonly array $assetIds,
-        public readonly ?string $latestProcessingJobId,
-        public readonly array $renditions,
-        public readonly array $availableActions,
+        public string $id,
+        public string $title,
+        public ?string $description,
+        public string $status,
+        public ?string $archivedAt,
+        public ?string $archivedReason,
+        public ?string $replacedAt,
+        public ?string $orientation,
+        public ?int $duration,
+        public ?int $resolutionWidth,
+        public ?int $resolutionHeight,
+        public ?int $fileSize,
+        public ?string $mimeType,
+        public ?string $processingStatus,
+        public ?array $processingStages,
+        public ?string $createdAt,
+        public ?string $updatedAt,
+        public array $renditionIds,
+        public array $assetIds,
+        public ?string $latestProcessingJobId,
+        public array $renditions,
+        public array $availableActions,
     ) {}
 
     /**

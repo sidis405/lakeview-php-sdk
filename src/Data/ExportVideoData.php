@@ -7,14 +7,14 @@ namespace Lakeview\Sdk\Data;
 /**
  * A video's objects are the manifest `objects` whose `video_id` matches `id`.
  */
-class ExportVideoData
+final readonly class ExportVideoData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly ?string $title,
-        public readonly ?string $description,
+        public string $id,
+        public ?string $title,
+        public ?string $description,
     ) {}
 
     /** @param  array<string, mixed>  $video */

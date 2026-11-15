@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class AccountEmbedOriginsData
+final readonly class AccountEmbedOriginsData
 {
     use SerializesToArray;
 
@@ -12,8 +12,8 @@ class AccountEmbedOriginsData
      * @param  list<string>  $origins  `https://host[:port]` values, newest first.
      */
     public function __construct(
-        public readonly string $id,
-        public readonly array $origins,
+        public string $id,
+        public array $origins,
     ) {}
 
     /** @param  array<string, mixed>  $data */

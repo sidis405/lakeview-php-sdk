@@ -9,7 +9,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class SearchRequest extends Request
+final class SearchRequest extends Request
 {
     protected Method $method = Method::GET;
 

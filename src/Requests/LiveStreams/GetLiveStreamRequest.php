@@ -13,7 +13,7 @@ use Saloon\Http\Response;
 /**
  * Reads never disclose the ingest credential, so `ingestStreamKey` is null here.
  */
-class GetLiveStreamRequest extends Request
+final class GetLiveStreamRequest extends Request
 {
     use EncodesPathParameters;
 

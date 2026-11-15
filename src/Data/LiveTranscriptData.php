@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class LiveTranscriptData
+final readonly class LiveTranscriptData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $channel,
-        public readonly string $event,
-        public readonly LiveTranscriptConnectionData $connection,
+        public string $channel,
+        public string $event,
+        public LiveTranscriptConnectionData $connection,
     ) {}
 
     /** @param  array<string, mixed>  $transcript */

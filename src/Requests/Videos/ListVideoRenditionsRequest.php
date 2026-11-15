@@ -14,7 +14,7 @@ use Saloon\Http\Response;
 /**
  * The server does not paginate this list, so it comes back as a single page.
  */
-class ListVideoRenditionsRequest extends Request
+final class ListVideoRenditionsRequest extends Request
 {
     use EncodesPathParameters;
 

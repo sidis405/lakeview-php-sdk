@@ -10,7 +10,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class GetWebhookEndpointRequest extends Request
+final class GetWebhookEndpointRequest extends Request
 {
     use EncodesPathParameters;
 

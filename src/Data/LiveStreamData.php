@@ -11,7 +11,7 @@ namespace Lakeview\Sdk\Data;
  * On an ended stream with no `$videoId` yet, `$recordingPending` tells "the
  * recording is on its way" apart from "no VOD is coming".
  */
-class LiveStreamData
+final readonly class LiveStreamData
 {
     use SerializesToArray;
 
@@ -20,30 +20,30 @@ class LiveStreamData
      * @param  array<string>  $availableActions
      */
     public function __construct(
-        public readonly string $id,
-        public readonly string $title,
-        public readonly string $status,
-        public readonly ?string $feederKind,
-        public readonly ?string $videoId,
-        public readonly ?string $watchUrl,
-        public readonly ?string $videoUrl,
-        public readonly ?bool $dvrMode,
-        public readonly ?bool $recordingPending,
-        public readonly ?string $latencyTier,
-        public readonly ?bool $feedConnected,
-        public readonly ?string $scheduledStartAt,
-        public readonly ?string $feedLastSeenAt,
-        public readonly ?string $reservedAt,
-        public readonly ?string $feedConnectedAt,
-        public readonly ?string $wentLiveAt,
-        public readonly ?string $endedAt,
-        public readonly ?string $archivedAt,
-        public readonly ?string $createdAt,
-        public readonly ?string $updatedAt,
-        public readonly ?array $bridge,
-        public readonly ?string $ingestServerUrl,
-        public readonly ?string $ingestStreamKey,
-        public readonly array $availableActions,
+        public string $id,
+        public string $title,
+        public string $status,
+        public ?string $feederKind,
+        public ?string $videoId,
+        public ?string $watchUrl,
+        public ?string $videoUrl,
+        public ?bool $dvrMode,
+        public ?bool $recordingPending,
+        public ?string $latencyTier,
+        public ?bool $feedConnected,
+        public ?string $scheduledStartAt,
+        public ?string $feedLastSeenAt,
+        public ?string $reservedAt,
+        public ?string $feedConnectedAt,
+        public ?string $wentLiveAt,
+        public ?string $endedAt,
+        public ?string $archivedAt,
+        public ?string $createdAt,
+        public ?string $updatedAt,
+        public ?array $bridge,
+        public ?string $ingestServerUrl,
+        public ?string $ingestStreamKey,
+        public array $availableActions,
     ) {}
 
     /** @param  array<string, mixed>  $data */

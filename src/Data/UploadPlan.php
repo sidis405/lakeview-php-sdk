@@ -10,7 +10,7 @@ use InvalidArgumentException;
  * The server decides the part size, so the SDK never hardcodes it.
  * `$completedParts` carries ETags so a resume can finalize without re-uploading.
  */
-class UploadPlan
+final readonly class UploadPlan
 {
     use SerializesToArray;
 
@@ -19,11 +19,11 @@ class UploadPlan
      * @param  list<array{part_number: int, etag: string}>  $completedParts
      */
     public function __construct(
-        public readonly UploadSessionData $session,
-        public readonly int $partSize,
-        public readonly int $totalParts,
-        public readonly array $presignedUrls,
-        public readonly array $completedParts,
+        public UploadSessionData $session,
+        public int $partSize,
+        public int $totalParts,
+        public array $presignedUrls,
+        public array $completedParts,
     ) {}
 
     /**

@@ -11,7 +11,7 @@ use RuntimeException;
  * Not a LakeviewRequestException: a failed or cancelled Operation arrives as a
  * successful HTTP response, not a 4xx/5xx error envelope.
  */
-class OperationFailedException extends RuntimeException
+final class OperationFailedException extends RuntimeException
 {
     public function __construct(
         public readonly string $operationId,

@@ -15,7 +15,7 @@ use Saloon\Http\Response;
  * sent, so `renditionIds`, `assetIds`, `latestProcessingJobId` and `renditions`
  * are empty without it. Pass `$include` to VideosResource::get().
  */
-class GetVideoRequest extends Request
+final class GetVideoRequest extends Request
 {
     use EncodesPathParameters;
 

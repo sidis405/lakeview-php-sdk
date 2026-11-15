@@ -14,7 +14,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasMultipartBody;
 
-class UpdateAssetRequest extends Request implements HasBody
+final class UpdateAssetRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

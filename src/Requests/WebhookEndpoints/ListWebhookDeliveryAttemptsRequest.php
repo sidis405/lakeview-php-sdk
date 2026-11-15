@@ -10,7 +10,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class ListWebhookDeliveryAttemptsRequest extends Request
+final class ListWebhookDeliveryAttemptsRequest extends Request
 {
     protected Method $method = Method::GET;
 

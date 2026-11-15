@@ -10,7 +10,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class ShowRenditionRequest extends Request
+final class ShowRenditionRequest extends Request
 {
     use EncodesPathParameters;
 

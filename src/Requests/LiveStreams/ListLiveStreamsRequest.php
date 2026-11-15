@@ -13,7 +13,7 @@ use Saloon\Http\Response;
 /**
  * The server does not paginate this list, so it comes back as a single page.
  */
-class ListLiveStreamsRequest extends Request
+final class ListLiveStreamsRequest extends Request
 {
     protected Method $method = Method::GET;
 

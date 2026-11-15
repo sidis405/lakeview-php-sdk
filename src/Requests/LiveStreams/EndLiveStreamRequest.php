@@ -11,7 +11,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class EndLiveStreamRequest extends Request
+final class EndLiveStreamRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

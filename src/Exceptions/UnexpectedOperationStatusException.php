@@ -12,7 +12,7 @@ use RuntimeException;
  * Without this, `wait()` would poll until its budget ran out against a server
  * that will never resolve.
  */
-class UnexpectedOperationStatusException extends RuntimeException
+final class UnexpectedOperationStatusException extends RuntimeException
 {
     public function __construct(
         public readonly string $operationId,

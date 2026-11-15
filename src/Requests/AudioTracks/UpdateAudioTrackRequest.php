@@ -13,7 +13,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-class UpdateAudioTrackRequest extends Request implements HasBody
+final class UpdateAudioTrackRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

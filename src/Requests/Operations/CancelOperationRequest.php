@@ -11,7 +11,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class CancelOperationRequest extends Request
+final class CancelOperationRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

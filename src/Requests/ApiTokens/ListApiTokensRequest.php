@@ -14,7 +14,7 @@ use Saloon\Http\Response;
  * The server does not paginate this list, so it comes back as a single page.
  * Listed tokens never carry the plaintext or hashed value.
  */
-class ListApiTokensRequest extends Request
+final class ListApiTokensRequest extends Request
 {
     protected Method $method = Method::GET;
 

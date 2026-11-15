@@ -8,17 +8,17 @@ namespace Lakeview\Sdk\Data;
  * `ledgerBytes` is authoritative. `levelBytes` is a denormalized counter that a
  * daily reconcile brings back in line.
  */
-class StorageStatsData
+final readonly class StorageStatsData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly ?int $levelBytes,
-        public readonly ?int $ledgerBytes,
-        public readonly ?int $driftBytes,
-        public readonly ?bool $inSync,
-        public readonly ?string $syncedAt,
+        public string $id,
+        public ?int $levelBytes,
+        public ?int $ledgerBytes,
+        public ?int $driftBytes,
+        public ?bool $inSync,
+        public ?string $syncedAt,
     ) {}
 
     /** @param  array<string, mixed>  $data */

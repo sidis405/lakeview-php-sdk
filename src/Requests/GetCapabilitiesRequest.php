@@ -7,7 +7,7 @@ namespace Lakeview\Sdk\Requests;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
-class GetCapabilitiesRequest extends Request
+final class GetCapabilitiesRequest extends Request
 {
     protected Method $method = Method::GET;
 

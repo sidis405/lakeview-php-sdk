@@ -8,19 +8,19 @@ namespace Lakeview\Sdk\Data;
  * `pollAfterSeconds` comes from the document `meta` because the import resource
  * has no per-attribute poll hint.
  */
-class ImportData
+final readonly class ImportData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly string $type,
-        public readonly string $status,
-        public readonly ?int $rollupTotal,
-        public readonly ?int $rollupLanded,
-        public readonly ?int $rollupFailed,
-        public readonly ?int $rollupSkipped,
-        public readonly ?int $pollAfterSeconds,
+        public string $id,
+        public string $type,
+        public string $status,
+        public ?int $rollupTotal,
+        public ?int $rollupLanded,
+        public ?int $rollupFailed,
+        public ?int $rollupSkipped,
+        public ?int $pollAfterSeconds,
     ) {}
 
     /**

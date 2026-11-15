@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-class AccountOverageBudgetData
+final readonly class AccountOverageBudgetData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $id,
-        public readonly ?int $budgetCents,
-        public readonly int $projectedOverageCents,
-        public readonly ?int $headroomCents,
-        public readonly string $state,
+        public string $id,
+        public ?int $budgetCents,
+        public int $projectedOverageCents,
+        public ?int $headroomCents,
+        public string $state,
     ) {}
 
     /** @param  array<string, mixed>  $data */

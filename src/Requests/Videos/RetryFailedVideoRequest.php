@@ -14,7 +14,7 @@ use Saloon\Http\Response;
 /**
  * Unlike a reprocess, this resumes only the stages that failed.
  */
-class RetryFailedVideoRequest extends Request
+final class RetryFailedVideoRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

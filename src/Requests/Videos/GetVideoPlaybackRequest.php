@@ -10,7 +10,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class GetVideoPlaybackRequest extends Request
+final class GetVideoPlaybackRequest extends Request
 {
     use EncodesPathParameters;
 

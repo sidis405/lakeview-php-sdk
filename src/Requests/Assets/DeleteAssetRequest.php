@@ -9,7 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
-class DeleteAssetRequest extends Request
+final class DeleteAssetRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

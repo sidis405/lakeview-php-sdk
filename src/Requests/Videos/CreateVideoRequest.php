@@ -16,7 +16,7 @@ use Saloon\Traits\Body\HasJsonBody;
  * The created Video has no Source attached. The Idempotency-Key stops a retried
  * POST from creating a second Video.
  */
-class CreateVideoRequest extends Request implements HasBody
+final class CreateVideoRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;

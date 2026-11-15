@@ -10,7 +10,7 @@ namespace Lakeview\Sdk\Data;
  *
  * Empty `tiers` means all tiers were returned.
  */
-class ExportManifestData
+final readonly class ExportManifestData
 {
     use SerializesToArray;
 
@@ -20,13 +20,13 @@ class ExportManifestData
      * @param  list<ExportObjectData>  $objects
      */
     public function __construct(
-        public readonly string $scope,
-        public readonly array $tiers,
-        public readonly int $expiresInSeconds,
-        public readonly int $videoCount,
-        public readonly int $objectCount,
-        public readonly array $videos,
-        public readonly array $objects,
+        public string $scope,
+        public array $tiers,
+        public int $expiresInSeconds,
+        public int $videoCount,
+        public int $objectCount,
+        public array $videos,
+        public array $objects,
     ) {}
 
     /**

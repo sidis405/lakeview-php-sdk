@@ -12,7 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-class UpdateAccountOverageBudgetRequest extends Request implements HasBody
+final class UpdateAccountOverageBudgetRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;

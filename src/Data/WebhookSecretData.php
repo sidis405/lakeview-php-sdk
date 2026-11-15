@@ -8,13 +8,13 @@ namespace Lakeview\Sdk\Data;
  * The server sends the plaintext secret once, on mint or rotation, and never
  * again. Persist it immediately.
  */
-class WebhookSecretData
+final readonly class WebhookSecretData
 {
     use SerializesToArray;
 
     public function __construct(
-        public readonly string $endpointId,
-        public readonly string $signingSecret,
+        public string $endpointId,
+        public string $signingSecret,
     ) {}
 
     /** @param  array<string, mixed>  $data */

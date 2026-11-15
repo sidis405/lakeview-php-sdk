@@ -14,7 +14,7 @@ use Saloon\Http\Response;
 /**
  * The new plaintext `signing_secret` is returned only in this response.
  */
-class RotateWebhookEndpointSecretRequest extends Request
+final class RotateWebhookEndpointSecretRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

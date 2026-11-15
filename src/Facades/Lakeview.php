@@ -40,7 +40,7 @@ use Lakeview\Sdk\Resources\WebhookEndpointsResource;
  *
  * @see \Lakeview\Sdk\Lakeview
  */
-class Lakeview extends Facade
+final class Lakeview extends Facade
 {
     protected static function getFacadeAccessor(): string
     {

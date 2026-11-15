@@ -11,7 +11,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-class GoLiveRequest extends Request
+final class GoLiveRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
