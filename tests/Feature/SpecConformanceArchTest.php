@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Tests\Support\OpenApiSpec;
+use Lakeview\Sdk\Tests\Support\RequestClasses;
 use PHPUnit\Framework\Assert;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -18,7 +20,7 @@ use Saloon\Http\Request;
 function moduleKSpecOperations(): array
 {
     /** @var array{paths: array<string, array<string, mixed>>} $spec */
-    $spec = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/openapi/v1.json'), true);
+    $spec = OpenApiSpec::spec();
 
     $operations = [];
 
@@ -61,38 +63,19 @@ function moduleKNormalizePath(string $path): string
  */
 function moduleKSdkSignaturesByClass(): array
 {
-    $root = dirname(__DIR__, 2).'/src/Requests';
-    $files = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)
-    );
-
     $signatures = [];
 
-    foreach ($files as $file) {
-        if ($file->getExtension() !== 'php') {
-            continue;
-        }
-
-        $relative = substr($file->getPathname(), strlen($root) + 1, -strlen('.php'));
-        $fqcn = 'Lakeview\\Sdk\\Requests\\'.str_replace('/', '\\', $relative);
-
+    foreach (RequestClasses::all() as $fqcn => $method) {
         $reflection = new ReflectionClass($fqcn);
 
-        if ($reflection->isAbstract() || ! $reflection->isSubclassOf(Request::class)) {
-            continue;
-        }
-
         [$instance, $sentinels] = moduleKInstantiate($reflection);
-
-        $method = $reflection->getDefaultProperties()['method'];
-        $methodName = $method instanceof Method ? $method->value : (string) $method;
 
         $endpoint = $instance->resolveEndpoint();
         foreach ($sentinels as $sentinel) {
             $endpoint = str_replace($sentinel, '{}', $endpoint);
         }
 
-        $signatures[$fqcn] = strtoupper($methodName).' '.moduleKNormalizePath($endpoint);
+        $signatures[$fqcn] = $method->value.' '.moduleKNormalizePath($endpoint);
     }
 
     return $signatures;

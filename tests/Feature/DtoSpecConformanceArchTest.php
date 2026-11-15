@@ -35,6 +35,7 @@ use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Data\WebhookSecretData;
+use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use PHPUnit\Framework\Assert;
 
 /**
@@ -280,41 +281,12 @@ function dtoCamelCase(string $snake): string
 }
 
 /**
- * @param  array<string, mixed>  $spec
- * @param  list<string>  $path
- * @return array<string, mixed>
- */
-function dtoResolveSchemaNode(array $spec, array $path): array
-{
-    $node = $spec;
-
-    foreach ($path as $key) {
-        Assert::assertIsArray(
-            $node,
-            'Expected an object while resolving spec path segment `'.$key.'`.'
-        );
-        Assert::assertArrayHasKey(
-            $key,
-            $node,
-            "The frozen openapi/v1.json no longer has `{$key}` on the mapped schema path (".
-            implode(' -> ', $path).'). The contract shape shifted under a DTO mapping; '.
-            'update dtoSchemaMappings() to point at the new location.'
-        );
-        /** @var array<string, mixed> $node */
-        $node = $node[$key];
-    }
-
-    return $node;
-}
-
-/**
  * @param  array{mode: string, path: list<string>}  $mapping
  * @return list<string>
  */
 function dtoSpecFieldKeys(array $mapping): array
 {
-    $spec = dtoLoadSpec();
-    $node = dtoResolveSchemaNode($spec, $mapping['path']);
+    $node = OpenApiSpec::node($mapping['path']);
 
     if ($mapping['mode'] === 'jsonapi') {
         $attributes = $node['properties']['attributes']['properties'] ?? null;
@@ -352,22 +324,6 @@ function dtoConstructorParameters(string $dto): array
         static fn (ReflectionParameter $p): string => $p->getName(),
         $constructor->getParameters(),
     );
-}
-
-/**
- * @return array<string, mixed>
- */
-function dtoLoadSpec(): array
-{
-    static $spec = null;
-
-    /** @var array<string, mixed> $spec */
-    $spec ??= json_decode(
-        (string) file_get_contents(dirname(__DIR__, 2).'/openapi/v1.json'),
-        true,
-    );
-
-    return $spec;
 }
 
 /**
