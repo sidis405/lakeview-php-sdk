@@ -51,8 +51,8 @@ final class Operation
     /**
      * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
-     * @throws UnexpectedOperationStatusException When a poll reports a status that is neither terminal nor transient.
-     * @throws OperationTimedOutException When no terminal status arrives within `$maxPolls`.
+     * @throws UnexpectedOperationStatusException When a poll reports a status other than queued, running, succeeded, failed or cancelled.
+     * @throws OperationTimedOutException When the Operation is still queued or running after `$maxPolls` polls.
      * @throws LakeviewRequestException
      */
     public function wait(int $maxPolls = self::DEFAULT_MAX_POLLS): OperationData

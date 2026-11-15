@@ -19,7 +19,7 @@ class OperationsResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * Sends no request. The handle's `refresh()` and `wait()` throw
+     * Builds a handle without sending a request. The handle's `refresh()` and `wait()` throw
      * {@see LakeviewRequestException} on a 4xx or 5xx response.
      */
     public function get(string $operationId): Operation
@@ -29,8 +29,8 @@ class OperationsResource extends BaseResource
 
     /**
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
-     * @throws OperationTimedOutException When it is not terminal within the poll budget.
-     * @throws UnexpectedOperationStatusException When a poll reports a status that is neither terminal nor transient.
+     * @throws OperationTimedOutException When it is still queued or running after the default number of polls.
+     * @throws UnexpectedOperationStatusException When a poll reports a status other than queued, running, succeeded, failed or cancelled.
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function wait(string $operationId): OperationData
@@ -39,7 +39,7 @@ class OperationsResource extends BaseResource
     }
 
     /**
-     * Cancellation is not instant, so the returned status may still be transient.
+     * Cancelling takes time, so the returned Operation may still be queued or running.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */

@@ -7,8 +7,7 @@ namespace Lakeview\Sdk\Data;
 use InvalidArgumentException;
 
 /**
- * `$estimatedCost` and `$actualCost` stay null until the server attaches price
- * points.
+ * `$estimatedCost` and `$actualCost` are null until the server has prices to attach.
  */
 final readonly class CostEnvelopeData
 {
@@ -28,8 +27,8 @@ final readonly class CostEnvelopeData
     ) {}
 
     /**
-     * A missing `verdict` means the response was not cost-bearing, so this throws
-     * rather than report a spend that was never measured.
+     * Throws when `verdict` is missing: that response carried no cost, and returning zeros
+     * would report a spend that was never measured.
      *
      * @param  array<string, mixed>  $cost  The document's `meta.cost`.
      */

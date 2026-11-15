@@ -10,7 +10,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
 /**
- * A token id that belongs to another user or never existed is a not-found.
+ * A token id that belongs to another user gets the same 404 as one that never existed.
  */
 final class DeleteApiTokenRequest extends Request
 {

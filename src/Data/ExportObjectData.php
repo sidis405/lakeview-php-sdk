@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * `url` is presigned on read and changes with every manifest fetch. `key` does
- * not, so it is the object's durable identity.
+ * `url` is signed fresh on every manifest fetch, so it changes each time. `key` stays the
+ * same, so use it to identify the object.
  *
- * `type` and `language` are null except for AI-generated artifacts.
+ * `type` and `language` are set only for AI-generated files, and null otherwise.
  */
 final readonly class ExportObjectData
 {

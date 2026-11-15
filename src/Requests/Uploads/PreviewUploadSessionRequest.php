@@ -13,10 +13,10 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * Shares `POST /uploads` with CreateUploadSessionRequest. The RFC 7240
- * `Prefer: dry-run` header makes the server run the quota gate and cost estimate
- * with no side effects (no S3 work, no session row). The reply is meta-only, with
- * the cost under `meta.cost`.
+ * Sends the same `POST /uploads` as CreateUploadSessionRequest, plus a
+ * `Prefer: dry-run` header (RFC 7240). The server then checks quota and estimates the
+ * cost without creating anything: no upload session and no storage objects. The reply
+ * has no `data`, only `meta`, with the cost under `meta.cost`.
  */
 final class PreviewUploadSessionRequest extends Request implements HasBody
 {

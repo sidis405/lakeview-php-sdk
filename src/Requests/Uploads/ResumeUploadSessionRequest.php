@@ -12,8 +12,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * `presigned_urls` covers only the remaining parts, and `completed_parts` holds
- * the ETags of the parts already stored.
+ * `presigned_urls` covers only the parts still missing, and `completed_parts` holds
+ * the ETags of the parts already uploaded.
  */
 final class ResumeUploadSessionRequest extends Request
 {

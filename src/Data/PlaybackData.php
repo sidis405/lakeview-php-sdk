@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Check `playable` before building a player; the URLs are null until then.
- * `token` is a short-lived credential the player presents to the playlist origin.
+ * Check `playable` before building a player: the URLs are null while it is false.
+ * `token` is a short-lived Playback Token the player sends when fetching playlists.
  */
 final readonly class PlaybackData
 {

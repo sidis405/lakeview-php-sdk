@@ -12,7 +12,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The server re-enqueues the frozen envelope as it was, not a rebuilt one.
+ * The server queues the stored delivery again exactly as it was first sent; it does not
+ * rebuild it from current data.
  */
 final class ReplayWebhookDeadLetterRequest extends Request
 {

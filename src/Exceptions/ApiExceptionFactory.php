@@ -10,23 +10,25 @@ use Throwable;
 use TypeError;
 
 /**
- * Any body, even malformed or non-conforming, maps to a typed exception;
- * nothing here throws on a bad body.
+ * Turns any error body into a typed exception, even a malformed one. A bad body
+ * never makes this class throw.
  *
- * The exception's `retryable` is the code's intrinsic value from CODE_MAP. The
- * connector's retry decision uses the server's live `meta.retryable` via
- * retryable() instead. They answer different questions on purpose.
+ * An exception's `retryable` comes from CODE_MAP: is this kind of error worth
+ * retrying at all? The connector asks a different question when it decides to
+ * retry: retryable() reads the server's `meta.retryable` for this one response.
+ * The two can differ, and that is on purpose.
  */
 final class ApiExceptionFactory
 {
     /**
-     * A hostile server can send a Retry-After years in the future. Clamping keeps a
-     * consumer that sleeps on `retryAfterSeconds`, and the connector's own retry, from hanging.
+     * A hostile server can send a Retry-After years in the future. Capping it keeps the
+     * connector's retry, and any caller that sleeps on `retryAfterSeconds`, from hanging.
      */
     private const int MAX_RETRY_AFTER_SECONDS = 300;
 
     /**
-     * The SDK owns retryable, and the class's CATEGORY, so a caller is not misled by the envelope.
+     * The SDK decides `retryable` here, and a class's CATEGORY beats the body's, so a wrong
+     * or missing value in the error body can't mislead a caller.
      *
      * @var array<string, array{class: class-string<LakeviewRequestException>, retryable: bool}>
      */
@@ -78,8 +80,7 @@ final class ApiExceptionFactory
     }
 
     /**
-     * Null when the body carries no `meta.retryable`, so the connector can fall back
-     * to its status heuristic.
+     * Null when the body has no `meta.retryable`. The connector then retries only a 429 or a 5xx.
      */
     public static function retryable(Response $response): ?bool
     {
@@ -89,7 +90,7 @@ final class ApiExceptionFactory
     }
 
     /**
-     * `meta.retry_after_seconds` wins over the `Retry-After` header.
+     * Reads `meta.retry_after_seconds` when the body has it, and the `Retry-After` header otherwise.
      */
     public static function retryAfterSeconds(Response $response): ?int
     {
@@ -144,8 +145,8 @@ final class ApiExceptionFactory
     }
 
     /**
-     * Rounds up because the server's delay is a minimum. Null for a non-positive
-     * delay so it never becomes a sleep.
+     * Rounds up, because the server's delay is the least it wants us to wait. Returns
+     * null for zero or less, so it never turns into a sleep.
      */
     private static function ceilToPositiveInt(float $seconds): ?int
     {
@@ -155,8 +156,9 @@ final class ApiExceptionFactory
     }
 
     /**
-     * A scalar or null JSON body throws TypeError because Saloon's decoded-body
-     * cache is typed `array`.
+     * Saloon's `json()` throws TypeError when the body decodes to a scalar or null,
+     * because it caches the result in an `array` property. We catch that and treat
+     * the body as carrying no error.
      *
      * @return array<string, mixed>
      */

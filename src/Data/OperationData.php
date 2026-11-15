@@ -65,8 +65,8 @@ final readonly class OperationData
     }
 
     /**
-     * A status that is neither transient nor terminal (e.g. empty, from a degraded
-     * response) is unknown. The caller should fail fast instead of polling.
+     * A status that is neither in progress nor finished (e.g. empty, from a broken
+     * response) is unknown, and the caller should stop instead of polling again.
      */
     public function isTransient(): bool
     {

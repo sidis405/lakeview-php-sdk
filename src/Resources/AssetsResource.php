@@ -19,7 +19,7 @@ class AssetsResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * Always the complete list: the server does not paginate.
+     * Returns every asset in one response; this endpoint has no pages.
      *
      * @return list<AssetData>
      *

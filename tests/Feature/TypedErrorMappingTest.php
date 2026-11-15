@@ -27,7 +27,8 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * The meta category never matches the SDK's, so a test proves the SDK's value wins.
+ * Sets `meta.category` to a value no SDK class has, so a test can show that a class's
+ * own CATEGORY wins over the body.
  *
  * @return array<string, mixed>
  */
@@ -56,7 +57,7 @@ function envelopeFor(string $code, int $status, bool $retryable, ?int $retryAfte
 }
 
 /**
- * tries=1 returns the response without entering the retry loop.
+ * With tries=1 the request is sent once and never retried, so the error response comes straight back.
  */
 function exceptionForEnvelope(array $body, int $status): LakeviewRequestException
 {
@@ -162,7 +163,7 @@ it('retries a retryable code up to tries, honoring the server delay between atte
 
     expect($response->status())->toBe(429);
 
-    // Three attempts means two between-attempt waits, each honoring the 2s minimum.
+    // Three attempts means two waits between them, each at least the 2s minimum.
     Saloon::assertSentCount(3);
     expect($this->pauses())->toBe([2000, 2000]);
 });

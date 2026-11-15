@@ -18,8 +18,8 @@ final readonly class CostMeterData
     ) {}
 
     /**
-     * Required keys have no defaults, so a malformed envelope raises a warning
-     * instead of silent zeros.
+     * Required keys have no defaults, so a missing key raises a PHP warning instead of
+     * quietly becoming zero.
      *
      * @param  array<string, mixed>  $meter
      */

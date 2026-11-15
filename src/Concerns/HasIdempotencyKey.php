@@ -8,9 +8,9 @@ use Illuminate\Support\Str;
 use Saloon\Http\PendingRequest;
 
 /**
- * The key is cached on the Request instance, and Saloon re-sends that same instance on
- * retry, so a retried write carries the original key and the server replays the first
- * response (24h window) instead of mutating twice.
+ * Each Request instance keeps one key, and Saloon re-sends the same instance on a retry.
+ * So a retried write carries the first attempt's key, and for 24 hours the server answers
+ * it with the first response instead of applying the write twice.
  */
 trait HasIdempotencyKey
 {

@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * `playable` gates whether the player should attach. For a realtime stream
- * `whepUrl` is the primary surface and `masterUrl` (LL-HLS) its fallback.
- * `whepUrl` is always null for a standard-latency stream. `transcript` is set
- * only for a bridged stream while it is live.
+ * Attach a player only when `playable` is true. For a realtime stream, play `whepUrl`
+ * (WebRTC) first and fall back to `masterUrl` (low-latency HLS). A standard-latency stream
+ * has no `whepUrl`. `transcript` is set only for a meeting-bridged stream while it is live.
  */
 final readonly class LivePlaybackData
 {

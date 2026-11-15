@@ -200,8 +200,8 @@ it('resumes by uploading only the missing parts and finalizes the full manifest'
         ->and(storageCalls()[0]['content'])->toBe('89')
         ->and($result->isComplete())->toBeTrue();
 
-    // The finalize manifest carries all three parts, sorted, with the
-    // server-supplied ETags for the already-stored parts.
+    // The finalize call lists all three parts in order, with the ETags the server
+    // sent for the parts already uploaded.
     Saloon::assertSent(function ($request): bool {
         if (! $request instanceof FinalizeUploadSessionRequest) {
             return false;
@@ -304,7 +304,7 @@ it('pauses after the current part when the progress callback returns false, with
 
     $result = uploadsResource()->start(
         tempUploadFile(),
-        // Return false strictly after the first part.
+        // Returns false after the first part, which pauses the upload.
         onProgress: static fn (UploadProgress $progress): false => false,
     );
 
@@ -473,7 +473,7 @@ it('uses an explicit contentType override instead of guessing from the extension
         FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
     ]);
 
-    // .bin is unguessable; the override carries the type so create still succeeds.
+    // No content type can be guessed from `.bin`. The override supplies one, so create still succeeds.
     uploadsResource()->start(
         tempUploadFile('0123456789', '.bin'),
         contentType: 'video/mp4',

@@ -11,7 +11,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * Reads never disclose the ingest credential, so `ingestStreamKey` is null here.
+ * A read never returns the stream key, so `ingestStreamKey` is always null here.
  */
 final class GetLiveStreamRequest extends Request
 {

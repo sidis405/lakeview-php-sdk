@@ -9,8 +9,9 @@ use Illuminate\Support\Sleep;
 trait PausesWithJitter
 {
     /**
-     * Up to a second of jitter stops clients that got the same server delay from retrying
-     * in lockstep. It is a separate sleep so a test under Sleep::fake() still sees the exact delay.
+     * Adds up to one second of random delay, so clients told to wait the same time don't
+     * all retry at the same moment. The random part is a separate sleep, so a test under
+     * `Sleep::fake()` still sees the exact delay the server asked for.
      */
     private function pause(int $milliseconds): void
     {

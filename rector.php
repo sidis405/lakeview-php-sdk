@@ -18,7 +18,7 @@ return RectorConfig::configure()
         __DIR__.'/tests',
     ])
     ->withSkip([
-        // Chaining the Guzzle exception would carry the unscrubbed presigned URL.
+        // Chaining the Guzzle exception as `previous` would carry the full presigned URL, credential included.
         ThrowWithPreviousExceptionRector::class,
     ])
     ->withPhpSets()

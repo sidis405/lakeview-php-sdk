@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * `ledgerBytes` is authoritative. `levelBytes` is a denormalized counter that a
- * daily reconcile brings back in line.
+ * Trust `ledgerBytes`: it is the exact total. `levelBytes` is a running counter kept for
+ * speed. It can drift, and a daily job brings it back in line.
  */
 final readonly class StorageStatsData
 {

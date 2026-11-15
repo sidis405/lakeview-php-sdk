@@ -15,9 +15,10 @@ use SensitiveParameter;
 use Throwable;
 
 /**
- * Transfers against presigned storage URLs. The query string is a live credential, so it
- * never reaches exception text, and no transport throwable is chained as `previous` or
- * allowed to escape, because its message and frames carry the full URL.
+ * Uploads and downloads through presigned storage URLs. A URL's query string is a working
+ * credential: whoever holds it can read or overwrite the object. So it never appears in
+ * exception text. A transport error is never rethrown or chained as `previous` either,
+ * because its message and stack frames carry the full URL.
  *
  * @internal
  */
@@ -25,12 +26,12 @@ final class PresignedStorage
 {
     private const float CONNECT_TIMEOUT = 10.0;
 
-    /** Generous because objects can be large. A stalled transfer surfaces as a retryable timeout. */
+    /** Long, because objects can be large. A transfer that stalls ends in a timeout, which the caller may retry. */
     private const float TRANSFER_TIMEOUT = 300.0;
 
     /**
-     * The ETag is returned verbatim, quotes included, because finalize expects exactly what
-     * storage gave back. A blank ETag is a failure: a manifest built from it would silently corrupt.
+     * Returns the ETag exactly as storage sent it, quotes included, because finalize expects
+     * it unchanged. A blank ETag throws, because the finalize call needs a real ETag for every part.
      *
      * @throws StoragePutException
      */
@@ -69,9 +70,9 @@ final class PresignedStorage
     }
 
     /**
-     * Returns the bytes written. The body lands in a temp file beside the destination and is
-     * renamed into place only once complete, so the destination is always either its previous
-     * contents or the whole new object, and a symlink there is replaced rather than written through.
+     * Returns the bytes written. The body goes to a temp file in the destination's folder and is
+     * renamed into place only once complete. So the destination always holds either its old
+     * contents or the whole new object, and a symlink there is replaced, not written through.
      *
      * @throws StorageGetException
      */
@@ -83,8 +84,9 @@ final class PresignedStorage
             throw new RuntimeException("Could not create destination directory {$dir}.");
         }
 
-        // tempnam() quietly falls back to the system temp dir when $dir is not writable, and a
-        // rename from there is a cross-filesystem copy, not atomic. Only a sibling temp file will do.
+        // When $dir is not writable, tempnam() quietly uses the system temp dir instead. A rename
+        // from there can cross filesystems, which copies the file instead of swapping it in at
+        // once. So the temp file must sit in $dir itself.
         $tempPath = @tempnam($dir, '.lkv-');
 
         if ($tempPath === false || dirname($tempPath) !== realpath($dir)) {
@@ -140,7 +142,8 @@ final class PresignedStorage
         $declared = $response->header('Content-Length');
 
         if ($declared !== '' && $written !== (int) $declared) {
-            // No status means retryable, so the downloader retries a mid-stream TCP drop.
+            // Thrown without a status, which the downloader treats as retryable: a connection
+            // that dropped mid-download gets another attempt.
             throw new StorageGetException(
                 "Storage GET from {$safeUrl} was truncated: Content-Length declared {$declared} bytes but {$written} were written.",
             );
@@ -151,10 +154,10 @@ final class PresignedStorage
 
     /**
      * Laravel's Http client hands every request, URL included, to event listeners (Telescope) and
-     * global middleware (Nightwatch, Pulse), so the transfer runs with the factory's dispatcher,
-     * global middleware and global options detached, as raw Guzzle did. The fakes and the recorder
-     * live on the same factory and keep working. The request must be built inside the callback,
-     * because global configuration is copied into it when it is created.
+     * global middleware (Nightwatch, Pulse), which would record the credential. So the transfer
+     * runs with the factory's event dispatcher, global middleware and global options removed.
+     * `Http::fake()` and the request recorder live on the same factory, so tests still work.
+     * Build the request inside `$send`: global settings are copied into a request when it is created.
      *
      * @param  Closure(): Response  $send
      */
@@ -183,7 +186,7 @@ final class PresignedStorage
         ]);
     }
 
-    /** Keeps scheme, host and path, so a logged exception cannot be used to read or overwrite the object. */
+    /** Keeps only scheme, host and path. Without the signed query, a logged URL can't be used to read or overwrite the object. */
     private static function scrub(#[SensitiveParameter] string $url): string
     {
         return (parse_url($url, PHP_URL_SCHEME) ?? '')

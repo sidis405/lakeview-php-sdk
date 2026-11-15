@@ -28,8 +28,8 @@ function exceptionForRawBody(string $body, int $status): LakeviewRequestExceptio
 }
 
 /**
- * An explicit `meta` lets a test make `meta.retryable` contradict the code's
- * taxonomy value.
+ * Takes the whole `meta`, so a test can send a `meta.retryable` that disagrees with
+ * what the SDK's error code table says for that code.
  *
  * @param  array<string, mixed>  $meta
  * @return array<string, mixed>
@@ -144,8 +144,8 @@ it('clamps a hostile numeric retry_after_seconds on the exception member so a ca
 });
 
 it('clamps a far-future HTTP-date Retry-After on the exception member', function (): void {
-    // A year-3000 date is ~3e10 seconds away. A consumer may sleep on this member,
-    // so it must be bounded too, not just the connector's own sleep.
+    // A year-3000 date is about 3e10 seconds away. Callers may sleep for the exception's
+    // retry delay themselves, so that value must be capped too, not only the connector's own sleep.
     $header = 'Sat, 01 Jan 3000 00:00:00 GMT';
 
     $body = [

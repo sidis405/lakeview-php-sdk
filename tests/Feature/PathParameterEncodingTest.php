@@ -8,9 +8,9 @@ use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 
 /**
- * A consumer may pass untrusted input as an id. Unencoded, '/', '..', '?' or
- * '#' would rewrite the endpoint or add a query string under the caller's
- * bearer token, so every parameterized Request uses {@see EncodesPathParameters}.
+ * A caller may pass untrusted input as an id. Left unencoded, '/', '..', '?' or '#'
+ * could point the request at a different endpoint or add a query string, sent with the
+ * caller's API Token. So every Request with a path parameter uses {@see EncodesPathParameters}.
  */
 const PATH_INJECTION_PAYLOAD = '../account/api-tokens';
 

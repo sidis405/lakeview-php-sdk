@@ -7,8 +7,8 @@ namespace Lakeview\Sdk\Data;
 use SensitiveParameter;
 
 /**
- * The server reveals the plaintext token once, on the issue response. On a
- * listed token `$plainTextToken` is null.
+ * Only the response that creates the token carries the token text. Store it then:
+ * on a listed token `$plainTextToken` is null.
  */
 final readonly class ApiTokenData
 {

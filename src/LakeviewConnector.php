@@ -26,7 +26,11 @@ final class LakeviewConnector extends Connector
 
     public ?bool $useExponentialBackoff = true;
 
-    /** The consumer owns the error envelope: a final 401 or 422 comes back as a Response, not an exception. */
+    /**
+     * An error response that won't be retried again comes back as a Response, not an exception.
+     * Every resource calls `throw()` on it to raise the typed exception. A request that
+     * got no response at all still throws Saloon's FatalRequestException.
+     */
     public ?bool $throwOnMaxTries = false;
 
     public function __construct(
@@ -49,15 +53,19 @@ final class LakeviewConnector extends Connector
         return rtrim($this->baseUrl, '/');
     }
 
-    /** Even a body with no recognizable `code` maps to a typed fallback, never Saloon's generic RequestException. */
+    /**
+     * Every error response becomes one of our typed exceptions, never Saloon's generic
+     * RequestException. That holds even when the body has no known `code`.
+     */
     public function getRequestException(Response $response, ?Throwable $senderException): Throwable
     {
         return ApiExceptionFactory::fromResponse($response, $senderException);
     }
 
     /**
-     * The server's `meta.retryable` wins; the 429/5xx heuristic only applies when the body has none.
-     * Saloon fixes its backoff interval once per send loop, so a server-requested delay is slept here.
+     * Retries when the body's `meta.retryable` says so. A body without it is retried on a 429 or any 5xx.
+     * Saloon sets its backoff once, before the first attempt, so it can't follow the delay the
+     * server asks for in a response. We sleep that delay here instead.
      */
     public function handleRetry(FatalRequestException|RequestException $exception, Request $request): bool
     {

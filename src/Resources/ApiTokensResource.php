@@ -17,7 +17,8 @@ class ApiTokensResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * Always the complete list: the server does not paginate. Listed tokens never carry the plaintext.
+     * Returns every token in one response; this endpoint has no pages. A listed token
+     * never includes the token text itself.
      *
      * @return list<ApiTokenData>
      *
@@ -29,8 +30,8 @@ class ApiTokensResource extends BaseResource
     }
 
     /**
-     * Pass a `preset` (`read-only`, `full`) or `abilities`, never both. The plaintext
-     * is only on this response's `$plainTextToken` and cannot be read again.
+     * Pass a `preset` (`read-only`, `full`) or `abilities`, never both. Only this response
+     * carries the token text, in `$plainTextToken`. Store it now: it can't be read again.
      *
      * @param  array{name: string, preset?: string, abilities?: array<string>}  $payload
      *

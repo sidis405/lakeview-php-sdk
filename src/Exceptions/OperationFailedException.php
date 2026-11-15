@@ -8,8 +8,8 @@ use Lakeview\Sdk\Data\OperationData;
 use RuntimeException;
 
 /**
- * Not a LakeviewRequestException: a failed or cancelled Operation arrives as a
- * successful HTTP response, not a 4xx/5xx error envelope.
+ * Not a LakeviewRequestException: the server reports a failed or cancelled
+ * Operation in a successful HTTP response, not in a 4xx or 5xx error.
  */
 final class OperationFailedException extends RuntimeException
 {

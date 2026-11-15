@@ -19,8 +19,8 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * Storage GETs fail with 403 by default because an expired presigned URL is
- * the failure the re-fetch path exists for.
+ * A failing storage GET answers 403 by default, because an expired presigned URL is
+ * the failure that makes the downloader fetch the manifest again.
  *
  * @param  array<string, int>  $failuresByUrl
  */
@@ -164,7 +164,7 @@ it('library() creates an export, polls until succeeded, then downloads the manif
     // 1 create + 2 polls (running then succeeded)
     Saloon::assertSentCount(3);
 
-    // Slept after the running poll; not after the succeeded terminal.
+    // One sleep after the running poll, none after the succeeded one.
     expect($this->pauses())->toBe([3000]);
 });
 
@@ -183,7 +183,7 @@ it('library() throws OperationFailedException when the export fails', function (
             ->and($exception->errorReason)->toBe('no objects to export');
     }
 
-    // The failure halts before the download phase.
+    // The failure stops the export before any download starts.
     expect(storageCalls())->toBeEmpty();
 });
 
@@ -214,7 +214,7 @@ it('library() throws OperationTimedOutException when the export never reaches a 
             ->and($exception->maxPolls)->toBe(3);
     }
 
-    // Three polls consumed, two sleeps (no sleep after the last poll).
+    // Three polls and two sleeps: there is no sleep after the last poll.
     Saloon::assertSentCount(4); // 1 create + 3 polls
     expect($this->pauses())->toBe([1000, 1000]);
 });

@@ -12,24 +12,32 @@ use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 
 /**
- * The one poll loop behind every blocking wait, so the guard, pacing and
- * timeout cannot drift between the Operation handle and the export wait.
+ * Every blocking wait polls through this loop: the Operation handle and the
+ * library export both use it. One loop keeps their input check, the sleep
+ * between polls and the timeout the same.
  */
 trait PacesOperationPolls
 {
-    /** Clamps the server's poll_after_seconds so a hostile server cannot force an unbounded sleep. */
+    /**
+     * The longest sleep between polls, whatever `poll_after_seconds` says. A hostile
+     * server then can't stall a wait for hours.
+     */
     private const int MAX_POLL_AFTER_SECONDS = 300;
 
-    /** Used when the hint is missing or non-positive, so polling is never back-to-back. */
+    /** Used when `poll_after_seconds` is missing, zero or negative, so we never poll without a pause. */
     private const int DEFAULT_POLL_AFTER_SECONDS = 2;
 
-    /** Bounds a wait so a stuck server cannot loop it forever. Callers can raise it per call. */
+    /**
+     * How many polls a wait makes before it gives up, so a server that never finishes
+     * can't hold the caller forever. Callers can raise it per call.
+     */
     private const int DEFAULT_MAX_POLLS = 600;
 
     abstract private function pause(int $milliseconds): void;
 
     /**
-     * Callers check before any request, so a bad budget never creates work it cannot wait for.
+     * Callers run this before sending any request, so a `$maxPolls` below one fails
+     * before it starts server work that nobody would wait for.
      *
      * @throws InvalidArgumentException When `$maxPolls` is less than one.
      */
@@ -46,8 +54,8 @@ trait PacesOperationPolls
      * @param  Closure(): OperationData  $poll  Sends one poll.
      *
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
-     * @throws UnexpectedOperationStatusException When a poll reports a status that is neither terminal nor transient.
-     * @throws OperationTimedOutException When no terminal status arrives within `$maxPolls`.
+     * @throws UnexpectedOperationStatusException When a poll reports a status other than queued, running, succeeded, failed or cancelled.
+     * @throws OperationTimedOutException When the Operation is still queued or running after `$maxPolls` polls.
      */
     private function pollUntilSucceeded(string $operationId, int $maxPolls, Closure $poll): OperationData
     {

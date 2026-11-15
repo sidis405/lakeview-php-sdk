@@ -28,8 +28,8 @@ it('polls until terminal, sleeping each poll_after_seconds, then returns the suc
 
     $result = $operation->wait();
 
-    // It waited the server's per-poll hint, in order, and never slept after the
-    // terminal poll.
+    // It waited the delay each poll asked for, in order, and did not sleep after the
+    // succeeded poll.
     expect($this->pauses())->toBe([1000, 2000]);
 
     expect($result)->toBeInstanceOf(OperationData::class)
@@ -66,7 +66,7 @@ it('raises the terminal error when the Operation fails', function (): void {
             ->and($exception->errorReason)->toBe('source codec unsupported');
     }
 
-    // It slept the one non-terminal poll's hint, then stopped at the failure.
+    // It slept the delay the running poll asked for, then stopped at the failure.
     expect($this->pauses())->toBe([1000]);
 });
 
@@ -84,7 +84,7 @@ it('raises when the Operation is cancelled', function (): void {
         expect($exception->status)->toBe('cancelled');
     }
 
-    // Terminal on the first poll, so it never slept.
+    // The first poll already had a final status, so it never slept.
     expect($this->pauses())->toBe([]);
 });
 
@@ -130,8 +130,8 @@ it('floors a non-positive poll_after_seconds to the default instead of busy-loop
 
     (new Operation(fakeConnector(), 'op-1'))->wait();
 
-    // A zero or negative hint would otherwise sleep(0) and fire back-to-back
-    // polls; both floor to the default wait.
+    // A zero or negative delay would mean polling again at once, so both are raised
+    // to the default wait.
     expect($this->pauses())->toBe([2000, 2000]);
 });
 
@@ -175,7 +175,7 @@ it('raises immediately on an empty or malformed 200 body without draining the po
         expect($exception->status)->toBe('');
     }
 
-    // It failed on the first poll, never sleeping toward the budget.
+    // It failed on the first poll, without sleeping or using up the poll limit.
     Saloon::assertSentCount(1);
     expect($this->pauses())->toBe([]);
 });
@@ -206,7 +206,7 @@ it('resolves an already-terminal handle without an opening network poll', functi
     expect($result)->toBe($snapshot)
         ->and($result->result)->toBe(['renditions' => 1]);
 
-    // The terminal snapshot resolved from memory, so nothing was polled.
+    // The snapshot already had a final status, so wait() returned it without polling.
     Saloon::assertSentCount(0);
 });
 

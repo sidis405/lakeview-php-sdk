@@ -13,9 +13,9 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * The Idempotency-Key lets a retried POST deduplicate within the server's 24h
- * replay window instead of starting a second export. Empty `tiers` is left out
- * of the body so the server's all-tiers default applies.
+ * The Idempotency-Key means a POST retried within 24 hours gets the first export back
+ * instead of starting a second one. Empty `tiers` is left out of the body, so the
+ * server exports every tier.
  */
 final class CreateExportRequest extends Request implements HasBody
 {

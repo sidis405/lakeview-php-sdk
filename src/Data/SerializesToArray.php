@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * No enum or DateTime handling because the DTOs only hold scalars, arrays and
- * other DTOs.
+ * Turns a DTO into a plain array, converting nested DTOs too. Enums and dates need no
+ * handling, because the DTOs hold only scalars, arrays and other DTOs.
  */
 trait SerializesToArray
 {
     /**
-     * Includes one-time credentials (ApiTokenData::$plainTextToken,
+     * The output includes secrets when the DTO holds one (ApiTokenData::$plainTextToken,
      * WebhookEndpointData::$signingSecret, WebhookSecretData::$signingSecret,
-     * LiveStreamData::$ingestStreamKey). Do not log this output for those DTOs.
+     * LiveStreamData::$ingestStreamKey). Never log the array for those DTOs.
      *
      * @return array<string, mixed>
      */

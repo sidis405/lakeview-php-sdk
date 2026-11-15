@@ -46,7 +46,7 @@ class AccountResource extends BaseResource
     }
 
     /**
-     * Budget is in dollars; `null` clears it.
+     * The budget is in dollars; `null` removes it.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -59,7 +59,8 @@ class AccountResource extends BaseResource
     }
 
     /**
-     * Newest first. A video with its own origin list uses that list instead.
+     * The account-wide origins allowed to embed your Videos, newest first. A Video
+     * with its own origin list uses that list instead.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */

@@ -9,9 +9,9 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
 /**
- * openapi/v1.json is a snapshot of the Lakeview app's spec, where an oasdiff
- * gate keeps v1 additive. So the SDK can only fall behind by lacking a new
- * operation, and this test makes that gap a red CI check.
+ * openapi/v1.json is a copy of the Lakeview app's spec. The app's CI runs oasdiff so
+ * v1 only ever gains operations and never breaks existing ones. So the SDK can fall
+ * behind only by missing a new operation, and this test fails CI when it does.
  */
 
 /**
@@ -44,7 +44,7 @@ function moduleKSpecOperations(): array
 }
 
 /**
- * The connector pins `/v1` in its base URL, so it is dropped here.
+ * The connector's base URL already ends in `/v1`, so it is dropped here.
  */
 function moduleKNormalizePath(string $path): string
 {
@@ -161,8 +161,8 @@ dataset('specOperations', array_map(
 ));
 
 /**
- * The upload create and its dry-run cost preview share POST /uploads. Any
- * unlisted collision is treated as a misroute.
+ * The upload create and its dry-run cost preview both send POST /uploads. Any other
+ * two requests with the same method and path fail as a likely wrong route.
  *
  * @var array<string, list<string>>
  */

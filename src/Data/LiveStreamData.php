@@ -7,11 +7,11 @@ namespace Lakeview\Sdk\Data;
 use SensitiveParameter;
 
 /**
- * The ingest credential is disclosed once, on the create response, and is null
- * on every read.
+ * The stream key the encoder sends with is returned once, on the create response. It is null
+ * on every later read.
  *
- * On an ended stream with no `$videoId` yet, `$recordingPending` tells "the
- * recording is on its way" apart from "no VOD is coming".
+ * When a stream has ended and has no `$videoId` yet, `$recordingPending` says which case
+ * it is: true means the recording is still being turned into a Video, false means none is coming.
  */
 final readonly class LiveStreamData
 {

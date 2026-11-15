@@ -25,16 +25,16 @@
 # upstream, and on the first push of a new branch this poller can see the SHA on
 # the remote before `git push -u` has written the local tracking config, so the
 # extension errors with "current branch is not tracking a remote branch".
-# Posting by SHA has no such dependency. Do not swap this back to the extension.
+# Posting by SHA has no such dependency, so keep it that way.
 #
 # The gate tests the working tree, so a signoff is only true for the commit
 # that tree is. Two rules follow, and both post nothing:
 # - The working tree must equal HEAD. If `git status --porcelain` shows
 #   anything (edits, staged changes, untracked files), the gate tested content
 #   no commit holds. This one exits 1 and so fails the push: lefthook shows a
-#   passed step as ✔️ whatever it printed, and a push that went through
-#   unsigned was missed (a stray untracked .tmp/ in the app repo). The commits
-#   stay unpushed, so a plain re-push on a clean tree reruns the gate; an empty
+#   passed step as ✔️ whatever it printed, so a refusal that let the push
+#   through would go unnoticed and leave the PR unsigned. The commits stay
+#   unpushed, so a plain re-push on a clean tree reruns the gate; an empty
 #   retry commit would not, since lefthook skips a push that changes no files.
 # - Only a pushed SHA that equals the tested HEAD is signed; any other refuses
 #   with a message and exits 0, so the push still goes ahead. pre-push hands us

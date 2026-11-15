@@ -10,12 +10,13 @@ use Throwable;
 
 abstract class LakeviewRequestException extends RequestException
 {
-    /** Null for a class with no fixed family: the server's `meta.category` is used instead. */
+    /** Null when the class has no fixed category; the server's `meta.category` is used instead. */
     public const ?string CATEGORY = null;
 
     /**
      * @param  string  $errorCode  Empty when the body carried none.
-     * @param  bool  $retryable  The code's intrinsic retryability, not the server's `meta.retryable`. False for an unknown code.
+     * @param  bool  $retryable  Whether this error code is worth retrying, from the SDK's own table.
+     *                           It ignores the server's `meta.retryable`, and is false for an unknown code.
      */
     public function __construct(
         Response $response,

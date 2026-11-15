@@ -10,10 +10,10 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * The fake tests run against the fixture builders in tests/Pest.php, which can
- * drift from the real API while every fake test stays green. Each builder is
- * validated here against openapi/v1.json (synced with `composer sync-spec`).
- * The malformed cases prove the validator is strict, not vacuously green.
+ * The fake tests use the response builders in tests/Pest.php. A builder can stop
+ * matching the real API while every fake test still passes. So each builder is checked
+ * here against openapi/v1.json (refreshed with `composer sync-spec`). The malformed
+ * cases show the validator really rejects bad bodies, rather than passing everything.
  */
 it('builds a body the spec accepts', function (Closure $body, string $method, string $path, int $status): void {
     expect($body())->toMatchResponseSchema($method, $path, $status);
@@ -131,7 +131,7 @@ it('rejects a malformed error body, proving the validator is strict, not vacuous
     expect(OpenApiSpec::validateComponent($wrongType, 'ApiError')->isValid())
         ->toBeFalse('ApiError with a non-boolean `meta.retryable` must be rejected.');
 
-    // Proves the JSON:API resource schema is enforced too, not just ApiError.
+    // Shows the JSON:API resource schema is checked too, not just ApiError.
     $badVideo = [
         'data' => [
             'id' => 'vid_9f2',

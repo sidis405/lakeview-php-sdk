@@ -24,8 +24,8 @@ final readonly class UploadSessionData
     ) {}
 
     /**
-     * Required fields have no defaults, so a malformed response raises a warning
-     * instead of silent zeros.
+     * Required fields have no defaults, so a missing field raises a PHP warning instead of
+     * quietly becoming zero.
      *
      * @param  array<string, mixed>  $data
      */

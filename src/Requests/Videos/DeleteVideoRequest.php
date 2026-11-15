@@ -10,8 +10,8 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
 /**
- * The Idempotency-Key makes a retried delete replay the original outcome instead
- * of failing on an already-deleted Video.
+ * The Idempotency-Key makes a retried delete return the first delete's response instead
+ * of failing because the Video is already gone.
  */
 final class DeleteVideoRequest extends Request
 {
