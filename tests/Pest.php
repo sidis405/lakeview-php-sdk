@@ -2,16 +2,97 @@
 
 declare(strict_types=1);
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request as PsrRequest;
+use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
 use Lakeview\Sdk\LakeviewConnector;
-use Lakeview\Sdk\Retry\Sleeper;
 use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use Lakeview\Sdk\Tests\TestCase;
 
 uses(TestCase::class)->in('Feature');
 
-function fakeConnector(?int $tries = null, ?int $retryInterval = null, ?Sleeper $sleeper = null): LakeviewConnector
+function fakeConnector(?int $tries = null, ?int $retryInterval = null): LakeviewConnector
 {
-    return new LakeviewConnector('https://example.test/api/v1', 'tok', $tries, $retryInterval, $sleeper);
+    return new LakeviewConnector('https://example.test/api/v1', 'tok', $tries, $retryInterval);
+}
+
+/**
+ * Stubs every presigned storage URL. A PUT answers with the next ETag (`put-etag-1`, `put-etag-2`, ...);
+ * a GET answers with `content-for:{url}`. A URL listed in `$failuresByUrl` fails that many
+ * times first, with `$failureStatus`, or as a refused connection when it is null.
+ *
+ * @param  array<string, int>  $failuresByUrl
+ */
+function fakeStorage(array $failuresByUrl = [], ?int $failureStatus = 503): void
+{
+    $etags = 0;
+    $attempts = storageAttemptLog();
+    $attempts->exchangeArray([]);
+
+    Http::fake(['storage.test/*' => function (Request $request) use (&$failuresByUrl, $failureStatus, &$etags, $attempts) {
+        $url = $request->url();
+        $attempts[] = $url;
+
+        if (($failuresByUrl[$url] ?? 0) > 0) {
+            $failuresByUrl[$url]--;
+
+            if ($failureStatus === null) {
+                throw new ConnectException("cURL error 7: refused for {$url}", new PsrRequest($request->method(), $url));
+            }
+
+            return Http::response('', $failureStatus);
+        }
+
+        if ($request->method() === 'PUT') {
+            return Http::response('', 200, ['ETag' => 'put-etag-'.(++$etags)]);
+        }
+
+        return Http::response("content-for:{$url}", 200);
+    }]);
+}
+
+/**
+ * Http::recorded() only sees requests that got a response, so refused ones are counted here.
+ *
+ * @return ArrayObject<int, string>
+ */
+function storageAttemptLog(): ArrayObject
+{
+    static $log = new ArrayObject;
+
+    return $log;
+}
+
+/** Every storage request sent, refused ones included. */
+function storageAttempts(): int
+{
+    return count(storageAttemptLog());
+}
+
+/**
+ * Storage requests that succeeded, in the order they were sent.
+ *
+ * @return list<array{url: string, contentLength: int, content: string, streamClass: class-string, streamSize: int|null}>
+ */
+function storageCalls(): array
+{
+    return Http::recorded(static fn (Request $request, Response $response): bool => $response->successful())
+        ->map(static function (array $pair): array {
+            [$request] = $pair;
+            $body = $request->toPsrRequest()->getBody();
+
+            return [
+                'url' => $request->url(),
+                'contentLength' => (int) $request->toPsrRequest()->getHeaderLine('Content-Length'),
+                'content' => $request->body(),
+                'streamClass' => $body::class,
+                'streamSize' => $body->getSize(),
+            ];
+        })
+        ->values()
+        ->all();
 }
 
 /**

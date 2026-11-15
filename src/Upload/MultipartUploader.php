@@ -9,30 +9,24 @@ use GuzzleHttp\Psr7\LimitStream;
 use GuzzleHttp\Psr7\Utils;
 use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\BacksOffExponentially;
+use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
+use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StoragePutException;
-use Lakeview\Sdk\Http\StoragePutSender;
-use Lakeview\Sdk\Retry\RealSleeper;
-use Lakeview\Sdk\Retry\Sleeper;
 use RuntimeException;
 use Throwable;
 
 class MultipartUploader
 {
     use BacksOffExponentially;
-
-    private readonly Sleeper $sleeper;
+    use PausesWithJitter;
 
     public function __construct(
-        private readonly StoragePutSender $sender,
         private readonly int $maxPartAttempts = 3,
         private readonly int $retryBaseMs = 100,
         private readonly int $maxBackoffMs = 30_000,
-        ?Sleeper $sleeper = null,
-    ) {
-        $this->sleeper = $sleeper ?? new RealSleeper;
-    }
+    ) {}
 
     /**
      * Refuses an empty file before a session is created that could never be finalized.
@@ -137,13 +131,13 @@ class MultipartUploader
                     $offset,
                 );
 
-                return $this->sender->upload($url, $body, $length);
+                return PresignedStorage::put($url, $body, $length);
             } catch (Throwable $exception) {
                 if ($attempt >= $this->maxPartAttempts || ! $this->isRetryable($exception)) {
                     throw $exception;
                 }
 
-                $this->sleeper->sleep($this->backoffMs($attempt));
+                $this->pause($this->backoffMs($attempt));
             }
         }
     }

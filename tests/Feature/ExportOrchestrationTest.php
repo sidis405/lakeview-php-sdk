@@ -11,57 +11,12 @@ use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
 use Lakeview\Sdk\Export\UnsafeExportKeyException;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\Http\GuzzleStorageGetSender;
 use Lakeview\Sdk\Http\StorageGetException;
-use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Resources\ExportsResource;
-use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
-
-class FakeStorageGetSender implements StorageGetSender
-{
-    /** @var list<array{url: string, destinationPath: string, bytes: int}> */
-    public array $calls = [];
-
-    public int $attempts = 0;
-
-    /**
-     * @param  array<string, int>  $failuresByUrl  Remaining failures to throw, keyed by URL.
-     * @param  int|null  $failureStatus  HTTP status carried by each thrown failure (403 = expired; null = transport fault).
-     */
-    public function __construct(
-        private array $failuresByUrl = [],
-        private readonly ?int $failureStatus = 403,
-    ) {}
-
-    public function download(string $url, string $destinationPath): int
-    {
-        $this->attempts++;
-
-        if (($this->failuresByUrl[$url] ?? 0) > 0) {
-            $this->failuresByUrl[$url]--;
-
-            throw new StorageGetException('scripted storage failure', status: $this->failureStatus);
-        }
-
-        $dir = dirname($destinationPath);
-
-        if (! is_dir($dir)) {
-            mkdir($dir, 0755, recursive: true);
-        }
-
-        $content = "content-for:{$url}";
-        file_put_contents($destinationPath, $content);
-        $bytes = strlen($content);
-
-        $this->calls[] = ['url' => $url, 'destinationPath' => $destinationPath, 'bytes' => $bytes];
-
-        return $bytes;
-    }
-}
 
 /**
  * The whole `GET /videos/{id}/export` body, and also `meta.manifest` in
@@ -149,18 +104,16 @@ function createExportEnvelope(string $id = 'exp-1'): array
 }
 
 /**
- * The sleepers only record, so tests never block on real waits.
+ * Storage GETs fail with 403 by default because an expired presigned URL is
+ * the failure the re-fetch path exists for.
+ *
+ * @param  array<string, int>  $failuresByUrl
  */
-function exportsResourceWith(FakeStorageGetSender $sender, ?RecordingSleeper $sleeper = null): ExportsResource
+function exportsResource(array $failuresByUrl = [], ?int $failureStatus = 403): ExportsResource
 {
-    $connector = fakeConnector();
+    fakeStorage($failuresByUrl, $failureStatus);
 
-    $downloader = new ExportDownloader(
-        sender: $sender,
-        sleeper: new RecordingSleeper,
-    );
-
-    return new ExportsResource($connector, $sender, $downloader, $sleeper ?? new RecordingSleeper);
+    return new ExportsResource(fakeConnector());
 }
 
 function tempDestDir(): string
@@ -189,14 +142,13 @@ it('manifestForVideo fetches the manifest without downloading any objects', func
 
     Saloon::fake([MockResponse::make($manifest, 200)]);
 
-    $sender = new FakeStorageGetSender;
-    $result = exportsResourceWith($sender)->manifestForVideo('vid-1');
+    $result = exportsResource()->manifestForVideo('vid-1');
 
     expect($result)->toBeInstanceOf(ExportManifestData::class)
         ->and($result->scope)->toBe('video')
         ->and($result->objectCount)->toBe(2)
         ->and($result->objects[0]->key)->toBe('users/u1/videos/v1/source.mp4')
-        ->and($sender->calls)->toBeEmpty(); // nothing downloaded
+        ->and(storageCalls())->toBeEmpty(); // nothing downloaded
 
     Saloon::assertSent(ExportVideoRequest::class);
 });
@@ -211,8 +163,7 @@ it('video() downloads all objects to their correct local paths', function (): vo
 
     Saloon::fake([MockResponse::make($manifest, 200)]);
 
-    $sender = new FakeStorageGetSender;
-    $outcome = exportsResourceWith($sender)->video('vid-1', $destDir);
+    $outcome = exportsResource()->video('vid-1', $destDir);
 
     expect($outcome)->toBeInstanceOf(ExportDownloadOutcome::class)
         ->and($outcome->paused)->toBeFalse()
@@ -223,7 +174,7 @@ it('video() downloads all objects to their correct local paths', function (): vo
         ->and(file_exists($destDir.'/users/u1/videos/v1/source.mp4'))->toBeTrue()
         ->and(file_exists($destDir.'/users/u1/videos/v1/poster.jpg'))->toBeTrue();
 
-    expect($sender->calls)->toHaveCount(2);
+    expect(storageCalls())->toHaveCount(2);
 });
 
 it('video() pauses after the current object when the progress callback returns false', function (): void {
@@ -236,8 +187,7 @@ it('video() pauses after the current object when the progress callback returns f
 
     Saloon::fake([MockResponse::make($manifest, 200)]);
 
-    $sender = new FakeStorageGetSender;
-    $outcome = exportsResourceWith($sender)->video(
+    $outcome = exportsResource()->video(
         'vid-1',
         $destDir,
         onProgress: static fn (ExportDownloadProgress $p): false => false,
@@ -246,7 +196,7 @@ it('video() pauses after the current object when the progress callback returns f
     expect($outcome->paused)->toBeTrue()
         ->and($outcome->downloadedKeys)->toHaveCount(1)
         // Only the first object was downloaded before the pause.
-        ->and($sender->calls)->toHaveCount(1);
+        ->and(storageCalls())->toHaveCount(1);
 });
 
 it('video() fires progress with accumulating byte counts after each object', function (): void {
@@ -262,7 +212,7 @@ it('video() fires progress with accumulating byte counts after each object', fun
     /** @var list<ExportDownloadProgress> $events */
     $events = [];
 
-    exportsResourceWith(new FakeStorageGetSender)->video(
+    exportsResource()->video(
         'vid-1',
         $destDir,
         onProgress: function (ExportDownloadProgress $p) use (&$events): void {
@@ -284,16 +234,13 @@ it('library() creates an export, polls until succeeded, then downloads the manif
     $objects = [['key' => 'users/u1/videos/v1/source.mp4', 'url' => 'https://storage.test/source.mp4']];
     $manifest = exportManifestBody($objects, 'library');
 
-    $sleeper = new RecordingSleeper;
-
     Saloon::fake([
         MockResponse::make(createExportEnvelope(), 202),                              // POST /exports
         MockResponse::make(exportPollEnvelope('running', null, pollAfter: 3), 200),  // GET /exports/exp-1
         MockResponse::make(exportPollEnvelope('succeeded', $manifest), 200),         // GET /exports/exp-1
     ]);
 
-    $sender = new FakeStorageGetSender;
-    $outcome = exportsResourceWith($sender, $sleeper)->library($destDir);
+    $outcome = exportsResource()->library($destDir);
 
     expect($outcome->paused)->toBeFalse()
         ->and($outcome->downloadedKeys)->toBe(['users/u1/videos/v1/source.mp4']);
@@ -303,7 +250,7 @@ it('library() creates an export, polls until succeeded, then downloads the manif
     Saloon::assertSentCount(3);
 
     // Slept after the running poll; not after the succeeded terminal.
-    expect($sleeper->sleeps)->toBe([3000]);
+    expect($this->pauses())->toBe([3000]);
 });
 
 it('library() throws OperationFailedException when the export fails', function (): void {
@@ -313,10 +260,8 @@ it('library() throws OperationFailedException when the export fails', function (
         MockResponse::make(exportPollEnvelope('failed', null, pollAfter: null, error: 'no objects to export'), 200),
     ]);
 
-    $sender = new FakeStorageGetSender;
-
     try {
-        exportsResourceWith($sender)->library(tempDestDir());
+        exportsResource()->library(tempDestDir());
         expect(false)->toBeTrue('Expected OperationFailedException.');
     } catch (OperationFailedException $exception) {
         expect($exception->status)->toBe('failed')
@@ -324,7 +269,7 @@ it('library() throws OperationFailedException when the export fails', function (
     }
 
     // The failure halts before the download phase.
-    expect($sender->calls)->toBeEmpty();
+    expect(storageCalls())->toBeEmpty();
 });
 
 it('library() throws OperationFailedException when the export is cancelled', function (): void {
@@ -333,7 +278,7 @@ it('library() throws OperationFailedException when the export is cancelled', fun
         MockResponse::make(exportPollEnvelope('cancelled'), 200),
     ]);
 
-    expect(fn (): ExportDownloadOutcome => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
+    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir()))
         ->toThrow(OperationFailedException::class);
 });
 
@@ -345,10 +290,8 @@ it('library() throws OperationTimedOutException when the export never reaches a 
         MockResponse::make(exportPollEnvelope('running', null, 1), 200),
     ]);
 
-    $sleeper = new RecordingSleeper;
-
     try {
-        exportsResourceWith(new FakeStorageGetSender, $sleeper)->library(tempDestDir(), maxPolls: 3);
+        exportsResource()->library(tempDestDir(), maxPolls: 3);
         expect(false)->toBeTrue('Expected OperationTimedOutException.');
     } catch (OperationTimedOutException $exception) {
         expect($exception->operationId)->toBe('exp-1')
@@ -358,7 +301,7 @@ it('library() throws OperationTimedOutException when the export never reaches a 
 
     // Three polls consumed, two sleeps (no sleep after the last poll).
     Saloon::assertSentCount(4); // 1 create + 3 polls
-    expect($sleeper->sleeps)->toBe([1000, 1000]);
+    expect($this->pauses())->toBe([1000, 1000]);
 });
 
 it('video() re-fetches the manifest when a presigned URL returns 403 and retries with the fresh URL', function (): void {
@@ -377,9 +320,8 @@ it('video() re-fetches the manifest when a presigned URL returns 403 and retries
         MockResponse::make($manifestAp, 200),  // re-fetch on expiry
     ]);
 
-    // The sender throws 403 exactly once on URL A, then succeeds on URL A'.
-    $sender = new FakeStorageGetSender(failuresByUrl: [$urlA => 1]);
-    $outcome = exportsResourceWith($sender)->video('vid-1', $destDir);
+    // Storage answers 403 exactly once on URL A, then succeeds on URL A'.
+    $outcome = exportsResource(failuresByUrl: [$urlA => 1])->video('vid-1', $destDir);
 
     // Two ExportVideoRequest calls: initial + re-fetch.
     Saloon::assertSentCount(2);
@@ -388,11 +330,11 @@ it('video() re-fetches the manifest when a presigned URL returns 403 and retries
         ->and($outcome->downloadedKeys)->toBe([$key])
         ->and(file_exists($destDir.'/'.$key))->toBeTrue();
 
-    expect($sender->calls)->toHaveCount(1)
-        ->and($sender->calls[0]['url'])->toBe($urlAp);
+    expect(storageCalls())->toHaveCount(1)
+        ->and(storageCalls()[0]['url'])->toBe($urlAp);
 
     // Total attempts: 1 failure (URL A) + 1 success (URL A') = 2.
-    expect($sender->attempts)->toBe(2);
+    expect(storageAttempts())->toBe(2);
 });
 
 it('library() re-polls GET /exports/{id} when a presigned URL returns 403 and retries with the fresh URL', function (): void {
@@ -411,9 +353,8 @@ it('library() re-polls GET /exports/{id} when a presigned URL returns 403 and re
         MockResponse::make(exportPollEnvelope('succeeded', $manifestAp), 200),   // re-fetch on 403
     ]);
 
-    // The sender throws 403 once on URL A, then succeeds on URL A'.
-    $sender = new FakeStorageGetSender(failuresByUrl: [$urlA => 1]);
-    $outcome = exportsResourceWith($sender)->library($destDir);
+    // Storage answers 403 once on URL A, then succeeds on URL A'.
+    $outcome = exportsResource(failuresByUrl: [$urlA => 1])->library($destDir);
 
     // 1 create + 1 poll + 1 re-fetch = 3 Saloon calls.
     Saloon::assertSentCount(3);
@@ -421,7 +362,7 @@ it('library() re-polls GET /exports/{id} when a presigned URL returns 403 and re
     expect($outcome->paused)->toBeFalse()
         ->and($outcome->downloadedKeys)->toBe([$key]);
 
-    expect($sender->calls[0]['url'])->toBe($urlAp);
+    expect(storageCalls()[0]['url'])->toBe($urlAp);
 });
 
 it('video() exhausts re-fetch budget and surfaces the 403 when the server keeps returning expired URLs', function (): void {
@@ -439,10 +380,9 @@ it('video() exhausts re-fetch budget and surfaces the 403 when the server keeps 
         MockResponse::make($manifestA, 200),
     ]);
 
-    // Sender always throws 403 for this URL.
-    $sender = new FakeStorageGetSender(failuresByUrl: [$urlA => 99]);
+    // Storage always answers 403 for this URL.
 
-    expect(fn (): ExportDownloadOutcome => exportsResourceWith($sender)->video('vid-1', $destDir))
+    expect(fn (): ExportDownloadOutcome => exportsResource(failuresByUrl: [$urlA => 99])->video('vid-1', $destDir))
         ->toThrow(StorageGetException::class);
 });
 
@@ -471,13 +411,12 @@ it('video() re-fetches carry fresh URLs for ALL remaining objects, not just the 
     ]);
 
     // 403 on the first object only.
-    $sender = new FakeStorageGetSender(failuresByUrl: [$urlA1 => 1]);
-    $outcome = exportsResourceWith($sender)->video('vid-1', $destDir);
+    $outcome = exportsResource(failuresByUrl: [$urlA1 => 1])->video('vid-1', $destDir);
 
     expect($outcome->downloadedKeys)->toBe([$key1, $key2]);
 
     // After the re-fetch the fresh URL is used for both objects.
-    $usedUrls = array_column($sender->calls, 'url');
+    $usedUrls = array_column(storageCalls(), 'url');
     expect($usedUrls)->toBe([$urlA1p, $urlA2p]);
 });
 
@@ -488,8 +427,8 @@ it('sends or omits the ?tiers= query param for video() based on the caller-speci
     Saloon::fake([MockResponse::make($manifest, 200)]);
 
     $tiers === null
-        ? exportsResourceWith(new FakeStorageGetSender)->video('vid-1', $destDir)
-        : exportsResourceWith(new FakeStorageGetSender)->video('vid-1', $destDir, tiers: $tiers);
+        ? exportsResource()->video('vid-1', $destDir)
+        : exportsResource()->video('vid-1', $destDir, tiers: $tiers);
 
     Saloon::assertSent(function ($request) use ($expectedQuery): bool {
         if (! $request instanceof ExportVideoRequest) {
@@ -515,8 +454,8 @@ it('sends or omits tiers in the POST /exports body for library() based on the ca
     ]);
 
     $tiers === null
-        ? exportsResourceWith(new FakeStorageGetSender)->library($destDir)
-        : exportsResourceWith(new FakeStorageGetSender)->library($destDir, tiers: $tiers);
+        ? exportsResource()->library($destDir)
+        : exportsResource()->library($destDir, tiers: $tiers);
 
     Saloon::assertSent(function ($request) use ($expectedBody): bool {
         if (! $request instanceof CreateExportRequest) {
@@ -560,16 +499,11 @@ it('urlForKey returns the presigned URL for a given key and null for an unknown 
         ->and($manifest->urlForKey('k/missing.mp4'))->toBeNull();
 });
 
-it('binds GuzzleStorageGetSender as the StorageGetSender contract', function (): void {
-    expect(app(StorageGetSender::class))->toBeInstanceOf(GuzzleStorageGetSender::class);
-});
-
-it('Lakeview::exports() returns an ExportsResource that uses the bound sender', function (): void {
+it('Lakeview::exports() returns an ExportsResource that downloads from storage', function (): void {
     config()->set('lakeview-sdk.base_url', 'https://example.test/api/v1');
     app()->forgetInstance(\Lakeview\Sdk\Lakeview::class);
 
-    $sender = new FakeStorageGetSender;
-    app()->instance(StorageGetSender::class, $sender);
+    fakeStorage();
 
     $manifest = exportManifestBody([['key' => 'k/a.mp4', 'url' => 'https://storage.test/a.mp4']]);
 
@@ -578,7 +512,7 @@ it('Lakeview::exports() returns an ExportsResource that uses the bound sender', 
     $outcome = Lakeview::exports()->video('vid-1', tempDestDir());
 
     expect($outcome)->toBeInstanceOf(ExportDownloadOutcome::class)
-        ->and($sender->calls)->toHaveCount(1);
+        ->and(storageCalls())->toHaveCount(1);
 
     Saloon::assertSent(ExportVideoRequest::class);
 });
@@ -592,13 +526,13 @@ it('ExportDownloader rejects an unsafe manifest key and downloads nothing', func
         ['key' => $key, 'url' => 'https://storage.test/escape.txt'],
     ]));
 
-    $sender = new FakeStorageGetSender;
-    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
+    fakeStorage();
+    $downloader = new ExportDownloader;
 
     expect(fn (): ExportDownloadOutcome => $downloader->download($manifest, tempDestDir(), static fn (): ExportManifestData => $manifest))
         ->toThrow(UnsafeExportKeyException::class);
 
-    expect($sender->calls)->toBeEmpty();
+    expect(storageCalls())->toBeEmpty();
 
     if ($escapeTarget !== null) {
         expect(file_exists($escapeTarget))->toBeFalse();
@@ -626,13 +560,13 @@ it('ExportDownloader rejects a key whose non-terminal component is a symlink esc
         ['key' => 'link/sub/evil.txt', 'url' => 'https://storage.test/escape.txt'],
     ]));
 
-    $sender = new FakeStorageGetSender;
-    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
+    fakeStorage();
+    $downloader = new ExportDownloader;
 
     expect(fn (): ExportDownloadOutcome => $downloader->download($manifest, $dest, static fn (): ExportManifestData => $manifest))
         ->toThrow(UnsafeExportKeyException::class);
 
-    expect($sender->calls)->toBeEmpty()
+    expect(storageCalls())->toBeEmpty()
         ->and(file_exists($escapeTarget))->toBeFalse();
 
     @rmdir($outside.'/sub');
@@ -646,7 +580,7 @@ it('GetExportRequest normalises a plain-string error so errorReason is populated
     ]);
 
     try {
-        exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir());
+        exportsResource()->library(tempDestDir());
         expect(false)->toBeTrue('Expected OperationFailedException');
     } catch (OperationFailedException $exception) {
         expect($exception->errorReason)->toBe('quota exhausted')
@@ -661,22 +595,15 @@ it('ExportDownloader retries on a 503 and eventually succeeds, recording the cap
 
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
-    $sleeper = new RecordingSleeper;
-    $sender = new FakeStorageGetSender(failuresByUrl: [$url => 2], failureStatus: 503);
-    $downloader = new ExportDownloader(
-        sender: $sender,
-        maxObjectAttempts: 3,
-        retryBaseMs: 100,
-        maxBackoffMs: 30_000,
-        sleeper: $sleeper,
-    );
+    fakeStorage(failuresByUrl: [$url => 2], failureStatus: 503);
+    $downloader = new ExportDownloader(maxObjectAttempts: 3, retryBaseMs: 100, maxBackoffMs: 30_000);
 
     $outcome = $downloader->download($manifest, $destDir, static fn (): ExportManifestData => $manifest);
 
     expect($outcome->downloadedKeys)->toBe([$key]);
-    expect($sender->attempts)->toBe(3);
+    expect(storageAttempts())->toBe(3);
     // attempt 1 fails → sleep 100ms; attempt 2 fails → sleep 200ms; attempt 3 succeeds.
-    expect($sleeper->sleeps)->toBe([100, 200]);
+    expect($this->pauses())->toBe([100, 200]);
 });
 
 it('ExportDownloader retries on a null-status transport fault', function (): void {
@@ -686,13 +613,13 @@ it('ExportDownloader retries on a null-status transport fault', function (): voi
 
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
-    $sender = new FakeStorageGetSender(failuresByUrl: [$url => 1], failureStatus: null);
-    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
+    fakeStorage(failuresByUrl: [$url => 1], failureStatus: null);
+    $downloader = new ExportDownloader;
 
     $outcome = $downloader->download($manifest, $destDir, static fn (): ExportManifestData => $manifest);
 
     expect($outcome->downloadedKeys)->toBe([$key]);
-    expect($sender->attempts)->toBe(2);
+    expect(storageAttempts())->toBe(2);
 });
 
 it('ExportDownloader fails fast on a 404 without any retry', function (): void {
@@ -701,14 +628,14 @@ it('ExportDownloader fails fast on a 404 without any retry', function (): void {
 
     $manifest = ExportManifestData::fromArray(exportManifestBody([['key' => $key, 'url' => $url]]));
 
-    $sender = new FakeStorageGetSender(failuresByUrl: [$url => 99], failureStatus: 404);
-    $downloader = new ExportDownloader(sender: $sender, sleeper: new RecordingSleeper);
+    fakeStorage(failuresByUrl: [$url => 99], failureStatus: 404);
+    $downloader = new ExportDownloader;
 
     expect(fn (): ExportDownloadOutcome => $downloader->download($manifest, tempDestDir(), static fn (): ExportManifestData => $manifest))
         ->toThrow(StorageGetException::class);
 
     // 404 is permanent, so one attempt and no retries.
-    expect($sender->attempts)->toBe(1);
+    expect(storageAttempts())->toBe(1);
 });
 
 it('library() throws UnexpectedOperationStatusException on an unrecognised poll status', function (): void {
@@ -717,7 +644,7 @@ it('library() throws UnexpectedOperationStatusException on an unrecognised poll 
         MockResponse::make(exportPollEnvelope('unknown_status'), 200),
     ]);
 
-    expect(fn (): ExportDownloadOutcome => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
+    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir()))
         ->toThrow(UnexpectedOperationStatusException::class);
 });
 
@@ -727,7 +654,7 @@ it('library() throws RuntimeException when the export succeeds but meta.manifest
         MockResponse::make(exportPollEnvelope('succeeded'), 200),
     ]);
 
-    expect(fn (): ExportDownloadOutcome => exportsResourceWith(new FakeStorageGetSender)->library(tempDestDir()))
+    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir()))
         ->toThrow(RuntimeException::class, 'meta.manifest is null');
 });
 
@@ -744,9 +671,7 @@ it('video() throws a descriptive error when the re-fetched manifest no longer co
         MockResponse::make($manifestEmpty, 200),
     ]);
 
-    $sender = new FakeStorageGetSender(failuresByUrl: [$url => 99]);
-
-    expect(fn (): ExportDownloadOutcome => exportsResourceWith($sender)->video('vid-1', tempDestDir()))
+    expect(fn (): ExportDownloadOutcome => exportsResource(failuresByUrl: [$url => 99])->video('vid-1', tempDestDir()))
         ->toThrow(RuntimeException::class, 'no longer present in the re-fetched manifest');
 });
 
@@ -759,8 +684,6 @@ it('library() refetch closure re-polls until terminal when the export is still r
     $manifestA = exportManifestBody([['key' => $key, 'url' => $urlA]], 'library');
     $manifestAp = exportManifestBody([['key' => $key, 'url' => $urlAp]], 'library');
 
-    $sleeper = new RecordingSleeper;
-
     Saloon::fake([
         MockResponse::make(createExportEnvelope(), 202),                        // POST /exports
         MockResponse::make(exportPollEnvelope('succeeded', $manifestA), 200),   // initial waitForExport → terminal
@@ -768,10 +691,9 @@ it('library() refetch closure re-polls until terminal when the export is still r
         MockResponse::make(exportPollEnvelope('succeeded', $manifestAp), 200),  // refetch waitForExport poll 2 → terminal
     ]);
 
-    $sender = new FakeStorageGetSender(failuresByUrl: [$urlA => 1]);
-    $outcome = exportsResourceWith($sender, $sleeper)->library($destDir);
+    $outcome = exportsResource(failuresByUrl: [$urlA => 1])->library($destDir);
 
     Saloon::assertSentCount(4);
     expect($outcome->downloadedKeys)->toBe([$key]);
-    expect($sender->calls[0]['url'])->toBe($urlAp);
+    expect(storageCalls()[0]['url'])->toBe($urlAp);
 });

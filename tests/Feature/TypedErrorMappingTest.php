@@ -24,7 +24,6 @@ use Lakeview\Sdk\Exceptions\UnauthenticatedException;
 use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
-use Lakeview\Sdk\Tests\Support\RecordingSleeper;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -153,7 +152,7 @@ it('raises the typed exception immediately for a non-retryable code without retr
     Saloon::assertSentCount(1);
 });
 
-it('retries a retryable code up to tries, honoring the server delay through the sleeper', function (): void {
+it('retries a retryable code up to tries, honoring the server delay between attempts', function (): void {
     $body = envelopeFor('rate_limited', 429, 'rate_limit', true, retryAfter: 2);
 
     Saloon::fake([
@@ -162,9 +161,7 @@ it('retries a retryable code up to tries, honoring the server delay through the 
         MockResponse::make($body, 429),
     ]);
 
-    $sleeper = new RecordingSleeper;
-
-    $connector = fakeConnector(retryInterval: 0, sleeper: $sleeper);
+    $connector = fakeConnector(retryInterval: 0);
 
     $response = $connector->send(new GetCapabilitiesRequest);
 
@@ -172,7 +169,7 @@ it('retries a retryable code up to tries, honoring the server delay through the 
 
     // Three attempts means two between-attempt waits, each honoring the 2s minimum.
     Saloon::assertSentCount(3);
-    expect($sleeper->sleeps)->toBe([2000, 2000]);
+    expect($this->pauses())->toBe([2000, 2000]);
 });
 
 it('honors meta.retry_after_seconds as the minimum backoff', function (): void {
@@ -187,11 +184,8 @@ it('honors meta.retry_after_seconds as the minimum backoff', function (): void {
         ->send(new GetCapabilitiesRequest)
         ->toException();
 
-    $sleeper = new RecordingSleeper;
-    $connector = fakeConnector(sleeper: $sleeper);
-
-    expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
-        ->and($sleeper->sleeps)->toBe([30000]);
+    expect(fakeConnector()->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
+        ->and($this->pauses())->toBe([30000]);
 });
 
 it('honors the Retry-After header when the meta carries no delay', function (): void {
@@ -212,11 +206,8 @@ it('honors the Retry-After header when the meta carries no delay', function (): 
         ->send(new GetCapabilitiesRequest)
         ->toException();
 
-    $sleeper = new RecordingSleeper;
-    $connector = fakeConnector(sleeper: $sleeper);
-
-    expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
-        ->and($sleeper->sleeps)->toBe([45000]);
+    expect(fakeConnector()->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
+        ->and($this->pauses())->toBe([45000]);
 });
 
 it('respects an explicit meta.retryable false even when the status looks retryable', function (): void {

@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Resources;
 
 use Closure;
 use Lakeview\Sdk\Concerns\PacesOperationPolls;
+use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
@@ -17,13 +18,10 @@ use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
 use Lakeview\Sdk\Export\ExportPollResult;
-use Lakeview\Sdk\Http\StorageGetSender;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Requests\Exports\GetExportRequest;
-use Lakeview\Sdk\Retry\RealSleeper;
-use Lakeview\Sdk\Retry\Sleeper;
 use RuntimeException;
 use Saloon\Http\BaseResource;
 use Saloon\Http\Connector;
@@ -40,22 +38,18 @@ use Saloon\Http\Connector;
 class ExportsResource extends BaseResource
 {
     use PacesOperationPolls;
+    use PausesWithJitter;
     use SendsTypedRequests;
 
     private readonly ExportDownloader $downloader;
 
-    private readonly Sleeper $sleeper;
-
     public function __construct(
         Connector $connector,
-        StorageGetSender $getSender,
         ?ExportDownloader $downloader = null,
-        ?Sleeper $sleeper = null,
     ) {
         parent::__construct($connector);
 
-        $this->downloader = $downloader ?? new ExportDownloader($getSender);
-        $this->sleeper = $sleeper ?? new RealSleeper;
+        $this->downloader = $downloader ?? new ExportDownloader;
     }
 
     /**
@@ -152,7 +146,7 @@ class ExportsResource extends BaseResource
 
             // A sleep after the final poll would only delay the timeout.
             if ($poll < $maxPolls - 1) {
-                $this->sleeper->sleep($this->pollWaitFor($latestOperation) * 1000);
+                $this->pause($this->pollWaitFor($latestOperation) * 1000);
             }
         }
 

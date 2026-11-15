@@ -15,7 +15,6 @@ use Lakeview\Sdk\Data\UploadResult;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
-use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\CheckDuplicateUploadRequest;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
@@ -35,12 +34,11 @@ class UploadsResource extends BaseResource
 
     public function __construct(
         Connector $connector,
-        StoragePutSender $sender,
         ?MultipartUploader $uploader = null,
     ) {
         parent::__construct($connector);
 
-        $this->uploader = $uploader ?? new MultipartUploader($sender);
+        $this->uploader = $uploader ?? new MultipartUploader;
     }
 
     /**

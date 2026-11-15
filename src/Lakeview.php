@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
-use Lakeview\Sdk\Http\GuzzleStorageGetSender;
-use Lakeview\Sdk\Http\GuzzleStoragePutSender;
-use Lakeview\Sdk\Http\StorageGetSender;
-use Lakeview\Sdk\Http\StoragePutSender;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Resources\AccountResource;
 use Lakeview\Sdk\Resources\ApiTokensResource;
@@ -31,8 +27,6 @@ class Lakeview
         protected ?string $token = null,
         protected ?int $tries = null,
         protected ?int $retryInterval = null,
-        protected ?StoragePutSender $sender = null,
-        protected ?StorageGetSender $getSender = null,
     ) {}
 
     public function connector(): LakeviewConnector
@@ -57,10 +51,7 @@ class Lakeview
 
     public function uploads(): UploadsResource
     {
-        return new UploadsResource(
-            $this->connector(),
-            $this->sender ?? new GuzzleStoragePutSender,
-        );
+        return new UploadsResource($this->connector());
     }
 
     public function operations(): OperationsResource
@@ -70,10 +61,7 @@ class Lakeview
 
     public function exports(): ExportsResource
     {
-        return new ExportsResource(
-            $this->connector(),
-            $this->getSender ?? new GuzzleStorageGetSender,
-        );
+        return new ExportsResource($this->connector());
     }
 
     public function liveStreams(): LiveStreamsResource
@@ -103,10 +91,7 @@ class Lakeview
 
     public function audioTracks(): AudioTracksResource
     {
-        return new AudioTracksResource(
-            $this->connector(),
-            $this->sender ?? new GuzzleStoragePutSender,
-        );
+        return new AudioTracksResource($this->connector());
     }
 
     public function renditions(): RenditionsResource
