@@ -167,7 +167,7 @@ it('Lakeview::liveStreams()->goLive() and ->end() drive the synchronous transiti
     Saloon::assertSent(EndLiveStreamRequest::class);
 });
 
-it('projects the bridge sub-object on a meeting bridge response', function (): void {
+it('projects the bridge sub-object on a meeting bridge response', function (?string $failureReason): void {
     Saloon::fake([
         CreateMeetingBridgeRequest::class => MockResponse::make(liveStreamEnvelope([
             'feeder_kind' => 'meeting-bridge',
@@ -176,7 +176,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (): v
             'bridge' => [
                 'status' => 'dispatching',
                 'status_label' => 'Connecting bot',
-                'failure_reason' => null,
+                'failure_reason' => $failureReason,
                 'platform' => 'zoom',
             ],
         ]), 201),
@@ -196,10 +196,13 @@ it('projects the bridge sub-object on a meeting bridge response', function (): v
         ->and($stream->bridge)->toBe([
             'status' => 'dispatching',
             'status_label' => 'Connecting bot',
-            'failure_reason' => '',
+            'failure_reason' => $failureReason,
             'platform' => 'zoom',
         ]);
-});
+})->with([
+    'no failure' => [null],
+    'a failure' => ['Meeting ended before the bot joined'],
+]);
 
 it('flattens the live playback envelope', function (): void {
     Saloon::fake([
