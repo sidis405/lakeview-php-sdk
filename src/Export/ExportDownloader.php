@@ -15,6 +15,8 @@ use RuntimeException;
 /**
  * A long download can outlive the presigned URLs, and storage then answers 403. That
  * triggers a manifest re-fetch for freshly signed URLs and a retry of the current object.
+ * Each re-fetch resets the attempt count, so one object gets up to
+ * `MAX_ATTEMPTS × (MAX_REFETCHES_PER_OBJECT + 1)` attempts.
  */
 class ExportDownloader
 {
@@ -23,9 +25,6 @@ class ExportDownloader
 
     /** Bounds the re-fetch loop so a server that always answers 403 cannot spin it forever. */
     private const int MAX_REFETCHES_PER_OBJECT = 2;
-
-    /** Resets on each re-fetch, so one object gets up to `MAX_OBJECT_ATTEMPTS × (MAX_REFETCHES_PER_OBJECT + 1)` attempts. */
-    private const int MAX_OBJECT_ATTEMPTS = 3;
 
     /**
      * @param  Closure(): ExportManifestData  $refetch  Must return a manifest with re-signed URLs.
@@ -128,7 +127,7 @@ class ExportDownloader
                     continue;
                 }
 
-                if (! $exception->isRetryable() || $attempt >= self::MAX_OBJECT_ATTEMPTS) {
+                if (! $exception->isRetryable() || $attempt >= self::MAX_ATTEMPTS) {
                     throw $exception;
                 }
 

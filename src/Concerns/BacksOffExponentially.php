@@ -6,10 +6,12 @@ namespace Lakeview\Sdk\Concerns;
 
 trait BacksOffExponentially
 {
+    private const int MAX_ATTEMPTS = 3;
+
     private const int RETRY_BASE_MS = 100;
 
     private function backoffMs(int $attempt): int
     {
-        return self::RETRY_BASE_MS << ($attempt - 1);
+        return (int) (self::RETRY_BASE_MS * 2 ** ($attempt - 1));
     }
 }

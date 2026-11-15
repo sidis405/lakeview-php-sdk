@@ -602,7 +602,6 @@ it('ExportDownloader retries on a 503 and eventually succeeds, doubling the back
 
     expect($outcome->downloadedKeys)->toBe([$key]);
     expect(storageAttempts())->toBe(3);
-    // attempt 1 fails → sleep 100ms; attempt 2 fails → sleep 200ms; attempt 3 succeeds.
     expect($this->pauses())->toBe([100, 200]);
 });
 
