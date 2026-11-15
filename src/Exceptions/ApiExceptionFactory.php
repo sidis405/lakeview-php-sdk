@@ -26,29 +26,29 @@ final class ApiExceptionFactory
     private const int MAX_RETRY_AFTER_SECONDS = 300;
 
     /**
-     * The SDK owns category and retryable so a caller is not misled by the envelope.
+     * The SDK owns retryable, and the class's CATEGORY, so a caller is not misled by the envelope.
      *
-     * @var array<string, array{class: class-string<LakeviewRequestException>, category: string, retryable: bool}>
+     * @var array<string, array{class: class-string<LakeviewRequestException>, retryable: bool}>
      */
     private const array CODE_MAP = [
-        'validation_failed' => ['class' => ValidationFailedException::class, 'category' => 'invalid_request', 'retryable' => false],
-        'unauthenticated' => ['class' => UnauthenticatedException::class, 'category' => 'authentication', 'retryable' => false],
-        'forbidden' => ['class' => ForbiddenException::class, 'category' => 'authorization', 'retryable' => false],
-        'missing_ability' => ['class' => MissingAbilityException::class, 'category' => 'authorization', 'retryable' => false],
-        'resource_not_found' => ['class' => ResourceNotFoundException::class, 'category' => 'invalid_request', 'retryable' => false],
-        'method_not_allowed' => ['class' => MethodNotAllowedException::class, 'category' => 'invalid_request', 'retryable' => false],
-        'rate_limited' => ['class' => RateLimitedException::class, 'category' => 'rate_limit', 'retryable' => true],
-        'storage_quota_exceeded' => ['class' => StorageQuotaExceededException::class, 'category' => 'quota', 'retryable' => false],
-        'feature_not_on_plan' => ['class' => FeatureNotOnPlanException::class, 'category' => 'quota', 'retryable' => false],
-        'provider_budget_exhausted' => ['class' => ProviderBudgetExhaustedException::class, 'category' => 'provider', 'retryable' => true],
-        'idempotency_key_reused' => ['class' => IdempotencyKeyReusedException::class, 'category' => 'invalid_request', 'retryable' => false],
-        'idempotency_conflict_in_flight' => ['class' => IdempotencyConflictInFlightException::class, 'category' => 'invalid_request', 'retryable' => true],
-        'live_capacity_unavailable' => ['class' => LiveCapacityUnavailableException::class, 'category' => 'provider', 'retryable' => true],
-        'live_allowance_exhausted' => ['class' => LiveAllowanceExhaustedException::class, 'category' => 'quota', 'retryable' => false],
-        'live_concurrency_limit_reached' => ['class' => LiveConcurrencyLimitReachedException::class, 'category' => 'quota', 'retryable' => false],
-        'live_bridge_dispatch_failed' => ['class' => LiveBridgeDispatchFailedException::class, 'category' => 'provider', 'retryable' => true],
-        'live_stream_state_conflict' => ['class' => LiveStreamStateConflictException::class, 'category' => 'invalid_request', 'retryable' => false],
-        'server_error' => ['class' => ServerErrorException::class, 'category' => 'server', 'retryable' => true],
+        'validation_failed' => ['class' => ValidationFailedException::class, 'retryable' => false],
+        'unauthenticated' => ['class' => UnauthenticatedException::class, 'retryable' => false],
+        'forbidden' => ['class' => ForbiddenException::class, 'retryable' => false],
+        'missing_ability' => ['class' => MissingAbilityException::class, 'retryable' => false],
+        'resource_not_found' => ['class' => ResourceNotFoundException::class, 'retryable' => false],
+        'method_not_allowed' => ['class' => MethodNotAllowedException::class, 'retryable' => false],
+        'rate_limited' => ['class' => RateLimitedException::class, 'retryable' => true],
+        'storage_quota_exceeded' => ['class' => StorageQuotaExceededException::class, 'retryable' => false],
+        'feature_not_on_plan' => ['class' => FeatureNotOnPlanException::class, 'retryable' => false],
+        'provider_budget_exhausted' => ['class' => ProviderBudgetExhaustedException::class, 'retryable' => true],
+        'idempotency_key_reused' => ['class' => IdempotencyKeyReusedException::class, 'retryable' => false],
+        'idempotency_conflict_in_flight' => ['class' => IdempotencyConflictInFlightException::class, 'retryable' => true],
+        'live_capacity_unavailable' => ['class' => LiveCapacityUnavailableException::class, 'retryable' => true],
+        'live_allowance_exhausted' => ['class' => LiveAllowanceExhaustedException::class, 'retryable' => false],
+        'live_concurrency_limit_reached' => ['class' => LiveConcurrencyLimitReachedException::class, 'retryable' => false],
+        'live_bridge_dispatch_failed' => ['class' => LiveBridgeDispatchFailedException::class, 'retryable' => true],
+        'live_stream_state_conflict' => ['class' => LiveStreamStateConflictException::class, 'retryable' => false],
+        'server_error' => ['class' => ServerErrorException::class, 'retryable' => true],
     ];
 
     public static function fromResponse(Response $response, ?Throwable $senderException = null): LakeviewRequestException
@@ -61,13 +61,12 @@ final class ApiExceptionFactory
         $mapping = $code !== null ? (self::CODE_MAP[$code] ?? null) : null;
 
         $class = $mapping['class'] ?? UnknownApiException::class;
-        $category = $mapping['category'] ?? self::stringOrNull($meta['category'] ?? null);
         $retryable = $mapping['retryable'] ?? false;
 
         return new $class(
             $response,
             $code ?? '',
-            $category,
+            $class::CATEGORY ?? self::stringOrNull($meta['category'] ?? null),
             self::stringOrNull($error['title'] ?? null),
             self::stringOrNull($error['detail'] ?? null),
             self::stringOrNull($meta['remediation'] ?? null),

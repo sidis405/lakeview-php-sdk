@@ -4,4 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Exceptions;
 
-abstract class ProviderException extends LakeviewRequestException {}
+abstract class ProviderException extends LakeviewRequestException
+{
+    public const ?string CATEGORY = 'provider';
+}

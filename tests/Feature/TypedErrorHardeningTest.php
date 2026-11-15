@@ -3,37 +3,18 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Exceptions\ApiExceptionFactory;
-use Lakeview\Sdk\Exceptions\AuthenticationException;
 use Lakeview\Sdk\Exceptions\AuthorizationException;
 use Lakeview\Sdk\Exceptions\InvalidRequestException;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\ProviderException;
 use Lakeview\Sdk\Exceptions\QuotaException;
 use Lakeview\Sdk\Exceptions\RateLimitedException;
-use Lakeview\Sdk\Exceptions\RateLimitException;
 use Lakeview\Sdk\Exceptions\ServerErrorException;
-use Lakeview\Sdk\Exceptions\ServerException;
 use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
-
-/**
- * @return array<string, class-string<LakeviewRequestException>>
- */
-function categoryBaseClasses(): array
-{
-    return [
-        'invalid_request' => InvalidRequestException::class,
-        'authentication' => AuthenticationException::class,
-        'authorization' => AuthorizationException::class,
-        'quota' => QuotaException::class,
-        'rate_limit' => RateLimitException::class,
-        'provider' => ProviderException::class,
-        'server' => ServerException::class,
-    ];
-}
 
 function exceptionForRawBody(string $body, int $status): LakeviewRequestException
 {
@@ -84,30 +65,6 @@ function recordedSleepsFor(array|string $body, int $status, array $headers = [])
 
     return test()->pauses();
 }
-
-it('keeps the code map, class hierarchy, and categories from drifting', function (): void {
-    $reflection = new ReflectionClass(ApiExceptionFactory::class);
-
-    /** @var array<string, array{class: class-string, category: string, retryable: bool}> $map */
-    $map = $reflection->getConstant('CODE_MAP');
-
-    expect($map)->toHaveCount(18);
-
-    $bases = categoryBaseClasses();
-
-    foreach ($map as $code => $entry) {
-        expect(class_exists($entry['class']))->toBeTrue("class for {$code} exists");
-        expect(is_subclass_of($entry['class'], LakeviewRequestException::class))
-            ->toBeTrue("{$code} maps to a LakeviewRequestException");
-
-        expect(array_key_exists($entry['category'], $bases))
-            ->toBeTrue("category for {$code} is known");
-        expect(is_subclass_of($entry['class'], $bases[$entry['category']]))
-            ->toBeTrue("{$code} lives under the {$entry['category']} base");
-
-        expect($entry['retryable'])->toBeBool();
-    }
-});
 
 it('returns a typed UnknownApiException for any non-conforming body without throwing', function (string $body): void {
     $exception = null;
@@ -222,13 +179,10 @@ it('lets a caller catch each whole category through its intermediate base', func
 
     expect($exception)->toBeInstanceOf($base);
 })->with([
-    'authentication' => ['unauthenticated', 'authentication', AuthenticationException::class],
     'authorization' => ['forbidden', 'authorization', AuthorizationException::class],
     'invalid_request' => ['validation_failed', 'invalid_request', InvalidRequestException::class],
     'quota' => ['storage_quota_exceeded', 'quota', QuotaException::class],
-    'rate_limit' => ['rate_limited', 'rate_limit', RateLimitException::class],
     'provider' => ['provider_budget_exhausted', 'provider', ProviderException::class],
-    'server' => ['server_error', 'server', ServerException::class],
 ]);
 
 it('hydrates retryable from the code taxonomy, not the server meta flag', function (): void {

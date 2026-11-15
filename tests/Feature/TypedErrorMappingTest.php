@@ -15,7 +15,6 @@ use Lakeview\Sdk\Exceptions\LiveStreamStateConflictException;
 use Lakeview\Sdk\Exceptions\MethodNotAllowedException;
 use Lakeview\Sdk\Exceptions\MissingAbilityException;
 use Lakeview\Sdk\Exceptions\ProviderBudgetExhaustedException;
-use Lakeview\Sdk\Exceptions\QuotaException;
 use Lakeview\Sdk\Exceptions\RateLimitedException;
 use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Exceptions\ServerErrorException;
@@ -28,14 +27,16 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
+ * The meta category never matches the SDK's, so a test proves the SDK's value wins.
+ *
  * @return array<string, mixed>
  */
-function envelopeFor(string $code, int $status, string $category, bool $retryable, ?int $retryAfter = null): array
+function envelopeFor(string $code, int $status, bool $retryable, ?int $retryAfter = null): array
 {
     $meta = [
         'retryable' => $retryable,
         'remediation' => "Recover from {$code}.",
-        'category' => $category,
+        'category' => 'claimed_by_server',
     ];
 
     if ($retryAfter !== null) {
@@ -76,7 +77,7 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     bool $retryable,
     ?int $retryAfter,
 ): void {
-    $exception = exceptionForEnvelope(envelopeFor($code, $status, $category, $retryable, $retryAfter), $status);
+    $exception = exceptionForEnvelope(envelopeFor($code, $status, $retryable, $retryAfter), $status);
 
     expect($exception)->toBeInstanceOf($expectedClass)
         ->and($exception)->toBeInstanceOf(LakeviewRequestException::class)
@@ -110,12 +111,6 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     'server_error' => ['server_error', ServerErrorException::class, 500, 'server', true, 5],
 ]);
 
-it('lets a caller catch a whole category through the intermediate base', function (): void {
-    $exception = exceptionForEnvelope(envelopeFor('storage_quota_exceeded', 402, 'quota', false), 402);
-
-    expect($exception)->toBeInstanceOf(QuotaException::class);
-});
-
 it('falls back to a typed UnknownApiException for an unrecognized code', function (): void {
     $exception = exceptionForEnvelope([
         'errors' => [['status' => '418', 'code' => 'teapot', 'title' => 'I am a teapot.']],
@@ -137,7 +132,7 @@ it('falls back to a typed UnknownApiException when the body carries no error cod
 it('raises the typed exception immediately for a non-retryable code without retrying', function (): void {
     Saloon::fake([
         GetCapabilitiesRequest::class => MockResponse::make(
-            envelopeFor('validation_failed', 422, 'invalid_request', false),
+            envelopeFor('validation_failed', 422, false),
             422,
         ),
     ]);
@@ -153,7 +148,7 @@ it('raises the typed exception immediately for a non-retryable code without retr
 });
 
 it('retries a retryable code up to tries, honoring the server delay between attempts', function (): void {
-    $body = envelopeFor('rate_limited', 429, 'rate_limit', true, retryAfter: 2);
+    $body = envelopeFor('rate_limited', 429, true, retryAfter: 2);
 
     Saloon::fake([
         MockResponse::make($body, 429),
@@ -175,7 +170,7 @@ it('retries a retryable code up to tries, honoring the server delay between atte
 it('honors meta.retry_after_seconds as the minimum backoff', function (): void {
     Saloon::fake([
         GetCapabilitiesRequest::class => MockResponse::make(
-            envelopeFor('rate_limited', 429, 'rate_limit', true, retryAfter: 30),
+            envelopeFor('rate_limited', 429, true, retryAfter: 30),
             429,
         ),
     ]);
