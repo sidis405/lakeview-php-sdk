@@ -37,6 +37,9 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
+     * The returned endpoint carries the one-time `signingSecret`; store it now, because no
+     * later read returns it.
+     *
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.

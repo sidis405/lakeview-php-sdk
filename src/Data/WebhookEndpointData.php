@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * The signing secret is never read back; it appears once, on rotation, as
- * WebhookSecretData.
+ * The server reveals the signing secret once, on the create response, and again
+ * on each rotation as WebhookSecretData. On any other read `$signingSecret` is null.
  */
 final readonly class WebhookEndpointData
 {
@@ -23,6 +23,7 @@ final readonly class WebhookEndpointData
         public bool $isDefault,
         public ?string $createdAt,
         public ?string $updatedAt,
+        public ?string $signingSecret = null,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -39,6 +40,7 @@ final readonly class WebhookEndpointData
             isDefault: (bool) ($attrs['is_default'] ?? false),
             createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
             updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,
+            signingSecret: isset($attrs['signing_secret']) ? (string) $attrs['signing_secret'] : null,
         );
     }
 }

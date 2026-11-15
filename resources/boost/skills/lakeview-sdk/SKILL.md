@@ -227,7 +227,7 @@ Configure the signing secret in `.env`:
 LAKEVIEW_SDK_WEBHOOK_SECRET=your-endpoint-signing-secret
 ```
 
-The middleware reads the secret at verify time (not boot time), so rotating `LAKEVIEW_SDK_WEBHOOK_SECRET` immediately rejects replays signed under the old value without a redeploy. A missing secret, missing `Signature` header, or digest mismatch returns 403.
+The middleware reads the secret at verify time (not boot time). `webhook.secret` also accepts a list: during a rotation set it to `['new', 'old']`, because deliveries queued before the rotation still carry the old signature, and remove the old secret once those retries drain. A missing secret, missing `Signature` header, or digest mismatch returns 403.
 
 The verification algorithm: `hash_hmac('sha256', rawBody, secret)` compared to the `Signature` header with `hash_equals` (constant-time). Never re-parse or re-serialize the body before hashing — the raw bytes must be used.
 

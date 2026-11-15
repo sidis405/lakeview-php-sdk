@@ -35,7 +35,8 @@ it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
         ->and($endpoint->status)->toBe('active')
         ->and($endpoint->isDefault)->toBeFalse()
         ->and($endpoint->createdAt)->toBe('2025-01-15T10:00:00+00:00')
-        ->and($endpoint->updatedAt)->toBe('2025-01-15T10:05:00+00:00');
+        ->and($endpoint->updatedAt)->toBe('2025-01-15T10:05:00+00:00')
+        ->and($endpoint->signingSecret)->toBeNull();
 });
 
 it('lists webhook endpoints into a paginated collection of flat DTOs', function (): void {
@@ -60,7 +61,9 @@ it('lists webhook endpoints into a paginated collection of flat DTOs', function 
 
 it('creates a webhook endpoint and returns the flat DTO', function (): void {
     Saloon::fake([
-        CreateWebhookEndpointRequest::class => MockResponse::make(['data' => webhookEndpointResource()], 201),
+        CreateWebhookEndpointRequest::class => MockResponse::make([
+            'data' => webhookEndpointResource(['signing_secret' => 'whsec_live_abc123']),
+        ], 201),
     ]);
 
     $endpoint = Lakeview::webhookEndpoints()->create([
@@ -70,7 +73,8 @@ it('creates a webhook endpoint and returns the flat DTO', function (): void {
     ]);
 
     expect($endpoint)->toBeInstanceOf(WebhookEndpointData::class)
-        ->and($endpoint->id)->toBe('whe-1');
+        ->and($endpoint->id)->toBe('whe-1')
+        ->and($endpoint->signingSecret)->toBe('whsec_live_abc123');
 
     Saloon::assertSent(fn (CreateWebhookEndpointRequest $request): bool => $request->body()->all()['url'] === 'https://example.com/webhooks/lakeview'
         && $request->body()->all()['subscriptions'] === ['video.*', 'upload.completed']);

@@ -30,13 +30,21 @@ it('rejects a request with a tampered body', function (): void {
         ->assertForbidden();
 });
 
-it('rejects a replay after the webhook secret is rotated', function (): void {
+it('accepts a delivery signed under any secret in a rotation list', function (string $secret): void {
+    config()->set('lakeview-sdk.webhook.secret', ['new-secret', 'test-secret']);
+
     $body = '{"event":"operation.succeeded","data":{}}';
-    $signatureUnderOldSecret = hash_hmac('sha256', $body, 'test-secret');
 
-    config()->set('lakeview-sdk.webhook.secret', 'rotated-secret');
+    $this->call('POST', '/webhook-test', [], [], [], ['HTTP_SIGNATURE' => hash_hmac('sha256', $body, $secret)], $body)
+        ->assertOk();
+})->with(['new secret' => ['new-secret'], 'old secret' => ['test-secret']]);
 
-    $this->call('POST', '/webhook-test', [], [], [], ['HTTP_SIGNATURE' => $signatureUnderOldSecret], $body)
+it('rejects a delivery signed under a secret no longer in the list', function (): void {
+    config()->set('lakeview-sdk.webhook.secret', ['new-secret', 'test-secret']);
+
+    $body = '{"event":"operation.succeeded","data":{}}';
+
+    $this->call('POST', '/webhook-test', [], [], [], ['HTTP_SIGNATURE' => hash_hmac('sha256', $body, 'retired-secret')], $body)
         ->assertForbidden();
 });
 
@@ -47,25 +55,21 @@ it('rejects a request with no Signature header', function (): void {
         ->assertForbidden();
 });
 
-it('rejects every request when no signing secret is configured', function (): void {
-    config()->set('lakeview-sdk.webhook.secret');
-
-    $body = '{"event":"operation.succeeded","data":{}}';
-    $signature = hash_hmac('sha256', $body, 'test-secret');
-
-    $this->call('POST', '/webhook-test', [], [], [], ['HTTP_SIGNATURE' => $signature], $body)
-        ->assertForbidden();
-});
-
-it('rejects every request when the configured secret is an empty string', function (): void {
-    config()->set('lakeview-sdk.webhook.secret', '');
+it('rejects every request when no usable signing secret is configured', function (mixed $secret): void {
+    config()->set('lakeview-sdk.webhook.secret', $secret);
 
     $body = '{"event":"operation.succeeded","data":{}}';
     $signature = hash_hmac('sha256', $body, '');
 
     $this->call('POST', '/webhook-test', [], [], [], ['HTTP_SIGNATURE' => $signature], $body)
         ->assertForbidden();
-});
+})->with([
+    'null' => [null],
+    'empty string' => [''],
+    'empty list' => [[]],
+    'list of empty entries' => [['', null]],
+    'boolean from env' => [true],
+]);
 
 it('verifies through the registered lakeview.webhook middleware alias', function (): void {
     Route::post('/webhook-alias', fn (): Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => response('ok'))

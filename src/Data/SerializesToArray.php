@@ -12,8 +12,8 @@ trait SerializesToArray
 {
     /**
      * Includes one-time credentials (ApiTokenData::$plainTextToken,
-     * WebhookSecretData::$signingSecret, LiveStreamData::$ingestStreamKey). Do not
-     * log this output for those DTOs.
+     * WebhookEndpointData::$signingSecret, WebhookSecretData::$signingSecret,
+     * LiveStreamData::$ingestStreamKey). Do not log this output for those DTOs.
      *
      * @return array<string, mixed>
      */
