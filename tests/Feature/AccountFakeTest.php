@@ -15,42 +15,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-function storageEnvelope(array $attributes = []): array
-{
-    return [
-        'data' => [
-            'id' => 'storage-status',
-            'type' => 'storage-status',
-            'attributes' => array_merge([
-                'level_bytes' => 10_737_418_240,
-                'ledger_bytes' => 10_737_418_240,
-                'drift_bytes' => 0,
-                'in_sync' => true,
-                'synced_at' => '2026-06-22T08:00:00Z',
-            ], $attributes),
-        ],
-    ];
-}
-
-function usageEnvelope(array $attributes = []): array
-{
-    return [
-        'data' => [
-            'id' => 'account-usage',
-            'type' => 'account-usage',
-            'attributes' => array_merge([
-                'meters' => [
-                    ['key' => 'storage', 'used' => 10_737_418_240, 'cap' => 107_374_182_400],
-                    ['key' => 'processing', 'used' => 42, 'cap' => 1000],
-                ],
-                'entitlements' => [
-                    'live_streaming' => true,
-                ],
-            ], $attributes),
-        ],
-    ];
-}
-
 it('Lakeview::account()->storage() flattens the storage sync status envelope into a flat DTO', function (): void {
     Saloon::fake([
         GetAccountStorageRequest::class => MockResponse::make(storageEnvelope(), 200),
@@ -96,7 +60,7 @@ it('Lakeview::account()->usage() flattens the usage envelope into a flat DTO', f
     expect($usage)->toBeInstanceOf(UsageStatsData::class)
         ->and($usage->id)->toBe('account-usage')
         ->and($usage->meters)->toHaveCount(2)
-        ->and($usage->meters[0]['key'])->toBe('storage')
+        ->and($usage->meters[0]['meter'])->toBe('storage')
         ->and($usage->liveStreaming)->toBeTrue();
 
     Saloon::assertSent(GetAccountUsageRequest::class);

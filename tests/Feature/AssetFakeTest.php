@@ -15,21 +15,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-function assetResource(string $id, string $type, ?string $language, ?int $ordinal): array
-{
-    return [
-        'id' => $id,
-        'type' => 'assets',
-        'attributes' => [
-            'type' => $type,
-            'language' => $language,
-            'ordinal' => $ordinal,
-            'status' => 'ready',
-            'origin' => 'manual',
-        ],
-    ];
-}
-
 it('Lakeview::assets()->forVideo() flattens a video assets list into a paginated collection of flat AssetData', function (): void {
     Saloon::fake([
         ListVideoAssetsRequest::class => MockResponse::make([

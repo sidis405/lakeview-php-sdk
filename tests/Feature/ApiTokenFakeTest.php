@@ -11,26 +11,6 @@ use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-function tokenResource(string $id, string $name, array $abilities, ?string $plaintext = null): array
-{
-    $attributes = [
-        'name' => $name,
-        'abilities' => $abilities,
-        'last_used_at' => '2026-06-20T12:00:00Z',
-        'created_at' => '2026-06-01T09:00:00Z',
-    ];
-
-    if ($plaintext !== null) {
-        $attributes['token'] = $plaintext;
-    }
-
-    return [
-        'id' => $id,
-        'type' => 'api-tokens',
-        'attributes' => $attributes,
-    ];
-}
-
 it('Lakeview::apiTokens()->list() flattens a token list response into a paginated collection of flat DTOs', function (): void {
     Saloon::fake([
         ListApiTokensRequest::class => MockResponse::make([

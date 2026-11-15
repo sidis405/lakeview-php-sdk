@@ -18,24 +18,9 @@ function idempotencyCreateBody(): array
     ];
 }
 
-function idempotencyPlanEnvelope(): array
-{
-    return [
-        'data' => [
-            'id' => 'ups-1',
-            'type' => 'upload_sessions',
-            'attributes' => [
-                'part_size' => 5_242_880,
-                'presigned_urls' => [],
-            ],
-        ],
-        'meta' => [],
-    ];
-}
-
 it('stamps an Idempotency-Key on a mutating request', function (): void {
     $mock = Saloon::fake([
-        CreateUploadSessionRequest::class => MockResponse::make(idempotencyPlanEnvelope(), 201),
+        CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([]), 201),
     ]);
 
     $connector = fakeConnector();
@@ -49,7 +34,7 @@ it('stamps an Idempotency-Key on a mutating request', function (): void {
 
 it('does not stamp an Idempotency-Key on a read request', function (): void {
     $mock = Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make(['data' => ['type' => 'capabilities', 'attributes' => []]], 200),
+        GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200),
     ]);
 
     $connector = fakeConnector();
@@ -61,7 +46,7 @@ it('does not stamp an Idempotency-Key on a read request', function (): void {
 it('resends the same Idempotency-Key when a mutating request is retried', function (): void {
     $mock = Saloon::fake([
         MockResponse::make(['errors' => []], 503),
-        MockResponse::make(idempotencyPlanEnvelope(), 201),
+        MockResponse::make(uploadPlanEnvelope([]), 201),
     ]);
 
     // tries: 2 so the 503 retries once and the 201 succeeds.

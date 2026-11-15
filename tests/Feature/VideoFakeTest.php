@@ -16,20 +16,6 @@ use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-function renditionResource(string $id, string $kind, string $label, int $bitrate): array
-{
-    return [
-        'id' => $id,
-        'type' => 'renditions',
-        'attributes' => [
-            'kind' => $kind,
-            'resolution_label' => $label,
-            'bitrate' => $bitrate,
-            'status' => 'ready',
-        ],
-    ];
-}
-
 it('flattens the JSON:API envelope, exposing meta.available_actions and relationship IDs as flat DTO fields', function (): void {
     Saloon::fake([
         GetVideoRequest::class => MockResponse::make(videoEnvelope(), 200),

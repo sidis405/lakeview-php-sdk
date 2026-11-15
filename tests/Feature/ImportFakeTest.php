@@ -9,24 +9,6 @@ use Lakeview\Sdk\Requests\Imports\GetImportRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
-function importEnvelope(string $status, array $rollup): array
-{
-    return [
-        'data' => [
-            'id' => 'op-import-1',
-            'type' => 'operations',
-            'attributes' => [
-                'type' => 'import',
-                'status' => $status,
-                'rollup' => $rollup,
-            ],
-        ],
-        'meta' => [
-            'poll_after_seconds' => 3,
-        ],
-    ];
-}
-
 it('Lakeview::imports()->createFromUrl() creates an import from a URL and flattens the operation envelope into ImportData', function (): void {
     Saloon::fake([
         CreateImportRequest::class => MockResponse::make(

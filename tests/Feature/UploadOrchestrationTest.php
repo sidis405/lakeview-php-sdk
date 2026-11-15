@@ -35,18 +35,7 @@ function uploadsResource(array $failuresByUrl = [], ?int $failureStatus = 503): 
  */
 function finalizedVideoEnvelope(): array
 {
-    return [
-        'data' => [
-            'id' => 'vid-1',
-            'type' => 'videos',
-            'attributes' => [
-                'title' => 'clip.mp4',
-                'status' => 'queued',
-                'created_at' => '2025-01-01T00:00:00Z',
-                'updated_at' => '2025-01-01T00:00:00Z',
-            ],
-        ],
-    ];
+    return videoEnvelope(['title' => 'clip.mp4', 'status' => 'queued']);
 }
 
 it('runs the full multipart flow from a file path and returns the created Video', function (): void {
