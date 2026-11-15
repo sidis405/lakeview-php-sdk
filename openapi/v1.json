@@ -21,9 +21,7 @@
                 "operationId": "v1.account.usage",
                 "description": "Returns the billed-capacity meter lines (storage, processing, semantic searches,\nand live streaming \u2014 in centi-weighted-minutes \u2014 when the plan includes it) with\ntheir plan caps, read from usage_counters, plus the live overage-budget state\n(budget, projected overage, headroom, and warn/critical/paused state).",
                 "summary": "Get account usage",
-                "tags": [
-                    "Account"
-                ],
+                "tags": ["Account"],
                 "responses": {
                     "200": {
                         "description": "`AccountUsageResource`",
@@ -36,9 +34,7 @@
                                             "$ref": "#/components/schemas/AccountUsageResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -101,9 +97,7 @@
                 "operationId": "v1.account.storage",
                 "description": "Returns the denormalized storage level, the authoritative ledger sum, and whether\nthe two agree, so a caller can observe any counter drift the daily reconcile corrects.",
                 "summary": "Get storage sync status",
-                "tags": [
-                    "Account"
-                ],
+                "tags": ["Account"],
                 "responses": {
                     "200": {
                         "description": "`StorageSyncStatusResource`",
@@ -116,9 +110,7 @@
                                             "$ref": "#/components/schemas/StorageSyncStatusResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -181,9 +173,7 @@
                 "operationId": "v1.account.embed-origins",
                 "description": "Returns the account-wide origins (`https://host[:port]`) allowed to embed the User's\nVideos, newest first. A Video with its own origin list uses that list instead.",
                 "summary": "Get account embed origins",
-                "tags": [
-                    "Account"
-                ],
+                "tags": ["Account"],
                 "responses": {
                     "200": {
                         "description": "`AccountEmbedOriginsResource`",
@@ -196,9 +186,7 @@
                                             "$ref": "#/components/schemas/AccountEmbedOriginsResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -261,9 +249,7 @@
                 "operationId": "v1.account.tokens.index",
                 "description": "Returns the caller's tokens with their id, name, abilities, and timestamps. The\nplaintext and hashed token values are never included.",
                 "summary": "List API tokens",
-                "tags": [
-                    "ApiToken"
-                ],
+                "tags": ["ApiToken"],
                 "responses": {
                     "200": {
                         "description": "Array of `ApiTokenResource`",
@@ -279,9 +265,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -342,9 +326,7 @@
                 "operationId": "v1.account.tokens.store",
                 "description": "Mints a token scoped to either a preset (`read-only`, `full`) or an explicit list of\nabilities, and returns the plaintext token once. Capture it now; it cannot be read again.",
                 "summary": "Issue an API token",
-                "tags": [
-                    "ApiToken"
-                ],
+                "tags": ["ApiToken"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -367,9 +349,7 @@
                                             "$ref": "#/components/schemas/IssuedApiTokenResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -432,9 +412,7 @@
                 "operationId": "v1.account.tokens.destroy",
                 "description": "Deletes one of the caller's own tokens. A token id that belongs to another User (or\nnever existed) is a not-found. Returns no content.",
                 "summary": "Revoke an API token",
-                "tags": [
-                    "ApiToken"
-                ],
+                "tags": ["ApiToken"],
                 "parameters": [
                     {
                         "name": "tokenId",
@@ -507,9 +485,7 @@
                 "operationId": "v1.videos.assets.index",
                 "description": "Returns the Video's stills, sidecars, and caption tracks as a JSON:API collection,\nauthorized through the parent Video's view policy.",
                 "summary": "List a Video's assets",
-                "tags": [
-                    "Asset"
-                ],
+                "tags": ["Asset"],
                 "parameters": [
                     {
                         "name": "video",
@@ -536,9 +512,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -599,9 +573,7 @@
                 "operationId": "v1.videos.assets.store",
                 "description": "Stores a human-authored WebVTT or SubRip file as a caption Asset on the Video and\nreturns the created resource. SubRip is converted to WebVTT on ingest, and the\nupload takes precedence over any generated caption for the same language.",
                 "summary": "Upload a caption track",
-                "tags": [
-                    "Asset"
-                ],
+                "tags": ["Asset"],
                 "parameters": [
                     {
                         "name": "video",
@@ -635,9 +607,7 @@
                                             "$ref": "#/components/schemas/AssetResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -700,9 +670,7 @@
                 "operationId": "v1.assets.show",
                 "description": "Returns a single Asset as a JSON:API resource, authorized through its parent Video's\nview policy.",
                 "summary": "Read one Asset",
-                "tags": [
-                    "Asset"
-                ],
+                "tags": ["Asset"],
                 "parameters": [
                     {
                         "name": "asset",
@@ -726,9 +694,7 @@
                                             "$ref": "#/components/schemas/AssetResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -789,9 +755,7 @@
                 "operationId": "v1.assets.update",
                 "description": "Replaces a caption's bytes with the uploaded WebVTT or SubRip correction and marks the\ncaption as edited. The corrected bytes are versioned so the prior version is retained,\nand the caption's origin and translation provenance are preserved. After the edit the\ncaption is protected: a later re-translation or regeneration will not overwrite it\nunless explicitly forced. Captions are the only editable Asset, so a non-caption Asset\nreturns 404. Returns the updated resource.",
                 "summary": "Correct a caption track in place",
-                "tags": [
-                    "Asset"
-                ],
+                "tags": ["Asset"],
                 "parameters": [
                     {
                         "name": "asset",
@@ -825,9 +789,7 @@
                                             "$ref": "#/components/schemas/AssetResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -888,9 +850,7 @@
                 "operationId": "v1.assets.destroy",
                 "description": "Removes a caption track and its stored object. Writes on the Assets surface are\ncaption-only, so a non-caption Asset 404s. Returns no content.",
                 "summary": "Delete a caption Asset",
-                "tags": [
-                    "Asset"
-                ],
+                "tags": ["Asset"],
                 "parameters": [
                     {
                         "name": "asset",
@@ -964,9 +924,7 @@
                 "operationId": "v1.videos.captionTranslations.store",
                 "description": "Dispatches one translation job per elected target language for the Video's transcribed\nsource track, returning the per-language acceptance. The produced caption tracks\nsurface on the assets read once each job completes. A target equal to the source\nlanguage is a no-op (`status=skipped`). A plan that does not include caption\ntranslation is denied with a 402, the same gate the dashboard control previews.\n\nA cost-incurring mutation, so it honors the uniform dry-run: a `dry_run` flag or\n`Prefer: dry-run` returns the cost envelope (200) with no job dispatched, surfacing\n`would_cross_budget` before the spend.",
                 "summary": "Request a caption translation",
-                "tags": [
-                    "Asset"
-                ],
+                "tags": ["Asset"],
                 "parameters": [
                     {
                         "name": "video",
@@ -1056,15 +1014,10 @@
                                                     "$ref": "#/components/schemas/OperationCost"
                                                 }
                                             },
-                                            "required": [
-                                                "dry_run",
-                                                "cost"
-                                            ]
+                                            "required": ["dry_run", "cost"]
                                         }
                                     },
-                                    "required": [
-                                        "meta"
-                                    ]
+                                    "required": ["meta"]
                                 }
                             }
                         }
@@ -1089,15 +1042,10 @@
                                                     "$ref": "#/components/schemas/OperationCost"
                                                 }
                                             },
-                                            "required": [
-                                                "cost"
-                                            ]
+                                            "required": ["cost"]
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -1122,15 +1070,10 @@
                                                     "$ref": "#/components/schemas/OperationCost"
                                                 }
                                             },
-                                            "required": [
-                                                "cost"
-                                            ]
+                                            "required": ["cost"]
                                         }
                                     },
-                                    "required": [
-                                        "errors",
-                                        "meta"
-                                    ]
+                                    "required": ["errors", "meta"]
                                 }
                             }
                         }
@@ -1155,15 +1098,10 @@
                                                     "$ref": "#/components/schemas/OperationCost"
                                                 }
                                             },
-                                            "required": [
-                                                "cost"
-                                            ]
+                                            "required": ["cost"]
                                         }
                                     },
-                                    "required": [
-                                        "errors",
-                                        "meta"
-                                    ]
+                                    "required": ["errors", "meta"]
                                 }
                             }
                         }
@@ -1176,9 +1114,7 @@
                 "operationId": "v1.audio-tracks.update",
                 "description": "Updates the track's `label` and/or `language` display enrichment. Fields are optional:\nan omitted field is left untouched, and a field sent as null clears it. The track's\nidentity (`key`, `source_stream_index`, `is_primary`) is immutable and never changed,\nand no Rendition or artifact path is moved. Returns the updated resource.",
                 "summary": "Relabel an audio track",
-                "tags": [
-                    "AudioTrack"
-                ],
+                "tags": ["AudioTrack"],
                 "parameters": [
                     {
                         "name": "audioTrack",
@@ -1211,9 +1147,7 @@
                                             "$ref": "#/components/schemas/AudioTrackResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -1276,9 +1210,7 @@
                 "operationId": "v1.videos.audio-track-uploads.store",
                 "description": "Creates a multipart Upload Session bound to the Video and returns it with presigned part\nURLs. The audio bytes count against the user's storage quota, so a denial carries the same\ncost envelope as a Source upload.",
                 "summary": "Start a standalone-audio Upload Session for a Video",
-                "tags": [
-                    "AudioTrackUpload"
-                ],
+                "tags": ["AudioTrackUpload"],
                 "parameters": [
                     {
                         "name": "video",
@@ -1337,10 +1269,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -1403,9 +1332,7 @@
                 "operationId": "v1.videos.audio-track-uploads.finalize",
                 "description": "Completes the upload, validates the uploaded audio's duration against the Video within a\ntolerance, creates the new audio track, and dispatches its encode. Returns the new track,\nwhich becomes playable once its Rendition is Ready.",
                 "summary": "Finalize a standalone-audio Upload Session",
-                "tags": [
-                    "AudioTrackUpload"
-                ],
+                "tags": ["AudioTrackUpload"],
                 "parameters": [
                     {
                         "name": "video",
@@ -1448,9 +1375,7 @@
                                             "$ref": "#/components/schemas/AudioTrackResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -1513,9 +1438,7 @@
                 "operationId": "v1.capabilities.index",
                 "description": "Returns the actions the authenticated caller can perform and what each costs,\nfiltered to the caller's token abilities and plan. Cross-reference these names with\na resource's `meta.available_actions` to confirm both that you may perform an action\nand that the resource is in a state where it can run.",
                 "summary": "List capabilities",
-                "tags": [
-                    "Capabilities"
-                ],
+                "tags": ["Capabilities"],
                 "responses": {
                     "401": {
                         "description": "Authentication is required or failed.",
@@ -1581,9 +1504,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -1596,9 +1517,7 @@
                 "operationId": "v1.videos.export",
                 "description": "Synchronous: it enumerates the Video's objects and signs them in the request. The Source\nand the manual, human-authored artifacts always travel; the re-derivable Renditions and\nAssets only under the opt-in tiers (`?tiers=renditions,assets`). A foreign or unknown\nVideo 404s with no existence oracle.",
                 "summary": "Export a single Video as a manifest of presigned R2 GET URLs",
-                "tags": [
-                    "Export"
-                ],
+                "tags": ["Export"],
                 "parameters": [
                     {
                         "name": "video",
@@ -1655,10 +1574,7 @@
                                                     "type": "integer"
                                                 }
                                             },
-                                            "required": [
-                                                "videos",
-                                                "objects"
-                                            ]
+                                            "required": ["videos", "objects"]
                                         },
                                         "videos": {
                                             "type": "array",
@@ -1763,9 +1679,7 @@
                 "operationId": "v1.exports.store",
                 "description": "Records an Export and dispatches the queued enumeration of every Video the caller owns,\nreturning an Operation handle of type `export` the caller polls. The Source and manual\nartifacts always travel; pass `tiers` to add the re-derivable Renditions and Assets.",
                 "summary": "Start a whole-library export",
-                "tags": [
-                    "Export"
-                ],
+                "tags": ["Export"],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -1790,11 +1704,7 @@
                                             "type": "object",
                                             "properties": {
                                                 "poll_after_seconds": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ],
-                                                    "const": 3
+                                                    "type": ["integer", "null"]
                                                 },
                                                 "manifest": {
                                                     "type": "null"
@@ -1806,10 +1716,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -1872,9 +1779,7 @@
                 "operationId": "v1.exports.show",
                 "description": "Returns the export's status and count rollup in the unified Operation envelope. Once the\nexport has succeeded, the freshly signed manifest rides the document meta (re-signed on\nevery poll, so an expired URL is refreshed by polling again). A foreign or unknown id\n404s with no existence oracle.",
                 "summary": "Poll a whole-library export Operation",
-                "tags": [
-                    "Export"
-                ],
+                "tags": ["Export"],
                 "parameters": [
                     {
                         "name": "export",
@@ -1900,17 +1805,10 @@
                                             "type": "object",
                                             "properties": {
                                                 "poll_after_seconds": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ],
-                                                    "const": 3
+                                                    "type": ["integer", "null"]
                                                 },
                                                 "manifest": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "export": {
                                                             "type": "object",
@@ -1992,10 +1890,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -2058,9 +1953,7 @@
                 "operationId": "v1.imports.store",
                 "description": "Records an Import of one Ingest and dispatches the streaming fetch, returning an\nOperation handle of type `import` the caller polls for completion.",
                 "summary": "Create a Video from a caller-controlled URL",
-                "tags": [
-                    "Import"
-                ],
+                "tags": ["Import"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2086,22 +1979,13 @@
                                             "type": "object",
                                             "properties": {
                                                 "poll_after_seconds": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ],
-                                                    "const": 3
+                                                    "type": ["integer", "null"]
                                                 }
                                             },
-                                            "required": [
-                                                "poll_after_seconds"
-                                            ]
+                                            "required": ["poll_after_seconds"]
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -2164,9 +2048,7 @@
                 "operationId": "v1.imports.show",
                 "description": "Returns the import's status and per-object rollup in the unified Operation envelope.",
                 "summary": "Poll an import Operation",
-                "tags": [
-                    "Import"
-                ],
+                "tags": ["Import"],
                 "parameters": [
                     {
                         "name": "import",
@@ -2192,22 +2074,13 @@
                                             "type": "object",
                                             "properties": {
                                                 "poll_after_seconds": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ],
-                                                    "const": 3
+                                                    "type": ["integer", "null"]
                                                 }
                                             },
-                                            "required": [
-                                                "poll_after_seconds"
-                                            ]
+                                            "required": ["poll_after_seconds"]
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -2270,9 +2143,7 @@
                 "operationId": "v1.live-streams.playback.show",
                 "description": "Mints a short-lived signed audience manifest URL and returns it as a JSON:API resource. The\nURL is present only while the stream is currently servable (live, or inside its post-end\ntail-drain window); otherwise the payload is not-yet-playable with a null URL. The link\nexpires after 20 minutes; re-call this endpoint to obtain a fresh one.\n\nThe response carries a short-lived signed credential, so it is sent `no-store, private` to\nkeep a shared or private cache from retaining and replaying it after the call.\n\nAn optional `session_ref` query parameter is echoed back as an opaque, caller-supplied\ncorrelation id (your room session) for your own bookkeeping. Lakeview never parses or\ninterprets it; an over-length or malformed value is dropped rather than rejected.",
                 "summary": "Fetch playback credentials for a Live Stream",
-                "tags": [
-                    "LivePlayback"
-                ],
+                "tags": ["LivePlayback"],
                 "parameters": [
                     {
                         "name": "liveStream",
@@ -2287,10 +2158,7 @@
                         "name": "session_ref",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": ["string", "null"]
                         }
                     }
                 ],
@@ -2306,9 +2174,7 @@
                                             "$ref": "#/components/schemas/LivePlaybackResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -2381,9 +2247,7 @@
                 "operationId": "v1.live-streams.index",
                 "description": "Returns the authenticated User's own live streams, most recent first, as a JSON:API\ncollection spanning scheduled, active, ended, and archived streams.",
                 "summary": "List the caller's Live Streams",
-                "tags": [
-                    "LiveStream"
-                ],
+                "tags": ["LiveStream"],
                 "responses": {
                     "200": {
                         "description": "Array of `LiveStreamResource`",
@@ -2399,9 +2263,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -2492,9 +2354,7 @@
                 "operationId": "v1.live-streams.store",
                 "description": "Mints a stream key through the two-half capacity/entitlement gate and returns the ingest\ncredentials (the one place the stream key is disclosed). A capacity denial is a 503, an\nentitlement denial a 402, and the concurrency cap a 409, mapped identically to the dashboard.",
                 "summary": "Reserve an encoder Live Stream",
-                "tags": [
-                    "LiveStream"
-                ],
+                "tags": ["LiveStream"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2517,9 +2377,7 @@
                                             "$ref": "#/components/schemas/LiveStreamCredentialResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -2612,9 +2470,7 @@
                 "operationId": "v1.live-streams.show",
                 "description": "Returns the live stream resource: its lifecycle status and feed liveness, the bot lifecycle\nsub-object for a bridged stream, and the VOD link once archived. This is the status read the\nhost green room polls.",
                 "summary": "Read a Live Stream",
-                "tags": [
-                    "LiveStream"
-                ],
+                "tags": ["LiveStream"],
                 "parameters": [
                     {
                         "name": "liveStream",
@@ -2638,9 +2494,7 @@
                                             "$ref": "#/components/schemas/LiveStreamResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -2713,9 +2567,7 @@
                 "operationId": "v1.live-streams.meeting",
                 "description": "On `now` it reserves the stream, stands up the Meeting Bridge, and dispatches the bot; on\n`scheduled` it plans the future stream and schedules the bot ahead. The stream key is never\nreturned (it is wired into the bot internally). A mint-gate denial maps to the same status the\ndashboard returns; a provider dispatch outage is the five-status `dispatch_failed`, a 502.",
                 "summary": "Bring a meeting live",
-                "tags": [
-                    "LiveStream"
-                ],
+                "tags": ["LiveStream"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2738,9 +2590,7 @@
                                             "$ref": "#/components/schemas/LiveStreamResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -2843,9 +2693,7 @@
                 "operationId": "v1.live-streams.go-live",
                 "description": "Flips a prepared stream from `prep` to `live`, exposing the audience playlist. An out-of-order\ncall (the stream is not in prep) is a 409 state conflict.",
                 "summary": "Go Live",
-                "tags": [
-                    "LiveStream"
-                ],
+                "tags": ["LiveStream"],
                 "parameters": [
                     {
                         "name": "liveStream",
@@ -2869,9 +2717,7 @@
                                             "$ref": "#/components/schemas/LiveStreamResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -2954,9 +2800,7 @@
                 "operationId": "v1.live-streams.end",
                 "description": "Ends a `live` broadcast (releasing the slot for the drain-archival sweep) or cancels a\n`scheduled`/`prep` stream that never broadcast, removing the meeting bot for a bridged stream.\nIdempotent: ending an already-terminal stream returns it unchanged.",
                 "summary": "End or cancel a Live Stream",
-                "tags": [
-                    "LiveStream"
-                ],
+                "tags": ["LiveStream"],
                 "parameters": [
                     {
                         "name": "liveStream",
@@ -2980,9 +2824,7 @@
                                             "$ref": "#/components/schemas/LiveStreamResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -3055,9 +2897,7 @@
                 "operationId": "v1.operations.show",
                 "description": "Returns the Operation's status, progress, result or error, the polling hint, and,\nonce terminal, the cost actuals.",
                 "summary": "Poll an Operation",
-                "tags": [
-                    "Operation"
-                ],
+                "tags": ["Operation"],
                 "parameters": [
                     {
                         "name": "operation",
@@ -3139,10 +2979,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -3155,9 +2992,7 @@
                 "operationId": "v1.operations.cancel",
                 "description": "Requests cooperative cancellation, which the worker honors at its next stage\nboundary. Returns the Operation handle so you can keep polling toward the terminal\n`cancelled` state. If the worker fleet cannot be reached, this returns a retryable\nserver error rather than a silent no-op.",
                 "summary": "Cancel an Operation",
-                "tags": [
-                    "Operation"
-                ],
+                "tags": ["Operation"],
                 "parameters": [
                     {
                         "name": "operation",
@@ -3239,10 +3074,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -3255,9 +3087,7 @@
                 "operationId": "v1.account.overage-budget.show",
                 "description": "Returns the self-set monthly ceiling, the period's projected overage, the headroom\nremaining, and the warn/critical/paused state, all in integer cents.",
                 "summary": "Get the overage budget",
-                "tags": [
-                    "OverageBudget"
-                ],
+                "tags": ["OverageBudget"],
                 "responses": {
                     "200": {
                         "description": "`AccountOverageBudgetResource`",
@@ -3270,9 +3100,7 @@
                                             "$ref": "#/components/schemas/AccountOverageBudgetResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -3333,9 +3161,7 @@
                 "operationId": "v1.account.overage-budget.update",
                 "description": "Persists the monthly ceiling from a dollar amount (stored in integer cents), or clears\nit when the amount is null or absent. The budget is paid-only; a sub-cent amount is\nrejected so a positive figure cannot round to a 0-cent budget. Returns the updated\nbudget state, including the period's projected overage.",
                 "summary": "Set or clear the overage budget",
-                "tags": [
-                    "OverageBudget"
-                ],
+                "tags": ["OverageBudget"],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3343,10 +3169,7 @@
                                 "type": "object",
                                 "properties": {
                                     "budget_dollars": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
+                                        "type": ["number", "null"],
                                         "minimum": 0.01,
                                         "maximum": 100000
                                     }
@@ -3367,9 +3190,7 @@
                                             "$ref": "#/components/schemas/AccountOverageBudgetResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -3432,9 +3253,7 @@
                 "operationId": "v1.videos.playback.show",
                 "description": "Mints a short-lived first-party Playback Token and returns the tokenized\nplaylist URL and supporting media URLs as a JSON:API resource. The token\nexpires after 20 minutes; re-call this endpoint to obtain a fresh one.\n\nThe response carries a reusable bearer credential (the Playback Token and the\ntokenized URLs), so it is sent `no-store, private` to keep a shared or private\ncache from retaining and replaying it after the call.\n\nAn optional `viewer_ref` query parameter is carried into the Token as an opaque,\ncustomer-supplied correlation id for your own analytics. Lakeview never parses or\ninterprets it; an over-length or malformed value is dropped rather than rejected.",
                 "summary": "Fetch playback credentials for a Video",
-                "tags": [
-                    "Playback"
-                ],
+                "tags": ["Playback"],
                 "parameters": [
                     {
                         "name": "video",
@@ -3449,10 +3268,7 @@
                         "name": "viewer_ref",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
+                            "type": ["string", "null"],
                             "maxLength": 256
                         }
                     }
@@ -3469,9 +3285,7 @@
                                             "$ref": "#/components/schemas/PlaybackResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -3534,9 +3348,7 @@
                 "operationId": "v1.videos.renditions.index",
                 "description": "Returns the Video's HLS ladder as a JSON:API collection. The same renditions are\navailable as the included resource on a Video read; this endpoint returns them as\ntheir own top-level collection for a caller that wants the ladder without the Video.",
                 "summary": "List a Video's renditions",
-                "tags": [
-                    "Rendition"
-                ],
+                "tags": ["Rendition"],
                 "parameters": [
                     {
                         "name": "video",
@@ -3563,9 +3375,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -3628,9 +3438,7 @@
                 "operationId": "v1.renditions.show",
                 "description": "Returns a single HLS ladder tier as a JSON:API resource, authorized through its\nparent Video's view policy.",
                 "summary": "Read one Rendition",
-                "tags": [
-                    "Rendition"
-                ],
+                "tags": ["Rendition"],
                 "parameters": [
                     {
                         "name": "rendition",
@@ -3654,9 +3462,7 @@
                                             "$ref": "#/components/schemas/RenditionResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -3719,9 +3525,7 @@
                 "operationId": "v1.search",
                 "description": "Runs a semantic search across the caller's video transcripts and returns the\nmatching moments. When the scope has no search index yet, returns a 200 carrying a\nreadiness discriminator rather than an error.",
                 "summary": "Search video moments",
-                "tags": [
-                    "Search"
-                ],
+                "tags": ["Search"],
                 "parameters": [
                     {
                         "name": "q",
@@ -3737,10 +3541,7 @@
                         "name": "video_id",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": ["string", "null"]
                         }
                     },
                     {
@@ -3757,10 +3558,7 @@
                         "name": "folder_id",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "integer",
-                                "null"
-                            ],
+                            "type": ["integer", "null"],
                             "minimum": 1
                         }
                     },
@@ -3768,10 +3566,7 @@
                         "name": "language",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
+                            "type": ["string", "null"],
                             "maxLength": 10
                         }
                     },
@@ -3779,10 +3574,7 @@
                         "name": "date_from",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
+                            "type": ["string", "null"],
                             "format": "date-time"
                         }
                     },
@@ -3790,10 +3582,7 @@
                         "name": "date_to",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
+                            "type": ["string", "null"],
                             "format": "date-time"
                         }
                     },
@@ -3801,10 +3590,7 @@
                         "name": "per_video_cap",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "integer",
-                                "null"
-                            ],
+                            "type": ["integer", "null"],
                             "minimum": 1,
                             "maximum": 50
                         }
@@ -3813,20 +3599,14 @@
                         "name": "relax_dedup",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "boolean",
-                                "null"
-                            ]
+                            "type": ["boolean", "null"]
                         }
                     },
                     {
                         "name": "relax_cap",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "boolean",
-                                "null"
-                            ]
+                            "type": ["boolean", "null"]
                         }
                     }
                 ],
@@ -3959,9 +3739,7 @@
                 "operationId": "v1.uploads.duplicate-check",
                 "description": "Reports whether the authenticated User already holds content matching the given\nSHA-256 hash, with a pointer to the existing Video on a hit. Warn-only: a miss is a\nvalid 200 with `duplicate: false`, and a hit never blocks an upload.",
                 "summary": "Check for duplicate content",
-                "tags": [
-                    "UploadDuplicate"
-                ],
+                "tags": ["UploadDuplicate"],
                 "parameters": [
                     {
                         "name": "content_hash",
@@ -3985,9 +3763,7 @@
                                             "$ref": "#/components/schemas/DuplicateContentResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -4050,9 +3826,7 @@
                 "operationId": "v1.uploads.show",
                 "description": "Returns the session's durable state: status, file identity, and part geometry. This\nis a cheap read; live ListParts detail is the resume call's job.",
                 "summary": "Retrieve an Upload Session",
-                "tags": [
-                    "UploadSession"
-                ],
+                "tags": ["UploadSession"],
                 "parameters": [
                     {
                         "name": "uploadSession",
@@ -4076,9 +3850,7 @@
                                             "$ref": "#/components/schemas/UploadSessionResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -4141,9 +3913,7 @@
                 "operationId": "v1.uploads.resume",
                 "description": "Returns the parts already stored plus fresh presigned URLs for the remainder, so an\ninterrupted upload can continue. An expired multipart upload returns a 404.",
                 "summary": "Resume an Upload Session",
-                "tags": [
-                    "UploadSession"
-                ],
+                "tags": ["UploadSession"],
                 "parameters": [
                     {
                         "name": "uploadSession",
@@ -4192,10 +3962,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -4258,9 +4025,7 @@
                 "operationId": "v1.uploads.store",
                 "description": "Creates a multipart Upload Session and returns it with presigned part URLs. A\ncost-incurring mutation: it supports the uniform storage dry-run, where a `dry_run`\npreview runs the quota check and returns the cost envelope with no side effects\n(\"will these N bytes fit?\") before an expensive upload begins. A real create that\nthe storage quota denies carries the same envelope.",
                 "summary": "Start an Upload Session",
-                "tags": [
-                    "UploadSession"
-                ],
+                "tags": ["UploadSession"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4308,10 +4073,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -4383,15 +4145,10 @@
                                                     "$ref": "#/components/schemas/OperationCost"
                                                 }
                                             },
-                                            "required": [
-                                                "dry_run",
-                                                "cost"
-                                            ]
+                                            "required": ["dry_run", "cost"]
                                         }
                                     },
-                                    "required": [
-                                        "meta"
-                                    ]
+                                    "required": ["meta"]
                                 }
                             }
                         }
@@ -4404,9 +4161,7 @@
                 "operationId": "v1.uploads.finalize",
                 "description": "Completes the upload from its part/ETag manifest and creates the processing Video,\nwhich is returned as the resource. Poll the Video (or its Operation) for the\nprocessing outcome.",
                 "summary": "Finalize an Upload Session",
-                "tags": [
-                    "UploadSession"
-                ],
+                "tags": ["UploadSession"],
                 "parameters": [
                     {
                         "name": "uploadSession",
@@ -4459,9 +4214,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -4524,9 +4277,7 @@
                 "operationId": "v1.uploads.cancel",
                 "description": "Aborts the multipart upload and moves the session to the cancelled state.",
                 "summary": "Cancel an Upload Session",
-                "tags": [
-                    "UploadSession"
-                ],
+                "tags": ["UploadSession"],
                 "parameters": [
                     {
                         "name": "uploadSession",
@@ -4550,9 +4301,7 @@
                                             "$ref": "#/components/schemas/UploadSessionResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -4615,9 +4364,7 @@
                 "operationId": "v1.videos.show",
                 "description": "Returns the Video resource, including its latest processing job.",
                 "summary": "Retrieve a Video",
-                "tags": [
-                    "Video"
-                ],
+                "tags": ["Video"],
                 "parameters": [
                     {
                         "name": "video",
@@ -4660,9 +4407,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -4723,9 +4468,7 @@
                 "operationId": "v1.videos.update",
                 "description": "A full replace: `tags` must be sent on every request because the supplied set\nreplaces the current tags wholesale. Omitting `tags` (sending an empty array)\nclears every tag on the Video.",
                 "summary": "Update a Video's metadata",
-                "tags": [
-                    "Video"
-                ],
+                "tags": ["Video"],
                 "parameters": [
                     {
                         "name": "video",
@@ -4778,9 +4521,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -4841,9 +4582,7 @@
                 "operationId": "v1.videos.destroy",
                 "description": "Permanently removes the Video and its generated media. Returns no content.",
                 "summary": "Delete a Video",
-                "tags": [
-                    "Video"
-                ],
+                "tags": ["Video"],
                 "parameters": [
                     {
                         "name": "video",
@@ -4917,9 +4656,7 @@
                 "operationId": "v1.videos.store",
                 "description": "Registers a new Video from the supplied metadata and returns the created resource.",
                 "summary": "Create a Video",
-                "tags": [
-                    "Video"
-                ],
+                "tags": ["Video"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4961,9 +4698,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -5026,9 +4761,7 @@
                 "operationId": "v1.videos.archive",
                 "description": "Moves the Video to the archived state, freezing its playback and embed surfaces\nwhile keeping the Source, and returns the updated Video resource.",
                 "summary": "Archive a Video",
-                "tags": [
-                    "Video"
-                ],
+                "tags": ["Video"],
                 "parameters": [
                     {
                         "name": "video",
@@ -5071,9 +4804,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -5136,9 +4867,7 @@
                 "operationId": "v1.videos.reprocess",
                 "description": "Discards the generated media and regenerates everything from the Video's retained\nSource, returning an Operation handle for the new job. A cost-incurring mutation:\nit supports the uniform dry-run and surfaces the cost envelope both before the call\nand on denial.",
                 "summary": "Reprocess a Video",
-                "tags": [
-                    "Video"
-                ],
+                "tags": ["Video"],
                 "parameters": [
                     {
                         "name": "video",
@@ -5221,10 +4950,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -5246,15 +4972,10 @@
                                                     "$ref": "#/components/schemas/OperationCost"
                                                 }
                                             },
-                                            "required": [
-                                                "dry_run",
-                                                "cost"
-                                            ]
+                                            "required": ["dry_run", "cost"]
                                         }
                                     },
-                                    "required": [
-                                        "meta"
-                                    ]
+                                    "required": ["meta"]
                                 }
                             }
                         }
@@ -5279,15 +5000,10 @@
                                                     "$ref": "#/components/schemas/OperationCost"
                                                 }
                                             },
-                                            "required": [
-                                                "cost"
-                                            ]
+                                            "required": ["cost"]
                                         }
                                     },
-                                    "required": [
-                                        "errors",
-                                        "meta"
-                                    ]
+                                    "required": ["errors", "meta"]
                                 }
                             }
                         }
@@ -5300,9 +5016,7 @@
                 "operationId": "v1.videos.retryFailed",
                 "description": "Re-runs only the stages of the latest job that did not complete, returning an\nOperation handle scoped to those stages. Supports the same dry-run and cost surface\nas reprocess.",
                 "summary": "Retry a Video's failed stages",
-                "tags": [
-                    "Video"
-                ],
+                "tags": ["Video"],
                 "parameters": [
                     {
                         "name": "video",
@@ -5385,10 +5099,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -5410,15 +5121,10 @@
                                                     "$ref": "#/components/schemas/OperationCost"
                                                 }
                                             },
-                                            "required": [
-                                                "dry_run",
-                                                "cost"
-                                            ]
+                                            "required": ["dry_run", "cost"]
                                         }
                                     },
-                                    "required": [
-                                        "meta"
-                                    ]
+                                    "required": ["meta"]
                                 }
                             }
                         }
@@ -5431,9 +5137,7 @@
                 "operationId": "v1.videos.replaceSource",
                 "description": "Swaps in a freshly uploaded Source from a completed Upload Session and reprocesses\nthe Video, returning an Operation handle for the new job. The idempotency guard\nmakes a retried replace with the same Idempotency-Key replay the same Operation\nrather than ingest a second time. A storage quota denial returns\n`storage_quota_exceeded` (402) with the cost envelope.",
                 "summary": "Replace a Video's Source",
-                "tags": [
-                    "Video"
-                ],
+                "tags": ["Video"],
                 "parameters": [
                     {
                         "name": "video",
@@ -5516,10 +5220,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -5532,9 +5233,7 @@
                 "operationId": "v1.account.webhook.dead-letters.index",
                 "description": "Returns a paginated list of every dead-lettered delivery against any of the authenticated\nUser's webhook endpoints, most recent first. A User with no endpoint returns an empty page.",
                 "summary": "List webhook dead letters",
-                "tags": [
-                    "WebhookDeadLetters"
-                ],
+                "tags": ["WebhookDeadLetters"],
                 "responses": {
                     "200": {
                         "description": "Array of `WebhookDeadLetterResource`",
@@ -5550,9 +5249,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -5615,9 +5312,7 @@
                 "operationId": "v1.account.webhook.dead-letters.replay",
                 "description": "Re-dispatches the dead letter's original payload to its endpoint as a fresh delivery (a new\nevent id, its own retry sequence). A dead letter the caller does not own is a not-found; a\ndead letter whose endpoint is disabled is rejected, because a disabled endpoint receives no\ndeliveries.",
                 "summary": "Replay a webhook dead letter",
-                "tags": [
-                    "WebhookDeadLetters"
-                ],
+                "tags": ["WebhookDeadLetters"],
                 "parameters": [
                     {
                         "name": "deadLetter",
@@ -5640,9 +5335,7 @@
                                             "$ref": "#/components/schemas/WebhookDeadLetterResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -5705,9 +5398,7 @@
                 "operationId": "v1.account.webhook.delivery-attempts.index",
                 "description": "Returns a paginated list of every delivery attempt made against any of the\nauthenticated User's webhook endpoints, most recent first. Includes successful and\nfailed attempts. A User with no endpoint returns an empty page.",
                 "summary": "List webhook delivery attempts",
-                "tags": [
-                    "WebhookDeliveryAttempts"
-                ],
+                "tags": ["WebhookDeliveryAttempts"],
                 "responses": {
                     "200": {
                         "description": "Array of `WebhookDeliveryAttemptResource`",
@@ -5723,9 +5414,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -5788,9 +5477,7 @@
                 "operationId": "v1.webhook-endpoints.index",
                 "description": "Returns every webhook endpoint the authenticated User has configured, newest first.\nThe signing secret is never included.",
                 "summary": "List webhook endpoints",
-                "tags": [
-                    "WebhookEndpoints"
-                ],
+                "tags": ["WebhookEndpoints"],
                 "responses": {
                     "200": {
                         "description": "Array of `WebhookEndpointResource`",
@@ -5806,9 +5493,7 @@
                                             }
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -5869,9 +5554,7 @@
                 "operationId": "v1.webhook-endpoints.store",
                 "description": "Adds an endpoint with a delivery URL, a subscription set, and a status, and mints its\nsigning secret, returned once. The endpoint is not the default endpoint.",
                 "summary": "Create a webhook endpoint",
-                "tags": [
-                    "WebhookEndpoints"
-                ],
+                "tags": ["WebhookEndpoints"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -5894,9 +5577,7 @@
                                             "$ref": "#/components/schemas/WebhookEndpointResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -5959,9 +5640,7 @@
                 "operationId": "v1.webhook-endpoints.show",
                 "description": "Returns one endpoint's URL, subscriptions, status, and timestamps. The signing secret\nis never read back. An endpoint the caller does not own is a not-found.",
                 "summary": "Get a webhook endpoint",
-                "tags": [
-                    "WebhookEndpoints"
-                ],
+                "tags": ["WebhookEndpoints"],
                 "parameters": [
                     {
                         "name": "webhookEndpoint",
@@ -5984,9 +5663,7 @@
                                             "$ref": "#/components/schemas/WebhookEndpointResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -6047,9 +5724,7 @@
                 "operationId": "v1.webhook-endpoints.update",
                 "description": "Replaces the endpoint's delivery URL, subscription set, and status. The signing secret\nis preserved (rotate it through the dedicated endpoint), and the default flag is\nunchanged.",
                 "summary": "Update a webhook endpoint",
-                "tags": [
-                    "WebhookEndpoints"
-                ],
+                "tags": ["WebhookEndpoints"],
                 "parameters": [
                     {
                         "name": "webhookEndpoint",
@@ -6082,9 +5757,7 @@
                                             "$ref": "#/components/schemas/WebhookEndpointResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -6145,9 +5818,7 @@
                 "operationId": "v1.webhook-endpoints.destroy",
                 "description": "Removes the endpoint permanently. Its delivery-attempt log rows cascade away with it.",
                 "summary": "Delete a webhook endpoint",
-                "tags": [
-                    "WebhookEndpoints"
-                ],
+                "tags": ["WebhookEndpoints"],
                 "parameters": [
                     {
                         "name": "webhookEndpoint",
@@ -6220,9 +5891,7 @@
                 "operationId": "v1.webhook-endpoints.secret.rotate",
                 "description": "Replaces one endpoint's signing secret with a fresh one and returns it once; old\nsignatures stop verifying immediately. Rotating one endpoint never affects another.",
                 "summary": "Rotate the signing secret",
-                "tags": [
-                    "WebhookEndpoints"
-                ],
+                "tags": ["WebhookEndpoints"],
                 "parameters": [
                     {
                         "name": "webhookEndpoint",
@@ -6245,9 +5914,7 @@
                                             "$ref": "#/components/schemas/WebhookEndpointResource"
                                         }
                                     },
-                                    "required": [
-                                        "data"
-                                    ]
+                                    "required": ["data"]
                                 }
                             }
                         }
@@ -6337,10 +6004,7 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "AccountEmbedOriginsResource"
             },
             "AccountOverageBudgetResource": {
@@ -6357,19 +6021,13 @@
                         "type": "object",
                         "properties": {
                             "budget_cents": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "projected_overage_cents": {
                                 "type": "integer"
                             },
                             "headroom_cents": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "state": {
                                 "type": "string",
@@ -6384,10 +6042,7 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "AccountOverageBudgetResource"
             },
             "AccountUsageResource": {
@@ -6418,19 +6073,13 @@
                                             "type": "integer"
                                         },
                                         "cap": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ]
+                                            "type": ["integer", "null"]
                                         },
                                         "unlimited": {
                                             "type": "boolean"
                                         },
                                         "projected": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ]
+                                            "type": ["integer", "null"]
                                         },
                                         "projected_overage": {
                                             "type": "boolean"
@@ -6454,27 +6103,19 @@
                                         "type": "boolean"
                                     }
                                 },
-                                "required": [
-                                    "live_streaming"
-                                ]
+                                "required": ["live_streaming"]
                             },
                             "budget": {
                                 "type": "object",
                                 "properties": {
                                     "budget_cents": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
+                                        "type": ["integer", "null"]
                                     },
                                     "projected_overage_cents": {
                                         "type": "integer"
                                     },
                                     "headroom_cents": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
+                                        "type": ["integer", "null"]
                                     },
                                     "state": {
                                         "type": "string",
@@ -6497,15 +6138,12 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "AccountUsageResource"
             },
             "ApiAbility": {
                 "type": "string",
-                "description": "The `resource:verb` token abilities for the public API (public-api-contract). Sanctum stores abilities as plain strings on each personal access token; this enum is the single typed source for that string vocabulary, so an Action declares its required ability and a token is minted with a checked set rather than a free string. The grain is deliberately coarse (`videos:read`, not `videos:reprocess`): because abilities are plain strings, a finer ability is purely additive later (a new case here plus the Action that requires it), never a breaking change.\n",
+                "description": "The `resource:verb` token abilities for the public API. Sanctum stores abilities as plain strings on each personal access token; this enum is the single typed source for that string vocabulary, so an Action declares its required ability and a token is minted with a checked set rather than a free string. The grain is deliberately coarse (`videos:read`, not `videos:reprocess`): because abilities are plain strings, a finer ability is purely additive later (a new case here plus the Action that requires it), never a breaking change.\n",
                 "enum": [
                     "videos:read",
                     "videos:write",
@@ -6625,27 +6263,17 @@
                                     }
                                 }
                             },
-                            "required": [
-                                "status",
-                                "code",
-                                "title",
-                                "meta"
-                            ]
+                            "required": ["status", "code", "title", "meta"]
                         }
                     }
                 },
-                "required": [
-                    "errors"
-                ],
+                "required": ["errors"],
                 "title": "ApiError"
             },
             "ApiTokenPreset": {
                 "type": "string",
-                "description": "The two coarse ability presets for the common token-minting case (public-api-contract): `read-only` grants every `:read` ability, `full` grants everything. A preset resolves to the concrete list of ability strings a Sanctum token is created with, so the dashboard token UI and the API both mint from the same vocabulary as the fine-grained {@see ApiAbility} grain.\n",
-                "enum": [
-                    "read-only",
-                    "full"
-                ],
+                "description": "The two coarse ability presets for the common token-minting case: `read-only` grants every `:read` ability, `full` grants everything. A preset resolves to the concrete list of ability strings a Sanctum token is created with, so the dashboard token UI and the API both mint from the same vocabulary as the fine-grained {@see ApiAbility} grain.\n",
+                "enum": ["read-only", "full"],
                 "title": "ApiTokenPreset"
             },
             "ApiTokenResource": {
@@ -6669,7 +6297,7 @@
                                 "items": {}
                             },
                             "last_used_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "created_at": {
                                 "type": "string"
@@ -6677,10 +6305,7 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "ApiTokenResource"
             },
             "AssetResource": {
@@ -6700,16 +6325,10 @@
                                 "type": "string"
                             },
                             "language": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "ordinal": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "status": {
                                 "type": "string"
@@ -6720,28 +6339,19 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "AssetResource"
             },
             "AudioTrackRelabelData": {
                 "type": "object",
-                "description": "The typed input for relabelling one of a Video's audio tracks (public-api-contract,\nplayback-surfaces-prd). The relabel is metadata-only: it touches the mutable display\nenrichment and nothing else. `key`, `source_stream_index`, and `is_primary` are the track's\nimmutable probe-derived identity and are never writable through this shape, so a relabel can\nnever move an artifact or re-key a track.\n\nBoth fields are optional with PATCH semantics: an absent field is left untouched (it stays\n{@see Optional}), a field sent as null clears the enrichment back to unset, and a string sets\nit. The 255 cap matches the `audio_tracks` column ceiling the completion callback enforces\n(CompletionArtifactPersister::AUDIO_TRACK_ENRICHMENT_MAX_LENGTH).",
+                "description": "The typed input for relabelling one of a Video's audio tracks. The relabel is metadata-only:\nit touches the mutable display enrichment and nothing else. `key`, `source_stream_index`, and\n`is_primary` are the track's immutable probe-derived identity and are never writable here, so\na relabel can never move an artifact or re-key a track.\n\nBoth fields are optional with PATCH semantics: an absent field is left untouched (it stays\n{@see Optional}), a field sent as null clears the enrichment back to unset, and a string sets\nit. The 255 cap matches the `audio_tracks` column ceiling the completion callback enforces.",
                 "properties": {
                     "label": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 255
                     },
                     "language": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 255
                     }
                 },
@@ -6764,16 +6374,10 @@
                                 "type": "string"
                             },
                             "label": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "language": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "is_primary": {
                                 "type": "boolean"
@@ -6784,10 +6388,7 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "AudioTrackResource"
             },
             "CapabilityResource": {
@@ -6798,9 +6399,7 @@
                     },
                     "type": {
                         "type": "string",
-                        "enum": [
-                            "capabilities"
-                        ]
+                        "enum": ["capabilities"]
                     },
                     "attributes": {
                         "type": "object",
@@ -6824,13 +6423,9 @@
                                 ]
                             },
                             "feature": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
+                                "type": ["string", "null"],
                                 "enum": [
                                     "semantic_search",
-                                    "moderation",
                                     "additional_track_transcription",
                                     "caption_translation",
                                     "live_streaming",
@@ -6852,16 +6447,11 @@
                                                     "type": "string"
                                                 }
                                             },
-                                            "required": [
-                                                "meter",
-                                                "unit"
-                                            ]
+                                            "required": ["meter", "unit"]
                                         }
                                     }
                                 },
-                                "required": [
-                                    "meters"
-                                ]
+                                "required": ["meters"]
                             },
                             "operation": {
                                 "type": "object",
@@ -6873,10 +6463,7 @@
                                         "type": "string"
                                     }
                                 },
-                                "required": [
-                                    "method",
-                                    "path"
-                                ]
+                                "required": ["method", "path"]
                             }
                         },
                         "required": [
@@ -6887,11 +6474,7 @@
                         ]
                     }
                 },
-                "required": [
-                    "id",
-                    "type",
-                    "attributes"
-                ],
+                "required": ["id", "type", "attributes"],
                 "title": "CapabilityResource"
             },
             "CaptionTranslationResource": {
@@ -6902,9 +6485,7 @@
                     },
                     "type": {
                         "type": "string",
-                        "enum": [
-                            "caption-translations"
-                        ]
+                        "enum": ["caption-translations"]
                     },
                     "attributes": {
                         "type": "object",
@@ -6921,24 +6502,13 @@
                                 ]
                             },
                             "detail": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             }
                         },
-                        "required": [
-                            "language",
-                            "status",
-                            "detail"
-                        ]
+                        "required": ["language", "status", "detail"]
                     }
                 },
-                "required": [
-                    "id",
-                    "type",
-                    "attributes"
-                ],
+                "required": ["id", "type", "attributes"],
                 "title": "CaptionTranslationResource"
             },
             "CreateAudioTrackUploadData": {
@@ -6964,23 +6534,16 @@
                         ]
                     },
                     "content_hash": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "pattern": "^[0-9a-f]{64}$"
                     }
                 },
-                "required": [
-                    "file_name",
-                    "file_size",
-                    "content_type"
-                ],
+                "required": ["file_name", "file_size", "content_type"],
                 "title": "CreateAudioTrackUploadData"
             },
             "CreateCaptionData": {
                 "type": "object",
-                "description": "The typed input shape for a manual caption upload (public-api-contract,\nai-artifact-contract): a BCP-47 language tag and the uploaded WebVTT or SRT\nfile. The single shape both surfaces validate, so the Inertia dashboard POST and the\n`/api/v1` twin accept an identical body and cannot drift (ADR-0030).",
+                "description": "The typed input shape for a manual caption upload: a BCP-47 language tag and the uploaded\nWebVTT or SRT file. The single shape both surfaces validate, so the Inertia dashboard POST\nand the `/api/v1` twin accept an identical body and cannot drift.",
                 "properties": {
                     "language": {
                         "type": "string",
@@ -6995,24 +6558,18 @@
                         "maxLength": 5120
                     }
                 },
-                "required": [
-                    "language",
-                    "file"
-                ],
+                "required": ["language", "file"],
                 "title": "CreateCaptionData"
             },
             "CreateExportData": {
                 "type": "object",
-                "description": "The typed input for a whole-library export (storage-sync export section, ADR-0034): pull\neverything the caller owns as a manifest of presigned R2 GET URLs.\n\nThe Source and the manual, human-authored artifacts always travel and are not requested\nhere. The optional `tiers` add the re-derivable Renditions and Assets, which the recipient\ncould otherwise regenerate from the Source, so they default to absent. The field is named\n`tiers` rather than `include` because `include` is a reserved JSON:API query parameter (the\ncompound-document directive) the Operation handle response already interprets.",
+                "description": "The typed input for a whole-library export: pull everything the caller owns as a manifest\nof presigned R2 GET URLs.\n\nThe Source and the manual, human-authored artifacts always travel and are not requested\nhere. The optional `tiers` add the re-derivable Renditions and Assets, which the recipient\ncould otherwise regenerate from the Source, so they default to absent. The field is named\n`tiers` rather than `include` because `include` is a reserved JSON:API query parameter (the\ncompound-document directive) the Operation handle response already interprets.",
                 "properties": {
                     "tiers": {
                         "type": "array",
                         "items": {
                             "type": "string",
-                            "enum": [
-                                "renditions",
-                                "assets"
-                            ]
+                            "enum": ["renditions", "assets"]
                         }
                     }
                 },
@@ -7020,7 +6577,7 @@
             },
             "CreateImportData": {
                 "type": "object",
-                "description": "The typed input for createFromUrl (public-api-contract import surface, ADR-0034): create\na Video from a URL the caller already controls (their own CDN or bucket). This is an\nauthenticated, attributable developer mode, not an anonymous public-URL fetch, which the\nplatform refuses by design.\n\nThe URL is the asset reference; the engine streams it exactly as it streams a connector\npull. Only http and https are accepted, and the length is bounded to the column that\nstores it.",
+                "description": "The typed input for createFromUrl: create a Video from a URL the caller already controls\n(their own CDN or bucket). This is an\nauthenticated, attributable developer mode, not an anonymous public-URL fetch, which the\nplatform refuses by design.\n\nThe URL is the asset reference; the engine streams it exactly as it streams a connector\npull. Only http and https are accepted, and the length is bounded to the column that\nstores it.",
                 "example": {
                     "url": "https://cdn.example.com/masters/product-launch-keynote.mp4"
                 },
@@ -7031,14 +6588,12 @@
                         "maxLength": 1024
                     }
                 },
-                "required": [
-                    "url"
-                ],
+                "required": ["url"],
                 "title": "CreateImportData"
             },
             "CreateMeetingBridgeData": {
                 "type": "object",
-                "description": "The typed input for the `/api/v1` bring-a-meeting action (meeting-bridge), the API twin of\nthe dashboard {@see App\\Http\\Requests\\StoreMeetingLiveStreamRequest}. The caller never supplies a\nstream key; the input is the meeting URL (whose platform is auto-detected), the captured layout,\nand the start-time choice (`now` brings the meeting live immediately, `scheduled` plans it for a\nfuture time that must be in the future). The meeting-bridge entitlement is enforced by the mint\ngate inside the action, so a non-entitled caller is denied there, not by validation.",
+                "description": "The typed input for the `/api/v1` bring-a-meeting action, the API twin of\nthe dashboard {@see App\\Http\\Requests\\StoreMeetingLiveStreamRequest}. The caller never supplies a\nstream key; the input is the meeting URL (whose platform is auto-detected), the captured layout,\nand the start-time choice (`now` brings the meeting live immediately, `scheduled` plans it for a\nfuture time that must be in the future). The meeting-bridge entitlement is enforced by the mint\ngate inside the action, so a non-entitled caller is denied there, not by validation.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -7054,31 +6609,20 @@
                     },
                     "start": {
                         "type": "string",
-                        "description": "The start-time choice (meeting-bridge): `now` or a future `scheduled` time.",
-                        "enum": [
-                            "now",
-                            "scheduled"
-                        ]
+                        "description": "The start-time choice: `now` or a future `scheduled` time.",
+                        "enum": ["now", "scheduled"]
                     },
                     "scheduled_start_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "format": "date-time"
                     }
                 },
-                "required": [
-                    "title",
-                    "meeting_url",
-                    "layout",
-                    "start"
-                ],
+                "required": ["title", "meeting_url", "layout", "start"],
                 "title": "CreateMeetingBridgeData"
             },
             "CreateUploadSessionData": {
                 "type": "object",
-                "description": "The typed input shape for creating an Upload Session (public-api-contract, ADR-0030,\nADR-0001): the multipart ingest entry point. One shape feeds both surfaces, the Inertia\ndashboard initiate and the `/api/v1` create, so the two cannot drift on what an upload\ncreate accepts, and Scramble reads it for the OpenAPI request body.\n\nThe declared frame rate and duration are advisory (client-read, spoofable): they drive\nonly the cheap early reject, never an approval. The authoritative cap is the\nworker re-probe. Structural rules live here; the plan-cap rejects run through the\nshared {@see UploadConstraintValidator} so the API enforces the same caps as the Web\nFormRequest.\n\nThe content hash is the lowercase SHA-256 hex the client computes over the raw bytes\nbefore the multipart upload starts. It is nullable: an older or unreadable client sends\nnothing and must not be rejected. It carries to the resulting Video on finalize so an\nuploaded file and an imported copy of the same bytes share one hash (the import path's\n{@see StreamGuard::digest()} produces the same lowercase hex).",
+                "description": "The typed input shape for creating an Upload Session: the multipart ingest entry point.\nOne shape feeds both surfaces, the Inertia\ndashboard initiate and the `/api/v1` create, so the two cannot drift on what an upload\ncreate accepts, and Scramble reads it for the OpenAPI request body.\n\nThe declared frame rate and duration are advisory (client-read, spoofable): they drive\nonly the cheap early reject, never an approval. The authoritative cap is the\nworker re-probe. Structural rules live here; the plan-cap rejects run through the\nshared {@see UploadConstraintValidator} so the API enforces the same caps as the Web\nFormRequest.\n\nThe content hash is the lowercase SHA-256 hex the client computes over the raw bytes\nbefore the multipart upload starts. It is nullable: an older or unreadable client sends\nnothing and must not be rejected. It carries to the resulting Video on finalize so an\nuploaded file and an imported copy of the same bytes share one hash (the import path's\n{@see StreamGuard::digest()} produces the same lowercase hex).",
                 "example": {
                     "file_name": "intro.mp4",
                     "file_size": 20971520,
@@ -7106,44 +6650,28 @@
                         ]
                     },
                     "declared_frame_rate": {
-                        "type": [
-                            "number",
-                            "null"
-                        ],
+                        "type": ["number", "null"],
                         "minimum": 0
                     },
                     "declared_duration_seconds": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
+                        "type": ["integer", "null"],
                         "minimum": 0
                     },
                     "content_hash": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "pattern": "^[0-9a-f]{64}$"
                     }
                 },
-                "required": [
-                    "file_name",
-                    "file_size",
-                    "content_type"
-                ],
+                "required": ["file_name", "file_size", "content_type"],
                 "title": "CreateUploadSessionData"
             },
             "CreateVideoData": {
                 "type": "object",
-                "description": "The typed input shape for creating a Video from metadata alone (public-api-contract).\nThis is the API-only birth of a Video that carries no Source yet: the dashboard\nnever creates a bare Video (a dashboard Video is born from an upload session), so unlike\n{@see VideoMetadataData} this shape has no Web twin.\n\nTitle is required; description, tags, and the orientation override are optional. The\ncreated Video starts Pending, awaiting a later upload to attach its Source.",
+                "description": "The typed input shape for creating a Video from metadata alone.\nThis is the API-only birth of a Video that carries no Source yet: the dashboard\nnever creates a bare Video (a dashboard Video is born from an upload session), so unlike\n{@see VideoMetadataData} this shape has no Web twin.\n\nTitle is required; description, tags, and the orientation override are optional. The\ncreated Video starts Pending, awaiting a later upload to attach its Source.",
                 "example": {
                     "title": "Product launch keynote",
                     "description": "The full keynote recording from the spring launch event.",
-                    "tags": [
-                        "keynote",
-                        "launch"
-                    ],
+                    "tags": ["keynote", "launch"],
                     "orientation": "landscape"
                 },
                 "properties": {
@@ -7152,10 +6680,7 @@
                         "maxLength": 255
                     },
                     "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 5000
                     },
                     "orientation": {
@@ -7170,9 +6695,7 @@
                         "maxItems": 20
                     }
                 },
-                "required": [
-                    "title"
-                ],
+                "required": ["title"],
                 "title": "CreateVideoData"
             },
             "DuplicateContentResource": {
@@ -7192,10 +6715,7 @@
                                 "type": "boolean"
                             },
                             "video": {
-                                "type": [
-                                    "object",
-                                    "null"
-                                ],
+                                "type": ["object", "null"],
                                 "properties": {
                                     "id": {
                                         "type": "string"
@@ -7204,23 +6724,17 @@
                                         "type": "string"
                                     }
                                 },
-                                "required": [
-                                    "id",
-                                    "title"
-                                ]
+                                "required": ["id", "title"]
                             }
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "DuplicateContentResource"
             },
             "EditCaptionData": {
                 "type": "object",
-                "description": "The typed input shape for an in-place caption correction (caption-translation-prd,\nai-artifact-contract): the corrected WebVTT or SRT file. The single shape both\nsurfaces validate, so the Inertia dashboard PUT and the `/api/v1` twin accept an identical\nbody and cannot drift (ADR-0030). The caption being corrected is the route-bound Asset, so\nthe identity (language, track) is not in the body: an edit lands on the existing caption,\nnever a new identity.",
+                "description": "The typed input shape for an in-place caption correction: the corrected WebVTT or SRT file.\nThe single shape both surfaces validate, so the Inertia dashboard PUT and the `/api/v1` twin\naccept an identical body and cannot drift. The caption being corrected is the route-bound Asset, so\nthe identity (language, track) is not in the body: an edit lands on the existing caption,\nnever a new identity.",
                 "properties": {
                     "file": {
                         "type": "string",
@@ -7229,9 +6743,7 @@
                         "maxLength": 5120
                     }
                 },
-                "required": [
-                    "file"
-                ],
+                "required": ["file"],
                 "title": "EditCaptionData"
             },
             "ExportOperationResource": {
@@ -7264,24 +6776,15 @@
                                         "type": "integer"
                                     }
                                 },
-                                "required": [
-                                    "videos",
-                                    "objects"
-                                ]
+                                "required": ["videos", "objects"]
                             },
                             "error": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             }
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "ExportOperationResource"
             },
             "FinalizeAudioTrackUploadData": {
@@ -7305,23 +6808,17 @@
                                     "type": "string"
                                 }
                             },
-                            "required": [
-                                "part_number",
-                                "etag"
-                            ]
+                            "required": ["part_number", "etag"]
                         },
                         "minItems": 1
                     }
                 },
-                "required": [
-                    "declared_duration_seconds",
-                    "parts"
-                ],
+                "required": ["declared_duration_seconds", "parts"],
                 "title": "FinalizeAudioTrackUploadData"
             },
             "FinalizeUploadSessionData": {
                 "type": "object",
-                "description": "The typed input shape for finalizing an Upload Session (public-api-contract,\nADR-0030): the part/ETag manifest plus the optional client-read source metadata carried\ninto the new Video. One shape feeds both surfaces, the Inertia dashboard finalize and\nthe `/api/v1` finalize, and Scramble reads it for the OpenAPI request body.\n\nThis class owns the canonical finalize rules; the Web {@see App\\Http\\Requests\\FinalizeUploadRequest}\ndefers to {@see rules()} so the manifest and the probe-metadata shape validate\nidentically on both surfaces. The probe-metadata shape mirrors\nschemas/probe-metadata.schema.json: the upload preview is the second writer of the\nVideo's probe_metadata column (the worker re-probe is the first), so it must emit the\nsame audio_tracks[] shape or the column drifts.",
+                "description": "The typed input shape for finalizing an Upload Session: the part/ETag manifest plus the\noptional client-read source metadata carried into the new Video. One shape feeds both\nsurfaces, the Inertia dashboard finalize and\nthe `/api/v1` finalize, and Scramble reads it for the OpenAPI request body.\n\nThis class owns the canonical finalize rules; the Web {@see App\\Http\\Requests\\FinalizeUploadRequest}\ndefers to {@see rules()} so the manifest and the probe-metadata shape validate\nidentically on both surfaces. The probe-metadata shape mirrors\nschemas/probe-metadata.schema.json: the upload preview is the second writer of the\nVideo's probe_metadata column (the worker re-probe is the first), so it must emit the\nsame audio_tracks[] shape or the column drifts.",
                 "example": {
                     "parts": [
                         {
@@ -7341,96 +6838,57 @@
                 },
                 "properties": {
                     "folder_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
+                        "type": ["integer", "null"],
                         "description": "The target Folder the created Video lands in; null or omitted lands it at\nthe library root. The Folder must belong to the authenticated user."
                     },
                     "source_metadata": {
                         "type": "object",
                         "properties": {
                             "duration_seconds": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ],
+                                "type": ["integer", "null"],
                                 "minimum": 1
                             },
                             "resolution_width": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ],
+                                "type": ["integer", "null"],
                                 "minimum": 1
                             },
                             "resolution_height": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ],
+                                "type": ["integer", "null"],
                                 "minimum": 1
                             },
                             "probe_metadata": {
-                                "type": [
-                                    "object",
-                                    "null"
-                                ],
+                                "type": ["object", "null"],
                                 "properties": {
                                     "video": {
                                         "type": "object",
                                         "properties": {
                                             "codec": {
-                                                "type": [
-                                                    "string",
-                                                    "null"
-                                                ]
+                                                "type": ["string", "null"]
                                             },
                                             "width": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ],
+                                                "type": ["integer", "null"],
                                                 "minimum": 1
                                             },
                                             "height": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ],
+                                                "type": ["integer", "null"],
                                                 "minimum": 1
                                             },
                                             "frame_rate": {
-                                                "type": [
-                                                    "number",
-                                                    "null"
-                                                ],
+                                                "type": ["number", "null"],
                                                 "minimum": 0
                                             },
                                             "bitrate": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ],
+                                                "type": ["integer", "null"],
                                                 "minimum": 1
                                             },
                                             "aspect_ratio": {
-                                                "type": [
-                                                    "string",
-                                                    "null"
-                                                ]
+                                                "type": ["string", "null"]
                                             },
                                             "rotation": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ]
+                                                "type": ["integer", "null"]
                                             },
                                             "color": {
-                                                "type": [
-                                                    "object",
-                                                    "null"
-                                                ],
+                                                "type": ["object", "null"],
                                                 "properties": {
                                                     "space": {
                                                         "type": [
@@ -7467,46 +6925,28 @@
                                                     "minLength": 1
                                                 },
                                                 "codec": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "channels": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ],
+                                                    "type": ["integer", "null"],
                                                     "minimum": 1
                                                 },
                                                 "sample_rate": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ],
+                                                    "type": ["integer", "null"],
                                                     "minimum": 1
                                                 },
                                                 "primary": {
                                                     "type": "boolean"
                                                 }
                                             },
-                                            "required": [
-                                                "key",
-                                                "primary"
-                                            ]
+                                            "required": ["key", "primary"]
                                         }
                                     },
                                     "container": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": ["string", "null"]
                                     },
                                     "bitrate": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
+                                        "type": ["integer", "null"],
                                         "minimum": 1
                                     }
                                 }
@@ -7526,17 +6966,12 @@
                                     "type": "string"
                                 }
                             },
-                            "required": [
-                                "part_number",
-                                "etag"
-                            ]
+                            "required": ["part_number", "etag"]
                         },
                         "minItems": 1
                     }
                 },
-                "required": [
-                    "parts"
-                ],
+                "required": ["parts"],
                 "title": "FinalizeUploadSessionData"
             },
             "ImportOperationResource": {
@@ -7589,15 +7024,12 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "ImportOperationResource"
             },
             "IssueApiTokenData": {
                 "type": "object",
-                "description": "The typed input shape for minting an API Token (public-api-contract): a\nhuman-readable name plus EXACTLY ONE of a coarse {@see ApiTokenPreset} or an explicit\nlist of {@see ApiAbility} strings. The single shape both surfaces validate, so the\nInertia dashboard POST and the `/api/v1` twin accept an identical body and cannot\ndrift (ADR-0030).\n\nThe `prohibits`/`required_without` pair makes preset and abilities mutually exclusive\nand one mandatory, so an ambiguous body (both) and an empty body (neither) both fail\nvalidation through the JSON:API error taxonomy rather than silently picking a scope.\nEvery requested ability is checked against the {@see ApiAbility} enum, so an unknown\nability is a 422 validation_failed, never a token minted with a bogus scope string.",
+                "description": "The typed input shape for minting an API Token: a human-readable name plus EXACTLY ONE\nof a coarse {@see ApiTokenPreset} or an explicit list of {@see ApiAbility} strings. The\nsingle shape both surfaces validate, so the Inertia dashboard POST and the `/api/v1` twin\naccept an identical body and cannot drift.\n\nThe `prohibits`/`required_without` pair makes preset and abilities mutually exclusive\nand one mandatory, so an ambiguous body (both) and an empty body (neither) both fail\nvalidation through the JSON:API error taxonomy rather than silently picking a scope.\nEvery requested ability is checked against the {@see ApiAbility} enum, so an unknown\nability is a 422 validation_failed, never a token minted with a bogus scope string.",
                 "example": {
                     "name": "CI deploy token",
                     "preset": "read-only"
@@ -7617,9 +7049,7 @@
                         }
                     }
                 },
-                "required": [
-                    "name"
-                ],
+                "required": ["name"],
                 "title": "IssueApiTokenData"
             },
             "IssuedApiTokenResource": {
@@ -7639,23 +7069,13 @@
                                 "type": "string"
                             },
                             "abilities": {
-                                "anyOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "minItems": 0,
-                                        "maxItems": 0,
-                                        "additionalItems": false
-                                    }
-                                ]
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
                             },
                             "last_used_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "created_at": {
                                 "type": "string"
@@ -7666,10 +7086,7 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "IssuedApiTokenResource"
             },
             "LivePlaybackResource": {
@@ -7689,30 +7106,18 @@
                                 "type": "boolean"
                             },
                             "master_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "The short-lived HLS playback URL. For a standard-latency stream this is a\nLaravel-signed manifest route, present while live or draining; for a realtime\nstream it is the relay box's LL-HLS surface carrying a signed viewer token,\npresent only while live."
                             },
                             "whep_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "The relay box's WebRTC (WHEP) playback URL for a live realtime stream, the\nprimary low-latency surface with `master_url` as its fallback. Always null for\na standard-latency stream."
                             },
                             "session_ref": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "transcript": {
-                                "type": [
-                                    "object",
-                                    "null"
-                                ],
+                                "type": ["object", "null"],
                                 "properties": {
                                     "channel": {
                                         "type": "string"
@@ -7744,19 +7149,12 @@
                                         ]
                                     }
                                 },
-                                "required": [
-                                    "channel",
-                                    "event",
-                                    "connection"
-                                ]
+                                "required": ["channel", "event", "connection"]
                             }
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "LivePlaybackResource"
             },
             "LiveStreamCredentialResource": {
@@ -7780,13 +7178,10 @@
                             },
                             "feeder_kind": {
                                 "type": "string",
-                                "description": "The Feeder discriminator (meeting-bridge): an encoder stream or a meeting bridge."
+                                "description": "The Feeder discriminator: an encoder stream or a meeting bridge."
                             },
                             "video_id": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "The archived VOD Video, set when the stream reaches `archived`; null before then.\nThe handle a `livestream.archived` subscriber follows to the recording."
                             },
                             "watch_url": {
@@ -7794,17 +7189,14 @@
                                 "description": "The owner watch URL, and the VOD link once archived (the ended-to-VOD jump)."
                             },
                             "video_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "dvr_mode": {
                                 "type": "boolean"
                             },
                             "recording_pending": {
                                 "type": "boolean",
-                                "description": "The relay recording gap (live-relay-mode): true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
+                                "description": "The relay recording gap: true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
                             },
                             "latency_tier": {
                                 "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
@@ -7814,26 +7206,26 @@
                                 "type": "boolean"
                             },
                             "scheduled_start_at": {
-                                "type": "string",
-                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time\n(meeting-bridge); null for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
+                                "type": ["string", "null"],
+                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time;\nnull for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
                             },
                             "feed_last_seen_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "reserved_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "feed_connected_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "went_live_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "ended_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "archived_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "created_at": {
                                 "type": "string"
@@ -7842,11 +7234,8 @@
                                 "type": "string"
                             },
                             "bridge": {
-                                "type": [
-                                    "object",
-                                    "null"
-                                ],
-                                "description": "The bot lifecycle sub-object for a bridged stream (meeting-bridge), null for an encoder.",
+                                "type": ["object", "null"],
+                                "description": "The bot lifecycle sub-object for a bridged stream, null for an encoder.",
                                 "properties": {
                                     "status": {
                                         "type": "string"
@@ -7855,7 +7244,7 @@
                                         "type": "string"
                                     },
                                     "failure_reason": {
-                                        "type": "string"
+                                        "type": ["string", "null"]
                                     },
                                     "platform": {
                                         "type": "string"
@@ -7879,28 +7268,18 @@
                                         "type": "string"
                                     }
                                 },
-                                "required": [
-                                    "server_url",
-                                    "stream_key"
-                                ]
+                                "required": ["server_url", "stream_key"]
                             }
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "LiveStreamCredentialResource"
             },
             "LiveStreamLatencyTier": {
                 "type": "string",
-                "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. Only {@see Normal} is currently served over HLS. {@see LowLatency} is defined but unused: the shape is reserved so the column and the allocator already speak it, ahead of the LL-HLS build. {@see Realtime} is the relay plane (docs/decisions/live-relay-mode.md): the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
-                "enum": [
-                    "normal",
-                    "low_latency",
-                    "realtime"
-                ],
+                "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. Only {@see Normal} is currently served over HLS. {@see LowLatency} is defined but unused: the shape is reserved so the column and the allocator already speak it, ahead of the LL-HLS build. {@see Realtime} is the relay plane: the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                "enum": ["normal", "low_latency", "realtime"],
                 "title": "LiveStreamLatencyTier"
             },
             "LiveStreamResource": {
@@ -7924,13 +7303,10 @@
                             },
                             "feeder_kind": {
                                 "type": "string",
-                                "description": "The Feeder discriminator (meeting-bridge): an encoder stream or a meeting bridge."
+                                "description": "The Feeder discriminator: an encoder stream or a meeting bridge."
                             },
                             "video_id": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "The archived VOD Video, set when the stream reaches `archived`; null before then.\nThe handle a `livestream.archived` subscriber follows to the recording."
                             },
                             "watch_url": {
@@ -7938,17 +7314,14 @@
                                 "description": "The owner watch URL, and the VOD link once archived (the ended-to-VOD jump)."
                             },
                             "video_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "dvr_mode": {
                                 "type": "boolean"
                             },
                             "recording_pending": {
                                 "type": "boolean",
-                                "description": "The relay recording gap (live-relay-mode): true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
+                                "description": "The relay recording gap: true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
                             },
                             "latency_tier": {
                                 "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
@@ -7958,26 +7331,26 @@
                                 "type": "boolean"
                             },
                             "scheduled_start_at": {
-                                "type": "string",
-                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time\n(meeting-bridge); null for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
+                                "type": ["string", "null"],
+                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time;\nnull for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
                             },
                             "feed_last_seen_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "reserved_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "feed_connected_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "went_live_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "ended_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "archived_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "created_at": {
                                 "type": "string"
@@ -7986,11 +7359,8 @@
                                 "type": "string"
                             },
                             "bridge": {
-                                "type": [
-                                    "object",
-                                    "null"
-                                ],
-                                "description": "The bot lifecycle sub-object for a bridged stream (meeting-bridge), null for an encoder.",
+                                "type": ["object", "null"],
+                                "description": "The bot lifecycle sub-object for a bridged stream, null for an encoder.",
                                 "properties": {
                                     "status": {
                                         "type": "string"
@@ -7999,7 +7369,7 @@
                                         "type": "string"
                                     },
                                     "failure_reason": {
-                                        "type": "string"
+                                        "type": ["string", "null"]
                                     },
                                     "platform": {
                                         "type": "string"
@@ -8015,19 +7385,13 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "LiveStreamResource"
             },
             "MeetingBridgeLayout": {
                 "type": "string",
-                "description": "The video layout the bot captures from the meeting. Set at create time when the bot is dispatched and not switchable mid-stream: changing it means reconfiguring the bot, which disrupts the feed. Speaker focuses on the active speaker; Gallery shows all participants in a grid (meeting-bridge).\n| |\n|---|\n| `speaker` <br/> Active-speaker focused layout. The default. |\n| `gallery` <br/> Grid of all visible participants. |",
-                "enum": [
-                    "speaker",
-                    "gallery"
-                ],
+                "description": "The video layout the bot captures from the meeting. Set at create time when the bot is dispatched and not switchable mid-stream: changing it means reconfiguring the bot, which disrupts the feed. Speaker focuses on the active speaker; Gallery shows all participants in a grid.\n| |\n|---|\n| `speaker` <br/> Active-speaker focused layout. The default. |\n| `gallery` <br/> Grid of all visible participants. |",
+                "enum": ["speaker", "gallery"],
                 "title": "MeetingBridgeLayout"
             },
             "OperationCost": {
@@ -8048,11 +7412,7 @@
                                     "type": "string"
                                 }
                             },
-                            "required": [
-                                "meter",
-                                "estimated_quantity",
-                                "unit"
-                            ]
+                            "required": ["meter", "estimated_quantity", "unit"]
                         }
                     },
                     "would_incur_overage": {
@@ -8063,29 +7423,16 @@
                     },
                     "verdict": {
                         "type": "string",
-                        "enum": [
-                            "allowed",
-                            "allowed_with_overage",
-                            "denied"
-                        ]
+                        "enum": ["allowed", "allowed_with_overage", "denied"]
                     },
                     "reason": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "estimated_cost": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     },
                     "actual_cost": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     }
                 },
                 "required": [
@@ -8103,10 +7450,7 @@
                 "type": "object",
                 "properties": {
                     "poll_after_seconds": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     },
                     "partial": {
                         "type": "boolean"
@@ -8115,9 +7459,7 @@
                         "$ref": "#/components/schemas/OperationCost"
                     }
                 },
-                "required": [
-                    "poll_after_seconds"
-                ],
+                "required": ["poll_after_seconds"],
                 "title": "OperationMeta"
             },
             "OperationResource": {
@@ -8128,9 +7470,7 @@
                     },
                     "type": {
                         "type": "string",
-                        "enum": [
-                            "operations"
-                        ]
+                        "enum": ["operations"]
                     },
                     "attributes": {
                         "type": "object",
@@ -8149,10 +7489,7 @@
                                 ]
                             },
                             "status_reason": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
+                                "type": ["string", "null"],
                                 "enum": [
                                     "awaiting_capacity",
                                     "awaiting_source_measurement",
@@ -8167,19 +7504,39 @@
                                         "type": "integer"
                                     },
                                     "stages": {
-                                        "type": "object"
+                                        "anyOf": [
+                                            {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "percentage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "status",
+                                                        "percentage"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                },
+                                                "maxItems": 0
+                                            }
+                                        ]
                                     }
                                 },
-                                "required": [
-                                    "percentage",
-                                    "stages"
-                                ]
+                                "required": ["percentage", "stages"]
                             },
                             "result": {
-                                "type": [
-                                    "object",
-                                    "null"
-                                ],
+                                "type": ["object", "null"],
                                 "properties": {
                                     "partial": {
                                         "type": "boolean"
@@ -8200,10 +7557,7 @@
                                                 }
                                             }
                                         },
-                                        "required": [
-                                            "completed",
-                                            "incomplete"
-                                        ]
+                                        "required": ["completed", "incomplete"]
                                     },
                                     "renditions": {
                                         "type": "integer"
@@ -8220,34 +7574,19 @@
                                 ]
                             },
                             "error": {
-                                "type": [
-                                    "object",
-                                    "null"
-                                ],
+                                "type": ["object", "null"],
                                 "properties": {
                                     "class": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": ["string", "null"]
                                     },
                                     "reason": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": ["string", "null"]
                                     }
                                 },
-                                "required": [
-                                    "class",
-                                    "reason"
-                                ]
+                                "required": ["class", "reason"]
                             },
                             "poll_after_seconds": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             }
                         },
                         "required": [
@@ -8261,11 +7600,7 @@
                         ]
                     }
                 },
-                "required": [
-                    "id",
-                    "type",
-                    "attributes"
-                ],
+                "required": ["id", "type", "attributes"],
                 "title": "OperationResource"
             },
             "PlaybackResource": {
@@ -8285,28 +7620,16 @@
                                 "type": "boolean"
                             },
                             "playlist_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "storyboard_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "chapters_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "chapters_json_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "captions": {
                                 "type": "array",
@@ -8322,10 +7645,7 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "PlaybackResource"
             },
             "ProcessingJobResource": {
@@ -8348,15 +7668,28 @@
                                 "type": "string"
                             },
                             "stages": {
-                                "type": "string"
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "minItems": 0,
+                                        "maxItems": 0,
+                                        "additionalItems": false
+                                    }
+                                ]
                             }
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "ProcessingJobResource"
             },
             "RenditionResource": {
@@ -8376,16 +7709,10 @@
                                 "type": "string"
                             },
                             "resolution_label": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "bitrate": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "status": {
                                 "type": "string"
@@ -8393,20 +7720,14 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "RenditionResource"
             },
             "ReplaceSourceOperationMeta": {
                 "type": "object",
                 "properties": {
                     "poll_after_seconds": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     },
                     "partial": {
                         "type": "boolean"
@@ -8418,28 +7739,18 @@
                         "type": "integer"
                     }
                 },
-                "required": [
-                    "poll_after_seconds",
-                    "preserved_caption_count"
-                ],
+                "required": ["poll_after_seconds", "preserved_caption_count"],
                 "title": "ReplaceSourceOperationMeta"
             },
             "RequestCaptionTranslationData": {
                 "type": "object",
-                "description": "The typed input shape for a caption-translation request (caption-translation-prd).\nThe single shape both surfaces validate, so the Inertia dashboard POST and the `/api/v1`\ntwin accept an identical body and cannot drift (ADR-0030): the target languages to produce\na caption track for, and an optional source track to translate (the Video's primary track\nwhen omitted, the one every Video has).",
+                "description": "The typed input shape for a caption-translation request.\nThe single shape both surfaces validate, so the Inertia dashboard POST and the `/api/v1`\ntwin accept an identical body and cannot drift: the target languages to produce\na caption track for, and an optional source track to translate (the Video's primary track\nwhen omitted, the one every Video has).",
                 "example": {
-                    "target_languages": [
-                        "fr",
-                        "de",
-                        "pt-BR"
-                    ]
+                    "target_languages": ["fr", "de", "pt-BR"]
                 },
                 "properties": {
                     "audio_track_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "retranslate": {
                         "type": "boolean"
@@ -8457,14 +7768,12 @@
                         "maxItems": 25
                     }
                 },
-                "required": [
-                    "target_languages"
-                ],
+                "required": ["target_languages"],
                 "title": "RequestCaptionTranslationData"
             },
             "ReserveLiveStreamData": {
                 "type": "object",
-                "description": "The typed input for the `/api/v1` encoder reserve (live-streaming-contract, contract 1), the\nAPI twin of the dashboard {@see App\\Http\\Requests\\ReserveLiveStreamRequest}. The caller supplies a\ntitle, an archival mode, and a latency tier; ownership is stamped from the authenticated caller,\nnever the body. `low_latency` is an accepted enum value even though only `normal` is served in v1\n(live-streaming-contract), so the contract already speaks the shape the LL-HLS build will fill.\n`realtime` is rejected: the relay plane is bridged-streams-only in v1\n(docs/decisions/live-relay-mode.md), so an encoder reserve cannot select it.",
+                "description": "Ownership is stamped from the authenticated caller, never the body. `low_latency` is accepted\nalthough only `normal` is served in v1, so the shape already fits the LL-HLS build. `realtime`\nis rejected: the relay plane is bridged-only.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -8475,15 +7784,10 @@
                     },
                     "latency_tier": {
                         "type": "string",
-                        "enum": [
-                            "normal",
-                            "low_latency"
-                        ]
+                        "enum": ["normal", "low_latency"]
                     }
                 },
-                "required": [
-                    "title"
-                ],
+                "required": ["title"],
                 "title": "ReserveLiveStreamData"
             },
             "StorageSyncStatusResource": {
@@ -8517,10 +7821,7 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "StorageSyncStatusResource"
             },
             "UploadSessionResource": {
@@ -8555,19 +7856,13 @@
                                 "type": "string"
                             },
                             "video_id": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "purpose": {
                                 "type": "string"
                             },
                             "target_video_id": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "created_at": {
                                 "type": "string"
@@ -8578,22 +7873,16 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "UploadSessionResource"
             },
             "VideoMetadataData": {
                 "type": "object",
-                "description": "The typed input shape for a Video metadata write (public-api-contract, ADR-0030):\nthe editable title, the raw Markdown description, the content tags, and the player\nframing orientation override. One shape feeds both surfaces, the Inertia dashboard\n`PUT` and the `/api/v1` twin, so the two cannot drift on what a metadata write accepts.\n\nThis shape owns the tag bounds for the whole metadata surface: the Web FormRequest and\nthe create shape reference these constants so all three validate identically. The rules\ndrive validation only when the object is resolved from a request (the API path); the\ndashboard builds it from already-validated input via {@see self::from()}.",
+                "description": "The typed input shape for a Video metadata write:\nthe editable title, the raw Markdown description, the content tags, and the player\nframing orientation override. One shape feeds both surfaces, the Inertia dashboard\n`PUT` and the `/api/v1` twin, so the two cannot drift on what a metadata write accepts.\n\nThe dashboard FormRequest returns these rules and the create shape references the tag\nconstants, so all three validate identically. The rules\ndrive validation only when the object is resolved from a request (the API path); the\ndashboard builds it from already-validated input via {@see self::from()}.",
                 "example": {
                     "title": "Product launch keynote",
                     "description": "The full keynote recording from the spring launch event.",
-                    "tags": [
-                        "keynote",
-                        "launch"
-                    ],
+                    "tags": ["keynote", "launch"],
                     "orientation": "landscape"
                 },
                 "properties": {
@@ -8602,10 +7891,7 @@
                         "maxLength": 255
                     },
                     "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 5000
                     },
                     "orientation": {
@@ -8620,20 +7906,13 @@
                         "maxItems": 20
                     }
                 },
-                "required": [
-                    "title",
-                    "tags"
-                ],
+                "required": ["title", "tags"],
                 "title": "VideoMetadataData"
             },
             "VideoOrientation": {
                 "type": "string",
                 "description": "An owner-set override for how the player frames a Video (the \"specify vertical\" control). Null on the Video means auto-detect from the probed `resolution_width`/`resolution_height`; a set value forces the framing regardless of what the Source measured, for the rare case where the probe is wrong or the owner wants a deliberate orientation.\n",
-                "enum": [
-                    "landscape",
-                    "portrait",
-                    "square"
-                ],
+                "enum": ["landscape", "portrait", "square"],
                 "title": "VideoOrientation"
             },
             "VideoResource": {
@@ -8653,66 +7932,64 @@
                                 "type": "string"
                             },
                             "description": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "status": {
                                 "type": "string"
                             },
                             "archived_at": {
-                                "type": "string",
+                                "type": ["string", "null"],
                                 "description": "The archive markers: present only on an Archived Video so\nan agent can read why it is non-playable and surface the reprocess path,\nnull on every other status."
                             },
                             "archived_reason": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "replaced_at": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "When this Video's Source was last replaced, null on a Video\nwhose Source has never been swapped. An agent reads it to partition the\nVideo's analytics into pre- and post-replacement segments."
                             },
                             "orientation": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "duration": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "resolution_width": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "resolution_height": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "file_size": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "mime_type": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "processing_status": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             },
                             "processing_stages": {
-                                "type": "string"
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "minItems": 0,
+                                        "maxItems": 0,
+                                        "additionalItems": false
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
                             },
                             "created_at": {
                                 "type": "string"
@@ -8741,16 +8018,11 @@
                                                     "const": "renditions"
                                                 }
                                             },
-                                            "required": [
-                                                "id",
-                                                "type"
-                                            ]
+                                            "required": ["id", "type"]
                                         }
                                     }
                                 },
-                                "required": [
-                                    "data"
-                                ]
+                                "required": ["data"]
                             },
                             "assets": {
                                 "type": "object",
@@ -8768,41 +8040,34 @@
                                                     "const": "assets"
                                                 }
                                             },
-                                            "required": [
-                                                "id",
-                                                "type"
-                                            ]
+                                            "required": ["id", "type"]
                                         }
                                     }
                                 },
-                                "required": [
-                                    "data"
-                                ]
+                                "required": ["data"]
                             },
                             "audio_tracks": {
                                 "type": "object",
                                 "description": "The Video's enumerated audio tracks, each with its playable status. The include key\ndoubles as the relation the framework loads, so it is the snake-case alias\n{@see Video::audio_tracks()}; domain code uses the canonical audioTracks().",
                                 "properties": {
                                     "data": {
-                                        "type": "object",
-                                        "properties": {
-                                            "id": {
-                                                "type": "string"
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "type": {
+                                                    "type": "string",
+                                                    "const": "audio-tracks"
+                                                }
                                             },
-                                            "type": {
-                                                "type": "string",
-                                                "const": "audio-tracks"
-                                            }
-                                        },
-                                        "required": [
-                                            "id",
-                                            "type"
-                                        ]
+                                            "required": ["id", "type"]
+                                        }
                                     }
                                 },
-                                "required": [
-                                    "data"
-                                ]
+                                "required": ["data"]
                             },
                             "latestProcessingJob": {
                                 "type": "object",
@@ -8818,23 +8083,15 @@
                                                 "const": "processing_jobs"
                                             }
                                         },
-                                        "required": [
-                                            "id",
-                                            "type"
-                                        ]
+                                        "required": ["id", "type"]
                                     }
                                 },
-                                "required": [
-                                    "data"
-                                ]
+                                "required": ["data"]
                             }
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "VideoResource"
             },
             "WebhookDeadLetterResource": {
@@ -8864,8 +8121,8 @@
                                 "items": {}
                             },
                             "payload": {
-                                "type": "array",
-                                "items": {}
+                                "type": "object",
+                                "additionalProperties": {}
                             },
                             "created_at": {
                                 "type": "string"
@@ -8873,10 +8130,7 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "WebhookDeadLetterResource"
             },
             "WebhookDeliveryAttemptResource": {
@@ -8899,22 +8153,13 @@
                                 "type": "integer"
                             },
                             "http_status_code": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "response_time_ms": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
+                                "type": ["integer", "null"]
                             },
                             "error_message": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "created_at": {
                                 "type": "string"
@@ -8922,20 +8167,15 @@
                         }
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "WebhookDeliveryAttemptResource"
             },
             "WebhookEndpointData": {
                 "type": "object",
-                "description": "The typed input shape for a managed webhook endpoint in the multi-endpoint collection\n(public-api-contract): the delivery URL, the subscription set that\ndecides which events reach it, and whether it is active. The one shape both surfaces\nvalidate, so the Inertia dashboard and the `/api/v1` collection accept an identical body\nand cannot drift (ADR-0030).\n\nThe URL must be a well-formed `https` URL resolving to a public address\n({@see PublicWebhookUrl}). Every subscription must be a pattern in the closed vocabulary\n{@see WebhookSubscriptionMatcher::allowedSubscriptions()}, so an unknown or malformed\npattern is a validation failure rather than a silently-dead subscription. Status is\noptional and defaults to active.",
+                "description": "The typed input shape for a managed webhook endpoint in the multi-endpoint collection:\nthe delivery URL, the subscription set that decides which events reach it, and whether it\nis active. The one shape both surfaces validate, so the Inertia dashboard and the `/api/v1`\ncollection accept an identical body and cannot drift.\n\nThe URL must be a well-formed `https` URL resolving to a public address\n({@see PublicWebhookUrl}). Every subscription must be a pattern in the closed vocabulary\n{@see WebhookSubscriptionMatcher::allowedSubscriptions()}, so an unknown or malformed\npattern is a validation failure rather than a silently-dead subscription. Status is\noptional and defaults to active.",
                 "example": {
                     "url": "https://example.com/webhooks/lakeview",
-                    "subscriptions": [
-                        "*"
-                    ],
+                    "subscriptions": ["*"],
                     "status": "active"
                 },
                 "properties": {
@@ -8989,10 +8229,7 @@
                         "minItems": 1
                     }
                 },
-                "required": [
-                    "url",
-                    "subscriptions"
-                ],
+                "required": ["url", "subscriptions"],
                 "title": "WebhookEndpointData"
             },
             "WebhookEndpointResource": {
@@ -9006,19 +8243,13 @@
                         "const": "webhook-endpoints"
                     }
                 },
-                "required": [
-                    "id",
-                    "type"
-                ],
+                "required": ["id", "type"],
                 "title": "WebhookEndpointResource"
             },
             "WebhookEndpointStatus": {
                 "type": "string",
                 "description": "Whether an outbound webhook endpoint receives deliveries. An Active endpoint is in the dispatcher's resolved set and receives every event its subscriptions match. A Disabled endpoint is excluded from that set entirely: it keeps its URL, secret, and subscriptions, but no event is delivered to it until it is re-enabled. Disabling is the non-destructive alternative to deleting an endpoint a consumer wants to pause without losing its configuration.\n",
-                "enum": [
-                    "active",
-                    "disabled"
-                ],
+                "enum": ["active", "disabled"],
                 "title": "WebhookEndpointStatus"
             }
         },
@@ -9035,9 +8266,7 @@
                                     "description": "Error overview."
                                 }
                             },
-                            "required": [
-                                "message"
-                            ]
+                            "required": ["message"]
                         }
                     }
                 }
@@ -9064,10 +8293,7 @@
                                     }
                                 }
                             },
-                            "required": [
-                                "message",
-                                "errors"
-                            ]
+                            "required": ["message", "errors"]
                         }
                     }
                 }
@@ -9084,9 +8310,7 @@
                                     "description": "Error overview."
                                 }
                             },
-                            "required": [
-                                "message"
-                            ]
+                            "required": ["message"]
                         }
                     }
                 }
@@ -9103,9 +8327,7 @@
                                     "description": "Error overview."
                                 }
                             },
-                            "required": [
-                                "message"
-                            ]
+                            "required": ["message"]
                         }
                     }
                 }
@@ -9186,10 +8408,7 @@
                                     },
                                     "meta": {
                                         "type": "object",
-                                        "required": [
-                                            "event_id",
-                                            "created_at"
-                                        ],
+                                        "required": ["event_id", "created_at"],
                                         "properties": {
                                             "event_id": {
                                                 "type": "string",
@@ -9287,10 +8506,7 @@
                                     },
                                     "meta": {
                                         "type": "object",
-                                        "required": [
-                                            "event_id",
-                                            "created_at"
-                                        ],
+                                        "required": ["event_id", "created_at"],
                                         "properties": {
                                             "event_id": {
                                                 "type": "string",
@@ -9388,10 +8604,7 @@
                                     },
                                     "meta": {
                                         "type": "object",
-                                        "required": [
-                                            "event_id",
-                                            "created_at"
-                                        ],
+                                        "required": ["event_id", "created_at"],
                                         "properties": {
                                             "event_id": {
                                                 "type": "string",
