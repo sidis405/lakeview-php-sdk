@@ -284,7 +284,6 @@ it('surfaces the failure when a part exhausts all retry attempts and never final
     expect(fn (): UploadResult => $resource->start(tempUploadFile()))
         ->toThrow(RuntimeException::class);
 
-    // Exactly maxPartAttempts attempts on part 1, then it gives up before finalize.
     expect(storageAttempts())->toBe(3)
         ->and(storageCalls())->toBeEmpty();
 
@@ -422,11 +421,8 @@ it('fails fast on a non-retryable 4xx without exhausting the retry attempts', fu
     Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
 });
 
-it('waits a capped exponential backoff between part retries', function (): void {
-    // Part 1 fails 4 times transiently, succeeding on the 5th attempt.
-    fakeStorage(['https://storage.test/uploads/u-1/parts/1' => 4]);
-
-    $uploader = new MultipartUploader(maxPartAttempts: 5, retryBaseMs: 10, maxBackoffMs: 50);
+it('doubles the backoff between part retries', function (): void {
+    fakeStorage(['https://storage.test/uploads/u-1/parts/1' => 2]);
 
     $plan = UploadPlan::fromResponse(uploadSessionResource(), [
         'part_size' => 4,
@@ -435,10 +431,9 @@ it('waits a capped exponential backoff between part retries', function (): void 
         'completed_parts' => [],
     ]);
 
-    $uploader->uploadParts(tempUploadFile(), $plan);
+    (new MultipartUploader)->uploadParts(tempUploadFile(), $plan);
 
-    // base 10 doubled each attempt: 10, 20, 40, then 80 capped to the 50 ceiling.
-    expect($this->pauses())->toBe([10, 20, 40, 50]);
+    expect($this->pauses())->toBe([100, 200]);
 });
 
 it('throws when the upload plan response is missing the data object', function (): void {

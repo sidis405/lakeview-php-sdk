@@ -24,14 +24,8 @@ class ExportDownloader
     /** Bounds the re-fetch loop so a server that always answers 403 cannot spin it forever. */
     private const int MAX_REFETCHES_PER_OBJECT = 2;
 
-    /**
-     * @param  int  $maxObjectAttempts  Resets on each re-fetch, so one object gets up to `maxObjectAttempts × (MAX_REFETCHES_PER_OBJECT + 1)` attempts.
-     */
-    public function __construct(
-        private readonly int $maxObjectAttempts = 3,
-        private readonly int $retryBaseMs = 100,
-        private readonly int $maxBackoffMs = 30_000,
-    ) {}
+    /** Resets on each re-fetch, so one object gets up to `MAX_OBJECT_ATTEMPTS × (MAX_REFETCHES_PER_OBJECT + 1)` attempts. */
+    private const int MAX_OBJECT_ATTEMPTS = 3;
 
     /**
      * @param  Closure(): ExportManifestData  $refetch  Must return a manifest with re-signed URLs.
@@ -134,7 +128,7 @@ class ExportDownloader
                     continue;
                 }
 
-                if (! $exception->isRetryable() || $attempt >= $this->maxObjectAttempts) {
+                if (! $exception->isRetryable() || $attempt >= self::MAX_OBJECT_ATTEMPTS) {
                     throw $exception;
                 }
 
