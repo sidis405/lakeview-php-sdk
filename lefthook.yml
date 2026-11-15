@@ -33,14 +33,20 @@ commit-msg:
 # list, and it does not list deleted files, so a deletion-only push would be
 # neither tested nor signed. Each command therefore lists a file that always
 # exists (`files`) and names it in `run`, which is what makes lefthook use that
-# list; so both run on every push.
+# list; so they run on every push.
 pre-push:
     piped: true
     commands:
+        # The tests read the committed openapi/v1.json, so they cannot see it
+        # fall behind Lakeview. See scripts/sync-spec.sh.
+        spec:
+            priority: 1
+            files: git ls-files composer.json
+            run: test -n "{files}" && bash scripts/sync-spec.sh --check
         # `composer q` on PHP 8.3, 8.4 and 8.5, each on its own fresh resolve.
         # See scripts/q-all-php.sh.
         quality:
-            priority: 1
+            priority: 2
             files: git ls-files composer.json
             run: test -n "{files}" && bash scripts/q-all-php.sh
         # Runs only after the gate passed (piped). It reads the pushed refs on stdin,
@@ -49,7 +55,7 @@ pre-push:
         # signoff/lint statuses once HEAD lands on the remote.
         # See scripts/signoff-after-push.sh.
         signoff:
-            priority: 2
+            priority: 3
             use_stdin: true
             files: git ls-files composer.json
             run: test -n "{files}" && bash scripts/signoff-after-push.sh

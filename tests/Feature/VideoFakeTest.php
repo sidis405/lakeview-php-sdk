@@ -95,8 +95,8 @@ it('has empty relationship fields when the server omits relationships (default r
 it('hydrates included renditions into typed RenditionData DTOs', function (): void {
     $envelope = videoEnvelope();
     $envelope['included'] = [
-        renditionResource('rnd-1', 'hls', '1080p', 5_000_000),
-        renditionResource('rnd-2', 'hls', '720p', 2_500_000),
+        renditionResource('rnd-1', 'video', '1080p', 5_000_000),
+        renditionResource('rnd-2', 'video', '720p', 2_500_000),
     ];
 
     Saloon::fake([
@@ -111,7 +111,7 @@ it('hydrates included renditions into typed RenditionData DTOs', function (): vo
     $first = $video->renditions[0];
     expect($first)->toBeInstanceOf(RenditionData::class)
         ->and($first->id)->toBe('rnd-1')
-        ->and($first->kind)->toBe('hls')
+        ->and($first->kind)->toBe('video')
         ->and($first->resolutionLabel)->toBe('1080p')
         ->and($first->bitrate)->toBe(5_000_000)
         ->and($first->status)->toBe('ready');
@@ -125,8 +125,8 @@ it('hydrates included renditions into typed RenditionData DTOs', function (): vo
 it('only hydrates included resources that are referenced in the relationships', function (): void {
     $envelope = videoEnvelope();
     $envelope['included'] = [
-        renditionResource('rnd-1', 'hls', '1080p', 5_000_000),
-        renditionResource('rnd-99', 'hls', '480p', 1_000_000), // not in relationships
+        renditionResource('rnd-1', 'video', '1080p', 5_000_000),
+        renditionResource('rnd-99', 'video', '480p', 1_000_000), // not in relationships
     ];
 
     Saloon::fake([
@@ -189,8 +189,8 @@ it('flattens a renditions list response into a list of flat DTOs', function (): 
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
             'data' => [
-                renditionResource('rnd-1', 'hls', '1080p', 5_000_000),
-                renditionResource('rnd-2', 'hls', '720p', 2_500_000),
+                renditionResource('rnd-1', 'video', '1080p', 5_000_000),
+                renditionResource('rnd-2', 'video', '720p', 2_500_000),
             ],
         ], 200),
     ]);
@@ -203,7 +203,7 @@ it('flattens a renditions list response into a list of flat DTOs', function (): 
     $item = $list[0];
     expect($item)->toBeInstanceOf(RenditionData::class)
         ->and($item->id)->toBe('rnd-1')
-        ->and($item->kind)->toBe('hls')
+        ->and($item->kind)->toBe('video')
         ->and($item->resolutionLabel)->toBe('1080p')
         ->and($item->bitrate)->toBe(5_000_000)
         ->and($item->status)->toBe('ready');
@@ -255,7 +255,7 @@ it('Lakeview::videos() returns a VideosResource that sends GetVideoRequest', fun
 it('Lakeview::videos()->renditions() sends ListVideoRenditionsRequest and returns a list of RenditionData', function (): void {
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
-            'data' => [renditionResource('rnd-1', 'hls', '1080p', 5_000_000)],
+            'data' => [renditionResource('rnd-1', 'video', '1080p', 5_000_000)],
         ], 200),
     ]);
 

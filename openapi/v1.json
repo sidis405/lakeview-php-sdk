@@ -1,5 +1,5 @@
 {
-    "openapi": "3.1.0",
+    "openapi": "3.1.2",
     "info": {
         "title": "Lakeview",
         "version": "0.0.1",
@@ -1524,11 +1524,39 @@
                                                 },
                                                 "presigned_urls": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "part_number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "part_number",
+                                                            "url"
+                                                        ]
+                                                    }
                                                 },
                                                 "completed_parts": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "part_number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "etag": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "part_number",
+                                                            "etag"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -1916,7 +1944,7 @@
                                             "properties": {
                                                 "scope": {
                                                     "type": "string",
-                                                    "const": "video"
+                                                    "enum": ["video", "library"]
                                                 },
                                                 "tiers": {
                                                     "type": "array",
@@ -1946,33 +1974,28 @@
                                         },
                                         "videos": {
                                             "type": "array",
-                                            "prefixItems": [
-                                                {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "title": {
-                                                            "type": "string"
-                                                        },
-                                                        "description": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        }
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
                                                     },
-                                                    "required": [
-                                                        "id",
-                                                        "title",
-                                                        "description"
-                                                    ]
-                                                }
-                                            ],
-                                            "minItems": 1,
-                                            "maxItems": 1,
-                                            "additionalItems": false
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "description": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "title",
+                                                    "description"
+                                                ]
+                                            }
                                         },
                                         "objects": {
                                             "type": "array",
@@ -2055,7 +2078,7 @@
         "/v1/exports": {
             "post": {
                 "operationId": "v1.exports.store",
-                "description": "Records an Export and dispatches the queued enumeration of every Video the caller owns,\nreturning an Operation handle of type `export` the caller polls. The Source and manual\nartifacts always travel; pass `tiers` to add the re-derivable Renditions and Assets.",
+                "description": "Records an Export and dispatches the queued enumeration of every Video the caller owns,\nreturning the Export. Poll it at `GET /exports/{export}` until its status is terminal;\nthe Operations endpoint does not serve exports. The Source and manual artifacts always\ntravel; pass `tiers` to add the re-derivable Renditions and Assets.",
                 "summary": "Start a whole-library export",
                 "tags": ["Export"],
                 "requestBody": {
@@ -2185,8 +2208,8 @@
         "/v1/exports/{export}": {
             "get": {
                 "operationId": "v1.exports.show",
-                "description": "Returns the export's status and count rollup in the unified Operation envelope. Once the\nexport has succeeded, the freshly signed manifest rides the document meta (re-signed on\nevery poll, so an expired URL is refreshed by polling again). A foreign or unknown id\n404s with no existence oracle.",
-                "summary": "Poll a whole-library export Operation",
+                "description": "Returns the export's status and count rollup, with the same status vocabulary as an\nOperation. Once the export has succeeded, the freshly signed manifest rides the document\nmeta (re-signed on every poll, so an expired URL is refreshed by polling again). A\nforeign or unknown id 404s with no existence oracle.",
+                "summary": "Poll a whole-library Export",
                 "tags": ["Export"],
                 "parameters": [
                     {
@@ -2223,7 +2246,10 @@
                                                             "properties": {
                                                                 "scope": {
                                                                     "type": "string",
-                                                                    "const": "library"
+                                                                    "enum": [
+                                                                        "video",
+                                                                        "library"
+                                                                    ]
                                                                 },
                                                                 "tiers": {
                                                                     "type": "array",
@@ -2369,7 +2395,7 @@
         "/v1/imports": {
             "post": {
                 "operationId": "v1.imports.store",
-                "description": "Records an Import of one Ingest and dispatches the streaming fetch, returning an\nOperation handle of type `import` the caller polls for completion.",
+                "description": "Records an Import of one Ingest and dispatches the streaming fetch, returning the\nImport. Poll it at `GET /imports/{import}` until its status is terminal; the Operations\nendpoint does not serve imports.",
                 "summary": "Create a Video from a caller-controlled URL",
                 "tags": ["Import"],
                 "requestBody": {
@@ -2494,8 +2520,8 @@
         "/v1/imports/{import}": {
             "get": {
                 "operationId": "v1.imports.show",
-                "description": "Returns the import's status and per-object rollup in the unified Operation envelope.",
-                "summary": "Poll an import Operation",
+                "description": "Returns the import's status and per-object rollup, with the same status vocabulary as\nan Operation.",
+                "summary": "Poll an Import",
                 "tags": ["Import"],
                 "parameters": [
                     {
@@ -4236,10 +4262,11 @@
                         "name": "video_ids[]",
                         "in": "query",
                         "schema": {
-                            "type": "array",
+                            "type": ["array", "null"],
                             "items": {
                                 "type": "string"
-                            }
+                            },
+                            "minItems": 1
                         }
                     },
                     {
@@ -4398,11 +4425,11 @@
                                                         "type": "string"
                                                     },
                                                     "minItems": 0,
-                                                    "maxItems": 0,
-                                                    "additionalItems": false
+                                                    "maxItems": 0
                                                 },
                                                 "count": {
-                                                    "type": "integer"
+                                                    "type": "integer",
+                                                    "const": 0
                                                 },
                                                 "index_status": {
                                                     "type": "string",
@@ -4740,11 +4767,39 @@
                                                 },
                                                 "presigned_urls": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "part_number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "part_number",
+                                                            "url"
+                                                        ]
+                                                    }
                                                 },
                                                 "completed_parts": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "part_number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "etag": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "part_number",
+                                                            "etag"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -4881,11 +4936,39 @@
                                                 },
                                                 "presigned_urls": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "part_number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "part_number",
+                                                            "url"
+                                                        ]
+                                                    }
                                                 },
                                                 "completed_parts": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "part_number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "etag": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "part_number",
+                                                            "etag"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -5417,7 +5500,7 @@
             },
             "put": {
                 "operationId": "v1.videos.update",
-                "description": "A full replace: `tags` must be sent on every request because the supplied set\nreplaces the current tags wholesale. Omitting `tags` (sending an empty array)\nclears every tag on the Video.",
+                "description": "A full replace: the supplied `tags` set replaces the current tags wholesale, so\n`tags` is required on every request. Send an empty array to clear every tag on\nthe Video.",
                 "summary": "Update a Video's metadata",
                 "tags": ["Video"],
                 "parameters": [
@@ -7701,7 +7784,25 @@
                         "type": "object",
                         "properties": {
                             "type": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "poster",
+                                    "poster_alternate",
+                                    "thumbnail",
+                                    "storyboard_sprite",
+                                    "storyboard_vtt",
+                                    "content_key",
+                                    "transcription_input",
+                                    "transcript",
+                                    "transcript_raw",
+                                    "caption",
+                                    "chapters",
+                                    "chapters_vtt",
+                                    "summary",
+                                    "takeaways",
+                                    "study_guide",
+                                    "blog_draft"
+                                ]
                             },
                             "language": {
                                 "type": ["string", "null"]
@@ -7710,10 +7811,12 @@
                                 "type": ["integer", "null"]
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": ["pending", "ready", "failed"]
                             },
                             "origin": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": ["auto", "manual"]
                             }
                         }
                     }
@@ -7934,7 +8037,7 @@
                         "type": "string",
                         "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "maxLength": 5120
+                        "description": "Maximum file size: 5120 kilobytes."
                     }
                 },
                 "required": ["language", "file"],
@@ -7957,9 +8060,11 @@
             "CreateImportData": {
                 "type": "object",
                 "description": "The typed input for createFromUrl: create a Video from a URL the caller already controls\n(their own CDN or bucket). This is an\nauthenticated, attributable developer mode, not an anonymous public-URL fetch, which the\nplatform refuses by design.\n\nThe URL is the asset reference; the engine streams it exactly as it streams a connector\npull. Only http and https are accepted, and the length is bounded to the column that\nstores it.",
-                "example": {
-                    "url": "https://cdn.example.com/masters/product-launch-keynote.mp4"
-                },
+                "examples": [
+                    {
+                        "url": "https://cdn.example.com/masters/product-launch-keynote.mp4"
+                    }
+                ],
                 "properties": {
                     "url": {
                         "type": "string",
@@ -8002,13 +8107,15 @@
             "CreateUploadSessionData": {
                 "type": "object",
                 "description": "The typed input shape for creating an Upload Session: the multipart ingest entry point.\nOne shape feeds both surfaces, the Inertia\ndashboard initiate and the `/api/v1` create, so the two cannot drift on what an upload\ncreate accepts, and Scramble reads it for the OpenAPI request body.\n\nThe declared frame rate and duration are advisory (client-read, spoofable): they drive\nonly the cheap early reject, never an approval. The authoritative cap is the\nworker re-probe. Structural rules live here; the plan-cap rejects run through the\nshared {@see UploadConstraintValidator} so the API enforces the same caps as the Web\nFormRequest.\n\nThe content hash is the lowercase SHA-256 hex the client computes over the raw bytes\nbefore the multipart upload starts. It is nullable: an older or unreadable client sends\nnothing and must not be rejected. It carries to the resulting Video on finalize so an\nuploaded file and an imported copy of the same bytes share one hash (the import path's\n{@see StreamGuard::digest()} produces the same lowercase hex).",
-                "example": {
-                    "file_name": "intro.mp4",
-                    "file_size": 20971520,
-                    "content_type": "video/mp4",
-                    "declared_frame_rate": 29.97,
-                    "declared_duration_seconds": 612
-                },
+                "examples": [
+                    {
+                        "file_name": "intro.mp4",
+                        "file_size": 20971520,
+                        "content_type": "video/mp4",
+                        "declared_frame_rate": 29.97,
+                        "declared_duration_seconds": 612
+                    }
+                ],
                 "properties": {
                     "file_name": {
                         "type": "string",
@@ -8047,12 +8154,14 @@
             "CreateVideoData": {
                 "type": "object",
                 "description": "The typed input shape for creating a Video from metadata alone.\nThis is the API-only birth of a Video that carries no Source yet: the dashboard\nnever creates a bare Video (a dashboard Video is born from an upload session), so unlike\n{@see VideoMetadataData} this shape has no Web twin.\n\nTitle is required; description, tags, and the orientation override are optional. The\ncreated Video starts Pending, awaiting a later upload to attach its Source.",
-                "example": {
-                    "title": "Product launch keynote",
-                    "description": "The full keynote recording from the spring launch event.",
-                    "tags": ["keynote", "launch"],
-                    "orientation": "landscape"
-                },
+                "examples": [
+                    {
+                        "title": "Product launch keynote",
+                        "description": "The full keynote recording from the spring launch event.",
+                        "tags": ["keynote", "launch"],
+                        "orientation": "landscape"
+                    }
+                ],
                 "properties": {
                     "title": {
                         "type": "string",
@@ -8062,9 +8171,6 @@
                         "type": ["string", "null"],
                         "maxLength": 5000
                     },
-                    "orientation": {
-                        "$ref": "#/components/schemas/VideoOrientation"
-                    },
                     "tags": {
                         "type": "array",
                         "items": {
@@ -8072,6 +8178,16 @@
                             "maxLength": 50
                         },
                         "maxItems": 20
+                    },
+                    "orientation": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VideoOrientation"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     }
                 },
                 "required": ["title"],
@@ -8119,7 +8235,7 @@
                         "type": "string",
                         "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "maxLength": 5120
+                        "description": "Maximum file size: 5120 kilobytes."
                     }
                 },
                 "required": ["file"],
@@ -8133,7 +8249,7 @@
                     },
                     "type": {
                         "type": "string",
-                        "const": "operations"
+                        "const": "exports"
                     },
                     "attributes": {
                         "type": "object",
@@ -8143,7 +8259,14 @@
                                 "const": "export"
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "queued",
+                                    "running",
+                                    "succeeded",
+                                    "failed",
+                                    "cancelled"
+                                ]
                             },
                             "rollup": {
                                 "type": "object",
@@ -8170,10 +8293,6 @@
                 "type": "object",
                 "description": "The typed input for finalizing a standalone-audio Upload Session: the part/ETag\nmanifest plus the client-read duration of the uploaded audio. Scramble reads it for the OpenAPI\nrequest body.\n\n`declared_duration_seconds` is required: it is the cheap early-reject signal the finalize compares\nagainst the target Video's duration within a tolerance, so a grossly mismatched file (the wrong\naudio entirely) is refused before an encode is dispatched. The worker re-probe stays authoritative\nfor the encode itself.",
                 "properties": {
-                    "declared_duration_seconds": {
-                        "type": "integer",
-                        "minimum": 1
-                    },
                     "parts": {
                         "type": "array",
                         "items": {
@@ -8190,32 +8309,55 @@
                             "required": ["part_number", "etag"]
                         },
                         "minItems": 1
+                    },
+                    "declared_duration_seconds": {
+                        "type": "integer",
+                        "minimum": 1
                     }
                 },
-                "required": ["declared_duration_seconds", "parts"],
+                "required": ["parts", "declared_duration_seconds"],
                 "title": "FinalizeAudioTrackUploadData"
             },
             "FinalizeUploadSessionData": {
                 "type": "object",
                 "description": "The typed input shape for finalizing an Upload Session: the part/ETag manifest plus the\noptional client-read source metadata carried into the new Video. One shape feeds both\nsurfaces, the Inertia dashboard finalize and\nthe `/api/v1` finalize, and Scramble reads it for the OpenAPI request body.\n\nThis class owns the canonical finalize rules; the Web {@see App\\Http\\Requests\\FinalizeUploadRequest}\ndefers to {@see rules()} so the manifest and the probe-metadata shape validate\nidentically on both surfaces. The probe-metadata shape mirrors\nschemas/probe-metadata.schema.json: the upload preview is the second writer of the\nVideo's probe_metadata column (the worker re-probe is the first), so it must emit the\nsame audio_tracks[] shape or the column drifts.",
-                "example": {
-                    "parts": [
-                        {
-                            "part_number": 1,
-                            "etag": "\"a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6\""
-                        },
-                        {
-                            "part_number": 2,
-                            "etag": "\"f6e5d4c3b2a1098765432109876543210\""
+                "examples": [
+                    {
+                        "parts": [
+                            {
+                                "part_number": 1,
+                                "etag": "\"a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6\""
+                            },
+                            {
+                                "part_number": 2,
+                                "etag": "\"f6e5d4c3b2a1098765432109876543210\""
+                            }
+                        ],
+                        "source_metadata": {
+                            "duration_seconds": 612,
+                            "resolution_width": 1920,
+                            "resolution_height": 1080
                         }
-                    ],
-                    "source_metadata": {
-                        "duration_seconds": 612,
-                        "resolution_width": 1920,
-                        "resolution_height": 1080
                     }
-                },
+                ],
                 "properties": {
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "part_number": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "etag": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": ["part_number", "etag"]
+                        },
+                        "minItems": 1
+                    },
                     "folder_id": {
                         "type": ["integer", "null"],
                         "description": "The target Folder the created Video lands in; null or omitted lands it at\nthe library root. The Folder must belong to the authenticated user."
@@ -8331,23 +8473,6 @@
                                 }
                             }
                         }
-                    },
-                    "parts": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "part_number": {
-                                    "type": "integer",
-                                    "minimum": 1
-                                },
-                                "etag": {
-                                    "type": "string"
-                                }
-                            },
-                            "required": ["part_number", "etag"]
-                        },
-                        "minItems": 1
                     }
                 },
                 "required": ["parts"],
@@ -8361,7 +8486,7 @@
                     },
                     "type": {
                         "type": "string",
-                        "const": "operations"
+                        "const": "imports"
                     },
                     "attributes": {
                         "type": "object",
@@ -8371,7 +8496,14 @@
                                 "const": "import"
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "queued",
+                                    "running",
+                                    "succeeded",
+                                    "failed",
+                                    "cancelled"
+                                ]
                             },
                             "rollup": {
                                 "type": "object",
@@ -8409,10 +8541,12 @@
             "IssueApiTokenData": {
                 "type": "object",
                 "description": "The typed input shape for minting an API Token: a human-readable name plus EXACTLY ONE\nof a coarse {@see ApiTokenPreset} or an explicit list of {@see ApiAbility} strings. The\nsingle shape both surfaces validate, so the Inertia dashboard POST and the `/api/v1` twin\naccept an identical body and cannot drift.\n\nThe `prohibits`/`required_without` pair makes preset and abilities mutually exclusive\nand one mandatory, so an ambiguous body (both) and an empty body (neither) both fail\nvalidation through the JSON:API error taxonomy rather than silently picking a scope.\nEvery requested ability is checked against the {@see ApiAbility} enum, so an unknown\nability is a 422 validation_failed, never a token minted with a bogus scope string.",
-                "example": {
-                    "name": "CI deploy token",
-                    "preset": "read-only"
-                },
+                "examples": [
+                    {
+                        "name": "CI deploy token",
+                        "preset": "read-only"
+                    }
+                ],
                 "properties": {
                     "name": {
                         "type": "string",
@@ -8553,11 +8687,19 @@
                                 "type": "string"
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "scheduled",
+                                    "prep",
+                                    "live",
+                                    "ended",
+                                    "archived"
+                                ]
                             },
                             "feeder_kind": {
                                 "type": "string",
-                                "description": "The Feeder discriminator: an encoder stream or a meeting bridge."
+                                "description": "The Feeder discriminator: an encoder stream or a meeting bridge.",
+                                "enum": ["encoder", "meeting_bridge"]
                             },
                             "video_id": {
                                 "type": ["string", "null"],
@@ -8678,11 +8820,19 @@
                                 "type": "string"
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "scheduled",
+                                    "prep",
+                                    "live",
+                                    "ended",
+                                    "archived"
+                                ]
                             },
                             "feeder_kind": {
                                 "type": "string",
-                                "description": "The Feeder discriminator: an encoder stream or a meeting bridge."
+                                "description": "The Feeder discriminator: an encoder stream or a meeting bridge.",
+                                "enum": ["encoder", "meeting_bridge"]
                             },
                             "video_id": {
                                 "type": ["string", "null"],
@@ -9012,11 +9162,51 @@
                             },
                             "captions": {
                                 "type": "array",
-                                "items": {}
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "language": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "url": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": ["language", "label", "url"]
+                                }
                             },
                             "audio_tracks": {
                                 "type": "array",
-                                "items": {}
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": ["string", "null"]
+                                        },
+                                        "language": {
+                                            "type": ["string", "null"]
+                                        },
+                                        "is_default": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "key",
+                                        "label",
+                                        "language",
+                                        "is_default"
+                                    ]
+                                }
                             },
                             "token": {
                                 "type": "string"
@@ -9041,10 +9231,24 @@
                         "type": "object",
                         "properties": {
                             "kind": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "media.transcode_hls",
+                                    "media.extract_audio",
+                                    "media.encode_audio_track"
+                                ]
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "queued",
+                                    "processing",
+                                    "completed",
+                                    "partial",
+                                    "failed",
+                                    "cancelled",
+                                    "rejected"
+                                ]
                             },
                             "stages": {
                                 "anyOf": [
@@ -9060,8 +9264,7 @@
                                             "type": "string"
                                         },
                                         "minItems": 0,
-                                        "maxItems": 0,
-                                        "additionalItems": false
+                                        "maxItems": 0
                                     }
                                 ]
                             }
@@ -9085,7 +9288,8 @@
                         "type": "object",
                         "properties": {
                             "kind": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": ["video", "audio"]
                             },
                             "resolution_label": {
                                 "type": ["string", "null"]
@@ -9094,7 +9298,8 @@
                                 "type": ["integer", "null"]
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": ["pending", "ready", "failed"]
                             }
                         }
                     }
@@ -9124,10 +9329,22 @@
             "RequestCaptionTranslationData": {
                 "type": "object",
                 "description": "The typed input shape for a caption-translation request.\nThe single shape both surfaces validate, so the Inertia dashboard POST and the `/api/v1`\ntwin accept an identical body and cannot drift: the target languages to produce\na caption track for, and an optional source track to translate (the Video's primary track\nwhen omitted, the one every Video has).",
-                "example": {
-                    "target_languages": ["fr", "de", "pt-BR"]
-                },
+                "examples": [
+                    {
+                        "target_languages": ["fr", "de", "pt-BR"]
+                    }
+                ],
                 "properties": {
+                    "target_languages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "description": "Each tag is validated through the shared {@see LanguageTag} guard, the single\nBCP-47-ish allowlist (a 2-3 letter primary subtag with optional hyphenated\nsubtags) the translation prompt and the manifest route also enforce, so there is\none source of the safe charset. `distinct` rejects the same language elected twice."
+                        },
+                        "minItems": 1,
+                        "maxItems": 25,
+                        "uniqueItems": true
+                    },
                     "audio_track_id": {
                         "type": ["string", "null"]
                     },
@@ -9136,15 +9353,6 @@
                     },
                     "force": {
                         "type": "boolean"
-                    },
-                    "target_languages": {
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "description": "Each tag is validated through the shared {@see LanguageTag} guard, the single\nBCP-47-ish allowlist (a 2-3 letter primary subtag with optional hyphenated\nsubtags) the translation prompt and the manifest route also enforce, so there is\none source of the safe charset. `distinct` rejects the same language elected twice."
-                        },
-                        "minItems": 1,
-                        "maxItems": 25
                     }
                 },
                 "required": ["target_languages"],
@@ -9163,6 +9371,7 @@
                     },
                     "latency_tier": {
                         "type": "string",
+                        "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. Only {@see Normal} is currently served over HLS. {@see LowLatency} is defined but unused: the shape is reserved so the column and the allocator already speak it, ahead of the LL-HLS build. {@see Realtime} is the relay plane: the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `low_latency` <br/> CMAF partial segments within 6-second parents (~3-5s). Shaped, not yet served. |",
                         "enum": ["normal", "low_latency"]
                     }
                 },
@@ -9195,7 +9404,7 @@
                                 "type": "boolean"
                             },
                             "synced_at": {
-                                "type": "string"
+                                "type": ["string", "null"]
                             }
                         }
                     }
@@ -9232,13 +9441,22 @@
                                 "type": "integer"
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "initiating",
+                                    "uploading",
+                                    "finalizing",
+                                    "completed",
+                                    "failed",
+                                    "cancelled"
+                                ]
                             },
                             "video_id": {
                                 "type": ["string", "null"]
                             },
                             "purpose": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": ["video", "audio_track"]
                             },
                             "target_video_id": {
                                 "type": ["string", "null"]
@@ -9258,12 +9476,14 @@
             "VideoMetadataData": {
                 "type": "object",
                 "description": "The typed input shape for a Video metadata write:\nthe editable title, the raw Markdown description, the content tags, and the player\nframing orientation override. One shape feeds both surfaces, the Inertia dashboard\n`PUT` and the `/api/v1` twin, so the two cannot drift on what a metadata write accepts.\n\nThe dashboard FormRequest returns these rules and the create shape references the tag\nconstants, so all three validate identically. The rules\ndrive validation only when the object is resolved from a request (the API path); the\ndashboard builds it from already-validated input via {@see self::from()}.",
-                "example": {
-                    "title": "Product launch keynote",
-                    "description": "The full keynote recording from the spring launch event.",
-                    "tags": ["keynote", "launch"],
-                    "orientation": "landscape"
-                },
+                "examples": [
+                    {
+                        "title": "Product launch keynote",
+                        "description": "The full keynote recording from the spring launch event.",
+                        "tags": ["keynote", "launch"],
+                        "orientation": "landscape"
+                    }
+                ],
                 "properties": {
                     "title": {
                         "type": "string",
@@ -9273,9 +9493,6 @@
                         "type": ["string", "null"],
                         "maxLength": 5000
                     },
-                    "orientation": {
-                        "$ref": "#/components/schemas/VideoOrientation"
-                    },
                     "tags": {
                         "type": "array",
                         "items": {
@@ -9283,6 +9500,16 @@
                             "maxLength": 50
                         },
                         "maxItems": 20
+                    },
+                    "orientation": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VideoOrientation"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     }
                 },
                 "required": ["title", "tags"],
@@ -9314,7 +9541,17 @@
                                 "type": ["string", "null"]
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "pending",
+                                    "uploading",
+                                    "processing",
+                                    "ready",
+                                    "failed",
+                                    "cancelled",
+                                    "rejected",
+                                    "archived"
+                                ]
                             },
                             "archived_at": {
                                 "type": ["string", "null"],
@@ -9362,8 +9599,7 @@
                                             "type": "string"
                                         },
                                         "minItems": 0,
-                                        "maxItems": 0,
-                                        "additionalItems": false
+                                        "maxItems": 0
                                     },
                                     {
                                         "type": "null"
@@ -9497,7 +9733,29 @@
                             },
                             "error_history": {
                                 "type": "array",
-                                "items": {}
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "attempt": {
+                                            "type": "integer"
+                                        },
+                                        "status_code": {
+                                            "type": ["integer", "null"]
+                                        },
+                                        "error_message": {
+                                            "type": ["string", "null"]
+                                        },
+                                        "occurred_at": {
+                                            "type": ["string", "null"]
+                                        }
+                                    },
+                                    "required": [
+                                        "attempt",
+                                        "status_code",
+                                        "error_message",
+                                        "occurred_at"
+                                    ]
+                                }
                             },
                             "payload": {
                                 "type": "object",
@@ -9552,19 +9810,18 @@
             "WebhookEndpointData": {
                 "type": "object",
                 "description": "The typed input shape for a managed webhook endpoint in the multi-endpoint collection:\nthe delivery URL, the subscription set that decides which events reach it, and whether it\nis active. The one shape both surfaces validate, so the Inertia dashboard and the `/api/v1`\ncollection accept an identical body and cannot drift.\n\nThe URL must be a well-formed `https` URL resolving to a public address\n({@see PublicWebhookUrl}). Every subscription must be a pattern in the closed vocabulary\n{@see WebhookSubscriptionMatcher::allowedSubscriptions()}, so an unknown or malformed\npattern is a validation failure rather than a silently-dead subscription. Status is\noptional and defaults to active.",
-                "example": {
-                    "url": "https://example.com/webhooks/lakeview",
-                    "subscriptions": ["*"],
-                    "status": "active"
-                },
+                "examples": [
+                    {
+                        "url": "https://example.com/webhooks/lakeview",
+                        "subscriptions": ["*"],
+                        "status": "active"
+                    }
+                ],
                 "properties": {
                     "url": {
                         "type": "string",
                         "format": "uri",
                         "maxLength": 2048
-                    },
-                    "status": {
-                        "$ref": "#/components/schemas/WebhookEndpointStatus"
                     },
                     "subscriptions": {
                         "type": "array",
@@ -9606,6 +9863,9 @@
                             ]
                         },
                         "minItems": 1
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/WebhookEndpointStatus"
                     }
                 },
                 "required": ["url", "subscriptions"],
@@ -9807,7 +10067,7 @@
                 },
                 "responses": {
                     "2XX": {
-                        "description": "Return any 2xx status to acknowledge receipt. A non-2xx response or a timeout is retried with exponential backoff."
+                        "description": "Return any 2xx status to acknowledge receipt. A non-2xx response or a timeout is retried on a fixed schedule, waiting 5 seconds, 30 seconds, 2 minutes, 15 minutes, 1 hour, 4 hours after successive failures, each wait varied by up to 20% either way. A delivery held back by the per-endpoint concurrency limit uses up attempts too. After 7 attempts the delivery is dead-lettered."
                     }
                 }
             }
@@ -9905,7 +10165,7 @@
                 },
                 "responses": {
                     "2XX": {
-                        "description": "Return any 2xx status to acknowledge receipt. A non-2xx response or a timeout is retried with exponential backoff."
+                        "description": "Return any 2xx status to acknowledge receipt. A non-2xx response or a timeout is retried on a fixed schedule, waiting 5 seconds, 30 seconds, 2 minutes, 15 minutes, 1 hour, 4 hours after successive failures, each wait varied by up to 20% either way. A delivery held back by the per-endpoint concurrency limit uses up attempts too. After 7 attempts the delivery is dead-lettered."
                     }
                 }
             }
@@ -10007,7 +10267,7 @@
                 },
                 "responses": {
                     "2XX": {
-                        "description": "Return any 2xx status to acknowledge receipt. A non-2xx response or a timeout is retried with exponential backoff."
+                        "description": "Return any 2xx status to acknowledge receipt. A non-2xx response or a timeout is retried on a fixed schedule, waiting 5 seconds, 30 seconds, 2 minutes, 15 minutes, 1 hour, 4 hours after successive failures, each wait varied by up to 20% either way. A delivery held back by the per-endpoint concurrency limit uses up attempts too. After 7 attempts the delivery is dead-lettered."
                     }
                 }
             }
