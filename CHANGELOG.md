@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.4.0...v0.4.1) (2026-11-15)
+
+
+### Refactors
+
+* sync the api/v1 spec and drop the old-spec workarounds ([#55](https://github.com/sidis405/lakeview-php-sdk/issues/55)) ([4b4510a](https://github.com/sidis405/lakeview-php-sdk/commit/4b4510ac153d1d2b1f43a189b4a59544a6287c1c))
+
 ## [0.4.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.3.5...v0.4.0) (2026-11-15)
 
 
