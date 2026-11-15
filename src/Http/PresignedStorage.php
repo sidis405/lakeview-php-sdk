@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Http;
 
+use Closure;
 use GuzzleHttp\Exception\TransferException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
@@ -36,10 +39,10 @@ final class PresignedStorage
         $safeUrl = self::scrub($url);
 
         try {
-            $response = self::request()
+            $response = self::unobserved(static fn (): Response => self::request()
                 ->withHeaders(['Content-Length' => (string) $contentLength])
                 ->withBody($body, 'application/octet-stream')
-                ->put($url);
+                ->put($url));
         } catch (ConnectionException|TransferException $exception) {
             throw new StoragePutException(
                 "Storage PUT to {$safeUrl} failed before a response was received (".$exception::class.').',
@@ -81,7 +84,9 @@ final class PresignedStorage
         $safeUrl = self::scrub($url);
 
         try {
-            $response = self::request()->sink($destinationPath)->get($url);
+            $response = self::unobserved(static fn (): Response => self::request()
+                ->sink($destinationPath)
+                ->get($url));
         } catch (ConnectionException|TransferException $exception) {
             @unlink($destinationPath);
 
@@ -113,6 +118,31 @@ final class PresignedStorage
         }
 
         return $written;
+    }
+
+    /**
+     * Laravel's Http client hands every request, URL included, to event listeners (Telescope) and
+     * global middleware (Nightwatch, Pulse), so the transfer runs with the factory's dispatcher,
+     * global middleware and global options detached, as raw Guzzle did. The fakes and the recorder
+     * live on the same factory and keep working. The request must be built inside the callback,
+     * because global configuration is copied into it when it is created.
+     *
+     * @param  Closure(): Response  $send
+     */
+    private static function unobserved(Closure $send): Response
+    {
+        $factory = Http::getFacadeRoot();
+
+        return Closure::bind(static function () use ($factory, $send): Response {
+            $observers = [$factory->dispatcher, $factory->globalMiddleware, $factory->globalOptions];
+            [$factory->dispatcher, $factory->globalMiddleware, $factory->globalOptions] = [null, [], []];
+
+            try {
+                return $send();
+            } finally {
+                [$factory->dispatcher, $factory->globalMiddleware, $factory->globalOptions] = $observers;
+            }
+        }, null, Factory::class)();
     }
 
     private static function request(): PendingRequest

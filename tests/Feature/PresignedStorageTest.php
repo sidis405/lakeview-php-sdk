@@ -5,11 +5,17 @@ declare(strict_types=1);
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request as PsrRequest;
 use GuzzleHttp\Psr7\Utils;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Events\ConnectionFailed;
+use Illuminate\Http\Client\Events\RequestSending;
+use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StorageGetException;
 use Lakeview\Sdk\Http\StoragePutException;
+use Psr\Http\Message\RequestInterface;
 
 const SIGNED_URL = 'https://storage.test/obj?X-Amz-Signature=deadbeef&X-Amz-Credential=key/20260101';
 
@@ -177,4 +183,61 @@ it('never leaks the presigned query from a GET transport fault', function (): vo
 
     expect($caught->getMessage())->not->toContain('X-Amz-Signature')
         ->and($caught->getPrevious())->toBeNull();
+});
+
+/**
+ * Records every Http client event and global middleware call, which is where Telescope,
+ * Nightwatch and Pulse read a request's URL.
+ */
+function observeHttpClient(): ArrayObject
+{
+    $observed = new ArrayObject;
+
+    Event::listen(
+        [RequestSending::class, ResponseReceived::class, ConnectionFailed::class],
+        static fn (object $event): mixed => $observed->append($event::class),
+    );
+    Http::globalRequestMiddleware(static function (RequestInterface $request) use ($observed): RequestInterface {
+        $observed->append('global middleware');
+
+        return $request;
+    });
+
+    return $observed;
+}
+
+it('hides the transfer from Http event listeners and global middleware, which would record the presigned URL', function (Closure $respond, Closure $transfer): void {
+    $observed = observeHttpClient();
+    Http::fake(['storage.test/*' => $respond]);
+
+    $transfer();
+
+    expect($observed->getArrayCopy())->toBe([]);
+})->with([
+    'put' => [
+        static fn (): mixed => Http::response('', 200, ['ETag' => '"etag"']),
+        static fn (): string => PresignedStorage::put(SIGNED_URL, Utils::streamFor('abcd'), 4),
+    ],
+    'get' => [
+        static fn (): mixed => Http::response('abcd'),
+        static fn (): int => PresignedStorage::get(SIGNED_URL, tempStoragePath()),
+    ],
+    'put transport fault' => [
+        connectFault(...),
+        static fn (): Throwable => catchStorageFailure(static fn (): string => PresignedStorage::put(SIGNED_URL, Utils::streamFor('abcd'), 4)),
+    ],
+    'get transport fault' => [
+        connectFault(...),
+        static fn (): Throwable => catchStorageFailure(static fn (): int => PresignedStorage::get(SIGNED_URL, tempStoragePath())),
+    ],
+]);
+
+it('gives the app its Http observers back once a transfer fails', function (): void {
+    $observed = observeHttpClient();
+    Http::fake(['storage.test/*' => connectFault(...), 'app.test/*' => connectFault(...)]);
+
+    catchStorageFailure(static fn (): string => PresignedStorage::put(SIGNED_URL, Utils::streamFor('abcd'), 4));
+
+    expect(static fn (): mixed => Http::get('https://app.test/ping'))->toThrow(ConnectionException::class)
+        ->and($observed->getArrayCopy())->toBe(['global middleware', RequestSending::class, ConnectionFailed::class]);
 });
