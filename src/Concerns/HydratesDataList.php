@@ -11,7 +11,7 @@ trait HydratesDataList
 {
     /**
      * Hydrates every item under `data`. Most list endpoints send the whole list in one
-     * response. The folder list is paged, so FoldersResource::list() calls this per page.
+     * response. A paged list (folders) is hydrated one page at a time.
      *
      * @template T of object
      *

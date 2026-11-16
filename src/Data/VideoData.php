@@ -11,6 +11,7 @@ namespace Lakeview\Sdk\Data;
  */
 final readonly class VideoData
 {
+    use IndexesIncluded;
     use SerializesToArray;
 
     /**
@@ -75,15 +76,7 @@ final readonly class VideoData
         $latestJobRef = $relationships['latestProcessingJob']['data'] ?? null;
         $latestProcessingJobId = is_array($latestJobRef) ? (string) ($latestJobRef['id'] ?? '') : null;
 
-        /** @var array<string, array<string, array<string, mixed>>> $includedIndex */
-        $includedIndex = [];
-        foreach ($included as $resource) {
-            $type = (string) ($resource['type'] ?? '');
-            $rid = (string) ($resource['id'] ?? '');
-            if ($type !== '' && $rid !== '') {
-                $includedIndex[$type][$rid] = $resource;
-            }
-        }
+        $includedIndex = self::indexIncluded($included);
 
         $renditions = [];
         foreach ($renditionIds as $rid) {

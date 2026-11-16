@@ -49,9 +49,7 @@ class FoldersResource extends BaseResource
 
             $response = $this->connector->send($request)->throw();
 
-            /** @var list<FolderData> $pageOfFolders */
-            $pageOfFolders = $response->dto();
-            $folders = [...$folders, ...$pageOfFolders];
+            $folders = [...$folders, ...$this->dtoListFrom($response, FolderData::class)];
 
             $lastPage = (int) $response->json('meta.last_page', 1);
         } while ($page < $lastPage);
@@ -62,7 +60,8 @@ class FoldersResource extends BaseResource
     /**
      * Without `$include`, `subfolders` and `videos` come back empty.
      *
-     * @param  array<string>  $include  Relationships to include: 'subfolders', 'videos'.
+     * @param  array<string>  $include  Relationships to include: 'subfolders', 'videos'. The server
+     *                                  also takes 'parent', but FolderData keeps only `parentId`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */

@@ -11,8 +11,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The server omits `subfolders` and `videos` unless `?include=` asks for them.
- * Pass `$include` to FoldersResource::get().
+ * The server omits `subfolders` and `videos` unless the `include` query
+ * parameter asks for them.
  */
 final class GetFolderRequest extends Request
 {

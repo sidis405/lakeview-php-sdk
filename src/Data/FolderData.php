@@ -11,6 +11,7 @@ namespace Lakeview\Sdk\Data;
  */
 final readonly class FolderData
 {
+    use IndexesIncluded;
     use SerializesToArray;
 
     /**
@@ -41,15 +42,7 @@ final readonly class FolderData
 
         // `included` can also hold the parent folder, so only the resources named
         // in each relationship are hydrated, not every folder or video in it.
-        /** @var array<string, array<string, array<string, mixed>>> $includedIndex */
-        $includedIndex = [];
-        foreach ($included as $resource) {
-            $type = (string) ($resource['type'] ?? '');
-            $rid = (string) ($resource['id'] ?? '');
-            if ($type !== '' && $rid !== '') {
-                $includedIndex[$type][$rid] = $resource;
-            }
-        }
+        $includedIndex = self::indexIncluded($included);
 
         $subfolders = [];
         foreach (array_column((array) ($relationships['subfolders']['data'] ?? []), 'id') as $rid) {

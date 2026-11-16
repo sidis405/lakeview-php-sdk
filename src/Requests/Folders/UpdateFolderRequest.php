@@ -14,7 +14,7 @@ use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
- * Renames a folder. Moving it is MoveFolderRequest.
+ * Renames a folder. This endpoint cannot change the folder's parent.
  */
 final class UpdateFolderRequest extends Request implements HasBody
 {

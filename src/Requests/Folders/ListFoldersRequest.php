@@ -11,8 +11,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * One page of folders (the server sends 25 a page). FoldersResource::list() adds
- * the `page` and `filter[parent_id]` query parameters and walks every page.
+ * One page of folders. The caller adds the `page` and `filter[parent_id]` query
+ * parameters, and asks again for each page up to `meta.last_page`.
  */
 final class ListFoldersRequest extends Request
 {
