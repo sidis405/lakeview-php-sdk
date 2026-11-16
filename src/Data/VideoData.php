@@ -43,6 +43,8 @@ final readonly class VideoData
         public ?string $latestProcessingJobId,
         public array $renditions,
         public array $availableActions,
+        // Last, with a default, so callers that build VideoData positionally keep working.
+        public ?int $folderId = null,
     ) {}
 
     /**
@@ -115,6 +117,7 @@ final readonly class VideoData
             latestProcessingJobId: $latestProcessingJobId,
             renditions: $renditions,
             availableActions: (array) ($meta['available_actions'] ?? []),
+            folderId: isset($attrs['folder_id']) ? (int) $attrs['folder_id'] : null,
         );
     }
 }

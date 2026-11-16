@@ -49,6 +49,7 @@ Lakeview::assets()           // AssetsResource
 Lakeview::audioTracks()      // AudioTracksResource
 Lakeview::renditions()       // RenditionsResource
 Lakeview::imports()          // ImportsResource
+Lakeview::folders()          // FoldersResource
 Lakeview::search()           // SearchResource
 Lakeview::connector()        // LakeviewConnector (raw Saloon connector)
 ```
@@ -65,7 +66,7 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
-- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs; the server does not paginate.
+- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs; the server does not paginate. `folders()->list()` also returns a plain list: the server pages folders, and the SDK fetches every page for you.
 - `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
 
 DTOs are read-only value objects. All properties are `public readonly`.
@@ -256,6 +257,22 @@ $operation = Lakeview::videos()->retryFailed($id);     // OperationData
 $operation = Lakeview::videos()->replaceSource($id);   // OperationData
 $playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData
 $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
+$video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder
+```
+
+## Folders resource (quick reference)
+
+Folder ids are strings, like every resource id. `parentId` and `folderId` are ints.
+
+```php
+$folders = Lakeview::folders()->list();         // list<FolderData>, every folder (all pages)
+$folders = Lakeview::folders()->list(null);     // top-level folders only
+$folders = Lakeview::folders()->list(7);        // folders directly inside folder 7
+$folder  = Lakeview::folders()->get($id, include: ['subfolders', 'videos']); // FolderData
+$folder  = Lakeview::folders()->create(['name' => 'Drafts', 'parent_id' => 7]); // returns the existing folder if the name is taken there
+$folder  = Lakeview::folders()->update($id, ['name' => 'Renamed']);
+$folder  = Lakeview::folders()->move($id, 3);   // null moves it to the top level
+           Lakeview::folders()->delete($id);    // void; 204
 ```
 
 ## Account, assets, audio tracks and uploads (quick reference)

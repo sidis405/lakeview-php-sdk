@@ -38,6 +38,8 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'importEnvelope' => [fn (): array => importEnvelope('running', ['total' => 10, 'landed' => 4, 'failed' => 1, 'skipped' => 2]), 'post', '/v1/imports', 202],
     'renditionResource' => [fn (): array => ['data' => renditionResource('rnd-1', 'video', '1080p', 5_000_000)], 'get', '/v1/renditions/{rendition}', 200],
     'playbackEnvelope' => [fn (): array => playbackEnvelope(), 'get', '/v1/videos/{video}/playback', 200],
+    'folderResource' => [fn (): array => ['data' => folderResource()], 'get', '/v1/folders/{folder}', 200],
+    'folderListPage' => [fn (): array => folderListPage([folderResource(), folderResource('8', 'reports', 7)], 2, 3), 'get', '/v1/folders', 200],
     'webhookEndpointResource' => [fn (): array => ['data' => webhookEndpointResource()], 'get', '/v1/webhook-endpoints/{webhookEndpoint}', 200],
     'webhookDeadLetterResource' => [fn (): array => ['data' => [webhookDeadLetterResource()]], 'get', '/v1/account/webhook/dead-letters', 200],
     'webhookDeliveryAttemptResource' => [fn (): array => ['data' => [webhookDeliveryAttemptResource('att-1')]], 'get', '/v1/account/webhook/delivery-attempts', 200],

@@ -10,7 +10,8 @@ use Saloon\Http\Response;
 trait HydratesDataList
 {
     /**
-     * List endpoints return every item under `data`, with no pages.
+     * Hydrates every item under `data`. Most list endpoints send the whole list in one
+     * response. The folder list is paged, so FoldersResource::list() calls this per page.
      *
      * @template T of object
      *
