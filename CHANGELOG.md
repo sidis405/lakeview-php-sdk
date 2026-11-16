@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.2...v0.5.3) (2026-11-16)
+
+
+### Features
+
+* add SpendBudgetExceededException for the spend_budget_exceeded error ([#81](https://github.com/sidis405/lakeview-php-sdk/issues/81)) ([16ee177](https://github.com/sidis405/lakeview-php-sdk/commit/16ee177de7d73db66be49e25d57a234c27fadc5e))
+
 ## [0.5.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.1...v0.5.2) (2026-11-16)
 
 
