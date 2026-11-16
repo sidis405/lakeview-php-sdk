@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.6](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.5...v0.5.6) (2026-11-16)
+
+
+### Features
+
+* list videos, and create and revoke watch and folder share links ([#87](https://github.com/sidis405/lakeview-php-sdk/issues/87)) ([6ee0322](https://github.com/sidis405/lakeview-php-sdk/commit/6ee0322e6d9dd9553b72dab0e72e41ab889f51ea))
+
 ## [0.5.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.4...v0.5.5) (2026-11-16)
 
 
