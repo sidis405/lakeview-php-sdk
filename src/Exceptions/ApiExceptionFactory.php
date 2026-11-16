@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Exceptions;
 
+use ErrorException;
+use InvalidArgumentException;
 use JsonException;
+use Lakeview\Sdk\Data\CostEnvelopeData;
 use Saloon\Http\Response;
 use Throwable;
 use TypeError;
@@ -78,6 +81,7 @@ final class ApiExceptionFactory
             self::retryAfterFor($error, $response),
             self::stringOrNull($links['about'] ?? null),
             $senderException,
+            self::costFrom($response),
         );
     }
 
@@ -158,13 +162,49 @@ final class ApiExceptionFactory
     }
 
     /**
-     * Saloon's `json()` throws TypeError when the body decodes to a scalar or null,
-     * because it caches the result in an `array` property. We catch that and treat
-     * the body as carrying no error.
-     *
+     * The cost sits in the document's top-level `meta`, beside `errors`, not in the error's own meta.
+     * A malformed cost gives null: dropping it is better than turning a quota denial into a crash.
+     * A meter missing a key raises a PHP warning, and Laravel turns that warning into an
+     * ErrorException. Outside Laravel the warning doesn't throw, and that meter keeps an empty value.
+     */
+    private static function costFrom(Response $response): ?CostEnvelopeData
+    {
+        $meta = self::body($response)['meta'] ?? null;
+        $cost = is_array($meta) ? ($meta['cost'] ?? null) : null;
+
+        if (! is_array($cost)) {
+            return null;
+        }
+
+        try {
+            return CostEnvelopeData::fromArray($cost);
+        } catch (InvalidArgumentException|TypeError|ErrorException) {
+            return null;
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private static function firstError(Response $response): array
+    {
+        $errors = self::body($response)['errors'] ?? null;
+
+        if (! is_array($errors) || ! isset($errors[0]) || ! is_array($errors[0])) {
+            return [];
+        }
+
+        return $errors[0];
+    }
+
+    /**
+     * Saloon's `json()` throws TypeError when the body decodes to a scalar or null,
+     * because it caches the result in an `array` property. We catch that and treat
+     * the body as empty.
+     *
+     * @return array<mixed>
+     */
+    private static function body(Response $response): array
     {
         try {
             $body = $response->json();
@@ -172,17 +212,7 @@ final class ApiExceptionFactory
             return [];
         }
 
-        if (! is_array($body)) {
-            return [];
-        }
-
-        $errors = $body['errors'] ?? null;
-
-        if (! is_array($errors) || ! isset($errors[0]) || ! is_array($errors[0])) {
-            return [];
-        }
-
-        return $errors[0];
+        return is_array($body) ? $body : [];
     }
 
     /**

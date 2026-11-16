@@ -87,6 +87,25 @@ it('returns a typed UnknownApiException for any non-conforming body without thro
     'first error not an object' => '{"errors":["nope"]}',
 ]);
 
+it('leaves the cost null when the document meta carries a malformed cost', function (mixed $cost): void {
+    $body = envelopeWithMeta('spend_budget_exceeded', ['retryable' => false, 'category' => 'quota']);
+    $body['meta'] = ['cost' => $cost];
+
+    $exception = null;
+
+    expect(function () use ($body, &$exception): void {
+        $exception = exceptionForRawBody((string) json_encode($body), 402);
+    })->not->toThrow(Throwable::class);
+
+    expect($exception)->toBeInstanceOf(QuotaException::class)
+        ->and($exception->cost)->toBeNull();
+})->with([
+    'cost not an object' => ['nope'],
+    'cost without a verdict' => [['meters' => [], 'estimated_cost' => 10]],
+    'meter not an object' => [['verdict' => 'denied', 'meters' => ['nope']]],
+    'meter missing its keys' => [['verdict' => 'denied', 'meters' => [['meter' => 'storage.bytes']]]],
+]);
+
 it('records no sleep when neither meta nor header carries a delay', function (): void {
     $body = [
         'errors' => [[

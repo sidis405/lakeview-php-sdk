@@ -203,6 +203,7 @@ Resource methods throw the typed exception.
 | `$retryable` | `bool` | Whether the error code is intrinsically retryable per the API taxonomy. |
 | `$retryAfterSeconds` | `?int` | Minimum wait the server requests before the next attempt. |
 | `$docsUrl` | `?string` | Documentation URL for the code. |
+| `$cost` | `?CostEnvelopeData` | The cost estimate the server sends with a denial, e.g. `SpendBudgetExceededException`, `FeatureNotOnPlanException` or `ProviderBudgetExhaustedException`: `$cost->estimatedCost`, `$cost->meters`, `$cost->wouldCrossBudget`. Null when the response carries none. |
 
 **Full typed exception list** (one per API error code):
 

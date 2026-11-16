@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Exceptions\FeatureNotOnPlanException;
 use Lakeview\Sdk\Exceptions\ForbiddenException;
 use Lakeview\Sdk\Exceptions\IdempotencyConflictInFlightException;
@@ -92,6 +93,7 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
         ->and($exception->retryable)->toBe($retryable)
         ->and($exception->retryAfterSeconds)->toBe($retryAfter)
         ->and($exception->docsUrl)->toBe("https://withlakeview.com/docs#error-{$code}")
+        ->and($exception->cost)->toBeNull()
         ->and($exception->getResponse()->status())->toBe($status);
 })->with([
     'validation_failed' => ['validation_failed', ValidationFailedException::class, 422, 'invalid_request', false, null],
@@ -114,6 +116,34 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     'live_bridge_dispatch_failed' => ['live_bridge_dispatch_failed', LiveBridgeDispatchFailedException::class, 502, 'provider', true, 15],
     'live_stream_state_conflict' => ['live_stream_state_conflict', LiveStreamStateConflictException::class, 409, 'invalid_request', false, null],
     'server_error' => ['server_error', ServerErrorException::class, 500, 'server', true, 5],
+]);
+
+it('exposes the cost estimate from the document meta on a denial', function (string $code, string $expectedClass, int $status): void {
+    $body = envelopeFor($code, $status, false);
+    $body['meta'] = ['cost' => [
+        'meters' => [['meter' => 'translation.characters', 'estimated_quantity' => 1200, 'unit' => 'character']],
+        'would_incur_overage' => true,
+        'would_cross_budget' => true,
+        'verdict' => 'denied',
+        'reason' => $code,
+        'estimated_cost' => 340,
+        'actual_cost' => null,
+    ]];
+
+    $exception = exceptionForEnvelope($body, $status);
+
+    expect($exception)->toBeInstanceOf($expectedClass)
+        ->and($exception->cost)->toBeInstanceOf(CostEnvelopeData::class)
+        ->and($exception->cost?->verdict)->toBe('denied')
+        ->and($exception->cost?->reason)->toBe($code)
+        ->and($exception->cost?->wouldCrossBudget)->toBeTrue()
+        ->and($exception->cost?->estimatedCost)->toBe(340)
+        ->and($exception->cost?->meters[0]->meter)->toBe('translation.characters')
+        ->and($exception->cost?->meters[0]->estimatedQuantity)->toBe(1200);
+})->with([
+    'spend_budget_exceeded' => ['spend_budget_exceeded', SpendBudgetExceededException::class, 402],
+    'feature_not_on_plan' => ['feature_not_on_plan', FeatureNotOnPlanException::class, 402],
+    'provider_budget_exhausted' => ['provider_budget_exhausted', ProviderBudgetExhaustedException::class, 503],
 ]);
 
 it('falls back to a typed UnknownApiException for an unrecognized code', function (): void {
