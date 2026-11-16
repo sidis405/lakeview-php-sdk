@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.1...v0.5.2) (2026-11-16)
+
+
+### Features
+
+* add LiveDisabledException for the live_disabled error ([#79](https://github.com/sidis405/lakeview-php-sdk/issues/79)) ([fbe142a](https://github.com/sidis405/lakeview-php-sdk/commit/fbe142a442b72931e9c96b4095e2a3f369402586))
+
 ## [0.5.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.0...v0.5.1) (2026-11-15)
 
 
