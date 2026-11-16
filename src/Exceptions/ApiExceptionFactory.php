@@ -42,6 +42,7 @@ final class ApiExceptionFactory
         'rate_limited' => ['class' => RateLimitedException::class, 'retryable' => true],
         'storage_quota_exceeded' => ['class' => StorageQuotaExceededException::class, 'retryable' => false],
         'feature_not_on_plan' => ['class' => FeatureNotOnPlanException::class, 'retryable' => false],
+        'spend_budget_exceeded' => ['class' => SpendBudgetExceededException::class, 'retryable' => false],
         'provider_budget_exhausted' => ['class' => ProviderBudgetExhaustedException::class, 'retryable' => true],
         'idempotency_key_reused' => ['class' => IdempotencyKeyReusedException::class, 'retryable' => false],
         'idempotency_conflict_in_flight' => ['class' => IdempotencyConflictInFlightException::class, 'retryable' => true],

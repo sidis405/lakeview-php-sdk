@@ -18,7 +18,6 @@ use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
-use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Requests\Exports\GetExportRequest;
@@ -31,9 +30,9 @@ use Saloon\Http\Connector;
  * downloader calls `$refetch` for freshly signed URLs: `video()` fetches the
  * manifest again, and `library()` polls `/exports/{id}` again.
  *
- * `library()` polls `/exports/{id}` instead of using the {@see Operation} handle,
- * because only that route returns `meta.manifest`; `/operations/{id}` leaves it out.
- * Both use the same poll loop, in {@see PacesOperationPolls}.
+ * `library()` polls `/exports/{id}`: an Export is not an Operation, and `/operations/{id}`
+ * doesn't serve it. The Export's statuses have the same names as an Operation's, so both
+ * use the same poll loop, in {@see PacesOperationPolls}.
  */
 class ExportsResource extends BaseResource
 {
@@ -82,7 +81,7 @@ class ExportsResource extends BaseResource
     }
 
     /**
-     * Blocks until the export Operation succeeds. Each object lands at `$destinationDir/$object->key`.
+     * Blocks until the Export succeeds. Each object lands at `$destinationDir/$object->key`.
      *
      * @param  list<string>  $tiers  Adds `renditions` or `assets` to the Source and uploaded Assets; empty adds neither.
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
@@ -91,7 +90,7 @@ class ExportsResource extends BaseResource
      * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
-     * @throws OperationTimedOutException When the Operation does not resolve within `$maxPolls`.
+     * @throws OperationTimedOutException When the Export does not resolve within `$maxPolls`.
      */
     public function library(
         string $destinationDir,
