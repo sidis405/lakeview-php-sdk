@@ -72,6 +72,27 @@ it('Lakeview::folders()->get() leaves subfolders and videos empty without includ
         ->and($folder->videos)->toBe([]);
 });
 
+it('Lakeview::folders()->get() reads the subfolder and video counts', function (): void {
+    Saloon::fake([GetFolderRequest::class => MockResponse::make([
+        'data' => folderResource(),
+        'meta' => ['subfolders_count' => 2, 'videos_count' => 5],
+    ], 200)]);
+
+    $folder = Lakeview::folders()->get('7');
+
+    expect($folder->subfoldersCount)->toBe(2)
+        ->and($folder->videosCount)->toBe(5);
+});
+
+it('Lakeview::folders()->list() leaves the counts null, since only the show response has them', function (): void {
+    Saloon::fake([ListFoldersRequest::class => MockResponse::make(folderListPage([folderResource()]), 200)]);
+
+    $folders = Lakeview::folders()->list();
+
+    expect($folders[0]->subfoldersCount)->toBeNull()
+        ->and($folders[0]->videosCount)->toBeNull();
+});
+
 it('Lakeview::folders()->list() sends the parent filter it is given', function (int|false|null $parentId, array $expectedQuery): void {
     Saloon::fake([ListFoldersRequest::class => MockResponse::make(folderListPage([folderResource()]), 200)]);
 

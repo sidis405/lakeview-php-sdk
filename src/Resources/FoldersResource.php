@@ -6,10 +6,14 @@ namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\FolderData;
+use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\Folders\CreateFolderRequest;
+use Lakeview\Sdk\Requests\Folders\CreateFolderShareLinkRequest;
 use Lakeview\Sdk\Requests\Folders\DeleteFolderRequest;
+use Lakeview\Sdk\Requests\Folders\DeleteFolderShareLinkRequest;
 use Lakeview\Sdk\Requests\Folders\GetFolderRequest;
+use Lakeview\Sdk\Requests\Folders\ListFolderShareLinksRequest;
 use Lakeview\Sdk\Requests\Folders\ListFoldersRequest;
 use Lakeview\Sdk\Requests\Folders\MoveFolderRequest;
 use Lakeview\Sdk\Requests\Folders\UpdateFolderRequest;
@@ -34,27 +38,7 @@ class FoldersResource extends BaseResource
      */
     public function list(int|false|null $parentId = false): array
     {
-        $folders = [];
-        $page = 0;
-
-        do {
-            $page++;
-
-            $request = new ListFoldersRequest;
-            if ($parentId !== false) {
-                // The server reads the string 'null' as "top level".
-                $request->query()->add('filter[parent_id]', $parentId === null ? 'null' : (string) $parentId);
-            }
-            $request->query()->add('page', $page);
-
-            $response = $this->connector->send($request)->throw();
-
-            $folders = [...$folders, ...$this->dtoListFrom($response, FolderData::class)];
-
-            $lastPage = (int) $response->json('meta.last_page', 1);
-        } while ($page < $lastPage);
-
-        return $folders;
+        return $this->sendForAllPages(fn (): ListFoldersRequest => new ListFoldersRequest, ['filter[parent_id]' => $parentId], FolderData::class);
     }
 
     /**
@@ -117,5 +101,43 @@ class FoldersResource extends BaseResource
     public function delete(string $folderId): void
     {
         $this->connector->send(new DeleteFolderRequest($folderId))->throw();
+    }
+
+    /**
+     * Only the active links. A listed link has no `url`: it is shown once, when created.
+     *
+     * @return list<FolderShareLinkData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function shareLinks(string $folderId): array
+    {
+        return $this->sendForList(new ListFolderShareLinksRequest($folderId), FolderShareLinkData::class);
+    }
+
+    /**
+     * Lets anyone with the link watch every video in this folder and in the folders
+     * inside it, without signing in. Videos moved in or out later are covered or not
+     * from that moment. `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none`. Only
+     * this response carries the link's `url`. Store it now: it can't be read again.
+     *
+     * @param  array{expiry: string, label?: ?string}  $attributes
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function createShareLink(string $folderId, array $attributes): FolderShareLinkData
+    {
+        return $this->sendFor(new CreateFolderShareLinkRequest($folderId, $attributes), FolderShareLinkData::class);
+    }
+
+    /**
+     * The link stops working at once for every video under the folder. Revoking
+     * twice is harmless.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function revokeShareLink(string $shareLinkId): void
+    {
+        $this->connector->send(new DeleteFolderShareLinkRequest($shareLinkId))->throw();
     }
 }

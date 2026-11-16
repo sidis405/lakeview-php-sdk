@@ -15,6 +15,7 @@ use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\ExportObjectData;
 use Lakeview\Sdk\Data\ExportVideoData;
 use Lakeview\Sdk\Data\FolderData;
+use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
@@ -31,6 +32,7 @@ use Lakeview\Sdk\Data\UploadResult;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
@@ -155,6 +157,22 @@ function dtoSchemaMappings(): array
             'path' => [...$componentsBase, 'IssuedApiTokenResource'],
             // The one-time `token` becomes `plainTextToken`.
             'aliases' => ['token' => 'plainTextToken'],
+        ],
+        'WatchLinkData' => [
+            'dto' => WatchLinkData::class,
+            // The created-link schema has every field of the listed one, plus the one-time `url`.
+            'label' => 'CreatedWatchLinkResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'CreatedWatchLinkResource'],
+            'aliases' => [],
+        ],
+        'FolderShareLinkData' => [
+            'dto' => FolderShareLinkData::class,
+            // The created-link schema has every field of the listed one, plus the one-time `url`.
+            'label' => 'CreatedFolderShareLinkResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'CreatedFolderShareLinkResource'],
+            'aliases' => [],
         ],
         'WebhookDeadLetterData' => [
             'dto' => WebhookDeadLetterData::class,
@@ -350,6 +368,8 @@ const DTO_DERIVED_PARAMETERS = [
     'FolderData' => [
         'subfolders' => 'Full FolderData DTOs hydrated from `included`, for the ids in relationships.subfolders.data.',
         'videos' => 'Full VideoData DTOs hydrated from `included`, for the ids in relationships.videos.data.',
+        'subfoldersCount' => 'From the top-level meta.subfolders_count of the folder show response.',
+        'videosCount' => 'From the top-level meta.videos_count of the folder show response.',
     ],
     'OperationData' => [
         'progressStages' => 'Flattened from attributes.progress.stages (sibling of the progress->progressPercentage alias).',

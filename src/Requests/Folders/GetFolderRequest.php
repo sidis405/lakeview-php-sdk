@@ -32,6 +32,7 @@ final class GetFolderRequest extends Request
         return FolderData::fromJsonApi(
             data: (array) $response->json('data'),
             included: (array) $response->json('included', []),
+            meta: (array) $response->json('meta', []),
         );
     }
 }

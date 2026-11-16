@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Folders;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Data\FolderShareLinkData;
+use Saloon\Contracts\Body\HasBody;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+use Saloon\Traits\Body\HasJsonBody;
+
+final class CreateFolderShareLinkRequest extends Request implements HasBody
+{
+    use EncodesPathParameters;
+    use HasIdempotencyKey;
+    use HasJsonBody;
+
+    protected Method $method = Method::POST;
+
+    /** @param  array{expiry: string, label?: ?string}  $attributes */
+    public function __construct(
+        private readonly string $folderId,
+        private readonly array $attributes,
+    ) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/folders/{$this->encodePathParameter($this->folderId)}/share-links";
+    }
+
+    public function createDtoFromResponse(Response $response): FolderShareLinkData
+    {
+        return FolderShareLinkData::fromJsonApi((array) $response->json('data'));
+    }
+
+    /** @return array<string, mixed> */
+    protected function defaultBody(): array
+    {
+        return $this->attributes;
+    }
+}

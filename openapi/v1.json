@@ -2406,6 +2406,15 @@
                             "type": "string",
                             "pattern": "^(null|[0-9]+)$"
                         }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Which page of results to return, starting at 1.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "responses": {
@@ -2794,7 +2803,7 @@
         "/v1/folders/{folder}": {
             "get": {
                 "operationId": "v1.folders.show",
-                "description": "Returns the Folder. Use `include=subfolders,videos` to get the Folders and Videos\ndirectly inside it.",
+                "description": "Returns the Folder. Use `include=subfolders,videos` to get the Folders and Videos\ndirectly inside it. Each included list holds at most 100: Subfolders ordered by name,\nVideos newest first. `meta.subfolders_count` and `meta.videos_count` always give the full\ncounts, so a count above 100 means the list was cut short. For the full set, page through\n`GET /v1/folders?filter[parent_id]=` and `GET /v1/videos?filter[folder_id]=` with this\nFolder's id.",
                 "summary": "Retrieve a Folder",
                 "tags": ["Folder"],
                 "parameters": [
@@ -2804,7 +2813,7 @@
                         "required": true,
                         "description": "The folder ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -2843,9 +2852,24 @@
                                                     }
                                                 ]
                                             }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "subfolders_count": {
+                                                    "type": "integer"
+                                                },
+                                                "videos_count": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "subfolders_count",
+                                                "videos_count"
+                                            ]
                                         }
                                     },
-                                    "required": ["data"]
+                                    "required": ["data", "meta"]
                                 }
                             }
                         }
@@ -2924,7 +2948,7 @@
                         "required": true,
                         "description": "The folder ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -3074,7 +3098,7 @@
                         "required": true,
                         "description": "The folder ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -3178,7 +3202,7 @@
                         "required": true,
                         "description": "The folder ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -3233,6 +3257,335 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/folders/{folder}/share-links": {
+            "get": {
+                "operationId": "v1.folders.share-links.index",
+                "description": "Returns the Folder's share links that are still active, newest first. Revoked and expired\nlinks are left out. A listed link has no `url`: it is shown only once, when created.",
+                "summary": "List a Folder's share links",
+                "tags": ["FolderShareLink"],
+                "parameters": [
+                    {
+                        "name": "folder",
+                        "in": "path",
+                        "required": true,
+                        "description": "The folder ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `FolderShareLinkResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/FolderShareLinkResource"
+                                            }
+                                        }
+                                    },
+                                    "required": ["data"]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.folders.share-links.store",
+                "description": "Creates a link that lets anyone who has it watch every Video in this Folder and in the\nFolders inside it, without signing in. Videos moved in or out later are covered or not\nfrom that moment. `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none`. The response is\nthe only time the link's `url` is shown, because the server keeps only a hash of it.",
+                "summary": "Create a Folder share link",
+                "tags": ["FolderShareLink"],
+                "parameters": [
+                    {
+                        "name": "folder",
+                        "in": "path",
+                        "required": true,
+                        "description": "The folder ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateFolderShareLinkData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`CreatedFolderShareLinkResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CreatedFolderShareLinkResource"
+                                        }
+                                    },
+                                    "required": ["data"]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/folder-share-links/{shareLink}": {
+            "delete": {
+                "operationId": "v1.folder-share-links.destroy",
+                "description": "The link stops working at once for every Video under the Folder. People already watching\nare cut off when their current playlist expires. Revoking a link twice is harmless. A\nwatch link id returns 403; revoke it through `DELETE /watch-links/{watchLink}`. Returns no\ncontent.",
+                "summary": "Revoke a Folder share link",
+                "tags": ["FolderShareLink"],
+                "parameters": [
+                    {
+                        "name": "shareLink",
+                        "in": "path",
+                        "required": true,
+                        "description": "The share link ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
                     },
                     "404": {
                         "description": "The requested resource does not exist.",
@@ -6294,6 +6647,373 @@
                 }
             }
         },
+        "/v1/videos": {
+            "get": {
+                "operationId": "v1.videos.index",
+                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder.",
+                "summary": "List Videos",
+                "tags": ["Video"],
+                "parameters": [
+                    {
+                        "name": "filter[folder_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(null|[0-9]+)$"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Which page of results to return, starting at 1.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `VideoResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VideoResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": ["string", "null"]
+                                                },
+                                                "last": {
+                                                    "type": ["string", "null"]
+                                                },
+                                                "prev": {
+                                                    "type": ["string", "null"]
+                                                },
+                                                "next": {
+                                                    "type": ["string", "null"]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": ["integer", "null"],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": ["string", "null"],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": ["integer", "null"],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        },
+                                        "included": {
+                                            "type": "array",
+                                            "items": {
+                                                "anyOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/RenditionResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AssetResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AudioTrackResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/ProcessingJobResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/FolderResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/VideoResource"
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": ["data", "links", "meta"]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.videos.store",
+                "description": "Creates a Video from the metadata you send and returns it.",
+                "summary": "Create a Video",
+                "tags": ["Video"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateVideoData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`VideoResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VideoResource"
+                                        },
+                                        "included": {
+                                            "type": "array",
+                                            "items": {
+                                                "anyOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/RenditionResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AssetResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AudioTrackResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/ProcessingJobResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/FolderResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/VideoResource"
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": ["data"]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/videos/{video}": {
             "get": {
                 "operationId": "v1.videos.show",
@@ -6637,147 +7357,6 @@
                     },
                     "403": {
                         "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests; retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/videos": {
-            "post": {
-                "operationId": "v1.videos.store",
-                "description": "Creates a Video from the metadata you send and returns it.",
-                "summary": "Create a Video",
-                "tags": ["Video"],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateVideoData"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "`VideoResource`",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/VideoResource"
-                                        },
-                                        "included": {
-                                            "type": "array",
-                                            "items": {
-                                                "anyOf": [
-                                                    {
-                                                        "$ref": "#/components/schemas/RenditionResource"
-                                                    },
-                                                    {
-                                                        "$ref": "#/components/schemas/AssetResource"
-                                                    },
-                                                    {
-                                                        "$ref": "#/components/schemas/AudioTrackResource"
-                                                    },
-                                                    {
-                                                        "$ref": "#/components/schemas/ProcessingJobResource"
-                                                    },
-                                                    {
-                                                        "$ref": "#/components/schemas/FolderResource"
-                                                    },
-                                                    {
-                                                        "$ref": "#/components/schemas/VideoResource"
-                                                    }
-                                                ]
-                                            }
-                                        }
-                                    },
-                                    "required": ["data"]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication is required or failed.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "419": {
-                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "The requested resource does not exist.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -7503,6 +8082,335 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/videos/{video}/watch-links": {
+            "get": {
+                "operationId": "v1.videos.watch-links.index",
+                "description": "Returns the Video's watch links that are still active, newest first. Revoked and expired\nlinks are left out. A listed link has no `url`: it is shown only once, when created.",
+                "summary": "List a Video's watch links",
+                "tags": ["WatchLink"],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `WatchLinkResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/WatchLinkResource"
+                                            }
+                                        }
+                                    },
+                                    "required": ["data"]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.videos.watch-links.store",
+                "description": "Creates a link that lets anyone who has it watch this Video without signing in. `expiry`\nis one of `1h`, `24h`, `7d`, `30d` or `none`. The response is the only time the link's\n`url` is shown, because the server keeps only a hash of it.",
+                "summary": "Create a watch link",
+                "tags": ["WatchLink"],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateWatchLinkData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`CreatedWatchLinkResource`",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CreatedWatchLinkResource"
+                                        }
+                                    },
+                                    "required": ["data"]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "A cookie-session request whose CSRF token is missing or stale; a bearer-token request never gets this.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/watch-links/{watchLink}": {
+            "delete": {
+                "operationId": "v1.watch-links.destroy",
+                "description": "The link stops working at once. People already watching are cut off when their current\nplaylist expires. Revoking a link twice is harmless. A Folder share link id returns 403;\nrevoke it through `DELETE /folder-share-links/{shareLink}`. Returns no content.",
+                "summary": "Revoke a watch link",
+                "tags": ["WatchLink"],
+                "parameters": [
+                    {
+                        "name": "watchLink",
+                        "in": "path",
+                        "required": true,
+                        "description": "The watch link ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
                     },
                     "404": {
                         "description": "The requested resource does not exist.",
@@ -9164,6 +10072,22 @@
                 "required": ["name"],
                 "title": "CreateFolderData"
             },
+            "CreateFolderShareLinkData": {
+                "type": "object",
+                "description": "A link that lets anyone who has it watch every Video in a Folder, and in the Folders inside\nit, without signing in.",
+                "properties": {
+                    "label": {
+                        "type": ["string", "null"],
+                        "maxLength": 255
+                    },
+                    "expiry": {
+                        "description": "One of a few preset choices, not a date, so a caller can't set any expiry they like.",
+                        "$ref": "#/components/schemas/WatchLinkExpiry"
+                    }
+                },
+                "required": ["expiry"],
+                "title": "CreateFolderShareLinkData"
+            },
             "CreateImportData": {
                 "type": "object",
                 "description": "Creates a Video from a file at a URL you control, such as your own CDN or bucket. Lakeview\nfetches the file the same way it fetches from a connected storage account.\n\nOnly http and https URLs of up to 1024 characters are accepted. A URL that points at a\nprivate or internal network address is refused.",
@@ -9299,6 +10223,105 @@
                 },
                 "required": ["title"],
                 "title": "CreateVideoData"
+            },
+            "CreateWatchLinkData": {
+                "type": "object",
+                "description": "A link that lets anyone who has it watch one Video without signing in. `viewer_watermark` is\ndrawn over the player, so a leaked recording shows who the link was given to.",
+                "properties": {
+                    "label": {
+                        "type": ["string", "null"],
+                        "maxLength": 255
+                    },
+                    "viewer_watermark": {
+                        "type": ["string", "null"],
+                        "maxLength": 255
+                    },
+                    "expiry": {
+                        "description": "One of a few preset choices, not a date, so a caller can't set any expiry they like.",
+                        "$ref": "#/components/schemas/WatchLinkExpiry"
+                    }
+                },
+                "required": ["expiry"],
+                "title": "CreateWatchLinkData"
+            },
+            "CreatedFolderShareLinkResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "folder-share-links"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "label": {
+                                "type": ["string", "null"]
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": ["active", "expired", "revoked"]
+                            },
+                            "expires_at": {
+                                "type": ["string", "null"]
+                            },
+                            "last_accessed_at": {
+                                "type": ["string", "null"]
+                            },
+                            "created_at": {
+                                "type": "string"
+                            },
+                            "url": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "required": ["id", "type"],
+                "title": "CreatedFolderShareLinkResource"
+            },
+            "CreatedWatchLinkResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "watch-links"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "label": {
+                                "type": ["string", "null"]
+                            },
+                            "viewer_watermark": {
+                                "type": ["string", "null"]
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": ["active", "expired", "revoked"]
+                            },
+                            "expires_at": {
+                                "type": ["string", "null"]
+                            },
+                            "last_accessed_at": {
+                                "type": ["string", "null"]
+                            },
+                            "created_at": {
+                                "type": "string"
+                            },
+                            "url": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "required": ["id", "type"],
+                "title": "CreatedWatchLinkResource"
             },
             "DuplicateContentResource": {
                 "type": "object",
@@ -9685,6 +10708,41 @@
                 },
                 "required": ["id", "type"],
                 "title": "FolderResource"
+            },
+            "FolderShareLinkResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "folder-share-links"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "label": {
+                                "type": ["string", "null"]
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": ["active", "expired", "revoked"]
+                            },
+                            "expires_at": {
+                                "type": ["string", "null"]
+                            },
+                            "last_accessed_at": {
+                                "type": ["string", "null"]
+                            },
+                            "created_at": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "required": ["id", "type"],
+                "title": "FolderShareLinkResource"
             },
             "ImportOperationResource": {
                 "type": "object",
@@ -10976,6 +12034,50 @@
                 },
                 "required": ["id", "type"],
                 "title": "VideoResource"
+            },
+            "WatchLinkExpiry": {
+                "type": "string",
+                "description": "The client sends one of these presets and the server works out `expires_at`. A client can't send its own date, so a Grant never lasts longer than an offered option. A `Never` link lasts until it is revoked.\n",
+                "enum": ["1h", "24h", "7d", "30d", "none"],
+                "title": "WatchLinkExpiry"
+            },
+            "WatchLinkResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "watch-links"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "label": {
+                                "type": ["string", "null"]
+                            },
+                            "viewer_watermark": {
+                                "type": ["string", "null"]
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": ["active", "expired", "revoked"]
+                            },
+                            "expires_at": {
+                                "type": ["string", "null"]
+                            },
+                            "last_accessed_at": {
+                                "type": ["string", "null"]
+                            },
+                            "created_at": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "required": ["id", "type"],
+                "title": "WatchLinkResource"
             },
             "WebhookDeadLetterResource": {
                 "type": "object",
