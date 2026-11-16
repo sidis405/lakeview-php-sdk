@@ -19,6 +19,7 @@ use Lakeview\Sdk\Exceptions\ProviderBudgetExhaustedException;
 use Lakeview\Sdk\Exceptions\RateLimitedException;
 use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Exceptions\ServerErrorException;
+use Lakeview\Sdk\Exceptions\SpendBudgetExceededException;
 use Lakeview\Sdk\Exceptions\StorageQuotaExceededException;
 use Lakeview\Sdk\Exceptions\UnauthenticatedException;
 use Lakeview\Sdk\Exceptions\UnknownApiException;
@@ -102,6 +103,7 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     'rate_limited' => ['rate_limited', RateLimitedException::class, 429, 'rate_limit', true, 30],
     'storage_quota_exceeded' => ['storage_quota_exceeded', StorageQuotaExceededException::class, 402, 'quota', false, null],
     'feature_not_on_plan' => ['feature_not_on_plan', FeatureNotOnPlanException::class, 402, 'quota', false, null],
+    'spend_budget_exceeded' => ['spend_budget_exceeded', SpendBudgetExceededException::class, 402, 'quota', false, null],
     'provider_budget_exhausted' => ['provider_budget_exhausted', ProviderBudgetExhaustedException::class, 503, 'provider', true, 60],
     'idempotency_key_reused' => ['idempotency_key_reused', IdempotencyKeyReusedException::class, 422, 'invalid_request', false, null],
     'idempotency_conflict_in_flight' => ['idempotency_conflict_in_flight', IdempotencyConflictInFlightException::class, 409, 'invalid_request', true, 2],
