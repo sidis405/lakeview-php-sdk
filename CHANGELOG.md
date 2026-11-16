@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.4...v0.5.5) (2026-11-16)
+
+
+### Features
+
+* folders resource and moving videos into folders ([#85](https://github.com/sidis405/lakeview-php-sdk/issues/85)) ([f0778ef](https://github.com/sidis405/lakeview-php-sdk/commit/f0778efa459a9b7c61adc161c13e345e321e0ac5))
+
 ## [0.5.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.3...v0.5.4) (2026-11-16)
 
 
