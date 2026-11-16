@@ -7,7 +7,8 @@ namespace Lakeview\Sdk\Data;
 /**
  * The server omits relationships unless the request sends `?include=`, so
  * `$subfolders` and `$videos` are empty on a plain GET and on every list.
- * `$parentId` is null for a top-level folder.
+ * `$parentId` is null for a top-level folder. Only `folders()->get()` fills
+ * `$subfoldersCount` and `$videosCount`; they are null on every list.
  */
 final readonly class FolderData
 {
@@ -26,13 +27,16 @@ final readonly class FolderData
         public ?string $updatedAt,
         public array $subfolders = [],
         public array $videos = [],
+        public ?int $subfoldersCount = null,
+        public ?int $videosCount = null,
     ) {}
 
     /**
      * @param  array<string, mixed>  $data
      * @param  array<int, array<string, mixed>>  $included
+     * @param  array<string, mixed>  $meta  The top-level `meta` of the show response.
      */
-    public static function fromJsonApi(array $data, array $included = []): self
+    public static function fromJsonApi(array $data, array $included = [], array $meta = []): self
     {
         /** @var array<string, mixed> $attrs */
         $attrs = $data['attributes'] ?? [];
@@ -66,6 +70,8 @@ final readonly class FolderData
             updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,
             subfolders: $subfolders,
             videos: $videos,
+            subfoldersCount: isset($meta['subfolders_count']) ? (int) $meta['subfolders_count'] : null,
+            videosCount: isset($meta['videos_count']) ? (int) $meta['videos_count'] : null,
         );
     }
 }

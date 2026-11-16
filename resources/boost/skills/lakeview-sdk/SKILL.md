@@ -66,7 +66,8 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
-- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs; the server does not paginate. `folders()->list()` also returns a plain list: the server pages folders, and the SDK fetches every page for you.
+- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs; the server does not paginate. `folders()->list()` and `videos()->list()` also return a plain list: the server pages them, and the SDK fetches every page for you.
+- `WatchLinkData` and `FolderShareLinkData` — a link that lets anyone watch a video, or every video under a folder, without signing in. `url` is set only on the create response; store it then.
 - `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
 
 DTOs are read-only value objects. All properties are `public readonly`.
@@ -246,6 +247,9 @@ The three outcomes when the server receives a key (section 2 of the API contract
 ## Videos resource (quick reference)
 
 ```php
+$videos    = Lakeview::videos()->list();             // list<VideoData>, every video, newest first (all pages)
+$videos    = Lakeview::videos()->list(null);         // videos not in any folder
+$videos    = Lakeview::videos()->list(7);            // videos directly inside folder 7
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]);
@@ -258,7 +262,13 @@ $operation = Lakeview::videos()->replaceSource($id);   // OperationData
 $playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData
 $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
 $video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder
+$links     = Lakeview::videos()->watchLinks($id);    // list<WatchLinkData>, active links only, url is null
+$link      = Lakeview::videos()->createWatchLink($id, ['expiry' => '7d', 'label' => 'Client', 'viewer_watermark' => 'client@example.com']);
+$link->url;                                          // shown only on this response; keep $link->id to revoke
+            Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
+
+`expiry` is one of `1h`, `24h`, `7d`, `30d` or `none` (lasts until revoked); the server works out `expiresAt`.
 
 ## Folders resource (quick reference)
 
@@ -269,10 +279,14 @@ $folders = Lakeview::folders()->list();         // list<FolderData>, every folde
 $folders = Lakeview::folders()->list(null);     // top-level folders only
 $folders = Lakeview::folders()->list(7);        // folders directly inside folder 7
 $folder  = Lakeview::folders()->get($id, include: ['subfolders', 'videos']); // FolderData
+$folder->subfoldersCount; $folder->videosCount; // set by get() only; null on list()
 $folder  = Lakeview::folders()->create(['name' => 'Drafts', 'parent_id' => 7]); // returns the existing folder if the name is taken there
 $folder  = Lakeview::folders()->update($id, ['name' => 'Renamed']);
 $folder  = Lakeview::folders()->move($id, 3);   // null moves it to the top level
            Lakeview::folders()->delete($id);    // void; 204
+$links   = Lakeview::folders()->shareLinks($id); // list<FolderShareLinkData>, active links only, url is null
+$link    = Lakeview::folders()->createShareLink($id, ['expiry' => 'none', 'label' => 'Team']); // covers subfolders too
+           Lakeview::folders()->revokeShareLink($link->id); // void; 204
 ```
 
 ## Account, assets, audio tracks and uploads (quick reference)

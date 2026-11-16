@@ -10,13 +10,18 @@ use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
+use Lakeview\Sdk\Requests\Videos\CreateWatchLinkRequest;
 use Lakeview\Sdk\Requests\Videos\DeleteVideoRequest;
+use Lakeview\Sdk\Requests\Videos\DeleteWatchLinkRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoPlaybackRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
+use Lakeview\Sdk\Requests\Videos\ListVideosRequest;
+use Lakeview\Sdk\Requests\Videos\ListWatchLinksRequest;
 use Lakeview\Sdk\Requests\Videos\MoveVideoToFolderRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
 use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
@@ -28,6 +33,24 @@ use Saloon\Http\BaseResource;
 class VideosResource extends BaseResource
 {
     use SendsTypedRequests;
+
+    /**
+     * The server pages this list, newest first. This method asks for every page
+     * and returns them as one list, like the other list methods.
+     *
+     * `$folderId` picks which videos come back:
+     * - false (the default): every video.
+     * - null: only the videos not in any folder.
+     * - an id: only the videos directly inside that folder.
+     *
+     * @return list<VideoData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function list(int|false|null $folderId = false): array
+    {
+        return $this->sendForAllPages(fn (): ListVideosRequest => new ListVideosRequest, ['filter[folder_id]' => $folderId], VideoData::class);
+    }
 
     /**
      * Pass `$include` (e.g. `['renditions', 'assets']`) to load related records.
@@ -99,6 +122,42 @@ class VideosResource extends BaseResource
     public function delete(string $videoId): void
     {
         $this->connector->send(new DeleteVideoRequest($videoId))->throw();
+    }
+
+    /**
+     * Only the active links. A listed link has no `url`: it is shown once, when created.
+     *
+     * @return list<WatchLinkData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function watchLinks(string $videoId): array
+    {
+        return $this->sendForList(new ListWatchLinksRequest($videoId), WatchLinkData::class);
+    }
+
+    /**
+     * Lets anyone with the link watch this video without signing in. `expiry` is one
+     * of `1h`, `24h`, `7d`, `30d` or `none`. Only this response carries the link's
+     * `url`. Store it now: it can't be read again.
+     *
+     * @param  array{expiry: string, label?: ?string, viewer_watermark?: ?string}  $attributes
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function createWatchLink(string $videoId, array $attributes): WatchLinkData
+    {
+        return $this->sendFor(new CreateWatchLinkRequest($videoId, $attributes), WatchLinkData::class);
+    }
+
+    /**
+     * The link stops working at once. Revoking twice is harmless.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function revokeWatchLink(string $watchLinkId): void
+    {
+        $this->connector->send(new DeleteWatchLinkRequest($watchLinkId))->throw();
     }
 
     /**

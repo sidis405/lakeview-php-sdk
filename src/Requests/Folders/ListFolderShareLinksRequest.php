@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Folders;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesDataList;
+use Lakeview\Sdk\Data\FolderShareLinkData;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+
+/**
+ * Only the active links, newest first, and none of them carries its url.
+ * The server does not paginate this list.
+ */
+final class ListFolderShareLinksRequest extends Request
+{
+    use EncodesPathParameters;
+    use HydratesDataList;
+
+    protected Method $method = Method::GET;
+
+    public function __construct(private readonly string $folderId) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/folders/{$this->encodePathParameter($this->folderId)}/share-links";
+    }
+
+    /** @return list<FolderShareLinkData> */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return $this->listFrom($response, FolderShareLinkData::fromJsonApi(...));
+    }
+}

@@ -556,20 +556,85 @@ function folderResource(string $id = '7', string $name = 'drafts', ?int $parentI
  */
 function folderListPage(array $folders, int $page = 1, int $lastPage = 1): array
 {
+    return listPage($folders, $page, $lastPage, 'https://lakeview.test/api/v1/folders');
+}
+
+/**
+ * One page of the video list, shaped like the folder list.
+ *
+ * @param  list<array<string, mixed>>  $videos
+ * @return array<string, mixed>
+ */
+function videoListPage(array $videos, int $page = 1, int $lastPage = 1): array
+{
+    return listPage($videos, $page, $lastPage, 'https://lakeview.test/api/v1/videos');
+}
+
+/**
+ * @param  list<array<string, mixed>>  $items
+ * @return array<string, mixed>
+ */
+function listPage(array $items, int $page, int $lastPage, string $path): array
+{
     return [
-        'data' => $folders,
+        'data' => $items,
         'links' => ['first' => null, 'last' => null, 'prev' => null, 'next' => null],
         'meta' => [
             'current_page' => $page,
-            'from' => $folders === [] ? null : 1,
+            'from' => $items === [] ? null : 1,
             'last_page' => $lastPage,
             'links' => [],
-            'path' => 'https://lakeview.test/api/v1/folders',
+            'path' => $path,
             'per_page' => 25,
-            'to' => $folders === [] ? null : count($folders),
-            'total' => count($folders),
+            'to' => $items === [] ? null : count($items),
+            'total' => count($items),
         ],
     ];
+}
+
+/**
+ * A watch link as the list returns it. Pass a url to get the one-time create response.
+ *
+ * @return array<string, mixed>
+ */
+function watchLinkResource(string $id = 'wl-1', ?string $url = null): array
+{
+    $attributes = [
+        'label' => 'Client review',
+        'viewer_watermark' => 'client@example.com',
+        'status' => 'active',
+        'expires_at' => '2026-07-08T09:00:00Z',
+        'last_accessed_at' => null,
+        'created_at' => '2026-07-01T09:00:00Z',
+    ];
+
+    if ($url !== null) {
+        $attributes['url'] = $url;
+    }
+
+    return ['id' => $id, 'type' => 'watch-links', 'attributes' => $attributes];
+}
+
+/**
+ * A folder share link as the list returns it. Pass a url to get the one-time create response.
+ *
+ * @return array<string, mixed>
+ */
+function folderShareLinkResource(string $id = 'fsl-1', ?string $url = null): array
+{
+    $attributes = [
+        'label' => 'Team review',
+        'status' => 'active',
+        'expires_at' => null,
+        'last_accessed_at' => '2026-07-02T09:00:00Z',
+        'created_at' => '2026-07-01T09:00:00Z',
+    ];
+
+    if ($url !== null) {
+        $attributes['url'] = $url;
+    }
+
+    return ['id' => $id, 'type' => 'folder-share-links', 'attributes' => $attributes];
 }
 
 function webhookDeadLetterResource(string $id = 'dl-1'): array

@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Videos;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Data\WatchLinkData;
+use Saloon\Contracts\Body\HasBody;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+use Saloon\Traits\Body\HasJsonBody;
+
+final class CreateWatchLinkRequest extends Request implements HasBody
+{
+    use EncodesPathParameters;
+    use HasIdempotencyKey;
+    use HasJsonBody;
+
+    protected Method $method = Method::POST;
+
+    /** @param  array{expiry: string, label?: ?string, viewer_watermark?: ?string}  $attributes */
+    public function __construct(
+        private readonly string $videoId,
+        private readonly array $attributes,
+    ) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/videos/{$this->encodePathParameter($this->videoId)}/watch-links";
+    }
+
+    public function createDtoFromResponse(Response $response): WatchLinkData
+    {
+        return WatchLinkData::fromJsonApi((array) $response->json('data'));
+    }
+
+    /** @return array<string, mixed> */
+    protected function defaultBody(): array
+    {
+        return $this->attributes;
+    }
+}
