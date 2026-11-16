@@ -214,6 +214,7 @@ function videoEnvelope(array $attrOverrides = []): array
                 'mime_type' => 'video/mp4',
                 'processing_status' => 'completed',
                 'processing_stages' => null,
+                'folder_id' => null,
                 'created_at' => '2025-01-15T10:00:00Z',
                 'updated_at' => '2025-01-15T10:05:00Z',
             ], $attrOverrides),
@@ -526,6 +527,48 @@ function webhookEndpointResource(array $attributeOverrides = []): array
             'created_at' => '2025-01-15T10:00:00+00:00',
             'updated_at' => '2025-01-15T10:05:00+00:00',
         ], $attributeOverrides),
+    ];
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function folderResource(string $id = '7', string $name = 'drafts', ?int $parentId = null, array $overrides = []): array
+{
+    return array_merge([
+        'id' => $id,
+        'type' => 'folders',
+        'attributes' => [
+            'name' => $name,
+            'parent_id' => $parentId,
+            'created_at' => '2025-01-15T10:00:00Z',
+            'updated_at' => '2025-01-15T10:05:00Z',
+        ],
+    ], $overrides);
+}
+
+/**
+ * One page of the folder list, with the pagination fields the server always sends.
+ *
+ * @param  list<array<string, mixed>>  $folders
+ * @return array<string, mixed>
+ */
+function folderListPage(array $folders, int $page = 1, int $lastPage = 1): array
+{
+    return [
+        'data' => $folders,
+        'links' => ['first' => null, 'last' => null, 'prev' => null, 'next' => null],
+        'meta' => [
+            'current_page' => $page,
+            'from' => $folders === [] ? null : 1,
+            'last_page' => $lastPage,
+            'links' => [],
+            'path' => 'https://lakeview.test/api/v1/folders',
+            'per_page' => 25,
+            'to' => $folders === [] ? null : count($folders),
+            'total' => count($folders),
+        ],
     ];
 }
 

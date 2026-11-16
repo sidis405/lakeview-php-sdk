@@ -17,6 +17,7 @@ use Lakeview\Sdk\Requests\Videos\DeleteVideoRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoPlaybackRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
+use Lakeview\Sdk\Requests\Videos\MoveVideoToFolderRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
 use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
 use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
@@ -80,6 +81,16 @@ class VideosResource extends BaseResource
     public function update(string $videoId, array $attributes): VideoData
     {
         return $this->sendFor(new UpdateVideoRequest($videoId, $attributes), VideoData::class);
+    }
+
+    /**
+     * Puts the video in folder `$folderId`. Null takes it out of any folder.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function moveToFolder(string $videoId, ?int $folderId): VideoData
+    {
+        return $this->sendFor(new MoveVideoToFolderRequest($videoId, ['folder_id' => $folderId]), VideoData::class);
     }
 
     /**

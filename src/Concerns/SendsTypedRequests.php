@@ -46,7 +46,19 @@ trait SendsTypedRequests
      */
     private function sendForList(Request $request, string $item): array
     {
-        $items = $this->connector->send($request)->throw()->dto();
+        return $this->dtoListFrom($this->connector->send($request)->throw(), $item);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $item
+     * @return list<T>
+     */
+    private function dtoListFrom(Response $response, string $item): array
+    {
+        $items = $response->dto();
+        $request = $response->getRequest();
 
         if (! is_array($items) || ! array_is_list($items)) {
             throw new LogicException(sprintf('%s hydrated %s, expected a list of %s.', $request::class, get_debug_type($items), $item));

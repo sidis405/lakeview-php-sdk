@@ -10,6 +10,7 @@ use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
 use Lakeview\Sdk\Resources\AudioTracksResource;
 use Lakeview\Sdk\Resources\ExportsResource;
+use Lakeview\Sdk\Resources\FoldersResource;
 use Lakeview\Sdk\Resources\ImportsResource;
 use Lakeview\Sdk\Resources\LiveStreamsResource;
 use Lakeview\Sdk\Resources\OperationsResource;
@@ -103,6 +104,11 @@ class Lakeview
     public function imports(): ImportsResource
     {
         return new ImportsResource($this->connector());
+    }
+
+    public function folders(): FoldersResource
+    {
+        return new FoldersResource($this->connector());
     }
 
     public function search(): SearchResource

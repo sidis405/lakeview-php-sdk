@@ -11,6 +11,7 @@ namespace Lakeview\Sdk\Data;
  */
 final readonly class VideoData
 {
+    use IndexesIncluded;
     use SerializesToArray;
 
     /**
@@ -43,6 +44,8 @@ final readonly class VideoData
         public ?string $latestProcessingJobId,
         public array $renditions,
         public array $availableActions,
+        // Last, with a default, so callers that build VideoData positionally keep working.
+        public ?int $folderId = null,
     ) {}
 
     /**
@@ -73,15 +76,7 @@ final readonly class VideoData
         $latestJobRef = $relationships['latestProcessingJob']['data'] ?? null;
         $latestProcessingJobId = is_array($latestJobRef) ? (string) ($latestJobRef['id'] ?? '') : null;
 
-        /** @var array<string, array<string, array<string, mixed>>> $includedIndex */
-        $includedIndex = [];
-        foreach ($included as $resource) {
-            $type = (string) ($resource['type'] ?? '');
-            $rid = (string) ($resource['id'] ?? '');
-            if ($type !== '' && $rid !== '') {
-                $includedIndex[$type][$rid] = $resource;
-            }
-        }
+        $includedIndex = self::indexIncluded($included);
 
         $renditions = [];
         foreach ($renditionIds as $rid) {
@@ -115,6 +110,7 @@ final readonly class VideoData
             latestProcessingJobId: $latestProcessingJobId,
             renditions: $renditions,
             availableActions: (array) ($meta['available_actions'] ?? []),
+            folderId: isset($attrs['folder_id']) ? (int) $attrs['folder_id'] : null,
         );
     }
 }

@@ -14,6 +14,7 @@ use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\ExportObjectData;
 use Lakeview\Sdk\Data\ExportVideoData;
+use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
@@ -67,6 +68,13 @@ function dtoSchemaMappings(): array
             'label' => 'VideoResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'VideoResource'],
+            'aliases' => [],
+        ],
+        'FolderData' => [
+            'dto' => FolderData::class,
+            'label' => 'FolderResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'FolderResource'],
             'aliases' => [],
         ],
         'OperationData' => [
@@ -338,6 +346,10 @@ const DTO_DERIVED_PARAMETERS = [
         'latestProcessingJobId' => 'Resource-identifier id from relationships.latestProcessingJob.data.id.',
         'renditions' => 'Full RenditionData DTOs hydrated from the top-level `included` array.',
         'availableActions' => 'Action slugs from data.meta.available_actions.',
+    ],
+    'FolderData' => [
+        'subfolders' => 'Full FolderData DTOs hydrated from `included`, for the ids in relationships.subfolders.data.',
+        'videos' => 'Full VideoData DTOs hydrated from `included`, for the ids in relationships.videos.data.',
     ],
     'OperationData' => [
         'progressStages' => 'Flattened from attributes.progress.stages (sibling of the progress->progressPercentage alias).',

@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Videos;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Data\VideoData;
+use Saloon\Contracts\Body\HasBody;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+use Saloon\Traits\Body\HasJsonBody;
+
+/**
+ * Puts a video in a folder. The body always carries `folder_id`: null takes the
+ * video out of any folder.
+ */
+final class MoveVideoToFolderRequest extends Request implements HasBody
+{
+    use EncodesPathParameters;
+    use HasIdempotencyKey;
+    use HasJsonBody;
+
+    protected Method $method = Method::PUT;
+
+    /** @param  array{folder_id: ?int}  $payload */
+    public function __construct(
+        private readonly string $videoId,
+        private readonly array $payload,
+    ) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/videos/{$this->encodePathParameter($this->videoId)}/folder";
+    }
+
+    public function createDtoFromResponse(Response $response): VideoData
+    {
+        return VideoData::fromJsonApi((array) $response->json('data'));
+    }
+
+    /** @return array<string, mixed> */
+    protected function defaultBody(): array
+    {
+        return $this->payload;
+    }
+}

@@ -40,7 +40,8 @@ it('flattens the JSON:API envelope, exposing meta.available_actions and relation
         ->and($video->availableActions)->toBe(['reprocess_video', 'archive_video'])
         ->and($video->renditionIds)->toBe(['rnd-1', 'rnd-2'])
         ->and($video->assetIds)->toBe(['ast-1'])
-        ->and($video->latestProcessingJobId)->toBe('job-99');
+        ->and($video->latestProcessingJobId)->toBe('job-99')
+        ->and($video->folderId)->toBeNull();
 });
 
 it('sets renditions to an empty array when included is absent', function (): void {
