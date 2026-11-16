@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.3...v0.5.4) (2026-11-16)
+
+
+### Features
+
+* expose the cost estimate from meta.cost on typed exceptions ([#83](https://github.com/sidis405/lakeview-php-sdk/issues/83)) ([dd1cc0d](https://github.com/sidis405/lakeview-php-sdk/commit/dd1cc0d0469995df89db34d5f88d6ee109a3bba0))
+
 ## [0.5.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.2...v0.5.3) (2026-11-16)
 
 
