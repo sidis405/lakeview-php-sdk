@@ -14,8 +14,9 @@ use Saloon\Traits\Body\HasJsonBody;
 
 /**
  * The Idempotency-Key means a POST retried within 24 hours gets the first export back
- * instead of starting a second one. Empty `tiers` is left out of the body, so the
- * server exports every tier.
+ * instead of starting a second one. The export always holds the Source (when the Video
+ * has one) and any Assets a person uploaded. `tiers` adds Renditions or generated Assets; empty `tiers` is left out
+ * of the body, so neither is added.
  */
 final class CreateExportRequest extends Request implements HasBody
 {

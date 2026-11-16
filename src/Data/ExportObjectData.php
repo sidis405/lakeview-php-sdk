@@ -8,7 +8,8 @@ namespace Lakeview\Sdk\Data;
  * `url` is signed fresh on every manifest fetch, so it changes each time. `key` stays the
  * same, so use it to identify the object.
  *
- * `type` and `language` are set only for AI-generated files, and null otherwise.
+ * `type` and `language` are null for the Source. An Asset carries its asset type in `type`
+ * and its `language`, if it has one. A Rendition carries its resolution label in `type`.
  */
 final readonly class ExportObjectData
 {

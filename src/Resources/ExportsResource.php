@@ -51,7 +51,7 @@ class ExportsResource extends BaseResource
     }
 
     /**
-     * @param  list<string>  $tiers  Empty means all tiers.
+     * @param  list<string>  $tiers  Adds `renditions` or `assets` to the Source and uploaded Assets; empty adds neither.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -63,7 +63,7 @@ class ExportsResource extends BaseResource
     /**
      * Each object lands at `$destinationDir/$object->key`.
      *
-     * @param  list<string>  $tiers  Empty means all tiers.
+     * @param  list<string>  $tiers  Adds `renditions` or `assets` to the Source and uploaded Assets; empty adds neither.
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
@@ -84,7 +84,7 @@ class ExportsResource extends BaseResource
     /**
      * Blocks until the export Operation succeeds. Each object lands at `$destinationDir/$object->key`.
      *
-     * @param  list<string>  $tiers  Empty means all tiers.
+     * @param  list<string>  $tiers  Adds `renditions` or `assets` to the Source and uploaded Assets; empty adds neither.
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
      * @param  int  $maxPolls  How many polls to make before giving up on a server that never finishes.
      *

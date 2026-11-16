@@ -19,7 +19,7 @@
         "/v1/account/usage": {
             "get": {
                 "operationId": "v1.account.usage",
-                "description": "Returns the billed-capacity meter lines (storage, processing, semantic searches,\nand live streaming \u2014 in centi-weighted-minutes \u2014 when the plan includes it) with\ntheir plan caps, read from usage_counters, plus the live overage-budget state\n(budget, projected overage, headroom, and warn/critical/paused state).",
+                "description": "Returns this period's usage lines for storage, processing and semantic searches, plus\nlive streaming when the plan includes it. Each line has the amount used, the plan cap\nand, for the monthly meters, a projected end-of-period figure. Live streaming is counted\nin hundredths of a minute, weighted by how much capacity the stream reserves. The\nresponse also says whether the plan includes live streaming, and gives the overage\nbudget's state: the budget, the projected overage, the headroom left, and the alert level.",
                 "summary": "Get account usage",
                 "tags": ["Account"],
                 "responses": {
@@ -105,7 +105,7 @@
         "/v1/account/storage": {
             "get": {
                 "operationId": "v1.account.storage",
-                "description": "Returns the denormalized storage level, the authoritative ledger sum, and whether\nthe two agree, so a caller can observe any counter drift the daily reconcile corrects.",
+                "description": "Returns two storage figures and whether they agree: the running total that usage checks\nuse, and the sum of every recorded storage change, which is the true figure. A daily job\ncorrects the running total when the two drift apart.",
                 "summary": "Get storage sync status",
                 "tags": ["Account"],
                 "responses": {
@@ -277,7 +277,7 @@
         "/v1/account/tokens": {
             "get": {
                 "operationId": "v1.account.tokens.index",
-                "description": "Returns the caller's tokens with their id, name, abilities, and timestamps. The\nplaintext and hashed token values are never included.",
+                "description": "Returns your tokens with their id, name, abilities and timestamps. The token value itself\nis never included.",
                 "summary": "List API tokens",
                 "tags": ["ApiToken"],
                 "responses": {
@@ -364,7 +364,7 @@
             },
             "post": {
                 "operationId": "v1.account.tokens.store",
-                "description": "Mints a token scoped to either a preset (`read-only`, `full`) or an explicit list of\nabilities, and returns the plaintext token once. Capture it now; it cannot be read again.\nA token caller can only issue abilities it holds; anything else is a 403 `missing_ability`.",
+                "description": "Creates a token with either a preset (`read-only`, `full`) or a list of abilities, and\nreturns the token value this once. Save it now; it can't be read again. When you call\nthis with a token, you can only grant abilities that token has. Any other ability returns\na 403 `missing_ability`.",
                 "summary": "Issue an API token",
                 "tags": ["ApiToken"],
                 "requestBody": {
@@ -480,7 +480,7 @@
         "/v1/account/tokens/{tokenId}": {
             "delete": {
                 "operationId": "v1.account.tokens.destroy",
-                "description": "Deletes one of the caller's own tokens. A token id that belongs to another User (or\nnever existed) is a not-found. Returns no content.",
+                "description": "Deletes one of your tokens. A token that isn't yours, or doesn't exist, returns 404.\nReturns no content.",
                 "summary": "Revoke an API token",
                 "tags": ["ApiToken"],
                 "parameters": [
@@ -583,7 +583,7 @@
         "/v1/videos/{video}/assets": {
             "get": {
                 "operationId": "v1.videos.assets.index",
-                "description": "Returns the Video's stills, sidecars, and caption tracks as a JSON:API collection,\nauthorized through the parent Video's view policy.",
+                "description": "Returns the Video's images, sidecar files and caption tracks as a JSON:API collection.\nYou can list them when you can view the Video.",
                 "summary": "List a Video's assets",
                 "tags": ["Asset"],
                 "parameters": [
@@ -681,7 +681,7 @@
             },
             "post": {
                 "operationId": "v1.videos.assets.store",
-                "description": "Stores a human-authored WebVTT or SubRip file as a caption Asset on the Video and\nreturns the created resource. SubRip is converted to WebVTT on ingest, and the\nupload takes precedence over any generated caption for the same language.",
+                "description": "Stores a WebVTT or SubRip file you wrote as a caption Asset on the Video and returns the\ncreated resource. SubRip is converted to WebVTT. A later caption regeneration or\nre-translation never replaces an uploaded caption.",
                 "summary": "Upload a caption track",
                 "tags": ["Asset"],
                 "parameters": [
@@ -808,7 +808,7 @@
         "/v1/assets/{asset}": {
             "get": {
                 "operationId": "v1.assets.show",
-                "description": "Returns a single Asset as a JSON:API resource, authorized through its parent Video's\nview policy.",
+                "description": "Returns a single Asset as a JSON:API resource. You can read it when you can view its\nVideo.",
                 "summary": "Read one Asset",
                 "tags": ["Asset"],
                 "parameters": [
@@ -903,7 +903,7 @@
             },
             "put": {
                 "operationId": "v1.assets.update",
-                "description": "Replaces a caption's bytes with the uploaded WebVTT or SubRip correction and marks the\ncaption as edited. The corrected bytes are versioned so the prior version is retained,\nand the caption's origin and translation provenance are preserved. After the edit the\ncaption is protected: a later re-translation or regeneration will not overwrite it\nunless explicitly forced. Captions are the only editable Asset, so a non-caption Asset\nreturns 404. Returns the updated resource.",
+                "description": "Replaces a caption's text with the uploaded WebVTT or SubRip correction, saved as a new\nversion of the file, and marks the caption as edited. The caption keeps its origin and,\nfor a translation, its translation details. A later regeneration or re-translation\nleaves an edited caption alone unless you send `force`. Only captions can be edited, so\nany other Asset returns 404. Returns the updated resource.",
                 "summary": "Correct a caption track in place",
                 "tags": ["Asset"],
                 "parameters": [
@@ -1028,7 +1028,7 @@
             },
             "delete": {
                 "operationId": "v1.assets.destroy",
-                "description": "Removes a caption track and its stored object. Writes on the Assets surface are\ncaption-only, so a non-caption Asset 404s. Returns no content.",
+                "description": "Removes a caption track and its stored file. Only captions can be deleted here, so any\nother Asset returns 404. Returns no content.",
                 "summary": "Delete a caption Asset",
                 "tags": ["Asset"],
                 "parameters": [
@@ -1132,7 +1132,7 @@
         "/v1/videos/{video}/caption-translations": {
             "post": {
                 "operationId": "v1.videos.captionTranslations.store",
-                "description": "Dispatches one translation job per elected target language for the Video's transcribed\nsource track, returning the per-language acceptance. The produced caption tracks\nsurface on the assets read once each job completes. A target equal to the source\nlanguage is a no-op (`status=skipped`). A plan that does not include caption\ntranslation is denied with a 402, the same gate the dashboard control previews.\n\nA cost-incurring mutation, so it honors the uniform dry-run: a `dry_run` flag or\n`Prefer: dry-run` returns the cost envelope (200) with no job dispatched, surfacing\n`would_cross_budget` before the spend.",
+                "description": "Starts one translation per requested language from the captions of one of the Video's\naudio tracks: the primary track unless you send `audio_track_id`. It returns what\nhappened to each language. Each new caption track appears in\nthe Video's assets when its translation finishes. A language that matches the source,\nor that already has a caption when `retranslate` is false, comes back as skipped and\ncosts nothing. A plan without caption translation gets a 402.\n\nThis call costs money, so it supports a dry run: send `dry_run` or `Prefer: dry-run` to\nget the cost estimate in `meta.cost` (200) without starting anything. Its\n`would_cross_budget` says whether the spend would pass your budget.",
                 "summary": "Request a caption translation",
                 "tags": ["Asset"],
                 "parameters": [
@@ -1263,7 +1263,7 @@
                         }
                     },
                     "202": {
-                        "description": "The accepted per-language translation requests; the cost envelope rides the document meta.",
+                        "description": "The translation requests that were accepted, one per language. The cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1291,7 +1291,7 @@
                         }
                     },
                     "402": {
-                        "description": "The action was denied: caption translation is not on the plan (feature_not_on_plan), or dispatching it would exceed the monthly spend budget the account set for itself (spend_budget_exceeded). The cost envelope rides the document meta.",
+                        "description": "The action was denied: caption translation is not on the plan (feature_not_on_plan), or starting it would go over the monthly spend budget the User set (spend_budget_exceeded). The cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1319,7 +1319,7 @@
                         }
                     },
                     "503": {
-                        "description": "The translation provider budget breaker is open (provider_budget_exhausted); retry after it self-clears. The cost envelope rides the document meta.",
+                        "description": "Translation is paused for a while because Lakeview has reached its own spending limit with the translation provider (provider_budget_exhausted). Retry after the Retry-After delay. The cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1352,7 +1352,7 @@
         "/v1/audio-tracks/{audioTrack}": {
             "patch": {
                 "operationId": "v1.audio-tracks.update",
-                "description": "Updates the track's `label` and/or `language` display enrichment. Fields are optional:\nan omitted field is left untouched, and a field sent as null clears it. The track's\nidentity (`key`, `source_stream_index`, `is_primary`) is immutable and never changed,\nand no Rendition or artifact path is moved. Returns the updated resource.",
+                "description": "Updates the track's display `label`, its `language`, or both. Leave a field out to keep\nit, or send null to clear it. The fields that identify the track (`key`,\n`source_stream_index`, `is_primary`) can't be changed, and the track's playable audio\nand other files stay where they are. Returns the updated resource.",
                 "summary": "Relabel an audio track",
                 "tags": ["AudioTrack"],
                 "parameters": [
@@ -1478,7 +1478,7 @@
         "/v1/videos/{video}/audio-track-uploads": {
             "post": {
                 "operationId": "v1.videos.audio-track-uploads.store",
-                "description": "Creates a multipart Upload Session bound to the Video and returns it with presigned part\nURLs. The audio bytes count against the user's storage quota, so a denial carries the same\ncost envelope as a Source upload.",
+                "description": "Creates a multipart Upload Session for an extra audio file on the Video and returns it\nwith presigned URLs for uploading the parts. The audio counts toward your storage quota.\nWhen it doesn't fit, the 402 carries the same cost estimate as a Source upload.",
                 "summary": "Start a standalone-audio Upload Session for a Video",
                 "tags": ["AudioTrackUpload"],
                 "parameters": [
@@ -1653,7 +1653,7 @@
                         }
                     },
                     "402": {
-                        "description": "The action was denied by a hard Quota; the cost envelope rides the document meta.",
+                        "description": "The request was refused because it doesn't fit the User's Quota or budget. The error `code` says which, and the cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1686,7 +1686,7 @@
         "/v1/videos/{video}/audio-track-uploads/{uploadSession}/finalize": {
             "post": {
                 "operationId": "v1.videos.audio-track-uploads.finalize",
-                "description": "Completes the upload, validates the uploaded audio's duration against the Video within a\ntolerance, creates the new audio track, and dispatches its encode. Returns the new track,\nwhich becomes playable once its Rendition is Ready.",
+                "description": "Completes the upload and checks that the audio is about as long as the Video. It then\ncreates the new audio track and starts encoding it. Returns the new track, which becomes\nplayable once its Rendition is Ready.",
                 "summary": "Finalize a standalone-audio Upload Session",
                 "tags": ["AudioTrackUpload"],
                 "parameters": [
@@ -1911,8 +1911,8 @@
         "/v1/videos/{video}/export": {
             "get": {
                 "operationId": "v1.videos.export",
-                "description": "Synchronous: it enumerates the Video's objects and signs them in the request. The Source\nand the manual, human-authored artifacts always travel; the re-derivable Renditions and\nAssets only under the opt-in tiers (`?tiers=renditions,assets`). A foreign or unknown\nVideo 404s with no existence oracle.",
-                "summary": "Export a single Video as a manifest of presigned R2 GET URLs",
+                "description": "Answers straight away with a presigned download URL for each of the Video's files. The\nSource and any Assets a person uploaded are always included. Renditions and generated\nAssets can be rebuilt from the Source, so they are included only when you ask with\n`?tiers=renditions,assets`. A Video you don't own returns the same 404 as one that\ndoesn't exist.",
+                "summary": "Export a single Video as a list of presigned download URLs",
                 "tags": ["Export"],
                 "parameters": [
                     {
@@ -2078,7 +2078,7 @@
         "/v1/exports": {
             "post": {
                 "operationId": "v1.exports.store",
-                "description": "Records an Export and dispatches the queued enumeration of every Video the caller owns,\nreturning the Export. Poll it at `GET /exports/{export}` until its status is terminal;\nthe Operations endpoint does not serve exports. The Source and manual artifacts always\ntravel; pass `tiers` to add the re-derivable Renditions and Assets.",
+                "description": "Starts an Export of every Video you own in the background and returns the Export. Poll\n`GET /exports/{export}` until it has succeeded or failed; the Operations endpoint doesn't\nserve exports. The Source and any Assets a person uploaded are always included. Pass\n`tiers` to add Renditions and generated Assets, which can be rebuilt from the Source.",
                 "summary": "Start a whole-library export",
                 "tags": ["Export"],
                 "requestBody": {
@@ -2208,7 +2208,7 @@
         "/v1/exports/{export}": {
             "get": {
                 "operationId": "v1.exports.show",
-                "description": "Returns the export's status and count rollup, with the same status vocabulary as an\nOperation. Once the export has succeeded, the freshly signed manifest rides the document\nmeta (re-signed on every poll, so an expired URL is refreshed by polling again). A\nforeign or unknown id 404s with no existence oracle.",
+                "description": "Returns the Export's status and counts. Its statuses have the same names as an\nOperation's. Once the Export has succeeded, the document `meta` holds the list of download\nURLs. They are signed again on every poll, so poll again to replace an expired URL. An\nExport you don't own returns the same 404 as one that doesn't exist.",
                 "summary": "Poll a whole-library Export",
                 "tags": ["Export"],
                 "parameters": [
@@ -2395,7 +2395,7 @@
         "/v1/imports": {
             "post": {
                 "operationId": "v1.imports.store",
-                "description": "Records an Import of one Ingest and dispatches the streaming fetch, returning the\nImport. Poll it at `GET /imports/{import}` until its status is terminal; the Operations\nendpoint does not serve imports.",
+                "description": "Starts fetching the file at the URL in the background, and returns the Import. Poll\n`GET /imports/{import}` until it has succeeded, failed or been cancelled; the Operations\nendpoint doesn't serve imports.",
                 "summary": "Create a Video from a caller-controlled URL",
                 "tags": ["Import"],
                 "requestBody": {
@@ -2520,7 +2520,7 @@
         "/v1/imports/{import}": {
             "get": {
                 "operationId": "v1.imports.show",
-                "description": "Returns the import's status and per-object rollup, with the same status vocabulary as\nan Operation.",
+                "description": "Returns the Import's status and the progress of each file it fetches. Its statuses have\nthe same names as an Operation's. An Import you don't own returns the same 404 as one\nthat doesn't exist.",
                 "summary": "Poll an Import",
                 "tags": ["Import"],
                 "parameters": [
@@ -2625,7 +2625,7 @@
         "/v1/live-streams/{liveStream}/playback": {
             "get": {
                 "operationId": "v1.live-streams.playback.show",
-                "description": "Mints a short-lived signed audience manifest URL and returns it as a JSON:API resource. The\nURL is present only while the stream is currently servable (live, or inside its post-end\ntail-drain window); otherwise the payload is not-yet-playable with a null URL. The link\nexpires after 20 minutes; re-call this endpoint to obtain a fresh one.\n\nThe response carries a short-lived signed credential, so it is sent `no-store, private` to\nkeep a shared or private cache from retaining and replaying it after the call.\n\nAn optional `session_ref` query parameter is echoed back as an opaque, caller-supplied\ncorrelation id (your room session) for your own bookkeeping. Lakeview never parses or\ninterprets it; an over-length or malformed value is dropped rather than rejected.",
+                "description": "Creates a short-lived signed URL for the audience playlist and returns it as a JSON:API\nresource. The URL is there while the stream is live. A `normal` stream also keeps it for a\nshort time after it ends so viewers can reach the end. At any other time `playable` is false and the URL is null. The\nURL expires after 20 minutes; call this endpoint again for a fresh one.\n\nThe response holds a signed credential, so it is sent `no-store, private`. That stops any\ncache from keeping it and replaying it later.\n\nYou can pass a `session_ref` query parameter, such as your room session id, and it comes\nback unchanged for your own records. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
                 "summary": "Fetch playback credentials for a Live Stream",
                 "tags": ["LivePlayback"],
                 "parameters": [
@@ -2823,27 +2823,7 @@
                         }
                     },
                     "402": {
-                        "description": "The plan does not include live streaming (feature_not_on_plan) or the live-minutes allowance for the period is exhausted (live_allowance_exhausted).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "The caller is already at their simultaneous live stream limit (live_concurrency_limit_reached).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "503": {
-                        "description": "No live capacity is available right now; retry after the Retry-After delay (live_capacity_unavailable).",
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -2856,7 +2836,7 @@
             },
             "post": {
                 "operationId": "v1.live-streams.store",
-                "description": "Mints a stream key through the two-half capacity/entitlement gate and returns the ingest\ncredentials (the one place the stream key is disclosed). A capacity denial is a 503, an\nentitlement denial a 402, and the concurrency cap a 409, mapped identically to the dashboard.",
+                "description": "Checks that your plan allows the stream and that there is capacity for it, then creates a\nstream key and returns the ingest credentials. This is the only response that shows the\nstream key. No capacity is a 503, a plan that doesn't allow it is a 402, and too many\nstreams at once is a 409. The dashboard returns the same statuses.",
                 "summary": "Reserve an encoder Live Stream",
                 "tags": ["LiveStream"],
                 "requestBody": {
@@ -2977,7 +2957,7 @@
                         }
                     },
                     "503": {
-                        "description": "No live capacity is available right now; retry after the Retry-After delay (live_capacity_unavailable).",
+                        "description": "Lakeview cannot start a new stream right now. If no live capacity is free, retry after the Retry-After delay (live_capacity_unavailable). If live streaming is switched off for everyone, do not retry on a timer: it stays off until an operator turns it back on (live_disabled).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -2992,7 +2972,7 @@
         "/v1/live-streams/{liveStream}": {
             "get": {
                 "operationId": "v1.live-streams.show",
-                "description": "Returns the live stream resource: its lifecycle status and feed liveness, the bot lifecycle\nsub-object for a bridged stream, and the VOD link once archived. This is the status read the\nhost green room polls.",
+                "description": "Returns the live stream: its status and whether the feed is connected. A stream that streams\na meeting also has the meeting bot's status. Once the stream is archived, it links to the\nVideo that holds the recording. Poll this to follow a stream's status.",
                 "summary": "Read a Live Stream",
                 "tags": ["LiveStream"],
                 "parameters": [
@@ -3099,7 +3079,7 @@
         "/v1/live-streams/meeting": {
             "post": {
                 "operationId": "v1.live-streams.meeting",
-                "description": "On `now` it reserves the stream, stands up the Meeting Bridge, and dispatches the bot; on\n`scheduled` it plans the future stream and schedules the bot ahead. The stream key is never\nreturned (it is wired into the bot internally). A mint-gate denial maps to the same status the\ndashboard returns; a provider dispatch outage is the five-status `dispatch_failed`, a 502.",
+                "description": "With `now`, it reserves the stream, sets up the Meeting Bridge and sends the bot into the\nmeeting. With `scheduled`, it plans the stream and has the bot join shortly before the start\ntime. The stream key is never returned, because only the bot uses it. When the stream can't\nbe reserved, you get the same status the dashboard returns. When the meeting provider can't\nstart the bot, you get a 502 with `live_bridge_dispatch_failed`.",
                 "summary": "Bring a meeting live",
                 "tags": ["LiveStream"],
                 "requestBody": {
@@ -3230,7 +3210,7 @@
                         }
                     },
                     "503": {
-                        "description": "No live capacity is available right now; retry after the Retry-After delay (live_capacity_unavailable).",
+                        "description": "Lakeview cannot start a new stream right now. If no live capacity is free, retry after the Retry-After delay (live_capacity_unavailable). If live streaming is switched off for everyone, do not retry on a timer: it stays off until an operator turns it back on (live_disabled).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3245,7 +3225,7 @@
         "/v1/live-streams/{liveStream}/go-live": {
             "post": {
                 "operationId": "v1.live-streams.go-live",
-                "description": "Flips a prepared stream from `prep` to `live`, exposing the audience playlist. An out-of-order\ncall (the stream is not in prep) is a 409 state conflict.",
+                "description": "Moves a stream from `prep` to `live`, which makes the audience playlist available. A stream\nthat isn't in `prep` returns a 409.",
                 "summary": "Go Live",
                 "tags": ["LiveStream"],
                 "parameters": [
@@ -3372,7 +3352,7 @@
         "/v1/live-streams/{liveStream}/end": {
             "post": {
                 "operationId": "v1.live-streams.end",
-                "description": "Ends a `live` broadcast (releasing the slot for the drain-archival sweep) or cancels a\n`scheduled`/`prep` stream that never broadcast, removing the meeting bot for a bridged stream.\nIdempotent: ending an already-terminal stream returns it unchanged.",
+                "description": "Ends a `live` stream, or cancels a `scheduled` or `prep` stream that never went live. For a\nmeeting stream, it also removes the bot. A stream that went live with `dvr_mode` on is archived\ninto a Video shortly after it ends. Ending a stream that has already ended returns it unchanged.",
                 "summary": "End or cancel a Live Stream",
                 "tags": ["LiveStream"],
                 "parameters": [
@@ -3499,7 +3479,7 @@
         "/v1/operations/{operation}": {
             "get": {
                 "operationId": "v1.operations.show",
-                "description": "Returns the Operation's status, progress, result or error, the polling hint, and,\nonce terminal, the cost actuals.",
+                "description": "Returns the Operation's status, progress, result or error, and how long to wait before\npolling again. Once it has finished, it also returns what the work cost.",
                 "summary": "Poll an Operation",
                 "tags": ["Operation"],
                 "parameters": [
@@ -3604,7 +3584,7 @@
         "/v1/operations/{operation}/cancel": {
             "post": {
                 "operationId": "v1.operations.cancel",
-                "description": "Requests cooperative cancellation, which the worker honors at its next stage\nboundary. Returns the Operation handle so you can keep polling toward the terminal\n`cancelled` state. If the worker fleet cannot be reached, this returns a retryable\nserver error rather than a silent no-op.",
+                "description": "Asks the worker to stop. The worker stops when it finishes its current step. Returns the\nOperation, so you can keep polling until it shows `cancelled`. If the workers can't be\nreached, this returns a server error you can retry, so a failed cancel is never silent.",
                 "summary": "Cancel an Operation",
                 "tags": ["Operation"],
                 "parameters": [
@@ -3729,7 +3709,7 @@
         "/v1/account/overage-budget": {
             "get": {
                 "operationId": "v1.account.overage-budget.show",
-                "description": "Returns the self-set monthly ceiling, the period's projected overage, the headroom\nremaining, and the warn/critical/paused state, all in integer cents.",
+                "description": "Returns the monthly overage limit you set, the projected overage for this period, how much\nis left, and the alert level. Amounts are whole cents.",
                 "summary": "Get the overage budget",
                 "tags": ["OverageBudget"],
                 "responses": {
@@ -3813,7 +3793,7 @@
             },
             "post": {
                 "operationId": "v1.account.overage-budget.update",
-                "description": "Persists the monthly ceiling from a dollar amount (stored in integer cents), or clears\nit when the amount is null or absent. The budget is paid-only; a sub-cent amount is\nrejected so a positive figure cannot round to a 0-cent budget. Returns the updated\nbudget state, including the period's projected overage.",
+                "description": "Sets the monthly overage limit from a dollar amount, stored as whole cents. Send null, or\nleave the amount out, to remove the limit. Only paid plans can set one; a free plan gets a\n422. The smallest amount is $0.01, so a limit can't round down to zero. Returns the updated\nbudget, including the projected overage for this period.",
                 "summary": "Set or clear the overage budget",
                 "tags": ["OverageBudget"],
                 "requestBody": {
@@ -3935,7 +3915,7 @@
         "/v1/videos/{video}/playback": {
             "get": {
                 "operationId": "v1.videos.playback.show",
-                "description": "Mints a short-lived first-party Playback Token and returns the tokenized\nplaylist URL and supporting media URLs as a JSON:API resource. The token\nexpires after 20 minutes; re-call this endpoint to obtain a fresh one.\n\nThe response carries a reusable bearer credential (the Playback Token and the\ntokenized URLs), so it is sent `no-store, private` to keep a shared or private\ncache from retaining and replaying it after the call.\n\nAn optional `viewer_ref` query parameter is carried into the Token as an opaque,\ncustomer-supplied correlation id for your own analytics. Lakeview never parses or\ninterprets it; an over-length or malformed value is dropped rather than rejected.",
+                "description": "Creates a short-lived Playback Token and returns the playlist URL and the other media URLs\nthat carry it, as a JSON:API resource. The token expires after 20 minutes; call this\nendpoint again for a fresh one.\n\nAnyone holding the token or the URLs can play the Video until it expires, so the response\nis sent `no-store, private`. That stops any cache from keeping it and replaying it later.\n\nYou can pass a `viewer_ref` query parameter, such as your own viewer id, and it is stored\nin the token for your own analytics. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
                 "summary": "Fetch playback credentials for a Video",
                 "tags": ["Playback"],
                 "parameters": [
@@ -4040,7 +4020,7 @@
         "/v1/videos/{video}/renditions": {
             "get": {
                 "operationId": "v1.videos.renditions.index",
-                "description": "Returns the Video's HLS ladder as a JSON:API collection. The same renditions are\navailable as the included resource on a Video read; this endpoint returns them as\ntheir own top-level collection for a caller that wants the ladder without the Video.",
+                "description": "Returns the Video's HLS renditions, one per quality level, as a JSON:API collection. A\nVideo read can include the same renditions. This endpoint returns them on their own,\nwithout the Video.",
                 "summary": "List a Video's renditions",
                 "tags": ["Rendition"],
                 "parameters": [
@@ -4140,7 +4120,7 @@
         "/v1/renditions/{rendition}": {
             "get": {
                 "operationId": "v1.renditions.show",
-                "description": "Returns a single HLS ladder tier as a JSON:API resource, authorized through its\nparent Video's view policy.",
+                "description": "Returns one HLS rendition as a JSON:API resource. You can read it when you can view its\nVideo.",
                 "summary": "Read one Rendition",
                 "tags": ["Rendition"],
                 "parameters": [
@@ -4237,7 +4217,7 @@
         "/v1/search": {
             "get": {
                 "operationId": "v1.search",
-                "description": "Runs a semantic search across the caller's video transcripts and returns the\nmatching moments. When the scope has no search index yet, returns a 200 carrying a\nreadiness discriminator rather than an error.",
+                "description": "Searches the transcripts of your Videos by meaning and returns the matching moments.\nWhen nothing in the search scope has been indexed yet, it returns a 200 with\n`index_status: unavailable` and no results, not an error.",
                 "summary": "Search video moments",
                 "tags": ["Search"],
                 "parameters": [
@@ -4472,7 +4452,7 @@
                         }
                     },
                     "402": {
-                        "description": "Semantic search is not on the plan (feature_not_on_plan), or the search would exceed the monthly spend budget the account set for itself (spend_budget_exceeded).",
+                        "description": "Semantic search is not on the plan (feature_not_on_plan), or the search would exceed the monthly spend budget the User set (spend_budget_exceeded).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4492,7 +4472,7 @@
                         }
                     },
                     "503": {
-                        "description": "The embedding provider is unavailable or its budget breaker is open (provider_budget_exhausted); retry after the Retry-After delay.",
+                        "description": "Search is paused for a while, because the embedding provider is unavailable or Lakeview has reached its own spending limit with it (provider_budget_exhausted). Retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4537,7 +4517,7 @@
         "/v1/uploads/duplicate-check": {
             "get": {
                 "operationId": "v1.uploads.duplicate-check",
-                "description": "Reports whether the authenticated User already holds content matching the given\nSHA-256 hash, with a pointer to the existing Video on a hit. Warn-only: a miss is a\nvalid 200 with `duplicate: false`, and a hit never blocks an upload.",
+                "description": "Says whether you already have a Video whose file matches the given SHA-256 hash, and\npoints to that Video when you do. It only warns: no match is a 200 with\n`duplicate: false`, and a match never blocks an upload.",
                 "summary": "Check for duplicate content",
                 "tags": ["UploadDuplicate"],
                 "parameters": [
@@ -4634,7 +4614,7 @@
         "/v1/uploads/{uploadSession}": {
             "get": {
                 "operationId": "v1.uploads.show",
-                "description": "Returns the session's durable state: status, file identity, and part geometry. This\nis a cheap read; live ListParts detail is the resume call's job.",
+                "description": "Returns the session's status, the file it is for, and the part size and count. To see\nwhich parts are already uploaded, call resume instead.",
                 "summary": "Retrieve an Upload Session",
                 "tags": ["UploadSession"],
                 "parameters": [
@@ -4731,7 +4711,7 @@
         "/v1/uploads/{uploadSession}/resume": {
             "post": {
                 "operationId": "v1.uploads.resume",
-                "description": "Returns the parts already stored plus fresh presigned URLs for the remainder, so an\ninterrupted upload can continue. An expired multipart upload returns a 404.",
+                "description": "Returns the parts already uploaded and fresh presigned URLs for the rest, so an\ninterrupted upload can carry on. An upload that has expired returns a 404.",
                 "summary": "Resume an Upload Session",
                 "tags": ["UploadSession"],
                 "parameters": [
@@ -4901,7 +4881,7 @@
         "/v1/uploads": {
             "post": {
                 "operationId": "v1.uploads.store",
-                "description": "Creates a multipart Upload Session and returns it with presigned part URLs. A\ncost-incurring mutation: it supports the uniform storage dry-run, where a `dry_run`\npreview runs the quota check and returns the cost envelope with no side effects\n(\"will these N bytes fit?\") before an expensive upload begins. A real create that\nthe storage quota denies carries the same envelope.",
+                "description": "Creates a multipart Upload Session and returns it with presigned URLs for uploading the\nparts. The file counts toward your storage quota, so this call supports a dry run: send\n`dry_run` to check whether the file fits and get the cost estimate in `meta.cost`,\nwithout creating anything. When a real call doesn't fit the quota, its 402 carries the\nsame estimate.",
                 "summary": "Start an Upload Session",
                 "tags": ["UploadSession"],
                 "requestBody": {
@@ -5065,7 +5045,7 @@
                         }
                     },
                     "402": {
-                        "description": "The action was denied by a hard Quota; the cost envelope rides the document meta.",
+                        "description": "The request was refused because it doesn't fit the User's Quota or budget. The error `code` says which, and the cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5123,7 +5103,7 @@
         "/v1/uploads/{uploadSession}/finalize": {
             "post": {
                 "operationId": "v1.uploads.finalize",
-                "description": "Completes the upload from its part/ETag manifest and creates the processing Video,\nwhich is returned as the resource. Poll the Video (or its Operation) for the\nprocessing outcome.",
+                "description": "Completes the upload from the list of part numbers and ETags you send, then creates the\nVideo and starts processing it. Returns the Video. Poll the Video, or its Operation, to\nsee how processing ends.",
                 "summary": "Finalize an Upload Session",
                 "tags": ["UploadSession"],
                 "parameters": [
@@ -5269,7 +5249,7 @@
         "/v1/uploads/{uploadSession}/cancel": {
             "post": {
                 "operationId": "v1.uploads.cancel",
-                "description": "Aborts the multipart upload and moves the session to the cancelled state.",
+                "description": "Stops the multipart upload, discards the parts uploaded so far, and marks the session\n`cancelled`.",
                 "summary": "Cancel an Upload Session",
                 "tags": ["UploadSession"],
                 "parameters": [
@@ -5386,7 +5366,7 @@
         "/v1/videos/{video}": {
             "get": {
                 "operationId": "v1.videos.show",
-                "description": "Returns the Video resource, including its latest processing job.",
+                "description": "Returns the Video, including its most recent processing job.",
                 "summary": "Retrieve a Video",
                 "tags": ["Video"],
                 "parameters": [
@@ -5500,7 +5480,7 @@
             },
             "put": {
                 "operationId": "v1.videos.update",
-                "description": "A full replace: the supplied `tags` set replaces the current tags wholesale, so\n`tags` is required on every request. Send an empty array to clear every tag on\nthe Video.",
+                "description": "Replaces the metadata in full. The `tags` you send replace all the current tags, so\n`tags` is required on every request. Send an empty array to remove every tag.",
                 "summary": "Update a Video's metadata",
                 "tags": ["Video"],
                 "parameters": [
@@ -5644,7 +5624,7 @@
             },
             "delete": {
                 "operationId": "v1.videos.destroy",
-                "description": "Permanently removes the Video and its generated media. Returns no content.",
+                "description": "Deletes the Video and all its files, including the Source, and stops any processing still\nrunning. The files can't be recovered. Returns no content.",
                 "summary": "Delete a Video",
                 "tags": ["Video"],
                 "parameters": [
@@ -5748,7 +5728,7 @@
         "/v1/videos": {
             "post": {
                 "operationId": "v1.videos.store",
-                "description": "Registers a new Video from the supplied metadata and returns the created resource.",
+                "description": "Creates a Video from the metadata you send and returns it.",
                 "summary": "Create a Video",
                 "tags": ["Video"],
                 "requestBody": {
@@ -5883,7 +5863,7 @@
         "/v1/videos/{video}/archive": {
             "post": {
                 "operationId": "v1.videos.archive",
-                "description": "Moves the Video to the archived state, freezing its playback and embed surfaces\nwhile keeping the Source, and returns the updated Video resource.",
+                "description": "Deletes the Video's renditions and storyboard and keeps the Source, poster and thumbnail.\nThe Video can't be played until you reprocess it. Only a Ready Video that didn't come from\na live stream can be archived. Archiving costs nothing. Returns the updated Video.",
                 "summary": "Archive a Video",
                 "tags": ["Video"],
                 "parameters": [
@@ -6019,7 +5999,7 @@
         "/v1/videos/{video}/reprocess": {
             "post": {
                 "operationId": "v1.videos.reprocess",
-                "description": "Discards the generated media and regenerates everything from the Video's retained\nSource, returning an Operation handle for the new job. A cost-incurring mutation:\nit supports the uniform dry-run and surfaces the cost envelope both before the call\nand on denial.",
+                "description": "Deletes the generated files and builds them all again from the Video's Source. Returns an\nOperation for the new job. This call costs money, so it supports a dry run that returns\nthe cost estimate in `meta.cost` without starting anything. A call your quota or budget\nrefuses returns the same estimate.",
                 "summary": "Reprocess a Video",
                 "tags": ["Video"],
                 "parameters": [
@@ -6165,7 +6145,7 @@
                         }
                     },
                     "402": {
-                        "description": "The action was denied by a hard Quota; the cost envelope rides the document meta.",
+                        "description": "The request was refused because it doesn't fit the User's Quota or budget. The error `code` says which, and the cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -6198,7 +6178,7 @@
         "/v1/videos/{video}/retry-failed": {
             "post": {
                 "operationId": "v1.videos.retryFailed",
-                "description": "Re-runs only the stages of the latest job that did not complete, returning an\nOperation handle scoped to those stages. Supports the same dry-run and cost surface\nas reprocess.",
+                "description": "Runs again only the steps of the most recent job that didn't finish. Returns an Operation\nfor those steps. It supports a dry run and returns the cost estimate the same way as\nreprocess.",
                 "summary": "Retry a Video's failed stages",
                 "tags": ["Video"],
                 "parameters": [
@@ -6349,7 +6329,7 @@
         "/v1/videos/{video}/replace-source": {
             "post": {
                 "operationId": "v1.videos.replaceSource",
-                "description": "Swaps in a freshly uploaded Source from a completed Upload Session and reprocesses\nthe Video, returning an Operation handle for the new job. The idempotency guard\nmakes a retried replace with the same Idempotency-Key replay the same Operation\nrather than ingest a second time. A storage quota denial returns\n`storage_quota_exceeded` (402) with the cost envelope.",
+                "description": "Uses the file from a completed Upload Session as the Video's new Source and reprocesses\nthe Video. Returns an Operation for the new job. A retry with the same Idempotency-Key\nreturns the same Operation and doesn't process the file twice. When the file doesn't fit\nyour storage quota, you get `storage_quota_exceeded` (402) with the cost estimate in `meta.cost`.",
                 "summary": "Replace a Video's Source",
                 "tags": ["Video"],
                 "parameters": [
@@ -6470,7 +6450,7 @@
                         }
                     },
                     "402": {
-                        "description": "The action was denied by a hard Quota; the cost envelope rides the document meta.",
+                        "description": "The request was refused because it doesn't fit the User's Quota or budget. The error `code` says which, and the cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -6503,7 +6483,7 @@
         "/v1/account/webhook/dead-letters": {
             "get": {
                 "operationId": "v1.account.webhook.dead-letters.index",
-                "description": "Returns a paginated list of every dead-lettered delivery against any of the authenticated\nUser's webhook endpoints, most recent first. A User with no endpoint returns an empty page.",
+                "description": "Returns a paginated list of the webhook deliveries that failed every retry, for all your\nendpoints, most recent first. With no endpoints, the page is empty.",
                 "summary": "List webhook dead letters",
                 "tags": ["WebhookDeadLetters"],
                 "responses": {
@@ -6592,7 +6572,7 @@
         "/v1/account/webhook/dead-letters/{deadLetter}/replay": {
             "post": {
                 "operationId": "v1.account.webhook.dead-letters.replay",
-                "description": "Re-dispatches the dead letter's original payload to its endpoint as a fresh delivery (a new\nevent id, its own retry sequence). A dead letter the caller does not own is a not-found; a\ndead letter whose endpoint is disabled is rejected, because a disabled endpoint receives no\ndeliveries.",
+                "description": "Sends the dead letter's original payload to its endpoint again as a new delivery, with a\nnew event id and its own retries. A dead letter you don't own returns 404. When its\nendpoint is disabled, you get a 422, because a disabled endpoint receives nothing.",
                 "summary": "Replay a webhook dead letter",
                 "tags": ["WebhookDeadLetters"],
                 "parameters": [
@@ -6708,7 +6688,7 @@
         "/v1/account/webhook/delivery-attempts": {
             "get": {
                 "operationId": "v1.account.webhook.delivery-attempts.index",
-                "description": "Returns a paginated list of every delivery attempt made against any of the\nauthenticated User's webhook endpoints, most recent first. Includes successful and\nfailed attempts. A User with no endpoint returns an empty page.",
+                "description": "Returns a paginated list of every delivery attempt to any of your webhook endpoints, most\nrecent first, both successful and failed. With no endpoints, the page is empty.",
                 "summary": "List webhook delivery attempts",
                 "tags": ["WebhookDeliveryAttempts"],
                 "responses": {
@@ -6797,7 +6777,7 @@
         "/v1/webhook-endpoints": {
             "get": {
                 "operationId": "v1.webhook-endpoints.index",
-                "description": "Returns every webhook endpoint the authenticated User has configured, newest first.\nThe signing secret is never included.",
+                "description": "Returns all your webhook endpoints, newest first. The signing secret is never included.",
                 "summary": "List webhook endpoints",
                 "tags": ["WebhookEndpoints"],
                 "responses": {
@@ -6884,7 +6864,7 @@
             },
             "post": {
                 "operationId": "v1.webhook-endpoints.store",
-                "description": "Adds an endpoint with a delivery URL, a subscription set, and a status, and mints its\nsigning secret, returned once. The endpoint is not the default endpoint.",
+                "description": "Adds an endpoint with a delivery URL, the events it subscribes to, and a status. It\ncreates the endpoint's signing secret and returns it this once. An endpoint created here\nalways has `is_default` false.",
                 "summary": "Create a webhook endpoint",
                 "tags": ["WebhookEndpoints"],
                 "requestBody": {
@@ -7000,7 +6980,7 @@
         "/v1/webhook-endpoints/{webhookEndpoint}": {
             "get": {
                 "operationId": "v1.webhook-endpoints.show",
-                "description": "Returns one endpoint's URL, subscriptions, status, and timestamps. The signing secret\nis never read back. An endpoint the caller does not own is a not-found.",
+                "description": "Returns one endpoint's URL, subscriptions, status and timestamps. The signing secret is\nnever returned. An endpoint you don't own returns 404.",
                 "summary": "Get a webhook endpoint",
                 "tags": ["WebhookEndpoints"],
                 "parameters": [
@@ -7094,7 +7074,7 @@
             },
             "put": {
                 "operationId": "v1.webhook-endpoints.update",
-                "description": "Replaces the endpoint's delivery URL, subscription set, and status. The signing secret\nis preserved (rotate it through the dedicated endpoint), and the default flag is\nunchanged.",
+                "description": "Replaces the endpoint's delivery URL, subscriptions and status. The signing secret and\n`is_default` stay the same. To change the secret, rotate it.",
                 "summary": "Update a webhook endpoint",
                 "tags": ["WebhookEndpoints"],
                 "parameters": [
@@ -7218,7 +7198,7 @@
             },
             "delete": {
                 "operationId": "v1.webhook-endpoints.destroy",
-                "description": "Removes the endpoint permanently. Its delivery-attempt log rows cascade away with it.",
+                "description": "Deletes the endpoint. Its delivery attempts and dead letters are deleted with it.",
                 "summary": "Delete a webhook endpoint",
                 "tags": ["WebhookEndpoints"],
                 "parameters": [
@@ -7321,7 +7301,7 @@
         "/v1/webhook-endpoints/{webhookEndpoint}/secret": {
             "post": {
                 "operationId": "v1.webhook-endpoints.secret.rotate",
-                "description": "Replaces one endpoint's signing secret with a fresh one and returns it once; old\nsignatures stop verifying immediately. Rotating one endpoint never affects another.",
+                "description": "Replaces the endpoint's signing secret with a new one and returns it this once.\nSignatures made with the old secret stop verifying straight away. Other endpoints keep\ntheir secrets.",
                 "summary": "Rotate the signing secret",
                 "tags": ["WebhookEndpoints"],
                 "parameters": [
@@ -7605,7 +7585,7 @@
             },
             "ApiAbility": {
                 "type": "string",
-                "description": "The `resource:verb` token abilities for the public API. Sanctum stores abilities as plain strings on each personal access token; this enum is the single typed source for that string vocabulary, so an Action declares its required ability and a token is minted with a checked set rather than a free string. The grain is deliberately coarse (`videos:read`, not `videos:reprocess`): because abilities are plain strings, a finer ability is purely additive later (a new case here plus the Action that requires it), never a breaking change.\n",
+                "description": "The abilities an API token can have, each written `resource:verb`. Each endpoint needs one ability. They cover broad areas, such as `videos:read`, rather than single actions. A finer ability may be added later without breaking existing tokens.\n",
                 "enum": [
                     "videos:read",
                     "videos:write",
@@ -7655,6 +7635,7 @@
                                         "live_capacity_unavailable",
                                         "live_allowance_exhausted",
                                         "live_concurrency_limit_reached",
+                                        "live_disabled",
                                         "live_bridge_dispatch_failed",
                                         "live_stream_state_conflict",
                                         "server_error"
@@ -7665,7 +7646,7 @@
                                 },
                                 "detail": {
                                     "type": "string",
-                                    "description": "This-instance specifics."
+                                    "description": "What went wrong in this request, in plain words."
                                 },
                                 "source": {
                                     "type": "object",
@@ -7734,7 +7715,7 @@
             },
             "ApiTokenPreset": {
                 "type": "string",
-                "description": "The two coarse ability presets for the common token-minting case: `read-only` grants every `:read` ability, `full` grants everything. A preset resolves to the concrete list of ability strings a Sanctum token is created with, so the dashboard token UI and the API both mint from the same vocabulary as the fine-grained {@see ApiAbility} grain.\n",
+                "description": "A ready-made set of abilities for a new token. `read-only` grants every `:read` ability and `full` grants them all. The token stores the abilities the preset stands for, the same ones you could list yourself.\n",
                 "enum": ["read-only", "full"],
                 "title": "ApiTokenPreset"
             },
@@ -7826,7 +7807,7 @@
             },
             "AudioTrackRelabelData": {
                 "type": "object",
-                "description": "The typed input for relabelling one of a Video's audio tracks. The relabel is metadata-only:\nit touches the mutable display enrichment and nothing else. `key`, `source_stream_index`, and\n`is_primary` are the track's immutable probe-derived identity and are never writable here, so\na relabel can never move an artifact or re-key a track.\n\nBoth fields are optional with PATCH semantics: an absent field is left untouched (it stays\n{@see Optional}), a field sent as null clears the enrichment back to unset, and a string sets\nit. The 255 cap matches the `audio_tracks` column ceiling the completion callback enforces.",
+                "description": "The display label and language of one of a Video's audio tracks. Changing them changes\nnothing else: the fields that identify the track (`key`, `source_stream_index`,\n`is_primary`) can't be set here, and the track's files stay where they are.\n\nBoth fields are optional. Leave a field out to keep it, send null to clear it, or send a\nstring of up to 255 characters to set it.",
                 "properties": {
                     "label": {
                         "type": ["string", "null"],
@@ -7995,7 +7976,7 @@
             },
             "CreateAudioTrackUploadData": {
                 "type": "object",
-                "description": "The typed input for starting a standalone-audio Upload Session against an existing Video.\nOne shape, read by the `/api/v1` create and by Scramble for the OpenAPI request body: a\nstandalone audio file (an alternate-language dub, a cleaned mix) the worker later encodes\ninto a switchable HLS audio Rendition that segment-aligns to the Video's ladder.\n\n`content_type` is restricted to the audio containers the encode accepts (AAC, MP3, WAV); the\nSource-upload video MIME set does not apply here. `content_hash` mirrors the Source upload's\nadvisory hash. The audio's duration is declared and validated at finalize, not at start.",
+                "description": "Starts an upload of an extra audio file for an existing Video, such as a dub in another\nlanguage or a cleaner mix. Once uploaded, it is encoded as an HLS audio Rendition that\nviewers can switch to while the Video plays.\n\n`content_type` must be one of the audio types the encoder accepts: AAC, MP3 or WAV.\n`content_hash` is the file's SHA-256, as on a Source upload, and is optional. You send the\naudio's duration when you finalize the upload, not here.",
                 "properties": {
                     "file_name": {
                         "type": "string",
@@ -8025,11 +8006,11 @@
             },
             "CreateCaptionData": {
                 "type": "object",
-                "description": "The typed input shape for a manual caption upload: a BCP-47 language tag and the uploaded\nWebVTT or SRT file. The single shape both surfaces validate, so the Inertia dashboard POST\nand the `/api/v1` twin accept an identical body and cannot drift.",
+                "description": "A caption file you upload: its language tag and a WebVTT or SubRip file. The dashboard\naccepts the same body.",
                 "properties": {
                     "language": {
                         "type": "string",
-                        "description": "A BCP-47-ish language tag: a 2-3 letter primary subtag with optional\nhyphenated subtags (e.g. `en`, `en-US`, `zh-Hant`). The same safe charset\nthe per-language caption manifest route constrains its `{language}` segment to.",
+                        "description": "A language tag in BCP-47 style: two or three letters, then optional parts after\nhyphens, such as `en`, `en-US` or `zh-Hant`. At most 35 characters.",
                         "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
                         "maxLength": 35
                     },
@@ -8045,7 +8026,7 @@
             },
             "CreateExportData": {
                 "type": "object",
-                "description": "The typed input for a whole-library export: pull everything the caller owns as a manifest\nof presigned R2 GET URLs.\n\nThe Source and the manual, human-authored artifacts always travel and are not requested\nhere. The optional `tiers` add the re-derivable Renditions and Assets, which the recipient\ncould otherwise regenerate from the Source, so they default to absent. The field is named\n`tiers` rather than `include` because `include` is a reserved JSON:API query parameter (the\ncompound-document directive) the Operation handle response already interprets.",
+                "description": "Exports everything you own as a list of presigned download URLs.\n\nThe Source and any Assets a person uploaded are always included, so you don't ask for them.\nAdd `tiers` to also get Renditions and generated Assets, which can be rebuilt from the\nSource. The field is called `tiers`, not `include`, because JSON:API reserves `include`.",
                 "properties": {
                     "tiers": {
                         "type": "array",
@@ -8059,7 +8040,7 @@
             },
             "CreateImportData": {
                 "type": "object",
-                "description": "The typed input for createFromUrl: create a Video from a URL the caller already controls\n(their own CDN or bucket). This is an\nauthenticated, attributable developer mode, not an anonymous public-URL fetch, which the\nplatform refuses by design.\n\nThe URL is the asset reference; the engine streams it exactly as it streams a connector\npull. Only http and https are accepted, and the length is bounded to the column that\nstores it.",
+                "description": "Creates a Video from a file at a URL you control, such as your own CDN or bucket. Lakeview\nfetches the file the same way it fetches from a connected storage account.\n\nOnly http and https URLs of up to 1024 characters are accepted. A URL that points at a\nprivate or internal network address is refused.",
                 "examples": [
                     {
                         "url": "https://cdn.example.com/masters/product-launch-keynote.mp4"
@@ -8077,7 +8058,7 @@
             },
             "CreateMeetingBridgeData": {
                 "type": "object",
-                "description": "The typed input for the `/api/v1` bring-a-meeting action, the API twin of\nthe dashboard {@see App\\Http\\Requests\\StoreMeetingLiveStreamRequest}. The caller never supplies a\nstream key; the input is the meeting URL (whose platform is auto-detected), the captured layout,\nand the start-time choice (`now` brings the meeting live immediately, `scheduled` plans it for a\nfuture time that must be in the future). The meeting-bridge entitlement is enforced by the mint\ngate inside the action, so a non-entitled caller is denied there, not by validation.",
+                "description": "Streams a meeting live. You send the meeting URL, the layout to capture, and when to start;\nyou never send a stream key. Lakeview works out the meeting platform from the URL. With\n`now`, the meeting goes live straight away. With `scheduled`, it goes live at\n`scheduled_start_at`, which must be in the future. Whether your plan allows meeting streams is\nchecked when the stream is reserved, not during validation.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -8085,7 +8066,7 @@
                     },
                     "meeting_url": {
                         "type": "string",
-                        "description": "The meeting URL must resolve to a platform the bridge supports (Zoom, Teams, Meet),\nthe same detection the action runs before reserving anything, so an unrecognized link\nis a clean 422 here rather than an action-time throw. Keeps the one definition of \"a\n supported meeting link\" in the enum.",
+                        "description": "A Zoom, Microsoft Teams or Google Meet link. Any other link returns a 422.",
                         "maxLength": 2048
                     },
                     "layout": {
@@ -8093,7 +8074,7 @@
                     },
                     "start": {
                         "type": "string",
-                        "description": "The start-time choice: `now` or a future `scheduled` time.",
+                        "description": "When to start: `now`, or `scheduled` for the time in `scheduled_start_at`.",
                         "enum": ["now", "scheduled"]
                     },
                     "scheduled_start_at": {
@@ -8106,7 +8087,7 @@
             },
             "CreateUploadSessionData": {
                 "type": "object",
-                "description": "The typed input shape for creating an Upload Session: the multipart ingest entry point.\nOne shape feeds both surfaces, the Inertia\ndashboard initiate and the `/api/v1` create, so the two cannot drift on what an upload\ncreate accepts, and Scramble reads it for the OpenAPI request body.\n\nThe declared frame rate and duration are advisory (client-read, spoofable): they drive\nonly the cheap early reject, never an approval. The authoritative cap is the\nworker re-probe. Structural rules live here; the plan-cap rejects run through the\nshared {@see UploadConstraintValidator} so the API enforces the same caps as the Web\nFormRequest.\n\nThe content hash is the lowercase SHA-256 hex the client computes over the raw bytes\nbefore the multipart upload starts. It is nullable: an older or unreadable client sends\nnothing and must not be rejected. It carries to the resulting Video on finalize so an\nuploaded file and an imported copy of the same bytes share one hash (the import path's\n{@see StreamGuard::digest()} produces the same lowercase hex).",
+                "description": "Starts a multipart upload of a video file. The dashboard accepts the same body and applies\nthe same plan limits.\n\n`declared_frame_rate` and `declared_duration_seconds` are what your client read from the\nfile. They let a file that is clearly over your plan's limits be refused before you upload\nit. They never approve a file: Lakeview checks the real values after the upload.\n\n`content_hash` is the lowercase hex SHA-256 of the file, computed before the upload starts.\nIt is optional. When you send it, the Video keeps it, so an upload and an import of the same\nfile have the same hash.",
                 "examples": [
                     {
                         "file_name": "intro.mp4",
@@ -8153,7 +8134,7 @@
             },
             "CreateVideoData": {
                 "type": "object",
-                "description": "The typed input shape for creating a Video from metadata alone.\nThis is the API-only birth of a Video that carries no Source yet: the dashboard\nnever creates a bare Video (a dashboard Video is born from an upload session), so unlike\n{@see VideoMetadataData} this shape has no Web twin.\n\nTitle is required; description, tags, and the orientation override are optional. The\ncreated Video starts Pending, awaiting a later upload to attach its Source.",
+                "description": "Creates a Video from metadata alone, with no Source file yet. Only the API can do this; the\ndashboard creates a Video when an upload starts.\n\n`title` is required. `description`, `tags` and `orientation` are optional. The Video starts\nas `pending` until an upload gives it a Source.",
                 "examples": [
                     {
                         "title": "Product launch keynote",
@@ -8229,7 +8210,7 @@
             },
             "EditCaptionData": {
                 "type": "object",
-                "description": "The typed input shape for an in-place caption correction: the corrected WebVTT or SRT file.\nThe single shape both surfaces validate, so the Inertia dashboard PUT and the `/api/v1` twin\naccept an identical body and cannot drift. The caption being corrected is the route-bound Asset, so\nthe identity (language, track) is not in the body: an edit lands on the existing caption,\nnever a new identity.",
+                "description": "A corrected caption file, in WebVTT or SubRip. The caption to correct is the one in the\nURL, so its language and audio track stay the same and aren't in the body. The dashboard\naccepts the same body.",
                 "properties": {
                     "file": {
                         "type": "string",
@@ -8291,7 +8272,7 @@
             },
             "FinalizeAudioTrackUploadData": {
                 "type": "object",
-                "description": "The typed input for finalizing a standalone-audio Upload Session: the part/ETag\nmanifest plus the client-read duration of the uploaded audio. Scramble reads it for the OpenAPI\nrequest body.\n\n`declared_duration_seconds` is required: it is the cheap early-reject signal the finalize compares\nagainst the target Video's duration within a tolerance, so a grossly mismatched file (the wrong\naudio entirely) is refused before an encode is dispatched. The worker re-probe stays authoritative\nfor the encode itself.",
+                "description": "Completes an audio upload: the part number and ETag of each uploaded part, and the audio's\nduration as your client read it.\n\n`declared_duration_seconds` is required. It must be close to the Video's duration, so a\nclearly wrong file is refused before any encoding starts. Lakeview still checks the real\nduration when it encodes the audio.",
                 "properties": {
                     "parts": {
                         "type": "array",
@@ -8320,7 +8301,7 @@
             },
             "FinalizeUploadSessionData": {
                 "type": "object",
-                "description": "The typed input shape for finalizing an Upload Session: the part/ETag manifest plus the\noptional client-read source metadata carried into the new Video. One shape feeds both\nsurfaces, the Inertia dashboard finalize and\nthe `/api/v1` finalize, and Scramble reads it for the OpenAPI request body.\n\nThis class owns the canonical finalize rules; the Web {@see App\\Http\\Requests\\FinalizeUploadRequest}\ndefers to {@see rules()} so the manifest and the probe-metadata shape validate\nidentically on both surfaces. The probe-metadata shape mirrors\nschemas/probe-metadata.schema.json: the upload preview is the second writer of the\nVideo's probe_metadata column (the worker re-probe is the first), so it must emit the\nsame audio_tracks[] shape or the column drifts.",
+                "description": "Completes an upload: the part number and ETag of each uploaded part, the Folder to put the\nVideo in, and, optionally, what your client read from the file. The dashboard accepts the\nsame body.\n\n`source_metadata` is saved on the new Video until Lakeview reads the file itself. Its\n`probe_metadata` has the same shape as the Video's own `probe_metadata`.",
                 "examples": [
                     {
                         "parts": [
@@ -8360,7 +8341,7 @@
                     },
                     "folder_id": {
                         "type": ["integer", "null"],
-                        "description": "The target Folder the created Video lands in; null or omitted lands it at\nthe library root. The Folder must belong to the authenticated user."
+                        "description": "The Folder to put the Video in. Send null, or leave it out, to put the Video at\nthe top of your library. The Folder must be one of yours."
                     },
                     "source_metadata": {
                         "type": "object",
@@ -8540,7 +8521,7 @@
             },
             "IssueApiTokenData": {
                 "type": "object",
-                "description": "The typed input shape for minting an API Token: a human-readable name plus EXACTLY ONE\nof a coarse {@see ApiTokenPreset} or an explicit list of {@see ApiAbility} strings. The\nsingle shape both surfaces validate, so the Inertia dashboard POST and the `/api/v1` twin\naccept an identical body and cannot drift.\n\nThe `prohibits`/`required_without` pair makes preset and abilities mutually exclusive\nand one mandatory, so an ambiguous body (both) and an empty body (neither) both fail\nvalidation through the JSON:API error taxonomy rather than silently picking a scope.\nEvery requested ability is checked against the {@see ApiAbility} enum, so an unknown\nability is a 422 validation_failed, never a token minted with a bogus scope string.",
+                "description": "Creates an API token: a name, and either a `preset` or a list of `abilities`. Send exactly\none of the two; a body with both or neither returns a 422. An unknown ability also returns\na 422 `validation_failed`. The dashboard accepts the same body.",
                 "examples": [
                     {
                         "name": "CI deploy token",
@@ -8620,11 +8601,11 @@
                             },
                             "master_url": {
                                 "type": ["string", "null"],
-                                "description": "The short-lived HLS playback URL. For a standard-latency stream this is a\nLaravel-signed manifest route, present while live or draining; for a realtime\nstream it is the relay box's LL-HLS surface carrying a signed viewer token,\npresent only while live."
+                                "description": "The short-lived HLS playback URL. For a `normal` stream it is set while the\nstream is live and for a short time after it ends, so players can finish the last\nsegments. For a `realtime` stream it is a low-latency HLS URL, set only while the\nstream is live."
                             },
                             "whep_url": {
                                 "type": ["string", "null"],
-                                "description": "The relay box's WebRTC (WHEP) playback URL for a live realtime stream, the\nprimary low-latency surface with `master_url` as its fallback. Always null for\na standard-latency stream."
+                                "description": "The WebRTC (WHEP) playback URL for a live `realtime` stream. Play this first and\nfall back to `master_url`. Always null for a `normal` stream."
                             },
                             "session_ref": {
                                 "type": ["string", "null"]
@@ -8698,29 +8679,30 @@
                             },
                             "feeder_kind": {
                                 "type": "string",
-                                "description": "The Feeder discriminator: an encoder stream or a meeting bridge.",
+                                "description": "How the stream is fed: `encoder` for an RTMP encoder, or `meeting_bridge` for a meeting bot.",
                                 "enum": ["encoder", "meeting_bridge"]
                             },
                             "video_id": {
                                 "type": ["string", "null"],
-                                "description": "The archived VOD Video, set when the stream reaches `archived`; null before then.\nThe handle a `livestream.archived` subscriber follows to the recording."
+                                "description": "The ID of the Video that holds the stream's recording. It is set when the stream\nreaches `archived` and is null before then."
                             },
                             "watch_url": {
                                 "type": "string",
-                                "description": "The owner watch URL, and the VOD link once archived (the ended-to-VOD jump)."
+                                "description": "The public watch page for the stream. Anyone with the link can open it."
                             },
                             "video_url": {
-                                "type": ["string", "null"]
+                                "type": ["string", "null"],
+                                "description": "The dashboard page of the recorded Video, for the signed-in User who owns it.\nNull until the stream reaches `archived`."
                             },
                             "dvr_mode": {
                                 "type": "boolean"
                             },
                             "recording_pending": {
                                 "type": "boolean",
-                                "description": "The relay recording gap: true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
+                                "description": "True while the recording of an ended `realtime` stream with `dvr_mode` on is still\non its way into a Video. False once the stream reaches `archived`, and false as soon\nas no recording can arrive: the processing failed, the meeting platform never\ndelivered a recording, or the Video was deleted. Use it to tell an `ended` stream\nthat will get a Video apart from one that won't."
                             },
                             "latency_tier": {
-                                "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                                "description": "How far behind the source viewers are. `realtime` is only available on meeting streams.\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
                                 "$ref": "#/components/schemas/LiveStreamLatencyTier"
                             },
                             "feed_connected": {
@@ -8728,7 +8710,7 @@
                             },
                             "scheduled_start_at": {
                                 "type": ["string", "null"],
-                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time;\nnull for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
+                                "description": "The planned start time, for a stream scheduled ahead of time. Null for a stream\nstarted straight away. A `livestream.scheduling_failed` webhook carries it so you\ncan tell which planned start failed."
                             },
                             "feed_last_seen_at": {
                                 "type": ["string", "null"]
@@ -8756,7 +8738,7 @@
                             },
                             "bridge": {
                                 "type": ["object", "null"],
-                                "description": "The bot lifecycle sub-object for a bridged stream, null for an encoder.",
+                                "description": "The meeting bot's status for a meeting stream. Null for an encoder stream.",
                                 "properties": {
                                     "status": {
                                         "type": "string"
@@ -8780,7 +8762,7 @@
                             },
                             "ingest": {
                                 "type": "object",
-                                "description": "The one-time ingest credential the encoder pushes to. Disclosed here only.",
+                                "description": "The stream key your encoder uses to send the feed. Only this response returns it,\nso store it now.",
                                 "properties": {
                                     "server_url": {
                                         "type": "string"
@@ -8799,7 +8781,7 @@
             },
             "LiveStreamLatencyTier": {
                 "type": "string",
-                "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. {@see Normal} is served over HLS. {@see Realtime} is the relay plane: the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                "description": "How quickly a Live Stream reaches viewers. `normal` is played over HLS. `realtime` is sent straight on to viewers over WebRTC (WHEP), with low-latency HLS as a fallback; it has a single quality level and stores no segments. Meeting streams always use `realtime`. A stream from your own encoder always uses `normal`. The tier also changes how much capacity a stream reserves.\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
                 "enum": ["normal", "realtime"],
                 "title": "LiveStreamLatencyTier"
             },
@@ -8831,29 +8813,30 @@
                             },
                             "feeder_kind": {
                                 "type": "string",
-                                "description": "The Feeder discriminator: an encoder stream or a meeting bridge.",
+                                "description": "How the stream is fed: `encoder` for an RTMP encoder, or `meeting_bridge` for a meeting bot.",
                                 "enum": ["encoder", "meeting_bridge"]
                             },
                             "video_id": {
                                 "type": ["string", "null"],
-                                "description": "The archived VOD Video, set when the stream reaches `archived`; null before then.\nThe handle a `livestream.archived` subscriber follows to the recording."
+                                "description": "The ID of the Video that holds the stream's recording. It is set when the stream\nreaches `archived` and is null before then."
                             },
                             "watch_url": {
                                 "type": "string",
-                                "description": "The owner watch URL, and the VOD link once archived (the ended-to-VOD jump)."
+                                "description": "The public watch page for the stream. Anyone with the link can open it."
                             },
                             "video_url": {
-                                "type": ["string", "null"]
+                                "type": ["string", "null"],
+                                "description": "The dashboard page of the recorded Video, for the signed-in User who owns it.\nNull until the stream reaches `archived`."
                             },
                             "dvr_mode": {
                                 "type": "boolean"
                             },
                             "recording_pending": {
                                 "type": "boolean",
-                                "description": "The relay recording gap: true while an ended relay stream's\nprovider recording is still being polled for, fetched, or transcoded into the VOD.\nA subscriber or polling agent reads this to tell \"the recording is on its way\"\napart from \"no VOD is coming\" on an `ended` stream whose video_id is still null;\nit goes false at every terminal (archived, failed transcode, recording never\narrived, VOD deleted). The same {@see LiveStream::recordingPending()} predicate\nthe public watch page reads, so the two surfaces cannot drift."
+                                "description": "True while the recording of an ended `realtime` stream with `dvr_mode` on is still\non its way into a Video. False once the stream reaches `archived`, and false as soon\nas no recording can arrive: the processing failed, the meeting platform never\ndelivered a recording, or the Video was deleted. Use it to tell an `ended` stream\nthat will get a Video apart from one that won't."
                             },
                             "latency_tier": {
-                                "description": "Serialized as the enum so the OpenAPI spec documents the closed value set,\nincluding `realtime`, which only a bridged mint can carry.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |\n| `realtime` <br/> WebRTC/WHEP relay with LL-HLS fallback (~2-4s). No ladder; bridged streams only in v1. |",
+                                "description": "How far behind the source viewers are. `realtime` is only available on meeting streams.\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
                                 "$ref": "#/components/schemas/LiveStreamLatencyTier"
                             },
                             "feed_connected": {
@@ -8861,7 +8844,7 @@
                             },
                             "scheduled_start_at": {
                                 "type": ["string", "null"],
-                                "description": "The planned wall-clock start, set when a stream is scheduled ahead of time;\nnull for a stream brought live now. Carried so a\n`livestream.scheduling_failed` subscriber can tell which planned start failed."
+                                "description": "The planned start time, for a stream scheduled ahead of time. Null for a stream\nstarted straight away. A `livestream.scheduling_failed` webhook carries it so you\ncan tell which planned start failed."
                             },
                             "feed_last_seen_at": {
                                 "type": ["string", "null"]
@@ -8889,7 +8872,7 @@
                             },
                             "bridge": {
                                 "type": ["object", "null"],
-                                "description": "The bot lifecycle sub-object for a bridged stream, null for an encoder.",
+                                "description": "The meeting bot's status for a meeting stream. Null for an encoder stream.",
                                 "properties": {
                                     "status": {
                                         "type": "string"
@@ -8919,7 +8902,7 @@
             },
             "MeetingBridgeLayout": {
                 "type": "string",
-                "description": "The video layout the bot captures from the meeting. Set at create time when the bot is dispatched and not switchable mid-stream: changing it means reconfiguring the bot, which disrupts the feed. Speaker focuses on the active speaker; Gallery shows all participants in a grid.\n| |\n|---|\n| `speaker` <br/> Active-speaker focused layout. The default. |\n| `gallery` <br/> Grid of all visible participants. |",
+                "description": "What the bot captures from the meeting: `speaker` shows whoever is talking, and `gallery` shows everyone in a grid. You choose it when you create the stream. It can't change during the stream, because that would interrupt the feed.\n| |\n|---|\n| `speaker` <br/> Shows whoever is speaking. |\n| `gallery` <br/> Shows every visible participant in a grid. |",
                 "enum": ["speaker", "gallery"],
                 "title": "MeetingBridgeLayout"
             },
@@ -9328,7 +9311,7 @@
             },
             "RequestCaptionTranslationData": {
                 "type": "object",
-                "description": "The typed input shape for a caption-translation request.\nThe single shape both surfaces validate, so the Inertia dashboard POST and the `/api/v1`\ntwin accept an identical body and cannot drift: the target languages to produce\na caption track for, and an optional source track to translate (the Video's primary track\nwhen omitted, the one every Video has).",
+                "description": "Asks for caption translations: the languages to translate into, and optionally the audio\ntrack whose captions to translate. Without `audio_track_id`, the Video's primary track is\nused; every Video has one. With `retranslate`, a language that already has a caption is\ntranslated again. Add `force` to also replace a translation someone has edited. A caption a\nperson uploaded is never replaced. The dashboard accepts the same body.",
                 "examples": [
                     {
                         "target_languages": ["fr", "de", "pt-BR"]
@@ -9339,7 +9322,7 @@
                         "type": "array",
                         "items": {
                             "type": "string",
-                            "description": "Each tag is validated through the shared {@see LanguageTag} guard, the single\nBCP-47-ish allowlist (a 2-3 letter primary subtag with optional hyphenated\nsubtags) the translation prompt and the manifest route also enforce, so there is\none source of the safe charset. `distinct` rejects the same language elected twice."
+                            "description": "A language tag in BCP-47 style, such as `en` or `pt-BR`: two or three letters,\nthen optional parts after hyphens. Each language may appear only once."
                         },
                         "minItems": 1,
                         "maxItems": 25,
@@ -9360,7 +9343,7 @@
             },
             "ReserveLiveStreamData": {
                 "type": "object",
-                "description": "Ownership is stamped from the authenticated caller, never the body. An encoder reserve can only\npick `normal`: `realtime` is refused because the relay plane serves bridged streams only.",
+                "description": "Reserves a live stream that you send from your own encoder. The stream belongs to the\nUser making the call. `latency_tier` can only be `normal` here, because `realtime` is\navailable for meeting streams only.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -9371,7 +9354,7 @@
                     },
                     "latency_tier": {
                         "type": "string",
-                        "description": "The delivery latency tier chosen per Live Stream. The tier weights the reserved slot: each tier carries a measured factor in `config/live.php` `tier_factors`, and a stream's slot weight is its tier factor times its rendition factor. {@see Normal} is served over HLS. {@see Realtime} is the relay plane: the box relays the feed out over WebRTC (WHEP) with an LL-HLS fallback, no rendition ladder runs, and no segments land on R2. Bridged (meeting_bridge) streams always mint as `realtime` with no per-stream choice; encoder streams cannot select it in v1. The mechanics are feeder-agnostic, so opening it to encoders later is additive.\n| |\n|---|\n| `normal` <br/> Standard 6-second HLS segments (~15-20s glass-to-glass). The current default. |",
+                        "description": "How quickly a Live Stream reaches viewers. `normal` is played over HLS. `realtime` is sent straight on to viewers over WebRTC (WHEP), with low-latency HLS as a fallback; it has a single quality level and stores no segments. Meeting streams always use `realtime`. A stream from your own encoder always uses `normal`. The tier also changes how much capacity a stream reserves.\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |",
                         "const": "normal"
                     }
                 },
@@ -9475,7 +9458,7 @@
             },
             "VideoMetadataData": {
                 "type": "object",
-                "description": "The typed input shape for a Video metadata write:\nthe editable title, the raw Markdown description, the content tags, and the player\nframing orientation override. One shape feeds both surfaces, the Inertia dashboard\n`PUT` and the `/api/v1` twin, so the two cannot drift on what a metadata write accepts.\n\nThe dashboard FormRequest returns these rules and the create shape references the tag\nconstants, so all three validate identically. The rules\ndrive validation only when the object is resolved from a request (the API path); the\ndashboard builds it from already-validated input via {@see self::from()}.",
+                "description": "A Video's editable metadata: its title, its description in Markdown, its tags, and an\noptional orientation that overrides how the player frames the Video. The dashboard accepts\nthe same body.",
                 "examples": [
                     {
                         "title": "Product launch keynote",
@@ -9517,7 +9500,7 @@
             },
             "VideoOrientation": {
                 "type": "string",
-                "description": "An owner-set override for how the player frames a Video (the \"specify vertical\" control). Null on the Video means auto-detect from the probed `resolution_width`/`resolution_height`; a set value forces the framing regardless of what the Source measured, for the rare case where the probe is wrong or the owner wants a deliberate orientation.\n",
+                "description": "How the player frames a Video, set by its owner. When it is null, the player works it out from `resolution_width` and `resolution_height`. When it is set, the player uses it whatever the Source's size, for when the detected shape is wrong or you want a different one.\n",
                 "enum": ["landscape", "portrait", "square"],
                 "title": "VideoOrientation"
             },
@@ -9555,14 +9538,14 @@
                             },
                             "archived_at": {
                                 "type": ["string", "null"],
-                                "description": "The archive markers: present only on an Archived Video so\nan agent can read why it is non-playable and surface the reprocess path,\nnull on every other status."
+                                "description": "When the Video was archived. Set only while the status is `archived`, with\n`archived_reason` saying why, and null otherwise. An archived Video can't play\nuntil it is reprocessed."
                             },
                             "archived_reason": {
                                 "type": ["string", "null"]
                             },
                             "replaced_at": {
                                 "type": ["string", "null"],
-                                "description": "When this Video's Source was last replaced, null on a Video\nwhose Source has never been swapped. An agent reads it to partition the\nVideo's analytics into pre- and post-replacement segments."
+                                "description": "When the Video's Source was last replaced. Null if the Source has never been\nreplaced. Use it to split the Video's analytics into before and after the\nreplacement."
                             },
                             "orientation": {
                                 "type": ["string", "null"]
@@ -9663,7 +9646,7 @@
                             },
                             "audio_tracks": {
                                 "type": "object",
-                                "description": "The Video's enumerated audio tracks, each with its playable status. The include key\ndoubles as the relation the framework loads, so it is the snake-case alias\n{@see Video::audio_tracks()}; domain code uses the canonical audioTracks().",
+                                "description": "The Video's audio tracks, each with whether it can play.",
                                 "properties": {
                                     "data": {
                                         "type": "array",
@@ -9809,7 +9792,7 @@
             },
             "WebhookEndpointData": {
                 "type": "object",
-                "description": "The typed input shape for a managed webhook endpoint in the multi-endpoint collection:\nthe delivery URL, the subscription set that decides which events reach it, and whether it\nis active. The one shape both surfaces validate, so the Inertia dashboard and the `/api/v1`\ncollection accept an identical body and cannot drift.\n\nThe URL must be a well-formed `https` URL resolving to a public address\n({@see PublicWebhookUrl}). Every subscription must be a pattern in the closed vocabulary\n{@see WebhookSubscriptionMatcher::allowedSubscriptions()}, so an unknown or malformed\npattern is a validation failure rather than a silently-dead subscription. Status is\noptional and defaults to active.",
+                "description": "A webhook endpoint: the URL to deliver to, the events it subscribes to, and whether it is\nactive. The dashboard accepts the same body.\n\nThe URL must be an `https` URL that points at a public address. Each subscription must be\none of the allowed event patterns; anything else returns a 422. `status` is optional and\ndefaults to `active`.",
                 "examples": [
                     {
                         "url": "https://example.com/webhooks/lakeview",
@@ -9887,7 +9870,7 @@
             },
             "WebhookEndpointStatus": {
                 "type": "string",
-                "description": "Whether an outbound webhook endpoint receives deliveries. An Active endpoint is in the dispatcher's resolved set and receives every event its subscriptions match. A Disabled endpoint is excluded from that set entirely: it keeps its URL, secret, and subscriptions, but no event is delivered to it until it is re-enabled. Disabling is the non-destructive alternative to deleting an endpoint a consumer wants to pause without losing its configuration.\n",
+                "description": "Whether a webhook endpoint receives deliveries. An `active` endpoint receives every event its subscriptions match. A `disabled` endpoint receives nothing until you enable it again, but keeps its URL, secret and subscriptions, so you can pause an endpoint without deleting it. Lakeview also disables an endpoint itself when many deliveries in a row have failed every retry.\n",
                 "enum": ["active", "disabled"],
                 "title": "WebhookEndpointStatus"
             }
@@ -9993,7 +9976,7 @@
                                 "properties": {
                                     "event": {
                                         "type": "string",
-                                        "description": "The lifecycle event name. The enum is the full taxonomy; a single endpoint receives the subset its resources emit.",
+                                        "description": "The event name. The list holds every event Lakeview sends. An endpoint receives only the events it subscribes to.",
                                         "enum": [
                                             "video.created",
                                             "video.updated",
@@ -10051,7 +10034,7 @@
                                         "properties": {
                                             "event_id": {
                                                 "type": "string",
-                                                "description": "A unique `evt_`-prefixed ULID for this delivery, stable across retries of the same event."
+                                                "description": "A unique ID for the event: `evt_` followed by a ULID. Every retry of the same event carries the same ID."
                                             },
                                             "created_at": {
                                                 "type": "string",
@@ -10091,7 +10074,7 @@
                                 "properties": {
                                     "event": {
                                         "type": "string",
-                                        "description": "The lifecycle event name. The enum is the full taxonomy; a single endpoint receives the subset its resources emit.",
+                                        "description": "The event name. The list holds every event Lakeview sends. An endpoint receives only the events it subscribes to.",
                                         "enum": [
                                             "video.created",
                                             "video.updated",
@@ -10149,7 +10132,7 @@
                                         "properties": {
                                             "event_id": {
                                                 "type": "string",
-                                                "description": "A unique `evt_`-prefixed ULID for this delivery, stable across retries of the same event."
+                                                "description": "A unique ID for the event: `evt_` followed by a ULID. Every retry of the same event carries the same ID."
                                             },
                                             "created_at": {
                                                 "type": "string",
@@ -10173,7 +10156,7 @@
         "processing-job": {
             "post": {
                 "summary": "Processing Job lifecycle event",
-                "description": "Delivered when a Processing Job reaches a terminal outcome (`processing.completed`, `processing.partial`, `processing.failed`) or one of its stages does (`processing.stage.completed`, `processing.stage.failed`). The `data` is the JSON:API `processing_jobs` resource object. A terminal transition also delivers the parallel `operation.*` event.",
+                "description": "Delivered when a Processing Job finishes (`processing.completed`, `processing.partial`, `processing.failed`) or one of its stages finishes (`processing.stage.completed`, `processing.stage.failed`). The `data` is the JSON:API `processing_jobs` resource object. When the whole job finishes, the matching `operation.*` event is delivered too.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -10189,7 +10172,7 @@
                                 "properties": {
                                     "event": {
                                         "type": "string",
-                                        "description": "The lifecycle event name. The enum is the full taxonomy; a single endpoint receives the subset its resources emit.",
+                                        "description": "The event name. The list holds every event Lakeview sends. An endpoint receives only the events it subscribes to.",
                                         "enum": [
                                             "video.created",
                                             "video.updated",
@@ -10247,7 +10230,7 @@
                                         "properties": {
                                             "event_id": {
                                                 "type": "string",
-                                                "description": "A unique `evt_`-prefixed ULID for this delivery, stable across retries of the same event."
+                                                "description": "A unique ID for the event: `evt_` followed by a ULID. Every retry of the same event carries the same ID."
                                             },
                                             "created_at": {
                                                 "type": "string",
@@ -10256,7 +10239,7 @@
                                             },
                                             "stage": {
                                                 "type": "string",
-                                                "description": "Present only on `processing.stage.*` events: the stage key the otherwise-identical job `data` is attributable to."
+                                                "description": "Present only on `processing.stage.*` events: the key of the stage the event is about. The job `data` is the same as on the other processing events."
                                             }
                                         }
                                     }

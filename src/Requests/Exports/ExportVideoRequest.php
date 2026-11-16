@@ -12,7 +12,9 @@ use Saloon\Http\Response;
 
 /**
  * The whole response body is the manifest, with no `data` wrapper around it.
- * `tiers` filters the objects, e.g. `renditions,assets` leaves out the source file.
+ * The Source (when the Video has one) and any Assets a person uploaded are always in it.
+ * `tiers` adds more, e.g. `renditions,assets` also lists the Renditions and generated
+ * Assets.
  */
 final class ExportVideoRequest extends Request
 {

@@ -48,6 +48,7 @@ final class ApiExceptionFactory
         'live_capacity_unavailable' => ['class' => LiveCapacityUnavailableException::class, 'retryable' => true],
         'live_allowance_exhausted' => ['class' => LiveAllowanceExhaustedException::class, 'retryable' => false],
         'live_concurrency_limit_reached' => ['class' => LiveConcurrencyLimitReachedException::class, 'retryable' => false],
+        'live_disabled' => ['class' => LiveDisabledException::class, 'retryable' => false],
         'live_bridge_dispatch_failed' => ['class' => LiveBridgeDispatchFailedException::class, 'retryable' => true],
         'live_stream_state_conflict' => ['class' => LiveStreamStateConflictException::class, 'retryable' => false],
         'server_error' => ['class' => ServerErrorException::class, 'retryable' => true],
