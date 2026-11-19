@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.6.4...v0.7.0) (2026-11-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* the SDK now requires PHP 8.5.
+
+### Chores
+
+* make PHP 8.5 the minimum version ([#113](https://github.com/sidis405/lakeview-php-sdk/issues/113)) ([dde4c3d](https://github.com/sidis405/lakeview-php-sdk/commit/dde4c3de9ee72f9181e750ef8d991b63fac3546f)), closes [#103](https://github.com/sidis405/lakeview-php-sdk/issues/103)
+
 ## [0.6.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.6.3...v0.6.4) (2026-11-19)
 
 
