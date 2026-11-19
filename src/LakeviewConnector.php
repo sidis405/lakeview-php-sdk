@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
+use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Str;
 use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Exceptions\ApiExceptionFactory;
 use Saloon\Contracts\Authenticator;
@@ -11,6 +13,7 @@ use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Exceptions\Request\RequestException;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Connector;
+use Saloon\Http\PendingRequest;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 use SensitiveParameter;
@@ -46,6 +49,23 @@ final class LakeviewConnector extends Connector
         if ($retryInterval !== null) {
             $this->retryInterval = $retryInterval;
         }
+    }
+
+    /**
+     * Sends `trace_id` from the caller's Laravel Context, read as each request goes out.
+     * A missing or null `trace_id` gets a fresh ULID, stored in Context before sending.
+     * Storing it means a retry and the caller's own log lines carry the same id.
+     */
+    public function boot(PendingRequest $pendingRequest): void
+    {
+        $traceId = Context::get('trace_id');
+
+        if ($traceId === null) {
+            $traceId = (string) Str::ulid();
+            Context::add('trace_id', $traceId);
+        }
+
+        $pendingRequest->headers()->add('X-Trace-Id', $traceId);
     }
 
     public function resolveBaseUrl(): string
