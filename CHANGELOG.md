@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.1...v0.7.2) (2026-11-19)
+
+
+### Bug Fixes
+
+* throw ServiceUnavailableException for service_unavailable ([#121](https://github.com/sidis405/lakeview-php-sdk/issues/121)) ([d0fbb45](https://github.com/sidis405/lakeview-php-sdk/commit/d0fbb45b5c534934f3abe6b489ea0854fe087c26))
+
 ## [0.7.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.0...v0.7.1) (2026-11-19)
 
 
