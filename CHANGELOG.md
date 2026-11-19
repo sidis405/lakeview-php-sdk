@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.6...v0.6.0) (2026-11-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* `videos()->replaceSource()` now needs the new file's upload session id and its parts (`replaceSource($videoId, $uploadSessionId, $parts, $sourceMetadata = [])`); Lakeview rejects a replace-source call without them.
+
+### Features
+
+* sync with the current Lakeview spec ([#90](https://github.com/sidis405/lakeview-php-sdk/issues/90)) ([5b505b8](https://github.com/sidis405/lakeview-php-sdk/commit/5b505b89899a359cc8352fcfc1c679ce9c1fbfcc))
+
 ## [0.5.6](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.5...v0.5.6) (2026-11-16)
 
 
