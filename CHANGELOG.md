@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.0...v0.7.1) (2026-11-19)
+
+
+### Bug Fixes
+
+* say the Playback Token lasts 6 hours by default ([#117](https://github.com/sidis405/lakeview-php-sdk/issues/117)) ([f0a3696](https://github.com/sidis405/lakeview-php-sdk/commit/f0a3696d7256ca2086493768639f54bf37abae07))
+
 ## [0.7.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.6.4...v0.7.0) (2026-11-19)
 
 
