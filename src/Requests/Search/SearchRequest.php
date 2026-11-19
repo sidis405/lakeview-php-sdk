@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Search;
 
 use Lakeview\Sdk\Data\SearchResultData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 final class SearchRequest extends Request
 {
+    #[Override]
     protected Method $method = Method::GET;
 
     /** @param  array<string, scalar|array<int, scalar>>  $filters */

@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Uploads;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\VideoData;
+use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -22,6 +23,7 @@ final class FinalizeUploadSessionRequest extends Request implements HasBody
     use HasIdempotencyKey;
     use HasJsonBody;
 
+    #[Override]
     protected Method $method = Method::POST;
 
     /** @param  array{parts: list<array{part_number: int, etag: string}>, source_metadata: array<string, mixed>, folder_id?: int}  $payload */

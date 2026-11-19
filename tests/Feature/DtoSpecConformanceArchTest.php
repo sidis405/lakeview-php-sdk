@@ -339,7 +339,7 @@ function dtoSpecFieldKeys(array $mapping): array
  */
 function dtoConstructorParameters(string $dto): array
 {
-    $constructor = (new ReflectionClass($dto))->getConstructor();
+    $constructor = new ReflectionClass($dto)->getConstructor();
 
     if (! $constructor instanceof ReflectionMethod) {
         return [];

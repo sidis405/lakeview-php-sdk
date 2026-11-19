@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Folders;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\FolderData;
+use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -21,6 +22,7 @@ final class CreateFolderRequest extends Request implements HasBody
     use HasIdempotencyKey;
     use HasJsonBody;
 
+    #[Override]
     protected Method $method = Method::POST;
 
     /** @param  array{name: string, parent_id?: ?int}  $payload */

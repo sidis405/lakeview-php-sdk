@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\PlaybackData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -14,6 +15,7 @@ final class GetVideoPlaybackRequest extends Request
 {
     use EncodesPathParameters;
 
+    #[Override]
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $videoId) {}

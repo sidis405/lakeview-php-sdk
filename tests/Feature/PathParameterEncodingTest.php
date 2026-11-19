@@ -15,7 +15,7 @@ use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 const PATH_INJECTION_PAYLOAD = '../account/api-tokens';
 
 it('percent-encodes a malicious id in a single-parameter path', function (): void {
-    $endpoint = (new GetVideoRequest(PATH_INJECTION_PAYLOAD))->resolveEndpoint();
+    $endpoint = new GetVideoRequest(PATH_INJECTION_PAYLOAD)->resolveEndpoint();
 
     expect($endpoint)->toBe('/videos/..%2Faccount%2Fapi-tokens')
         ->and($endpoint)->not->toContain('../account')
@@ -24,12 +24,12 @@ it('percent-encodes a malicious id in a single-parameter path', function (): voi
 });
 
 it('percent-encodes a malicious id when the parameter sits in the middle of the path', function (): void {
-    $endpoint = (new AttachAssetRequest(
+    $endpoint = new AttachAssetRequest(
         videoId: PATH_INJECTION_PAYLOAD,
         language: 'en',
         fileContents: 'WEBVTT',
         fileName: 'captions.vtt',
-    ))->resolveEndpoint();
+    )->resolveEndpoint();
 
     expect($endpoint)->toBe('/videos/..%2Faccount%2Fapi-tokens/assets')
         ->and($endpoint)->not->toContain('../account')
@@ -38,7 +38,7 @@ it('percent-encodes a malicious id when the parameter sits in the middle of the 
 });
 
 it('percent-encodes a malicious id when the path has a fixed suffix', function (): void {
-    $endpoint = (new EndLiveStreamRequest(PATH_INJECTION_PAYLOAD))->resolveEndpoint();
+    $endpoint = new EndLiveStreamRequest(PATH_INJECTION_PAYLOAD)->resolveEndpoint();
 
     expect($endpoint)->toBe('/live-streams/..%2Faccount%2Fapi-tokens/end')
         ->and($endpoint)->not->toContain('../account')
@@ -47,7 +47,7 @@ it('percent-encodes a malicious id when the path has a fixed suffix', function (
 });
 
 it('encodes query- and fragment-injecting characters out of a malicious id', function (): void {
-    $endpoint = (new GetVideoRequest('vid-1?foo=bar#frag'))->resolveEndpoint();
+    $endpoint = new GetVideoRequest('vid-1?foo=bar#frag')->resolveEndpoint();
 
     expect($endpoint)->not->toContain('?')
         ->and($endpoint)->not->toContain('#')
@@ -55,5 +55,5 @@ it('encodes query- and fragment-injecting characters out of a malicious id', fun
 });
 
 it('leaves an ordinary id unchanged', function (): void {
-    expect((new GetVideoRequest('vid-123'))->resolveEndpoint())->toBe('/videos/vid-123');
+    expect(new GetVideoRequest('vid-123')->resolveEndpoint())->toBe('/videos/vid-123');
 });

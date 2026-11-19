@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Imports;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\ImportData;
+use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -17,6 +18,7 @@ final class CreateImportRequest extends Request implements HasBody
     use HasIdempotencyKey;
     use HasJsonBody;
 
+    #[Override]
     protected Method $method = Method::POST;
 
     public function __construct(private readonly string $url) {}

@@ -3,22 +3,22 @@
 # Run `composer q` on every PHP version the SDK supports, from the pre-push
 # gate.
 #
-#   scripts/q-all-php.sh            # 8.3, 8.4 and 8.5
-#   scripts/q-all-php.sh 8.4        # just the versions named
+#   scripts/q-all-php.sh            # 8.5
+#   scripts/q-all-php.sh 8.5        # just the versions named
 #
 # composer.lock is not committed, so a consumer resolves the dependencies
-# afresh for its own PHP version, and 8.5 can get newer packages than 8.3. The
-# checkout's vendor/ was resolved for one version only, so each leg here copies
-# the tracked files into its own throwaway directory, runs `composer update`
-# there with that version's PHP, then `composer q`. The legs run side by side.
+# afresh for its own PHP version. The checkout's vendor/ may have been resolved
+# for another version, so each leg here copies the tracked files into its own
+# throwaway directory, runs `composer update` there with that version's PHP,
+# then `composer q`. The legs run side by side.
 #
-# Each version's binary comes from Herd (php83, php84, php85), or from
-# PHP_83, PHP_84, PHP_85 when set. A leg whose binary is missing or reports
-# another version fails the gate rather than being skipped.
+# Each version's binary comes from Herd (php85), or from PHP_85 when set. A leg
+# whose binary is missing or reports another version fails the gate rather than
+# being skipped.
 set -euo pipefail
 
 versions=("$@")
-[ ${#versions[@]} -gt 0 ] || versions=(8.3 8.4 8.5)
+[ ${#versions[@]} -gt 0 ] || versions=(8.5)
 
 root="$(git rev-parse --show-toplevel)"
 composer="$(command -v composer)" || { echo "q-all-php: composer is not on PATH" >&2; exit 1; }

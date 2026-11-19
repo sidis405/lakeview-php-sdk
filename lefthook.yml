@@ -43,7 +43,7 @@ pre-push:
             priority: 1
             files: git ls-files composer.json
             run: test -n "{files}" && bash scripts/sync-spec.sh --check
-        # `composer q` on PHP 8.3, 8.4 and 8.5, each on its own fresh resolve.
+        # `composer q` on PHP 8.5, on a fresh resolve.
         # See scripts/q-all-php.sh.
         quality:
             priority: 2

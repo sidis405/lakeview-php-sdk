@@ -94,7 +94,7 @@ it('falls back to meta.poll_after_seconds when the attribute hint is null', func
         MockResponse::make(operationEnvelope('succeeded'), 200),
     ]);
 
-    (new Operation(fakeConnector(), 'op-1'))->wait();
+    new Operation(fakeConnector(), 'op-1')->wait();
 
     expect($this->pauses())->toBe([5000]);
 });
@@ -105,7 +105,7 @@ it('uses a small default wait when the server supplies no poll_after_seconds', f
         MockResponse::make(operationEnvelope('succeeded'), 200),
     ]);
 
-    (new Operation(fakeConnector(), 'op-1'))->wait();
+    new Operation(fakeConnector(), 'op-1')->wait();
 
     expect($this->pauses())->toBe([2000]);
 });
@@ -116,7 +116,7 @@ it('clamps a hostile poll_after_seconds to the 300s ceiling', function (): void 
         MockResponse::make(operationEnvelope('succeeded'), 200),
     ]);
 
-    (new Operation(fakeConnector(), 'op-1'))->wait();
+    new Operation(fakeConnector(), 'op-1')->wait();
 
     expect($this->pauses())->toBe([300000]);
 });
@@ -128,7 +128,7 @@ it('floors a non-positive poll_after_seconds to the default instead of busy-loop
         MockResponse::make(operationEnvelope('succeeded'), 200),
     ]);
 
-    (new Operation(fakeConnector(), 'op-1'))->wait();
+    new Operation(fakeConnector(), 'op-1')->wait();
 
     // A zero or negative delay would mean polling again at once, so both are raised
     // to the default wait.

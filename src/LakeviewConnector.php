@@ -7,6 +7,7 @@ namespace Lakeview\Sdk;
 use Lakeview\Sdk\Concerns\HasTraceId;
 use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Exceptions\ApiExceptionFactory;
+use Override;
 use Saloon\Contracts\Authenticator;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Exceptions\Request\RequestException;
@@ -23,10 +24,13 @@ final class LakeviewConnector extends Connector
     use HasTraceId;
     use PausesWithJitter;
 
+    #[Override]
     public ?int $tries = 3;
 
+    #[Override]
     public ?int $retryInterval = 250;
 
+    #[Override]
     public ?bool $useExponentialBackoff = true;
 
     /**
@@ -34,6 +38,7 @@ final class LakeviewConnector extends Connector
      * Every resource calls `throw()` on it to raise the typed exception. A request that
      * got no response at all still throws Saloon's FatalRequestException.
      */
+    #[Override]
     public ?bool $throwOnMaxTries = false;
 
     public function __construct(

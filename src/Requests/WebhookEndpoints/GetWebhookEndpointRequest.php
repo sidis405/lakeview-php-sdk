@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\WebhookEndpointData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -14,6 +15,7 @@ final class GetWebhookEndpointRequest extends Request
 {
     use EncodesPathParameters;
 
+    #[Override]
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $webhookEndpointId) {}

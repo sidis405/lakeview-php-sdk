@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Assets;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\AssetData;
+use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Data\MultipartValue;
 use Saloon\Enums\Method;
@@ -20,6 +21,7 @@ final class UpdateAssetRequest extends Request implements HasBody
     use HasIdempotencyKey;
     use HasMultipartBody;
 
+    #[Override]
     protected Method $method = Method::PUT;
 
     public function __construct(

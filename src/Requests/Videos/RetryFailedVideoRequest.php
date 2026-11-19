@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Videos;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\OperationData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -19,6 +20,7 @@ final class RetryFailedVideoRequest extends Request
     use EncodesPathParameters;
     use HasIdempotencyKey;
 
+    #[Override]
     protected Method $method = Method::POST;
 
     public function __construct(private readonly string $videoId) {}

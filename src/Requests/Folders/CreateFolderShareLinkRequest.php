@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Folders;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\FolderShareLinkData;
+use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -19,6 +20,7 @@ final class CreateFolderShareLinkRequest extends Request implements HasBody
     use HasIdempotencyKey;
     use HasJsonBody;
 
+    #[Override]
     protected Method $method = Method::POST;
 
     /** @param  array{expiry: string, label?: ?string}  $attributes */

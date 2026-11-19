@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
@@ -18,6 +19,7 @@ final class DeleteVideoRequest extends Request
     use EncodesPathParameters;
     use HasIdempotencyKey;
 
+    #[Override]
     protected Method $method = Method::DELETE;
 
     public function __construct(private readonly string $videoId) {}

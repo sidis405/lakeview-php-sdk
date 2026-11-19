@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Uploads;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\CostEnvelopeData;
+use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -25,6 +26,7 @@ final class PreviewUploadSessionRequest extends Request implements HasBody
 
     private const string PREFER_DRY_RUN = 'dry-run';
 
+    #[Override]
     protected Method $method = Method::POST;
 
     /** @param  array{file_name: string, file_size: int, content_type: string}  $payload  The create body to price. */
