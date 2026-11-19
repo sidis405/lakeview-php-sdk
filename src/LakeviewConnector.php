@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
-use Illuminate\Support\Facades\Context;
-use Illuminate\Support\Str;
+use Lakeview\Sdk\Concerns\HasTraceId;
 use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Exceptions\ApiExceptionFactory;
 use Saloon\Contracts\Authenticator;
@@ -21,6 +20,7 @@ use Throwable;
 
 final class LakeviewConnector extends Connector
 {
+    use HasTraceId;
     use PausesWithJitter;
 
     public ?int $tries = 3;
@@ -51,21 +51,9 @@ final class LakeviewConnector extends Connector
         }
     }
 
-    /**
-     * Sends `trace_id` from the caller's Laravel Context, read as each request goes out.
-     * A `trace_id` that is missing, null, empty or not a string gets a fresh ULID, stored in Context
-     * before sending. Storing it means a retry and the caller's own log lines carry the same id.
-     */
     public function boot(PendingRequest $pendingRequest): void
     {
-        $traceId = Context::get('trace_id');
-
-        if (! is_string($traceId) || $traceId === '') {
-            $traceId = (string) Str::ulid();
-            Context::add('trace_id', $traceId);
-        }
-
-        $pendingRequest->headers()->add('X-Trace-Id', $traceId);
+        $this->addTraceIdHeader($pendingRequest);
     }
 
     public function resolveBaseUrl(): string

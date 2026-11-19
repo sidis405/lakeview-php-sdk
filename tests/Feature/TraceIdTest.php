@@ -80,3 +80,14 @@ it('resends the same Trace Id when a request is retried', function (): void {
     expect(Str::isUlid($firstId))->toBeTrue()
         ->and($secondId)->toBe($firstId);
 });
+
+it('sends the Context Trace Id even when the request sets its own X-Trace-Id header', function (): void {
+    $mock = Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200)]);
+    Context::add('trace_id', 'context-trace');
+
+    $request = new GetCapabilitiesRequest;
+    $request->headers()->add('X-Trace-Id', 'hand-set-trace');
+    fakeConnector()->send($request);
+
+    expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe('context-trace');
+});
