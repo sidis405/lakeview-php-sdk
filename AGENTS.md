@@ -15,3 +15,21 @@ PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a cop
 - Commit types follow release-please: any type with a visible changelog section in `release-please-config.json` (`feat:`, `fix:`, `perf:`, `revert:`, `refactor:`, `docs:`) cuts a release, and its release PR merges itself once its checks pass (`release-signoff.yml` signs a diff of only `CHANGELOG.md` and `.release-please-manifest.json`). Cleanup that must not release is `chore:`, `test:`, `build:`, `ci:` or `style:`.
 - `resources/boost/` ships to consumers' Laravel Boost; keep it accurate when the public API changes.
 - Never cite a document by section number. Say the rule in plain words, or quote it.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `sidis405/lakeview-php-sdk`, managed with the `gh` CLI. To create, label, link or close issues, see `docs/agents/issue-tracker.md`.
+
+- A `ready-for-agent` ticket is self-contained: build from its body, `GLOSSARY.md` and the code.
+- Size each ticket for one `/implement` session.
+- A ticket names what a caller of the SDK sees and does with terms from `GLOSSARY.md`; a word that is not there is added as a term when the ticket is written, not left for the build to choose.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. When a term is missing from `GLOSSARY.md` or a change may conflict with an ADR, see `docs/agents/domain.md`.
