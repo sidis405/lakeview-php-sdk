@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Folders;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\FolderData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -18,6 +19,7 @@ final class ListFoldersRequest extends Request
 {
     use HydratesDataList;
 
+    #[Override]
     protected Method $method = Method::GET;
 
     public function resolveEndpoint(): string

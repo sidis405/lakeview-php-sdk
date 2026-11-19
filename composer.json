@@ -5,7 +5,7 @@
     "homepage": "https://withlakeview.com",
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "guzzlehttp/guzzle": "^7.6",
         "illuminate/contracts": "^11.0 || ^12.39 || ^13.0",
         "illuminate/http": "^11.0 || ^12.39 || ^13.0",

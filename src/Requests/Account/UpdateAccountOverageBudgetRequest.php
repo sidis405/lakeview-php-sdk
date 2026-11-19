@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Account;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\AccountOverageBudgetData;
+use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -17,6 +18,7 @@ final class UpdateAccountOverageBudgetRequest extends Request implements HasBody
     use HasIdempotencyKey;
     use HasJsonBody;
 
+    #[Override]
     protected Method $method = Method::POST;
 
     /** @param  array{budget_dollars?: int|float|null}  $payload  A null `budget_dollars` clears the budget. */

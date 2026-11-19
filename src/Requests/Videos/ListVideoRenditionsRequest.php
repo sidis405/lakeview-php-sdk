@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Videos;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\RenditionData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -19,6 +20,7 @@ final class ListVideoRenditionsRequest extends Request
     use EncodesPathParameters;
     use HydratesDataList;
 
+    #[Override]
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $videoId) {}

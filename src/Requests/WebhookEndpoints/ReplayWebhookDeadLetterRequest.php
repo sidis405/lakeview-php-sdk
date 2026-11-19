@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -20,6 +21,7 @@ final class ReplayWebhookDeadLetterRequest extends Request
     use EncodesPathParameters;
     use HasIdempotencyKey;
 
+    #[Override]
     protected Method $method = Method::POST;
 
     public function __construct(private readonly string $deadLetterId) {}

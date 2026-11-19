@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Folders;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\FolderShareLinkData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -20,6 +21,7 @@ final class ListFolderShareLinksRequest extends Request
     use EncodesPathParameters;
     use HydratesDataList;
 
+    #[Override]
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $folderId) {}

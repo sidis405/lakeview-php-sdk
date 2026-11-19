@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Uploads;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\UploadPlan;
+use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -17,6 +18,7 @@ final class CreateUploadSessionRequest extends Request implements HasBody
     use HasIdempotencyKey;
     use HasJsonBody;
 
+    #[Override]
     protected Method $method = Method::POST;
 
     /** @param  array{file_name: string, file_size: int, content_type: string}  $payload */

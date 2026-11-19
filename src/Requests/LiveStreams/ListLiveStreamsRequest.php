@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\LiveStreams;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\LiveStreamData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -17,6 +18,7 @@ final class ListLiveStreamsRequest extends Request
 {
     use HydratesDataList;
 
+    #[Override]
     protected Method $method = Method::GET;
 
     public function resolveEndpoint(): string

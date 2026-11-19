@@ -4,7 +4,7 @@
 #
 # The signoff/tests and signoff/lint commit statuses attest that the whole
 # quality gate passed locally in the pre-push hook: `composer q` (Rector, Pint,
-# PHPStan, Pest) on PHP 8.3, 8.4 and 8.5, through scripts/q-all-php.sh. This
+# PHPStan, Pest) on PHP 8.5, through scripts/q-all-php.sh. This
 # script posts them, so the attestation is automatic and nobody has to remember
 # `gh signoff` on every PR.
 #

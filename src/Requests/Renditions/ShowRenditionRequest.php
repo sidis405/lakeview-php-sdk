@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Renditions;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\RenditionData;
+use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -14,6 +15,7 @@ final class ShowRenditionRequest extends Request
 {
     use EncodesPathParameters;
 
+    #[Override]
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $renditionId) {}

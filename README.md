@@ -8,7 +8,7 @@ PHP SDK for the [Lakeview](https://withlakeview.com) `/api/v1` API, built on [Sa
 composer require lakeview/laravel-sdk
 ```
 
-Requires PHP `^8.3`. The Laravel service provider and `Lakeview` facade are auto-discovered.
+Requires PHP `^8.5`. The Laravel service provider and `Lakeview` facade are auto-discovered.
 
 ## Configuration
 
