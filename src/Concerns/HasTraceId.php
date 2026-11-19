@@ -32,8 +32,8 @@ trait HasTraceId
     }
 
     /**
-     * Unicode-aware, so a non-breaking or ideographic space counts as blank too.
-     * NUL stays blank, as it was under trim(). An id that is not valid UTF-8 is not blank.
+     * A non-breaking or ideographic space counts as blank, and so does NUL.
+     * preg_match fails on an id that is not valid UTF-8, so such an id counts as not blank and is sent unchanged.
      */
     private function isBlankTraceId(string $traceId): bool
     {
