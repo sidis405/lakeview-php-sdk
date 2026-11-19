@@ -7,18 +7,33 @@ namespace Lakeview\Sdk\Requests\Videos;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Data\OperationData;
+use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
+use Saloon\Traits\Body\HasJsonBody;
 
-final class ReplaceVideoSourceRequest extends Request
+/**
+ * `parts` must be in part order.
+ */
+final class ReplaceVideoSourceRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
+    use HasJsonBody;
 
     protected Method $method = Method::POST;
 
-    public function __construct(private readonly string $videoId) {}
+    /**
+     * @param  list<array{part_number: int, etag: string}>  $parts
+     * @param  array<string, mixed>  $sourceMetadata
+     */
+    public function __construct(
+        private readonly string $videoId,
+        private readonly string $uploadSessionId,
+        private readonly array $parts,
+        private readonly array $sourceMetadata = [],
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -31,5 +46,20 @@ final class ReplaceVideoSourceRequest extends Request
             data: (array) $response->json('data'),
             documentMeta: (array) $response->json('meta', []),
         );
+    }
+
+    /** @return array<string, mixed> */
+    protected function defaultBody(): array
+    {
+        $body = [
+            'upload_session_id' => $this->uploadSessionId,
+            'parts' => $this->parts,
+        ];
+
+        if ($this->sourceMetadata !== []) {
+            $body['source_metadata'] = $this->sourceMetadata;
+        }
+
+        return $body;
     }
 }

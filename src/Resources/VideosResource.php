@@ -193,13 +193,18 @@ class VideosResource extends BaseResource
     }
 
     /**
+     * Swaps in a new file for the Video. Upload the file's parts to an Upload Session first
+     * (see `uploads()`), then name that session here with the ETag of every part, in part order.
      * The work runs in the background: wait for the returned Operation with `operations()->wait()`.
+     *
+     * @param  list<array{part_number: int, etag: string}>  $parts
+     * @param  array<string, mixed>  $sourceMetadata  What you already know about the new file, e.g. `duration_seconds`. Leaving it out clears the Video's old values until Lakeview reads the file.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function replaceSource(string $videoId): OperationData
+    public function replaceSource(string $videoId, string $uploadSessionId, array $parts, array $sourceMetadata = []): OperationData
     {
-        return $this->sendFor(new ReplaceVideoSourceRequest($videoId), OperationData::class);
+        return $this->sendFor(new ReplaceVideoSourceRequest($videoId, $uploadSessionId, $parts, $sourceMetadata), OperationData::class);
     }
 
     /**
