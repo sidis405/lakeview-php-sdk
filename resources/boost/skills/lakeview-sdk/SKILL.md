@@ -254,7 +254,7 @@ use Illuminate\Support\Facades\Context;
 Context::add('trace_id', $traceId); // every Lakeview call from here on sends this id
 ```
 
-When Context has no `trace_id`, or holds null, an empty string, a string of only spaces, tabs or line breaks, or anything that is not a string, the SDK mints a ULID and writes it into Context before sending, so the caller's own log lines carry the same id. Context is read as each request goes out, so changing `trace_id` mid-process changes the id on the next call. A retried request resends the same id.
+When Context has no `trace_id`, or holds null, an empty string, a string of only whitespace (Unicode spaces such as a non-breaking space included), or anything that is not a string, the SDK mints a ULID and writes it into Context before sending, so the caller's own log lines carry the same id. Context is read as each request goes out, so changing `trace_id` mid-process changes the id on the next call. A retried request resends the same id.
 
 ## Videos resource (quick reference)
 
