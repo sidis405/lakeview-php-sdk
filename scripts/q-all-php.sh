@@ -1,78 +1,48 @@
 #!/usr/bin/env bash
 #
-# Run `composer q` on every PHP version the SDK supports, from the pre-push
-# gate.
-#
-#   scripts/q-all-php.sh            # 8.5
-#   scripts/q-all-php.sh 8.5        # just the versions named
+# Run `composer q` on PHP 8.5, the SDK's only supported version, from the
+# pre-push gate.
 #
 # composer.lock is not committed, so a consumer resolves the dependencies
-# afresh for its own PHP version. The checkout's vendor/ may have been resolved
-# for another version, so each leg here copies the tracked files into its own
-# throwaway directory, runs `composer update` there with that version's PHP,
-# then `composer q`. The legs run side by side.
+# afresh. The checkout's vendor/ may be stale or resolved on another PHP, so
+# this copies the tracked files into a throwaway directory, runs
+# `composer update` there, then `composer q`.
 #
-# Each version's binary comes from Herd (php85), or from PHP_85 when set. A leg
-# whose binary is missing or reports another version fails the gate rather than
+# The binary comes from Herd (php85), or from PHP_85 when set. A missing
+# binary, or one that reports another version, fails the gate rather than
 # being skipped.
 set -euo pipefail
 
-versions=("$@")
-[ ${#versions[@]} -gt 0 ] || versions=(8.5)
-
+version=8.5
+php="${PHP_85:-$HOME/Library/Application Support/Herd/bin/php85}"
 root="$(git rev-parse --show-toplevel)"
 composer="$(command -v composer)" || { echo "q-all-php: composer is not on PATH" >&2; exit 1; }
-herd="$HOME/Library/Application Support/Herd/bin"
+
+if [ ! -x "$php" ]; then
+  echo "q-all-php: no PHP $version binary at $php; set PHP_85" >&2
+  exit 1
+fi
+actual="$("$php" -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
+if [ "$actual" != "$version" ]; then
+  echo "q-all-php: $php is PHP $actual, not $version" >&2
+  exit 1
+fi
+
 work="$(mktemp -d "${TMPDIR:-/tmp}/sdk-q.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
-leg() {
-  local version="$1" php="$2" dir="$work/php$1"
-  mkdir -p "$dir"
-  (cd "$root" && git ls-files -z | xargs -0 tar -cf -) | tar -xf - -C "$dir"
-  cd "$dir"
-  # Composer starts vendor/bin tools through `#!/usr/bin/env php`, so they run
-  # on whichever php is first on PATH, not the one running Composer. A php
-  # link to this leg's binary goes first.
-  mkdir -p "$work/bin$version"
-  ln -s "$php" "$work/bin$version/php"
-  export PATH="$work/bin$version:$PATH"
-  [ "$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')" = "$version" ] \
-    || { echo "q-all-php: php on PATH is not $version" >&2; return 1; }
-  # --no-scripts: the only install script installs the git hooks, which belong
-  # to the checkout, not this copy.
-  "$php" "$composer" update --no-interaction --prefer-dist --no-progress --no-scripts
-  "$php" "$composer" q
-}
+(cd "$root" && git ls-files -z | xargs -0 tar -cf -) | tar -xf - -C "$work"
+cd "$work"
 
-pids=()
-for version in "${versions[@]}"; do
-  short="${version/./}"
-  override="PHP_$short"
-  php="${!override:-$herd/php$short}"
-  if [ ! -x "$php" ]; then
-    echo "q-all-php: no PHP $version binary at $php; set $override" >&2
-    exit 1
-  fi
-  actual="$("$php" -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
-  if [ "$actual" != "$version" ]; then
-    echo "q-all-php: $php is PHP $actual, not $version" >&2
-    exit 1
-  fi
-  leg "$version" "$php" >"$work/$version.log" 2>&1 &
-  pids+=("$!")
-done
+# Composer starts vendor/bin tools through `#!/usr/bin/env php`, so they run
+# on whichever php is first on PATH, not the one running Composer. A php link
+# to the 8.5 binary goes first.
+mkdir -p "$work/.bin"
+ln -s "$php" "$work/.bin/php"
+export PATH="$work/.bin:$PATH"
 
-failed=()
-for i in "${!versions[@]}"; do
-  version="${versions[$i]}"
-  if wait "${pids[$i]}"; then status=passed; else status=FAILED; failed+=("$version"); fi
-  echo "===== PHP $version: $status ====="
-  cat "$work/$version.log"
-done
-
-if [ ${#failed[@]} -gt 0 ]; then
-  echo "q-all-php: composer q failed on PHP ${failed[*]}" >&2
-  exit 1
-fi
-echo "q-all-php: composer q passed on PHP ${versions[*]}"
+# --no-scripts: the only install script installs the git hooks, which belong
+# to the checkout, not this copy.
+"$php" "$composer" update --no-interaction --prefer-dist --no-progress --no-scripts
+"$php" "$composer" q
+echo "q-all-php: composer q passed on PHP $version"
