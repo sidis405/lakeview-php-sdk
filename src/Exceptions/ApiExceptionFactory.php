@@ -55,6 +55,7 @@ final class ApiExceptionFactory
         'live_disabled' => ['class' => LiveDisabledException::class, 'retryable' => false],
         'live_bridge_dispatch_failed' => ['class' => LiveBridgeDispatchFailedException::class, 'retryable' => true],
         'live_stream_state_conflict' => ['class' => LiveStreamStateConflictException::class, 'retryable' => false],
+        'service_unavailable' => ['class' => ServiceUnavailableException::class, 'retryable' => true],
         'server_error' => ['class' => ServerErrorException::class, 'retryable' => true],
     ];
 
