@@ -51,10 +51,15 @@ final class ReplaceVideoSourceRequest extends Request implements HasBody
     /** @return array<string, mixed> */
     protected function defaultBody(): array
     {
-        return array_filter([
+        $body = [
             'upload_session_id' => $this->uploadSessionId,
             'parts' => $this->parts,
-            'source_metadata' => $this->sourceMetadata,
-        ], fn (mixed $value, string $key): bool => $key !== 'source_metadata' || $value !== [], ARRAY_FILTER_USE_BOTH);
+        ];
+
+        if ($this->sourceMetadata !== []) {
+            $body['source_metadata'] = $this->sourceMetadata;
+        }
+
+        return $body;
     }
 }
