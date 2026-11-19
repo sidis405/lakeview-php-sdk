@@ -9355,7 +9355,7 @@
         "/v1/videos/{video}/playback": {
             "get": {
                 "operationId": "v1.videos.playback.show",
-                "description": "Creates a short-lived Playback Token and returns the playlist URL and the other media URLs\nthat carry it, as a JSON:API resource. The token expires after 20 minutes; call this\nendpoint again for a fresh one.\n\nAnyone holding the token or the URLs can play the Video until it expires, so the response\nis sent `no-store, private`. That stops any cache from keeping it and replaying it later.\n\nYou can pass a `viewer_ref` query parameter, such as your own viewer id, and it is stored\nin the token for your own analytics. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
+                "description": "Creates a Playback Token and returns the playlist URL and the other media URLs\nthat carry it, as a JSON:API resource. The token expires after 6 hours by default; call this\nendpoint again for a fresh one.\n\nAnyone holding the token or the URLs can play the Video until it expires, so the response\nis sent `no-store, private`. That stops any cache from keeping it and replaying it later.\n\nYou can pass a `viewer_ref` query parameter, such as your own viewer id, and it is stored\nin the token for your own analytics. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
                 "summary": "Fetch playback credentials for a Video",
                 "tags": ["Videos"],
                 "parameters": [
@@ -12644,6 +12644,7 @@
                                         "live_disabled",
                                         "live_bridge_dispatch_failed",
                                         "live_stream_state_conflict",
+                                        "service_unavailable",
                                         "server_error"
                                     ]
                                 },
@@ -15309,7 +15310,7 @@
                             },
                             "token": {
                                 "type": "string",
-                                "description": "The Playback Token in all of the URLs above. It expires after 20 minutes, so ask\nfor playback again to get fresh URLs.",
+                                "description": "The Playback Token in all of the URLs above. It expires after 6 hours by default, so ask\nfor playback again to get fresh URLs.",
                                 "examples": ["eyJhbGciOi..."]
                             }
                         }
