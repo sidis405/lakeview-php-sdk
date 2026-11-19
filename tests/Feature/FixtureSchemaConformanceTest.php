@@ -46,8 +46,8 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'folderShareLinkResource created' => [fn (): array => ['data' => folderShareLinkResource('fsl-1', 'https://withlakeview.com/f/abc')], 'post', '/v1/folders/{folder}/share-links', 201],
     'folderListPage' => [fn (): array => folderListPage([folderResource(), folderResource('8', 'reports', 7)], 2, 3), 'get', '/v1/folders', 200],
     'webhookEndpointResource' => [fn (): array => ['data' => webhookEndpointResource()], 'get', '/v1/webhook-endpoints/{webhookEndpoint}', 200],
-    'webhookDeadLetterResource' => [fn (): array => ['data' => [webhookDeadLetterResource()]], 'get', '/v1/account/webhook/dead-letters', 200],
-    'webhookDeliveryAttemptResource' => [fn (): array => ['data' => [webhookDeliveryAttemptResource('att-1')]], 'get', '/v1/account/webhook/delivery-attempts', 200],
+    'webhookDeadLetterResource' => [fn (): array => listPage([webhookDeadLetterResource()], 1, 1, 'https://lakeview.test/api/v1/account/webhook/dead-letters'), 'get', '/v1/account/webhook/dead-letters', 200],
+    'webhookDeliveryAttemptResource' => [fn (): array => listPage([webhookDeliveryAttemptResource('att-1')], 1, 1, 'https://lakeview.test/api/v1/account/webhook/delivery-attempts'), 'get', '/v1/account/webhook/delivery-attempts', 200],
 ]);
 
 it('accepts a canonical (non-JSON:API) search body and hydrates SearchResultData from it', function (): void {

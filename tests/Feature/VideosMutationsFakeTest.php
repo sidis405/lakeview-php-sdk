@@ -17,6 +17,7 @@ use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -128,13 +129,36 @@ it('replaces a Video source and returns the initial Operation handle', function 
         ReplaceVideoSourceRequest::class => MockResponse::make(operationEnvelope('queued', pollAfter: 5, type: 'replace_source'), 202),
     ]);
 
-    $operation = Lakeview::videos()->replaceSource('vid-1');
+    $operation = Lakeview::videos()->replaceSource(
+        'vid-1',
+        'upl-9',
+        [['part_number' => 1, 'etag' => '"a"'], ['part_number' => 2, 'etag' => '"b"']],
+        ['duration_seconds' => 42],
+    );
 
     expect($operation)->toBeInstanceOf(OperationData::class)
         ->and($operation->type)->toBe('replace_source')
         ->and($operation->status)->toBe('queued');
 
-    Saloon::assertSent(ReplaceVideoSourceRequest::class);
+    Saloon::assertSent(fn (Request $request): bool => $request instanceof ReplaceVideoSourceRequest
+        && $request->body()->all() === [
+            'upload_session_id' => 'upl-9',
+            'parts' => [['part_number' => 1, 'etag' => '"a"'], ['part_number' => 2, 'etag' => '"b"']],
+            'source_metadata' => ['duration_seconds' => 42],
+        ]);
+});
+
+it('leaves source_metadata out of the replace-source body when none is given', function (): void {
+    Saloon::fake([
+        ReplaceVideoSourceRequest::class => MockResponse::make(operationEnvelope('queued', pollAfter: 5, type: 'replace_source'), 202),
+    ]);
+
+    Lakeview::videos()->replaceSource('vid-1', 'upl-9', [['part_number' => 1, 'etag' => '"a"']]);
+
+    Saloon::assertSent(fn (Request $request): bool => $request->body()->all() === [
+        'upload_session_id' => 'upl-9',
+        'parts' => [['part_number' => 1, 'etag' => '"a"']],
+    ]);
 });
 
 it('fetches the playback handle and flattens it into PlaybackData', function (): void {

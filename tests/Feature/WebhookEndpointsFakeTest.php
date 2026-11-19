@@ -17,6 +17,7 @@ use Lakeview\Sdk\Requests\WebhookEndpoints\ReplayWebhookDeadLetterRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\RotateWebhookEndpointSecretRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\UpdateWebhookEndpointRequest;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\PendingRequest;
 use Saloon\Laravel\Facades\Saloon;
 
 it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
@@ -138,9 +139,12 @@ it('rotates the signing secret and surfaces the one-time plaintext secret', func
 
 it('lists webhook dead letters into a list of flat DTOs', function (): void {
     Saloon::fake([
-        ListWebhookDeadLettersRequest::class => MockResponse::make([
-            'data' => [webhookDeadLetterResource('dl-1'), webhookDeadLetterResource('dl-2')],
-        ], 200),
+        ListWebhookDeadLettersRequest::class => MockResponse::make(listPage(
+            [webhookDeadLetterResource('dl-1'), webhookDeadLetterResource('dl-2')],
+            1,
+            1,
+            'https://lakeview.test/api/v1/account/webhook/dead-letters',
+        ), 200),
     ]);
 
     $list = Lakeview::webhookEndpoints()->deadLetters();
@@ -176,17 +180,15 @@ it('replays a dead letter and returns the flat DTO', function (): void {
 
 it('lists delivery attempts and maps nullable fields', function (): void {
     Saloon::fake([
-        ListWebhookDeliveryAttemptsRequest::class => MockResponse::make([
-            'data' => [
-                webhookDeliveryAttemptResource('da-1'),
-                webhookDeliveryAttemptResource('da-2', [
-                    'attempt_number' => 2,
-                    'http_status_code' => null,
-                    'response_time_ms' => null,
-                    'error_message' => 'Connection refused',
-                ]),
-            ],
-        ], 200),
+        ListWebhookDeliveryAttemptsRequest::class => MockResponse::make(listPage([
+            webhookDeliveryAttemptResource('da-1'),
+            webhookDeliveryAttemptResource('da-2', [
+                'attempt_number' => 2,
+                'http_status_code' => null,
+                'response_time_ms' => null,
+                'error_message' => 'Connection refused',
+            ]),
+        ], 1, 1, 'https://lakeview.test/api/v1/account/webhook/delivery-attempts'), 200),
     ]);
 
     $list = Lakeview::webhookEndpoints()->deliveryAttempts();
@@ -206,4 +208,27 @@ it('lists delivery attempts and maps nullable fields', function (): void {
         ->and($failed->httpStatusCode)->toBeNull()
         ->and($failed->responseTimeMs)->toBeNull()
         ->and($failed->errorMessage)->toBe('Connection refused');
+});
+
+it('walks every page of dead letters and delivery attempts', function (): void {
+    $dead = 'https://lakeview.test/api/v1/account/webhook/dead-letters';
+    $attempts = 'https://lakeview.test/api/v1/account/webhook/delivery-attempts';
+
+    Saloon::fake([
+        ListWebhookDeadLettersRequest::class => function (PendingRequest $request) use ($dead): MockResponse {
+            $page = (int) $request->query()->get('page');
+
+            return MockResponse::make(listPage([webhookDeadLetterResource("dl-{$page}")], $page, 2, $dead), 200);
+        },
+        ListWebhookDeliveryAttemptsRequest::class => function (PendingRequest $request) use ($attempts): MockResponse {
+            $page = (int) $request->query()->get('page');
+
+            return MockResponse::make(listPage([webhookDeliveryAttemptResource("da-{$page}")], $page, 2, $attempts), 200);
+        },
+    ]);
+
+    $endpoints = Lakeview::webhookEndpoints();
+
+    expect(array_map(fn (WebhookDeadLetterData $d): string => $d->id, $endpoints->deadLetters()))->toBe(['dl-1', 'dl-2'])
+        ->and(array_map(fn (WebhookDeliveryAttemptData $d): string => $d->id, $endpoints->deliveryAttempts()))->toBe(['da-1', 'da-2']);
 });

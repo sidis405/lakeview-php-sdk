@@ -66,7 +66,7 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
-- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs; the server does not paginate. `folders()->list()` and `videos()->list()` also return a plain list: the server pages them, and the SDK fetches every page for you.
+- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages the last four, and the SDK fetches every page for you.
 - `WatchLinkData` and `FolderShareLinkData` — a link that lets anyone watch a video, or every video under a folder, without signing in. `url` is set only on the create response; store it then.
 - `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
 
@@ -183,7 +183,7 @@ $cancelled = Lakeview::operations()->cancel($operationId); // OperationData
 |------|---------|
 | `Lakeview::videos()->reprocess($id)` | `OperationData` |
 | `Lakeview::videos()->retryFailed($id)` | `OperationData` |
-| `Lakeview::videos()->replaceSource($id)` | `OperationData` |
+| `Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts)` | `OperationData` |
 | `Lakeview::imports()->createFromUrl($url)` | `ImportData` (poll via `imports()->get($importId)`, not `operations()->wait()`) |
 | `Lakeview::exports()->library(...)` | export outcome after polling |
 
@@ -258,7 +258,7 @@ $video     = Lakeview::videos()->update($id, ['title' => 'Updated', 'tags' => []
 $video     = Lakeview::videos()->archive($id);         // VideoData (synchronous)
 $operation = Lakeview::videos()->reprocess($id);       // OperationData
 $operation = Lakeview::videos()->retryFailed($id);     // OperationData
-$operation = Lakeview::videos()->replaceSource($id);   // OperationData
+$operation = Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts); // OperationData; the new file's upload session and its part ETags
 $playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData
 $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
 $video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder
