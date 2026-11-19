@@ -10,7 +10,7 @@ use Saloon\Http\PendingRequest;
 
 /**
  * Sends `trace_id` from the caller's Laravel Context, read as each request goes out.
- * A `trace_id` that is missing, null, empty or not a string gets a fresh ULID, stored in Context
+ * A `trace_id` that is missing, null, empty, whitespace-only or not a string gets a fresh ULID, stored in Context
  * before sending. Storing it means a retry and the caller's own log lines carry the same id.
  *
  * The connector's boot() must call this. A method named bootHasTraceId would run on its own,
@@ -23,7 +23,7 @@ trait HasTraceId
     {
         $traceId = Context::get('trace_id');
 
-        if (! is_string($traceId) || $traceId === '') {
+        if (! is_string($traceId) || trim($traceId) === '') {
             $traceId = (string) Str::ulid();
             Context::add('trace_id', $traceId);
         }

@@ -46,6 +46,7 @@ it('mints a ULID Trace Id when Context has no usable one, and stores it in Conte
     'key holds null' => [fn (): mixed => Context::add('trace_id')],
     'key holds an empty string' => [fn (): mixed => Context::add('trace_id', '')],
     'key holds a non-string' => [fn (): mixed => Context::add('trace_id', 12345)],
+    'key holds only whitespace' => [fn (): mixed => Context::add('trace_id', " \t ")],
 ]);
 
 it('reads the Trace Id when each request goes out, not when the connector is built', function (): void {
