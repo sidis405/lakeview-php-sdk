@@ -15,6 +15,7 @@ use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
 use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
 use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
+use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Request;
@@ -261,5 +262,31 @@ it('requests caption translations and flattens each language into CaptionTransla
                 'retranslate' => false,
                 'force' => false,
             ];
+    });
+});
+
+it('sends probe_metadata audio track labels and languages in a body the spec accepts', function (): void {
+    Saloon::fake([
+        ReplaceVideoSourceRequest::class => MockResponse::make(operationEnvelope('queued', pollAfter: 5, type: 'replace_source'), 202),
+    ]);
+
+    $probe = [
+        'video' => ['codec' => 'h264', 'width' => 1920, 'height' => 1080, 'frame_rate' => 25, 'rotation' => 90],
+        'audio_tracks' => [
+            ['key' => '0', 'codec' => 'aac', 'channels' => 2, 'sample_rate' => 48000, 'primary' => true, 'label' => 'Commentary', 'language' => 'en'],
+            ['key' => '1', 'codec' => 'aac', 'channels' => 2, 'sample_rate' => 48000, 'primary' => false, 'label' => null, 'language' => null],
+        ],
+        'container' => 'mp4',
+    ];
+
+    Lakeview::videos()->replaceSource('vid-1', 'upl-9', [['part_number' => 1, 'etag' => '"a"']], ['probe_metadata' => $probe]);
+
+    Saloon::assertSent(function (Request $request) use ($probe): bool {
+        $body = $request->body()->all();
+
+        expect(OpenApiSpec::validateComponent($body, 'ReplaceVideoSourceData')->isValid())
+            ->toBeTrue(OpenApiSpec::explain(OpenApiSpec::validateComponent($body, 'ReplaceVideoSourceData')));
+
+        return $body['source_metadata']['probe_metadata'] === $probe;
     });
 });
