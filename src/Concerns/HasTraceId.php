@@ -10,8 +10,8 @@ use Saloon\Http\PendingRequest;
 
 /**
  * Sends `trace_id` from the caller's Laravel Context, read as each request goes out.
- * A `trace_id` that is missing, null, empty, whitespace-only or not a string gets a fresh ULID, stored in Context
- * before sending. Storing it means a retry and the caller's own log lines carry the same id.
+ * A `trace_id` that is missing, null, not a string, or blank (only spaces, tabs or line breaks)
+ * gets a fresh ULID, stored in Context before sending. Storing it means a retry and the caller's own log lines carry the same id.
  *
  * The connector's boot() must call this. A method named bootHasTraceId would run on its own,
  * but Saloon calls those before it merges request headers, so an X-Trace-Id set by the caller
