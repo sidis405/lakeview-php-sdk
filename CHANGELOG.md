@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.6.0...v0.6.1) (2026-11-19)
+
+
+### Features
+
+* send the caller's Trace Id as X-Trace-Id on every request ([#95](https://github.com/sidis405/lakeview-php-sdk/issues/95)) ([651b79a](https://github.com/sidis405/lakeview-php-sdk/commit/651b79acbc2bd1a20dc329acb740f8334ca9955d))
+
 ## [0.6.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.5.6...v0.6.0) (2026-11-19)
 
 
