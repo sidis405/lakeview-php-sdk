@@ -30,7 +30,7 @@ it('sends the Trace Id from Context unchanged', function (string $requestClass, 
     'import create' => [CreateImportRequest::class, importEnvelope('queued', ['total' => 1, 'landed' => 0, 'failed' => 0, 'skipped' => 0]), fn (): mixed => Lakeview::imports()->createFromUrl('https://cdn.example.com/master.mp4')],
 ]);
 
-it('mints a ULID Trace Id when Context has none, and stores it in Context', function (Closure $arrangeContext): void {
+it('mints a ULID Trace Id when Context has no usable one, and stores it in Context', function (Closure $arrangeContext): void {
     $mock = Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200)]);
 
     $arrangeContext();
@@ -44,6 +44,8 @@ it('mints a ULID Trace Id when Context has none, and stores it in Context', func
 })->with([
     'key missing' => [fn (): null => null],
     'key holds null' => [fn (): mixed => Context::add('trace_id')],
+    'key holds an empty string' => [fn (): mixed => Context::add('trace_id', '')],
+    'key holds a non-string' => [fn (): mixed => Context::add('trace_id', 12345)],
 ]);
 
 it('reads the Trace Id when each request goes out, not when the connector is built', function (): void {

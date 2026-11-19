@@ -53,14 +53,14 @@ final class LakeviewConnector extends Connector
 
     /**
      * Sends `trace_id` from the caller's Laravel Context, read as each request goes out.
-     * A missing or null `trace_id` gets a fresh ULID, stored in Context before sending.
-     * Storing it means a retry and the caller's own log lines carry the same id.
+     * A `trace_id` that is missing, null, empty or not a string gets a fresh ULID, stored in Context
+     * before sending. Storing it means a retry and the caller's own log lines carry the same id.
      */
     public function boot(PendingRequest $pendingRequest): void
     {
         $traceId = Context::get('trace_id');
 
-        if ($traceId === null) {
+        if (! is_string($traceId) || $traceId === '') {
             $traceId = (string) Str::ulid();
             Context::add('trace_id', $traceId);
         }
