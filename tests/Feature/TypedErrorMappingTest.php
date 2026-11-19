@@ -20,6 +20,7 @@ use Lakeview\Sdk\Exceptions\ProviderBudgetExhaustedException;
 use Lakeview\Sdk\Exceptions\RateLimitedException;
 use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Exceptions\ServerErrorException;
+use Lakeview\Sdk\Exceptions\ServiceUnavailableException;
 use Lakeview\Sdk\Exceptions\SpendBudgetExceededException;
 use Lakeview\Sdk\Exceptions\StorageQuotaExceededException;
 use Lakeview\Sdk\Exceptions\UnauthenticatedException;
@@ -115,6 +116,7 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     'live_disabled' => ['live_disabled', LiveDisabledException::class, 503, 'provider', false, null],
     'live_bridge_dispatch_failed' => ['live_bridge_dispatch_failed', LiveBridgeDispatchFailedException::class, 502, 'provider', true, 15],
     'live_stream_state_conflict' => ['live_stream_state_conflict', LiveStreamStateConflictException::class, 409, 'invalid_request', false, null],
+    'service_unavailable' => ['service_unavailable', ServiceUnavailableException::class, 503, 'server', true, 30],
     'server_error' => ['server_error', ServerErrorException::class, 500, 'server', true, 5],
 ]);
 
