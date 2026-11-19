@@ -13,8 +13,9 @@ use Saloon\Http\PendingRequest;
  * A `trace_id` that is missing, null, empty or not a string gets a fresh ULID, stored in Context
  * before sending. Storing it means a retry and the caller's own log lines carry the same id.
  *
- * Not named boot{Trait}: Saloon runs trait boots before it merges request headers, so a
- * hand-set X-Trace-Id would win. The connector's boot() calls this, which keeps the Context id winning.
+ * The connector's boot() must call this. A method named bootHasTraceId would run on its own,
+ * but Saloon calls those before it merges request headers, so an X-Trace-Id set by the caller
+ * would override the Context id. Called from boot(), the Context id overrides it instead.
  */
 trait HasTraceId
 {
