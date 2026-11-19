@@ -244,6 +244,18 @@ The three outcomes when the server receives a key (section 2 of the API contract
 - Same key, still in flight: `IdempotencyConflictInFlightException` (retryable). The connector backs off and retries.
 - Same key, different request: `IdempotencyKeyReusedException` (non-retryable, surfaces immediately).
 
+## Trace Id
+
+Every request the SDK sends carries an `X-Trace-Id` header, so a call can be followed from the caller's logs into Lakeview's. The value comes from `trace_id` in Laravel Context and is sent unchanged; the SDK does not check its format. Lakeview uses it only when it is a valid ULID, and otherwise makes its own, so a non-ULID id will not show up in Lakeview's logs.
+
+```php
+use Illuminate\Support\Facades\Context;
+
+Context::add('trace_id', $traceId); // every Lakeview call from here on sends this id
+```
+
+When Context has no `trace_id` (or holds null), the SDK mints a ULID and writes it into Context before sending, so the caller's own log lines carry the same id. Context is read as each request goes out, so changing `trace_id` mid-process changes the id on the next call. A retried request resends the same id.
+
 ## Videos resource (quick reference)
 
 ```php
