@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.6.1...v0.6.2) (2026-11-19)
+
+
+### Bug Fixes
+
+* mint a Trace Id when Context holds an empty or non-string trace_id ([#104](https://github.com/sidis405/lakeview-php-sdk/issues/104)) ([e2d0abb](https://github.com/sidis405/lakeview-php-sdk/commit/e2d0abbdd57e65c2e921be154b82b2b9b9488b35))
+
 ## [0.6.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.6.0...v0.6.1) (2026-11-19)
 
 
