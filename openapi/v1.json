@@ -6637,6 +6637,21 @@
                             }
                         }
                     },
+                    "503": {
+                        "description": "The Stream Worker gave no answer to the seat request for a realtime stream, so no counted viewer seat could be taken (service_unavailable). Retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "429": {
                         "description": "Too many requests; retry after the Retry-After delay.",
                         "content": {

@@ -223,7 +223,8 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * The Playback Token lasts 6 hours by default. `$viewerRef` is your own id for the viewer.
+     * The Playback Token lasts 20 minutes; fetch playback again when it expires.
+     * `$viewerRef` is your own id for the viewer.
      * Lakeview stores it in the token so your analytics can match plays to viewers,
      * and drops a malformed or over-long value.
      *

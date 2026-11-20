@@ -6,7 +6,7 @@ namespace Lakeview\Sdk\Data;
 
 /**
  * Check `playable` before building a player: the URLs are null while it is false.
- * `token` is the Playback Token the player sends when fetching playlists. It lasts 6 hours by default.
+ * `token` is the Playback Token the player sends when fetching playlists. It lasts 20 minutes; fetch playback again when it expires.
  */
 final readonly class PlaybackData
 {
