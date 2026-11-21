@@ -44,13 +44,21 @@ class VideosResource extends BaseResource
      * - null: only the videos not in any folder.
      * - an id: only the videos directly inside that folder.
      *
+     * `$tags` keeps only the videos that have every one of them; the server cleans each
+     * tag the way it saves them, so 'Product Demo' finds 'product-demo'. Up to 20 tags.
+     *
+     * @param  list<string>  $tags
      * @return list<VideoData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function list(int|false|null $folderId = false): array
+    public function list(int|false|null $folderId = false, array $tags = []): array
     {
-        return $this->sendForAllPages(fn (): ListVideosRequest => new ListVideosRequest, ['filter[folder_id]' => $folderId], VideoData::class);
+        return $this->sendForAllPages(
+            fn (): ListVideosRequest => new ListVideosRequest,
+            ['filter[folder_id]' => $folderId, 'filter[tags]' => $tags === [] ? false : implode(',', $tags)],
+            VideoData::class,
+        );
     }
 
     /**
