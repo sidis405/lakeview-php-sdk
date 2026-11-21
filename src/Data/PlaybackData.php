@@ -6,7 +6,7 @@ namespace Lakeview\Sdk\Data;
 
 /**
  * Check `playable` before building a player: the URLs are null while it is false.
- * The URLs are on Lakeview's viewing address, not the app's address.
+ * The URLs are on Lakeview's app address, under `/play/{token}`.
  * `token` is the Playback Token the player sends when fetching playlists. It lasts 20 minutes; fetch playback again when it expires.
  */
 final readonly class PlaybackData
