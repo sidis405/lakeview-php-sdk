@@ -23,20 +23,11 @@ trait HasTraceId
     {
         $traceId = Context::get('trace_id');
 
-        if (! is_string($traceId) || $this->isBlankTraceId($traceId)) {
+        if (! is_string($traceId) || trim($traceId) === '') {
             $traceId = (string) Str::ulid();
             Context::add('trace_id', $traceId);
         }
 
         $pendingRequest->headers()->add('X-Trace-Id', $traceId);
-    }
-
-    /**
-     * A non-breaking or ideographic space counts as blank, and so does NUL.
-     * preg_match fails on an id that is not valid UTF-8, so such an id counts as not blank and is sent unchanged.
-     */
-    private function isBlankTraceId(string $traceId): bool
-    {
-        return preg_match('/^[\s\p{Z}\x00]*$/u', $traceId) === 1;
     }
 }
