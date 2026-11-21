@@ -129,6 +129,6 @@ final class MultipartUploader
 
     private function partLength(int $offset, int $partSize, int $fileSize): int
     {
-        return max(0, min($partSize, $fileSize - $offset));
+        return min($partSize, $fileSize - $offset);
     }
 }

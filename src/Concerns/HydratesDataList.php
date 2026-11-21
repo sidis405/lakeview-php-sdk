@@ -7,11 +7,14 @@ namespace Lakeview\Sdk\Concerns;
 use Closure;
 use Saloon\Http\Response;
 
+/**
+ * @internal
+ */
 trait HydratesDataList
 {
     /**
      * Hydrates every item under `data`. Most list endpoints send the whole list in one
-     * response. A paged list (folders) is hydrated one page at a time.
+     * response. A paged list is hydrated one page at a time.
      *
      * @template T of object
      *

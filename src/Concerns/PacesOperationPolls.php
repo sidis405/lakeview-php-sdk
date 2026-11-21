@@ -11,8 +11,8 @@ use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 
 /**
  * Every blocking wait polls through this loop: the Operation handle and the
- * library export both use it. One loop keeps their input check, the sleep
- * between polls and the timeout the same.
+ * library export both use it. One loop keeps the sleep between polls and
+ * the timeout the same.
  */
 trait PacesOperationPolls
 {
@@ -50,6 +50,7 @@ trait PacesOperationPolls
             }
         }
 
+        // No poll ran, and there is no status to report, only when `$maxPolls` is below 1.
         throw new OperationTimedOutException($operationId, $latest->status ?? '', $maxPolls);
     }
 
