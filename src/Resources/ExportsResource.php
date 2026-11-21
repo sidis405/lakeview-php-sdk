@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Closure;
-use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\PacesOperationPolls;
 use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
@@ -85,7 +84,6 @@ class ExportsResource extends BaseResource
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
      * @param  int  $maxPolls  How many polls to make before giving up on a server that never finishes.
      *
-     * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Export does not resolve within `$maxPolls`.
@@ -96,8 +94,6 @@ class ExportsResource extends BaseResource
         ?Closure $onProgress = null,
         int $maxPolls = self::DEFAULT_MAX_POLLS,
     ): ExportDownloadOutcome {
-        $this->assertCanPoll(__FUNCTION__, $maxPolls);
-
         $initial = $this->sendFor(new CreateExportRequest($tiers), OperationData::class);
 
         $exportId = $initial->id;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Operations;
 
-use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\PacesOperationPolls;
 use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
@@ -48,15 +47,12 @@ final class Operation
     }
 
     /**
-     * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Operation is still queued or running after `$maxPolls` polls.
      * @throws LakeviewRequestException
      */
     public function wait(int $maxPolls = self::DEFAULT_MAX_POLLS): OperationData
     {
-        $this->assertCanPoll(__FUNCTION__, $maxPolls);
-
         if ($this->latest?->isTerminal()) {
             return $this->succeededOrThrow($this->latest);
         }

@@ -23,12 +23,10 @@ Set environment variables in `.env`:
 ```env
 LAKEVIEW_SDK_BASE_URL=https://withlakeview.com/api/v1
 LAKEVIEW_SDK_TOKEN=your-sanctum-token
-LAKEVIEW_SDK_RETRY_TRIES=3
-LAKEVIEW_SDK_RETRY_INTERVAL=250
 LAKEVIEW_SDK_WEBHOOK_SECRET=your-webhook-signing-secret
 ```
 
-`config/lakeview-sdk.php` maps those vars to `base_url`, `token`, `retry.tries`, `retry.interval`, and `webhook.secret`. The service provider binds `Lakeview\Sdk\Lakeview` as a singleton and registers the `lakeview.webhook` middleware alias automatically.
+`config/lakeview-sdk.php` maps those vars to `base_url`, `token`, and `webhook.secret`. The service provider binds `Lakeview\Sdk\Lakeview` as a singleton and registers the `lakeview.webhook` middleware alias automatically.
 
 ## Facade entry points
 
@@ -212,7 +210,7 @@ Resource methods throw the typed exception.
 
 `ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `SpendBudgetExceededException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveDisabledException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServiceUnavailableException`, `ServerErrorException`. An unrecognized code yields `UnknownApiException`.
 
-Non-retryable errors surface immediately. Retryable errors (`$retryable === true`) are retried automatically by the connector up to `lakeview-sdk.retry.tries` times with backoff; only the final failure after all attempts raises the exception.
+Non-retryable errors surface immediately. Retryable errors (`$retryable === true`) are retried automatically by the connector up to 3 times with backoff; only the final failure after all attempts raises the exception.
 
 ## Webhook signature verification
 

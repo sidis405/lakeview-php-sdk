@@ -15,7 +15,11 @@ uses(TestCase::class)->in('Feature');
 
 function fakeConnector(?int $tries = null, ?int $retryInterval = null): LakeviewConnector
 {
-    return new LakeviewConnector('https://example.test/api/v1', 'tok', $tries, $retryInterval);
+    $connector = new LakeviewConnector('https://example.test/api/v1', 'tok');
+    $connector->tries = $tries ?? $connector->tries;
+    $connector->retryInterval = $retryInterval ?? $connector->retryInterval;
+
+    return $connector;
 }
 
 /**

@@ -20,7 +20,6 @@ php artisan vendor:publish --tag=lakeview-sdk-config
 |---|---|---|
 | `base_url` | `LAKEVIEW_SDK_BASE_URL` | Defaults to `https://withlakeview.com/api/v1`. |
 | `token` | `LAKEVIEW_SDK_TOKEN` | Sanctum token sent as a Bearer credential. Without it the API returns 401. |
-| `retry.tries` / `retry.interval` | `LAKEVIEW_SDK_RETRY_TRIES` / `LAKEVIEW_SDK_RETRY_INTERVAL` | Retries for transport faults, 429 and 5xx, and the base backoff in ms. |
 | `webhook.secret` | `LAKEVIEW_SDK_WEBHOOK_SECRET` | Secret the `lakeview.webhook` middleware checks deliveries against. |
 
 ## Quick start

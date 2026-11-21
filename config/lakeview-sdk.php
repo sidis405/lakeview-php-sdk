@@ -30,26 +30,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Retry Posture
-    |--------------------------------------------------------------------------
-    |
-    | `tries` is how many attempts to make in total, and `interval` is the
-    | first wait between them in milliseconds. The wait doubles after each
-    | failed attempt, and a Retry-After delay from the server is added on top.
-    |
-    | A dropped connection is always retried. So is any error whose body sets
-    | `meta.retryable` to true. A body without that flag is retried only on a
-    | 429 or 5xx.
-    |
-    */
-
-    'retry' => [
-        'tries' => (int) env('LAKEVIEW_SDK_RETRY_TRIES', 3),
-        'interval' => (int) env('LAKEVIEW_SDK_RETRY_INTERVAL', 250),
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Webhook Verification
     |--------------------------------------------------------------------------
     |

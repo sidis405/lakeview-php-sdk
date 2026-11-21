@@ -134,19 +134,6 @@ it('raises a distinct timeout exception when the Operation never reaches a termi
     expect($this->pauses())->toBe([1000, 1000]);
 });
 
-it('rejects a non-positive maxPolls before sending any request', function (): void {
-    Saloon::fake([
-        MockResponse::make(operationEnvelope('succeeded'), 200),
-    ]);
-
-    $operation = new Operation(fakeConnector(), 'op-1');
-
-    expect(fn (): OperationData => $operation->wait(maxPolls: 0))
-        ->toThrow(InvalidArgumentException::class);
-
-    Saloon::assertSentCount(0);
-});
-
 it('resolves an already-terminal handle without an opening network poll', function (): void {
     Saloon::fake([
         MockResponse::make(operationEnvelope('succeeded'), 200),
