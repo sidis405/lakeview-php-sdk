@@ -12,6 +12,7 @@ use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Requests\Tags\ListTagsRequest;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateWatchLinkRequest;
@@ -50,6 +51,20 @@ class VideosResource extends BaseResource
     public function list(int|false|null $folderId = false): array
     {
         return $this->sendForAllPages(fn (): ListVideosRequest => new ListVideosRequest, ['filter[folder_id]' => $folderId], VideoData::class);
+    }
+
+    /**
+     * Every tag on at least one of your videos, sorted by name, in the cleaned form
+     * Lakeview saves: lowercase words joined by hyphens.
+     *
+     * @return list<string>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function tags(): array
+    {
+        /** @var list<string> */
+        return $this->connector->send(new ListTagsRequest)->throw()->dto();
     }
 
     /**

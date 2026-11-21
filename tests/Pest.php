@@ -215,6 +215,7 @@ function videoEnvelope(array $attrOverrides = []): array
                 'processing_status' => 'completed',
                 'processing_stages' => null,
                 'folder_id' => null,
+                'tags' => ['onboarding', 'product-demo'],
                 'created_at' => '2025-01-15T10:00:00Z',
                 'updated_at' => '2025-01-15T10:05:00Z',
             ], $attrOverrides),
@@ -670,6 +671,17 @@ function webhookDeliveryAttemptResource(string $id, array $attributeOverrides = 
             'created_at' => '2025-02-01T08:00:00+00:00',
         ], $attributeOverrides),
     ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function tagsEnvelope(): array
+{
+    return ['data' => [
+        ['id' => 'onboarding', 'type' => 'tags', 'attributes' => ['name' => 'onboarding']],
+        ['id' => 'product-demo', 'type' => 'tags', 'attributes' => ['name' => 'product-demo']],
+    ]];
 }
 
 /**

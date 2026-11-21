@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Facades\Lakeview;
+use Lakeview\Sdk\Requests\Tags\ListTagsRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
 use Saloon\Http\Faking\MockResponse;
@@ -41,7 +42,26 @@ it('flattens the JSON:API envelope, exposing meta.available_actions and relation
         ->and($video->renditionIds)->toBe(['rnd-1', 'rnd-2'])
         ->and($video->assetIds)->toBe(['ast-1'])
         ->and($video->latestProcessingJobId)->toBe('job-99')
-        ->and($video->folderId)->toBeNull();
+        ->and($video->folderId)->toBeNull()
+        ->and($video->tags)->toBe(['onboarding', 'product-demo']);
+});
+
+it('has no tags when the server sends none', function (): void {
+    Saloon::fake([
+        GetVideoRequest::class => MockResponse::make(videoEnvelope(['tags' => []]), 200),
+    ]);
+
+    expect(Lakeview::videos()->get('vid-1')->tags)->toBe([]);
+});
+
+it('Lakeview::videos()->tags() lists the account tag names in the order the server sends', function (): void {
+    Saloon::fake([
+        ListTagsRequest::class => MockResponse::make(tagsEnvelope(), 200),
+    ]);
+
+    expect(Lakeview::videos()->tags())->toBe(['onboarding', 'product-demo']);
+
+    Saloon::assertSent(fn (ListTagsRequest $request): bool => $request->resolveEndpoint() === '/tags');
 });
 
 it('sets renditions to an empty array when included is absent', function (): void {
