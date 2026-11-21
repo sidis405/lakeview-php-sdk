@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.3...v0.7.4) (2026-11-21)
+
+
+### Bug Fixes
+
+* document 20-minute playback tokens ([#136](https://github.com/sidis405/lakeview-php-sdk/issues/136)) ([2182e8c](https://github.com/sidis405/lakeview-php-sdk/commit/2182e8c1bf594e8936746030e7ecf886c0fb3599)), closes [#128](https://github.com/sidis405/lakeview-php-sdk/issues/128)
+
 ## [0.7.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.2...v0.7.3) (2026-11-21)
 
 
