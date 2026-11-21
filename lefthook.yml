@@ -49,13 +49,19 @@ pre-push:
             priority: 2
             files: git ls-files composer.json
             run: test -n "{files}" && bash scripts/q-all-php.sh
+        # No GitHub Actions run: fails when HEAD carries a workflow that
+        # .github/workflows-allowed does not name with a reason.
+        workflows:
+            priority: 3
+            files: git ls-files composer.json
+            run: test -n "{files}" && bash scripts/check-workflows.sh
         # Runs only after the gate passed (piped). It reads the pushed refs on stdin,
         # fails the push on a dirty tree, refuses any pushed SHA other than the
         # tested HEAD, and detaches a poller that posts the signoff/tests and
         # signoff/lint statuses once HEAD lands on the remote.
         # See scripts/signoff-after-push.sh.
         signoff:
-            priority: 3
+            priority: 4
             use_stdin: true
             files: git ls-files composer.json
             run: test -n "{files}" && bash scripts/signoff-after-push.sh

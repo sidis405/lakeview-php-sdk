@@ -70,6 +70,10 @@ composer require saloonphp/laravel-plugin --dev
 
 Every concrete class is `final` except `Lakeview` and the resource classes, which stay open so a test can mock them with Mockery.
 
+## Releasing
+
+Maintainers release from a clean checkout of `main` with `scripts/release.sh` (`-n` for a dry run): it opens the release-please PR, signs off a release-only diff, merges it and tags the release. No GitHub Actions run.
+
 ## License
 
 MIT.
