@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Imports;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\ImportData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
@@ -17,6 +18,7 @@ final class CreateImportRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -30,10 +32,7 @@ final class CreateImportRequest extends Request implements HasBody
 
     public function createDtoFromResponse(Response $response): ImportData
     {
-        return ImportData::fromJsonApi(
-            data: (array) $response->json('data'),
-            documentMeta: (array) $response->json('meta', []),
-        );
+        return $this->oneFrom($response, fn (array $data, array $included, array $meta): ImportData => ImportData::fromJsonApi($data, documentMeta: $meta));
     }
 
     /** @return array<string, mixed> */

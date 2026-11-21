@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\WebhookSecretData;
 use Override;
 use Saloon\Enums\Method;
@@ -19,6 +20,7 @@ final class RotateWebhookEndpointSecretRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -32,6 +34,6 @@ final class RotateWebhookEndpointSecretRequest extends Request
 
     public function createDtoFromResponse(Response $response): WebhookSecretData
     {
-        return WebhookSecretData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, WebhookSecretData::fromJsonApi(...));
     }
 }

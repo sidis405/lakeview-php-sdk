@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Operations;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\OperationData;
 use Override;
 use Saloon\Enums\Method;
@@ -14,6 +15,7 @@ use Saloon\Http\Response;
 final class GetOperationRequest extends Request
 {
     use EncodesPathParameters;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::GET;
@@ -31,9 +33,6 @@ final class GetOperationRequest extends Request
      */
     public function createDtoFromResponse(Response $response): OperationData
     {
-        return OperationData::fromJsonApi(
-            data: (array) $response->json('data'),
-            documentMeta: (array) $response->json('meta', []),
-        );
+        return $this->oneFrom($response, fn (array $data, array $included, array $meta): OperationData => OperationData::fromJsonApi($data, documentMeta: $meta));
     }
 }

@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\LiveStreams;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Override;
 use Saloon\Enums\Method;
@@ -16,6 +17,7 @@ final class CreateHostPreviewGrantRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -29,6 +31,6 @@ final class CreateHostPreviewGrantRequest extends Request
 
     public function createDtoFromResponse(Response $response): LiveHostPreviewGrantData
     {
-        return LiveHostPreviewGrantData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, LiveHostPreviewGrantData::fromJsonApi(...));
     }
 }

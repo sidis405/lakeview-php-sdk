@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\VideoData;
 use Override;
 use Saloon\Enums\Method;
@@ -16,6 +17,7 @@ final class ArchiveVideoRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -29,9 +31,6 @@ final class ArchiveVideoRequest extends Request
 
     public function createDtoFromResponse(Response $response): VideoData
     {
-        return VideoData::fromJsonApi(
-            data: (array) $response->json('data'),
-            included: (array) $response->json('included', []),
-        );
+        return $this->oneFrom($response, VideoData::fromJsonApi(...));
     }
 }

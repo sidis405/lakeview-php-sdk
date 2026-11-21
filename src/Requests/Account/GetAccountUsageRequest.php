@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Account;
 
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Override;
 use Saloon\Enums\Method;
@@ -12,6 +13,8 @@ use Saloon\Http\Response;
 
 final class GetAccountUsageRequest extends Request
 {
+    use HydratesData;
+
     #[Override]
     protected Method $method = Method::GET;
 
@@ -22,6 +25,6 @@ final class GetAccountUsageRequest extends Request
 
     public function createDtoFromResponse(Response $response): UsageStatsData
     {
-        return UsageStatsData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, UsageStatsData::fromJsonApi(...));
     }
 }
