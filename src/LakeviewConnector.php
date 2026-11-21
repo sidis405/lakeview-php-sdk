@@ -44,17 +44,7 @@ final class LakeviewConnector extends Connector
     public function __construct(
         protected string $baseUrl,
         #[SensitiveParameter] protected ?string $token = null,
-        ?int $tries = null,
-        ?int $retryInterval = null,
-    ) {
-        if ($tries !== null) {
-            $this->tries = $tries;
-        }
-
-        if ($retryInterval !== null) {
-            $this->retryInterval = $retryInterval;
-        }
-    }
+    ) {}
 
     public function boot(PendingRequest $pendingRequest): void
     {

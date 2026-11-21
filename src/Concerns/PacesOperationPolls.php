@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Concerns;
 
 use Closure;
-use InvalidArgumentException;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
@@ -27,21 +26,6 @@ trait PacesOperationPolls
     private const int DEFAULT_MAX_POLLS = 600;
 
     abstract private function pause(int $milliseconds): void;
-
-    /**
-     * Callers run this before sending any request, so a `$maxPolls` below one fails
-     * before it starts server work that nobody would wait for.
-     *
-     * @throws InvalidArgumentException When `$maxPolls` is less than one.
-     */
-    private function assertCanPoll(string $method, int $maxPolls): void
-    {
-        if ($maxPolls < 1) {
-            throw new InvalidArgumentException(
-                "{$method}() needs at least one poll; {$maxPolls} given."
-            );
-        }
-    }
 
     /**
      * @param  Closure(): OperationData  $poll  Sends one poll.

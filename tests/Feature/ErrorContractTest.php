@@ -29,7 +29,8 @@ it('returns the 401 response instead of throwing when unauthenticated', function
         ], 401),
     ]);
 
-    $connector = new LakeviewConnector('https://example.test/api/v1', retryInterval: 0);
+    $connector = new LakeviewConnector('https://example.test/api/v1');
+    $connector->retryInterval = 0;
 
     $response = $connector->send(new GetCapabilitiesRequest);
 

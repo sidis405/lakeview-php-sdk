@@ -27,8 +27,6 @@ class Lakeview
     public function __construct(
         protected string $baseUrl,
         #[SensitiveParameter] protected ?string $token = null,
-        protected ?int $tries = null,
-        protected ?int $retryInterval = null,
     ) {}
 
     public function connector(): LakeviewConnector
@@ -36,8 +34,6 @@ class Lakeview
         return new LakeviewConnector(
             baseUrl: $this->baseUrl,
             token: $this->token,
-            tries: $this->tries,
-            retryInterval: $this->retryInterval,
         );
     }
 
