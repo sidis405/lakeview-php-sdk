@@ -712,3 +712,24 @@ expect()->extend('toMatchResponseSchema', function (string $method, string $path
 
     return $this;
 });
+
+/**
+ * Every PHP file under a directory, as a path from the repo root, for the arch tests.
+ *
+ * @return list<string>
+ */
+function sourceFiles(string $directory = 'src'): array
+{
+    $root = dirname(__DIR__);
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$directory}", FilesystemIterator::SKIP_DOTS));
+
+    $paths = [];
+    foreach ($files as $file) {
+        if ($file->getExtension() === 'php') {
+            $paths[] = substr($file->getPathname(), strlen($root) + 1);
+        }
+    }
+    sort($paths);
+
+    return $paths;
+}

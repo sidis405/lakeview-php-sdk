@@ -43,7 +43,7 @@ if [ -n "$unexpected" ]; then
   die "PR #$num changes files outside ${release_files[*]}; not signed. Run the local gate on it."
 fi
 
-# The list was read for the PR's current head; if the head moved, it no longer describes it.
+# The list was read for the PR's current head; a moved head makes it out of date.
 [ "$(head_sha)" = "$sha" ] || die "PR #$num head moved past $sha while its files were read; run me again."
 
 if [ "$dry" = 1 ]; then

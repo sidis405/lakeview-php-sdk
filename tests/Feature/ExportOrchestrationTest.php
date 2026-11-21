@@ -358,7 +358,7 @@ it('video() stops at a later object the re-fetched manifest dropped, without try
             ['key' => $key1, 'url' => $urlA1],
             ['key' => $key2, 'url' => $urlA2],
         ]), 200),
-        // The re-fetch no longer lists the poster.
+        // The re-fetch does not list the poster.
         MockResponse::make(exportManifestBody([['key' => $key1, 'url' => $urlA1p]]), 200),
     ]);
 
@@ -601,7 +601,7 @@ it('video() throws a descriptive error when the re-fetched manifest no longer co
     $key = 'users/u1/v1/source.mp4';
 
     $manifestA = exportManifestBody([['key' => $key, 'url' => $url]]);
-    // The re-fetched manifest no longer has the original key.
+    // The re-fetched manifest does not have the original key.
     $manifestEmpty = exportManifestBody([['key' => 'users/u1/v1/other.mp4', 'url' => 'https://storage.test/other.mp4']]);
 
     Saloon::fake([

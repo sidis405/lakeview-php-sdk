@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Exports;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\OperationData;
 use Override;
 use Saloon\Enums\Method;
@@ -19,6 +20,7 @@ use Saloon\Http\Response;
 final class GetExportRequest extends Request
 {
     use EncodesPathParameters;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::GET;
@@ -32,17 +34,14 @@ final class GetExportRequest extends Request
 
     public function createDtoFromResponse(Response $response): OperationData
     {
-        $data = (array) $response->json('data');
+        return $this->oneFrom($response, static function (array $data, array $included, array $meta): OperationData {
+            // /exports/{id} sends attributes.error as a plain string, while
+            // /operations/{id} sends {class, reason}. Wrap it so errorReason is set.
+            if (is_string($data['attributes']['error'] ?? null)) {
+                $data['attributes']['error'] = ['reason' => $data['attributes']['error']];
+            }
 
-        // /exports/{id} sends attributes.error as a plain string, while
-        // /operations/{id} sends {class, reason}. Wrap it so errorReason is set.
-        if (is_string($data['attributes']['error'] ?? null)) {
-            $data['attributes']['error'] = ['reason' => $data['attributes']['error']];
-        }
-
-        return OperationData::fromJsonApi(
-            data: $data,
-            documentMeta: (array) $response->json('meta', []),
-        );
+            return OperationData::fromJsonApi($data, documentMeta: $meta);
+        });
     }
 }
