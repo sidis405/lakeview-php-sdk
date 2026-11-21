@@ -264,7 +264,8 @@ $videos    = Lakeview::videos()->list(null);         // videos not in any folder
 $videos    = Lakeview::videos()->list(7);            // videos directly inside folder 7
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
-$video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]);
+$tags      = Lakeview::videos()->tags();             // list<string>, every tag in use, sorted by name
+$video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]); // $video->tags is list<string>, cleaned: 'Product Demo' becomes 'product-demo'
 $video     = Lakeview::videos()->update($id, ['title' => 'Updated', 'tags' => []]);
             Lakeview::videos()->delete($id);           // void; 204
 $video     = Lakeview::videos()->archive($id);         // VideoData (synchronous)

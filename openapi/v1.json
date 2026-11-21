@@ -5817,7 +5817,7 @@
         "/v1/live-streams/{liveStream}": {
             "get": {
                 "operationId": "v1.live-streams.show",
-                "description": "Returns the live stream: its status and whether the feed is connected. A stream that streams\na meeting also has the meeting bot's status. Once the stream is archived, it links to the\nVideo that holds the recording. Poll this to follow a stream's status.",
+                "description": "Returns the live stream: its status and whether the feed is connected. A stream that streams\na meeting also has the meeting bot's status. Once the stream is archived, it links to the\nVideo that holds the recording. Poll this to follow a stream's status.\n\nA live stream is as public as its link: anyone who has the stream ID can watch it and read\nits live transcript. Lakeview does not check who is watching, so keep access control in your\nown app.",
                 "summary": "Read a Live Stream",
                 "tags": [
                     "LiveStreams"
@@ -6509,7 +6509,7 @@
         "/v1/live-streams/{liveStream}/playback": {
             "get": {
                 "operationId": "v1.live-streams.playback.show",
-                "description": "Creates a short-lived signed URL for the audience playlist and returns it as a JSON:API\nresource. The URL is there while the stream is live. A `normal` stream also keeps it for a\nshort time after it ends so viewers can reach the end. At any other time `playable` is false and the URL is null. The\nURL expires after 20 minutes; call this endpoint again for a fresh one.\n\nThe response holds a signed credential, so it is sent `no-store, private`. That stops any\ncache from keeping it and replaying it later.\n\nYou can pass a `session_ref` query parameter, such as your room session id, and it comes\nback unchanged for your own records. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
+                "description": "Creates a short-lived URL for the audience playlist, with a Playback Token in its path, and\nreturns it as a JSON:API resource. The URL is there while the stream is live. A `normal` stream also keeps it for a\nshort time after it ends so viewers can reach the end. At any other time `playable` is false and the URL is null. The\nURL expires after 20 minutes; call this endpoint again for a fresh one.\n\nThe response holds a signed credential, so it is sent `no-store, private`. That stops any\ncache from keeping it and replaying it later.\n\nYou can pass a `session_ref` query parameter, such as your room session id, and it comes\nback unchanged for your own records. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
                 "summary": "Fetch playback credentials for a Live Stream",
                 "tags": [
                     "LiveStreams"
@@ -7216,6 +7216,139 @@
                     },
                     "403": {
                         "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/tags": {
+            "get": {
+                "operationId": "v1.tags.index",
+                "description": "Returns every tag that is on at least one of your Videos, sorted by name. The list is\nnot paginated.",
+                "summary": "List tags",
+                "tags": [
+                    "Tags"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Your tags that are in use, sorted by name.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TagResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -8753,7 +8886,7 @@
         "/v1/videos": {
             "get": {
                 "operationId": "v1.videos.index",
-                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder.",
+                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. The two filters can be used together.",
                 "summary": "List Videos",
                 "tags": [
                     "Videos"
@@ -8766,6 +8899,15 @@
                             "type": "string",
                             "pattern": "^(null|[0-9]+)$"
                         }
+                    },
+                    {
+                        "name": "filter[tags]",
+                        "in": "query",
+                        "description": "Comma-separated tags. Lists only the Videos that have every one of them. Each tag\nis cleaned the same way as when it is saved, so `Product Demo` finds `product-demo`.\nUp to 20 tags, each at most 50 characters.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "onboarding,product-demo"
                     },
                     {
                         "name": "page",
@@ -9712,7 +9854,7 @@
         "/v1/videos/{video}/playback": {
             "get": {
                 "operationId": "v1.videos.playback.show",
-                "description": "Creates a Playback Token and returns the playlist URL and the other media URLs\nthat carry it, as a JSON:API resource. The token expires after 6 hours by default; call this\nendpoint again for a fresh one.\n\nAnyone holding the token or the URLs can play the Video until it expires, so the response\nis sent `no-store, private`. That stops any cache from keeping it and replaying it later.\n\nYou can pass your own viewer reference as the `viewer_ref` query parameter, and it is stored\nin the token for your own analytics. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
+                "description": "Creates a Playback Token and returns the playlist URL and the other media URLs\nthat carry it, as a JSON:API resource. The token expires after 20 minutes by default; call this\nendpoint again for a fresh one.\n\nAnyone holding the token or the URLs can play the Video until it expires, so the response\nis sent `no-store, private`. That stops any cache from keeping it and replaying it later.\n\nYou can pass your own viewer reference as the `viewer_ref` query parameter, and it is stored\nin the token for your own analytics. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
                 "summary": "Fetch playback credentials for a Video",
                 "tags": [
                     "Videos"
@@ -14250,9 +14392,9 @@
                             },
                             "url": {
                                 "type": "string",
-                                "description": "The link to send to viewers. It is shown only in this response, so copy it now: it\ncarries the secret that opens the link, which Lakeview does not keep.",
+                                "description": "The link to send to viewers, on the viewing address. It is shown only in this\nresponse, so copy it now: it carries the secret that opens the link, which Lakeview\ndoes not keep.",
                                 "examples": [
-                                    "https://withlakeview.com/shared/9fKx2mQ7pLr4Tz8vNc3bYh6Wd1sGa5Je0uXo7Rk2Vq4MnB8t"
+                                    "https://play.withlakeview.com/shared/9fKx2mQ7pLr4Tz8vNc3bYh6Wd1sGa5Je0uXo7Rk2Vq4MnB8t"
                                 ]
                             }
                         }
@@ -14338,9 +14480,9 @@
                             },
                             "url": {
                                 "type": "string",
-                                "description": "The link to send to viewers. It is shown only in this response, so copy it now: it\ncarries the secret that opens the link, which Lakeview does not keep.",
+                                "description": "The link to send to viewers, on the viewing address. It is shown only in this\nresponse, so copy it now: it carries the secret that opens the link, which Lakeview\ndoes not keep.",
                                 "examples": [
-                                    "https://withlakeview.com/watch/9fKx2mQ7pLr4Tz8vNc3bYh6Wd1sGa5Je0uXo7Rk2Vq4MnB8t"
+                                    "https://play.withlakeview.com/watch/9fKx2mQ7pLr4Tz8vNc3bYh6Wd1sGa5Je0uXo7Rk2Vq4MnB8t"
                                 ]
                             }
                         }
@@ -15433,7 +15575,7 @@
                         "properties": {
                             "playable": {
                                 "type": "boolean",
-                                "description": "Whether the stream can be played now. When false, both URLs are null.",
+                                "description": "Whether the stream can be played now. When false, both URLs are null. A\n`realtime` stream with no viewer seat left is not playable.",
                                 "examples": [
                                     true
                                 ]
@@ -15445,7 +15587,7 @@
                                 ],
                                 "description": "The short-lived HLS playback URL. For a `normal` stream it is set while the\nstream is live and for a short time after it ends, so players can finish the last\nsegments. For a `realtime` stream it is a low-latency HLS URL, set only while the\nstream is live.",
                                 "examples": [
-                                    "https://withlakeview.com/live/01jh8r7s9t0v1w2x3y4z5a6b7c/master.m3u8?expires=1768473600&signature=4f2a9c"
+                                    "https://play.withlakeview.com/eyJhbGciOiJFZERTQSJ9.eyJsaWQiOiIwMWpoOHI3czl0MHYxdzJ4M3k0ejVhNmI3YyJ9.4f2a9c/hls/master.m3u8"
                                 ]
                             },
                             "whep_url": {
@@ -15622,9 +15764,9 @@
                             },
                             "watch_url": {
                                 "type": "string",
-                                "description": "The public watch page for the stream. Anyone with the link can open it.",
+                                "description": "The public watch page on the viewing address. Anyone with the link can open it.",
                                 "examples": [
-                                    "https://withlakeview.com/live/01jh8r7s9t0v1w2x3y4z5a6b7c"
+                                    "https://play.withlakeview.com/live/01jh8r7s9t0v1w2x3y4z5a6b7c"
                                 ]
                             },
                             "video_url": {
@@ -15908,9 +16050,9 @@
                             },
                             "watch_url": {
                                 "type": "string",
-                                "description": "The public watch page for the stream. Anyone with the link can open it.",
+                                "description": "The public watch page on the viewing address. Anyone with the link can open it.",
                                 "examples": [
-                                    "https://withlakeview.com/live/01jh8r7s9t0v1w2x3y4z5a6b7c"
+                                    "https://play.withlakeview.com/live/01jh8r7s9t0v1w2x3y4z5a6b7c"
                                 ]
                             },
                             "video_url": {
@@ -16784,7 +16926,7 @@
                             },
                             "token": {
                                 "type": "string",
-                                "description": "The Playback Token in all of the URLs above. It expires after 6 hours by default, so ask\nfor playback again to get fresh URLs.",
+                                "description": "The Playback Token in all of the URLs above. It expires after 20 minutes by default, so ask\nfor playback again to get fresh URLs.",
                                 "examples": [
                                     "eyJhbGciOi..."
                                 ]
@@ -17591,6 +17733,35 @@
                 ],
                 "title": "StorageSyncStatusResource"
             },
+            "TagResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "tags"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "description": "The tag in its cleaned form: lowercase, with words joined by hyphens. Pass it to\n`filter[tags]` on the video list.",
+                                "examples": [
+                                    "product-demo"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "TagResource"
+            },
             "UploadSessionResource": {
                 "type": "object",
                 "properties": {
@@ -17817,6 +17988,19 @@
                                 "examples": [
                                     "How to set up your first project in five minutes."
                                 ]
+                            },
+                            "tags": {
+                                "type": "array",
+                                "description": "The Video's tags in the form Lakeview saved them: lowercase words joined by\nhyphens, so \"Product Demo\" becomes `product-demo`. Sorted by name, and an empty\nlist when the Video has none.",
+                                "examples": [
+                                    [
+                                        "onboarding",
+                                        "product-demo"
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
                             },
                             "status": {
                                 "type": "string",
@@ -18493,12 +18677,19 @@
                                 "processing.stage.failed",
                                 "moderation.approved",
                                 "moderation.rejected",
+                                "livestream.created",
                                 "livestream.feed_connected",
                                 "livestream.went_live",
                                 "livestream.feed_disconnected",
                                 "livestream.feed_reconnected",
                                 "livestream.ended",
+                                "livestream.cancelled",
                                 "livestream.archived",
+                                "livestream.archive_failed",
+                                "livestream.bridge.in_call",
+                                "livestream.bridge.admission_denied",
+                                "livestream.bridge.removed_from_call",
+                                "livestream.bridge.no_media",
                                 "livestream.scheduling_failed",
                                 "sync.completed",
                                 "sync.failed",
@@ -18757,12 +18948,19 @@
                                             "processing.stage.failed",
                                             "moderation.approved",
                                             "moderation.rejected",
+                                            "livestream.created",
                                             "livestream.feed_connected",
                                             "livestream.went_live",
                                             "livestream.feed_disconnected",
                                             "livestream.feed_reconnected",
                                             "livestream.ended",
+                                            "livestream.cancelled",
                                             "livestream.archived",
+                                            "livestream.archive_failed",
+                                            "livestream.bridge.in_call",
+                                            "livestream.bridge.admission_denied",
+                                            "livestream.bridge.removed_from_call",
+                                            "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "sync.completed",
                                             "sync.failed"
@@ -18858,12 +19056,19 @@
                                             "processing.stage.failed",
                                             "moderation.approved",
                                             "moderation.rejected",
+                                            "livestream.created",
                                             "livestream.feed_connected",
                                             "livestream.went_live",
                                             "livestream.feed_disconnected",
                                             "livestream.feed_reconnected",
                                             "livestream.ended",
+                                            "livestream.cancelled",
                                             "livestream.archived",
+                                            "livestream.archive_failed",
+                                            "livestream.bridge.in_call",
+                                            "livestream.bridge.admission_denied",
+                                            "livestream.bridge.removed_from_call",
+                                            "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "sync.completed",
                                             "sync.failed"
@@ -18959,12 +19164,19 @@
                                             "processing.stage.failed",
                                             "moderation.approved",
                                             "moderation.rejected",
+                                            "livestream.created",
                                             "livestream.feed_connected",
                                             "livestream.went_live",
                                             "livestream.feed_disconnected",
                                             "livestream.feed_reconnected",
                                             "livestream.ended",
+                                            "livestream.cancelled",
                                             "livestream.archived",
+                                            "livestream.archive_failed",
+                                            "livestream.bridge.in_call",
+                                            "livestream.bridge.admission_denied",
+                                            "livestream.bridge.removed_from_call",
+                                            "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "sync.completed",
                                             "sync.failed"

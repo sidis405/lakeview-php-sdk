@@ -19,6 +19,7 @@ final readonly class VideoData
      * @param  array<string>  $assetIds
      * @param  array<RenditionData>  $renditions
      * @param  array<string>  $availableActions
+     * @param  list<string>  $tags
      * @param  array<string, mixed>|null  $processingStages
      */
     public function __construct(
@@ -44,8 +45,9 @@ final readonly class VideoData
         public ?string $latestProcessingJobId,
         public array $renditions,
         public array $availableActions,
-        // Last, with a default, so callers that build VideoData positionally keep working.
+        // These two come last, with defaults, so callers that build VideoData positionally keep working.
         public ?int $folderId = null,
+        public array $tags = [],
     ) {}
 
     /**
@@ -111,6 +113,7 @@ final readonly class VideoData
             renditions: $renditions,
             availableActions: (array) ($meta['available_actions'] ?? []),
             folderId: isset($attrs['folder_id']) ? (int) $attrs['folder_id'] : null,
+            tags: array_values(array_map(strval(...), (array) ($attrs['tags'] ?? []))),
         );
     }
 }
