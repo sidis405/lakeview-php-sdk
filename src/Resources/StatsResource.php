@@ -27,22 +27,10 @@ class StatsResource extends BaseResource
      */
     public function daily(?string $from = null, ?string $to = null, ?string $changedSince = null): array
     {
-        $filters = array_filter(
+        return $this->sendForAllCursorPages(
+            fn (): ListDailyStatsRequest => new ListDailyStatsRequest,
             ['filter[from]' => $from, 'filter[to]' => $to, 'filter[changed_since]' => $changedSince],
-            static fn (?string $value): bool => $value !== null,
+            DailyStatData::class,
         );
-        $rows = [];
-        $cursor = null;
-
-        do {
-            $request = new ListDailyStatsRequest;
-            $request->query()->merge($cursor === null ? $filters : [...$filters, 'cursor' => $cursor]);
-
-            $response = $this->connector->send($request)->throw();
-            $rows = [...$rows, ...$this->dtoListFrom($response, DailyStatData::class)];
-            $cursor = $response->json('meta.next_cursor');
-        } while ($cursor !== null);
-
-        return $rows;
     }
 }

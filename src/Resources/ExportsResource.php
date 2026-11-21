@@ -111,18 +111,17 @@ class ExportsResource extends BaseResource
      */
     private function waitForExport(string $exportId, int $maxPolls): ExportManifestData
     {
-        $lastResponse = null;
+        $manifest = [];
 
-        // Only `/exports/{id}` returns meta.manifest, so keep the last response and read the manifest from it.
-        $this->pollUntilSucceeded($exportId, $maxPolls, function () use ($exportId, &$lastResponse): OperationData {
-            $lastResponse = $this->connector->send(new GetExportRequest($exportId))->throw();
+        // Only `/exports/{id}` returns meta.manifest, so each poll keeps the one it saw.
+        $this->pollUntilSucceeded($exportId, $maxPolls, function () use ($exportId, &$manifest): OperationData {
+            $response = $this->connector->send(new GetExportRequest($exportId))->throw();
+            $manifest = $response->json('meta.manifest');
 
-            return $this->dtoFrom($lastResponse, OperationData::class);
+            return $this->dtoFrom($response, OperationData::class);
         });
 
         /** @var array<string, mixed> $manifest */
-        $manifest = $lastResponse?->json('meta.manifest');
-
         return ExportManifestData::fromArray($manifest);
     }
 }

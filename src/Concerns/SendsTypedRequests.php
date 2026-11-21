@@ -87,6 +87,37 @@ trait SendsTypedRequests
     }
 
     /**
+     * Asks again with each `meta.next_cursor` until the server sends none, and
+     * returns every item as one list. The filter rule differs from
+     * sendForAllPages(): here a null filter is left out, because no filter on a
+     * cursor list takes "none" as a value.
+     *
+     * @template T of object
+     *
+     * @param  Closure(): Request  $newRequest
+     * @param  array<string, string|null>  $filters
+     * @param  class-string<T>  $item
+     * @return list<T>
+     */
+    private function sendForAllCursorPages(Closure $newRequest, array $filters, string $item): array
+    {
+        $query = array_filter($filters, static fn (?string $value): bool => $value !== null);
+        $items = [];
+        $cursor = null;
+
+        do {
+            $request = $newRequest();
+            $request->query()->merge($cursor === null ? $query : [...$query, 'cursor' => $cursor]);
+
+            $response = $this->connector->send($request)->throw();
+            $items = [...$items, ...$this->dtoListFrom($response, $item)];
+            $cursor = $response->json('meta.next_cursor');
+        } while ($cursor !== null);
+
+        return $items;
+    }
+
+    /**
      * @template T of object
      *
      * @param  class-string<T>  $item
