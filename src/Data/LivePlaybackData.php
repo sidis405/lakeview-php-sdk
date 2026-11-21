@@ -8,6 +8,9 @@ namespace Lakeview\Sdk\Data;
  * Attach a player only when `playable` is true. For a realtime stream, play `whepUrl`
  * (WebRTC) first and fall back to `masterUrl` (low-latency HLS). A standard-latency stream
  * has no `whepUrl`. `transcript` is set only for a meeting-bridged stream while it is live.
+ *
+ * `masterUrl` is on Lakeview's viewing address and carries a Playback Token in its path.
+ * It expires after 20 minutes; fetch playback again for a fresh one.
  */
 final readonly class LivePlaybackData
 {

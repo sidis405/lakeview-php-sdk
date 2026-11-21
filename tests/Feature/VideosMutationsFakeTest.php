@@ -172,10 +172,10 @@ it('fetches the playback handle and flattens it into PlaybackData', function ():
     expect($playback)->toBeInstanceOf(PlaybackData::class)
         ->and($playback->id)->toBe('vid-1')
         ->and($playback->playable)->toBeTrue()
-        ->and($playback->playlistUrl)->toBe('https://cdn.test/vid-1/playlist.m3u8')
-        ->and($playback->storyboardUrl)->toBe('https://cdn.test/vid-1/storyboard.vtt')
-        ->and($playback->chaptersUrl)->toBe('https://cdn.test/vid-1/chapters.vtt')
-        ->and($playback->chaptersJsonUrl)->toBe('https://cdn.test/vid-1/chapters.json')
+        ->and($playback->playlistUrl)->toBe('https://play.test/signed-token-abc/playlist.m3u8')
+        ->and($playback->storyboardUrl)->toBe('https://play.test/signed-token-abc/storyboard.vtt')
+        ->and($playback->chaptersUrl)->toBe('https://play.test/signed-token-abc/chapters.vtt')
+        ->and($playback->chaptersJsonUrl)->toBe('https://play.test/signed-token-abc/chapters.json')
         ->and($playback->captions)->toHaveCount(1)
         ->and($playback->token)->toBe('signed-token-abc');
 });
