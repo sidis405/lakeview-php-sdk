@@ -12,6 +12,9 @@ use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
+use Lakeview\Sdk\Requests\LiveStreams\AddRestreamDestinationRequest;
+use Lakeview\Sdk\Requests\LiveStreams\ChangeRestreamDestinationRequest;
+use Lakeview\Sdk\Resources\LiveStreamsResource;
 use Lakeview\Sdk\Upload\MultipartUploader;
 
 it('hides credentials from stack-trace arguments, which error reporters capture', function (string $class, string $method, string $parameter): void {
@@ -32,4 +35,8 @@ it('hides credentials from stack-trace arguments, which error reporters capture'
     'live ingest key' => [LiveStreamData::class, '__construct', 'ingestStreamKey'],
     'created watch link URL' => [WatchLinkData::class, '__construct', 'url'],
     'created folder share link URL' => [FolderShareLinkData::class, '__construct', 'url'],
+    'restream key on add' => [LiveStreamsResource::class, 'addRestreamDestination', 'payload'],
+    'restream key on change' => [LiveStreamsResource::class, 'changeRestreamDestination', 'payload'],
+    'restream add request' => [AddRestreamDestinationRequest::class, '__construct', 'payload'],
+    'restream change request' => [ChangeRestreamDestinationRequest::class, '__construct', 'payload'],
 ]);

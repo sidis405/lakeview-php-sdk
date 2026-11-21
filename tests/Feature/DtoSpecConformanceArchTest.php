@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\AudioTrackData;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\CostMeterData;
+use Lakeview\Sdk\Data\DailyStatData;
 use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\ExportObjectData;
@@ -25,6 +26,7 @@ use Lakeview\Sdk\Data\LiveTranscriptData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
+use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UploadPlan;
@@ -230,6 +232,20 @@ function dtoSchemaMappings(): array
             'label' => 'StorageSyncStatusResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'StorageSyncStatusResource'],
+            'aliases' => [],
+        ],
+        'DailyStatData' => [
+            'dto' => DailyStatData::class,
+            'label' => 'DailyRowResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'DailyRowResource'],
+            'aliases' => [],
+        ],
+        'RestreamDestinationData' => [
+            'dto' => RestreamDestinationData::class,
+            'label' => 'RestreamDestinationResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'RestreamDestinationResource'],
             'aliases' => [],
         ],
         'UsageStatsData' => [

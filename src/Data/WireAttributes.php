@@ -38,6 +38,11 @@ final readonly class WireAttributes
         return (int) ($this->values[$key] ?? $default);
     }
 
+    public function float(string $key, float $default = 0.0): float
+    {
+        return (float) ($this->values[$key] ?? $default);
+    }
+
     public function bool(string $key, bool $default = false): bool
     {
         return (bool) ($this->values[$key] ?? $default);
