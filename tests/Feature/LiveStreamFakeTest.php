@@ -210,7 +210,7 @@ it('flattens the live playback envelope', function (): void {
                 'type' => 'live-playback',
                 'attributes' => [
                     'playable' => true,
-                    'master_url' => 'https://cdn.test/ls-1/master.m3u8',
+                    'master_url' => 'https://play.test/live-token/hls/master.m3u8',
                     'whep_url' => 'https://relay.test/ls-1/whep?token=view',
                     'session_ref' => 'sess-abc',
                     'transcript' => [
@@ -234,7 +234,7 @@ it('flattens the live playback envelope', function (): void {
     expect($playback)->toBeInstanceOf(LivePlaybackData::class)
         ->and($playback->id)->toBe('ls-1')
         ->and($playback->playable)->toBeTrue()
-        ->and($playback->masterUrl)->toBe('https://cdn.test/ls-1/master.m3u8')
+        ->and($playback->masterUrl)->toBe('https://play.test/live-token/hls/master.m3u8')
         ->and($playback->whepUrl)->toBe('https://relay.test/ls-1/whep?token=view')
         ->and($playback->sessionRef)->toBe('sess-abc')
         ->and($playback->transcript)->toBeInstanceOf(LiveTranscriptData::class)
