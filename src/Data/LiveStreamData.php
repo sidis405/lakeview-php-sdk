@@ -20,6 +20,7 @@ final readonly class LiveStreamData
     /**
      * @param  array{status: string, status_label: string, failure_reason: ?string, platform: string}|null  $bridge  Null for an encoder stream.
      * @param  array<string>  $availableActions
+     * @param  list<RestreamDestinationData>  $restreamDestinations
      */
     public function __construct(
         public string $id,
@@ -46,6 +47,7 @@ final readonly class LiveStreamData
         public ?string $ingestServerUrl,
         #[SensitiveParameter] public ?string $ingestStreamKey,
         public array $availableActions,
+        public array $restreamDestinations = [],
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -93,6 +95,10 @@ final readonly class LiveStreamData
             ingestServerUrl: $ingest->nullableString('server_url'),
             ingestStreamKey: $ingest->nullableString('stream_key'),
             availableActions: $meta->array('available_actions'),
+            restreamDestinations: array_map(
+                static fn (array $destination): RestreamDestinationData => RestreamDestinationData::fromAttributes((string) $destination['id'], new WireAttributes($destination)),
+                array_values($attrs->array('restream_destinations')),
+            ),
         );
     }
 }

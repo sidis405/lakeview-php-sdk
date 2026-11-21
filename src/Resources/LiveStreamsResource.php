@@ -8,7 +8,10 @@ use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Requests\LiveStreams\AddRestreamDestinationRequest;
+use Lakeview\Sdk\Requests\LiveStreams\ChangeRestreamDestinationRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateHostPreviewGrantRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
@@ -17,7 +20,10 @@ use Lakeview\Sdk\Requests\LiveStreams\GetLivePlaybackRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GetLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
+use Lakeview\Sdk\Requests\LiveStreams\ListRestreamDestinationsRequest;
+use Lakeview\Sdk\Requests\LiveStreams\RemoveRestreamDestinationRequest;
 use Saloon\Http\BaseResource;
+use SensitiveParameter;
 
 /**
  * Every method throws {@see LakeviewRequestException} on a 4xx or 5xx response.
@@ -84,5 +90,36 @@ class LiveStreamsResource extends BaseResource
     public function hostPreviewGrant(string $liveStreamId): LiveHostPreviewGrantData
     {
         return $this->sendFor(new CreateHostPreviewGrantRequest($liveStreamId), LiveHostPreviewGrantData::class);
+    }
+
+    /** @return list<RestreamDestinationData> */
+    public function restreamDestinations(string $liveStreamId): array
+    {
+        return $this->sendForList(new ListRestreamDestinationsRequest($liveStreamId), RestreamDestinationData::class);
+    }
+
+    /**
+     * Up to 5 per live stream. A change takes effect the next time the feed connects.
+     *
+     * @param  array{label: string, platform: string, url: string, stream_key: string}  $payload
+     */
+    public function addRestreamDestination(string $liveStreamId, #[SensitiveParameter] array $payload): RestreamDestinationData
+    {
+        return $this->sendFor(new AddRestreamDestinationRequest($liveStreamId, $payload), RestreamDestinationData::class);
+    }
+
+    /**
+     * Send only the fields that change; a `stream_key` replaces the old key.
+     *
+     * @param  array{label?: string, url?: string, stream_key?: string}  $payload
+     */
+    public function changeRestreamDestination(string $liveStreamId, string $destinationId, #[SensitiveParameter] array $payload): RestreamDestinationData
+    {
+        return $this->sendFor(new ChangeRestreamDestinationRequest($liveStreamId, $destinationId, $payload), RestreamDestinationData::class);
+    }
+
+    public function removeRestreamDestination(string $liveStreamId, string $destinationId): void
+    {
+        $this->connector->send(new RemoveRestreamDestinationRequest($liveStreamId, $destinationId))->throw();
     }
 }

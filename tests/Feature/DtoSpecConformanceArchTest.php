@@ -26,6 +26,7 @@ use Lakeview\Sdk\Data\LiveTranscriptData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
+use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\UploadPlan;
@@ -238,6 +239,13 @@ function dtoSchemaMappings(): array
             'label' => 'DailyRowResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'DailyRowResource'],
+            'aliases' => [],
+        ],
+        'RestreamDestinationData' => [
+            'dto' => RestreamDestinationData::class,
+            'label' => 'RestreamDestinationResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'RestreamDestinationResource'],
             'aliases' => [],
         ],
         'UsageStatsData' => [

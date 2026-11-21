@@ -315,6 +315,20 @@ $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French 
 $check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData
 ```
 
+## Restream destinations (quick reference)
+
+```php
+$list = Lakeview::liveStreams()->restreamDestinations($liveStreamId);   // list<RestreamDestinationData>
+$dest = Lakeview::liveStreams()->addRestreamDestination($liveStreamId, [
+    'label' => 'LinkedIn company page', 'platform' => 'linkedin',      // linkedin, youtube, facebook or other
+    'url' => 'rtmps://live-api.linkedin.com/live', 'stream_key' => $key,
+]);                                                                      // up to 5; a 6th is a 422
+$dest = Lakeview::liveStreams()->changeRestreamDestination($liveStreamId, $dest->id, ['stream_key' => $newKey]);
+        Lakeview::liveStreams()->removeRestreamDestination($liveStreamId, $dest->id);
+```
+
+The stream key is never read back: `keySet` is always true. `state` is `idle`, `pushing` or `failing`, with `failureReason`; `LiveStreamData::$restreamDestinations` lists them too. A change takes effect the next time the feed connects. The `WebhookEvent::LIVESTREAM_RESTREAM_FAILED` and `WebhookEvent::LIVESTREAM_RESTREAM_RECOVERED` webhooks carry the live stream as `data` and the `destination_id` and `reason` in `meta`.
+
 ## Daily stats (quick reference)
 
 ```php
