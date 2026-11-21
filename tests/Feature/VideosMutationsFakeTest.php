@@ -104,8 +104,7 @@ it('reprocesses a Video and returns the initial Operation handle', function (): 
         ->and($operation->id)->toBe('op-1')
         ->and($operation->type)->toBe('transcode')
         ->and($operation->status)->toBe('queued')
-        ->and($operation->pollAfterSeconds)->toBe(5)
-        ->and($operation->isTransient())->toBeTrue();
+        ->and($operation->pollAfterSeconds)->toBe(5);
 
     Saloon::assertSent(ReprocessVideoRequest::class);
 });

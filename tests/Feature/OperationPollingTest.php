@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
-use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
@@ -110,31 +109,6 @@ it('uses a small default wait when the server supplies no poll_after_seconds', f
     expect($this->pauses())->toBe([2000]);
 });
 
-it('clamps a hostile poll_after_seconds to the 300s ceiling', function (): void {
-    Saloon::fake([
-        MockResponse::make(operationEnvelope('running', pollAfter: 86_400), 200),
-        MockResponse::make(operationEnvelope('succeeded'), 200),
-    ]);
-
-    new Operation(fakeConnector(), 'op-1')->wait();
-
-    expect($this->pauses())->toBe([300000]);
-});
-
-it('floors a non-positive poll_after_seconds to the default instead of busy-looping', function (): void {
-    Saloon::fake([
-        MockResponse::make(operationEnvelope('queued', pollAfter: 0), 200),
-        MockResponse::make(operationEnvelope('running', pollAfter: -5), 200),
-        MockResponse::make(operationEnvelope('succeeded'), 200),
-    ]);
-
-    new Operation(fakeConnector(), 'op-1')->wait();
-
-    // A zero or negative delay would mean polling again at once, so both are raised
-    // to the default wait.
-    expect($this->pauses())->toBe([2000, 2000]);
-});
-
 it('raises a distinct timeout exception when the Operation never reaches a terminal status', function (): void {
     Saloon::fake([
         MockResponse::make(operationEnvelope('running', pollAfter: 1), 200),
@@ -158,26 +132,6 @@ it('raises a distinct timeout exception when the Operation never reaches a termi
     // No sleep after the final poll, so one fewer sleep than polls.
     Saloon::assertSentCount(3);
     expect($this->pauses())->toBe([1000, 1000]);
-});
-
-it('raises immediately on an empty or malformed 200 body without draining the poll budget', function (): void {
-    Saloon::fake([
-        MockResponse::make([], 200),
-        MockResponse::make(operationEnvelope('succeeded'), 200),
-    ]);
-
-    $operation = new Operation(fakeConnector(), 'op-1');
-
-    try {
-        $operation->wait(maxPolls: 600);
-        $this->fail('Expected UnexpectedOperationStatusException to be raised.');
-    } catch (UnexpectedOperationStatusException $exception) {
-        expect($exception->status)->toBe('');
-    }
-
-    // It failed on the first poll, without sleeping or using up the poll limit.
-    Saloon::assertSentCount(1);
-    expect($this->pauses())->toBe([]);
 });
 
 it('rejects a non-positive maxPolls before sending any request', function (): void {

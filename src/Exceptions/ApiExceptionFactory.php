@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Exceptions;
 
-use ErrorException;
-use InvalidArgumentException;
 use JsonException;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\WireAttributes;
@@ -109,7 +107,7 @@ final class ApiExceptionFactory
         $seconds = $error->object('meta')->raw('retry_after_seconds');
 
         if (is_numeric($seconds)) {
-            return self::clampRetryAfter(self::ceilToPositiveInt((float) $seconds));
+            return self::clampRetryAfter(self::ceilSeconds((float) $seconds));
         }
 
         return self::clampRetryAfter(self::retryAfterFromHeader($response));
@@ -125,47 +123,23 @@ final class ApiExceptionFactory
     }
 
     /**
-     * The header may be seconds or an HTTP-date. A past date means no wait.
+     * Laravel's throttle and Cloudflare both send the header in seconds.
      */
     private static function retryAfterFromHeader(Response $response): ?int
     {
         $header = $response->header('Retry-After');
 
-        if (! is_string($header) || $header === '') {
-            return null;
-        }
-
-        if (is_numeric($header)) {
-            return self::ceilToPositiveInt((float) $header);
-        }
-
-        $timestamp = strtotime($header);
-
-        if ($timestamp === false) {
-            return null;
-        }
-
-        $delta = $timestamp - time();
-
-        return $delta > 0 ? $delta : null;
+        return is_numeric($header) ? self::ceilSeconds((float) $header) : null;
     }
 
-    /**
-     * Rounds up, because the server's delay is the least it wants us to wait. Returns
-     * null for zero or less, so it never turns into a sleep.
-     */
-    private static function ceilToPositiveInt(float $seconds): ?int
+    /** Rounds up, because the server's delay is the least it wants us to wait. */
+    private static function ceilSeconds(float $seconds): int
     {
-        $ceiled = (int) ceil($seconds);
-
-        return $ceiled > 0 ? $ceiled : null;
+        return (int) ceil($seconds);
     }
 
     /**
      * The cost sits in the document's top-level `meta`, beside `errors`, not in the error's own meta.
-     * A malformed cost gives null: dropping it is better than turning a quota denial into a crash.
-     * A meter missing a key raises a PHP warning, and Laravel turns that warning into an
-     * ErrorException. Outside Laravel the warning doesn't throw, and that meter keeps an empty value.
      */
     private static function costFrom(Response $response): ?CostEnvelopeData
     {
@@ -176,11 +150,7 @@ final class ApiExceptionFactory
             return null;
         }
 
-        try {
-            return CostEnvelopeData::fromArray($cost);
-        } catch (InvalidArgumentException|TypeError|ErrorException) {
-            return null;
-        }
+        return CostEnvelopeData::fromArray($cost);
     }
 
     /**

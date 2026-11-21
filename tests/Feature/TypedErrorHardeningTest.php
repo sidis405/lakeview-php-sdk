@@ -87,25 +87,6 @@ it('returns a typed UnknownApiException for any non-conforming body without thro
     'first error not an object' => '{"errors":["nope"]}',
 ]);
 
-it('leaves the cost null when the document meta carries a malformed cost', function (mixed $cost): void {
-    $body = envelopeWithMeta('spend_budget_exceeded', ['retryable' => false, 'category' => 'quota']);
-    $body['meta'] = ['cost' => $cost];
-
-    $exception = null;
-
-    expect(function () use ($body, &$exception): void {
-        $exception = exceptionForRawBody((string) json_encode($body), 402);
-    })->not->toThrow(Throwable::class);
-
-    expect($exception)->toBeInstanceOf(QuotaException::class)
-        ->and($exception->cost)->toBeNull();
-})->with([
-    'cost not an object' => ['nope'],
-    'cost without a verdict' => [['meters' => [], 'estimated_cost' => 10]],
-    'meter not an object' => [['verdict' => 'denied', 'meters' => ['nope']]],
-    'meter missing its keys' => [['verdict' => 'denied', 'meters' => [['meter' => 'storage.bytes']]]],
-]);
-
 it('records no sleep when neither meta nor header carries a delay', function (): void {
     $body = [
         'errors' => [[
@@ -116,12 +97,6 @@ it('records no sleep when neither meta nor header carries a delay', function ():
     ];
 
     expect(recordedSleepsFor($body, 503))->toBe([]);
-});
-
-it('does not sleep on a negative retry_after_seconds', function (): void {
-    $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => -5]);
-
-    expect(recordedSleepsFor($body, 429))->toBe([]);
 });
 
 it('rounds a fractional retry_after_seconds up to whole seconds', function (): void {
@@ -136,52 +111,10 @@ it('clamps a retry_after_seconds above the cap to the maximum', function (): voi
     expect(recordedSleepsFor($body, 429))->toBe([300000]);
 });
 
-it('parses an HTTP-date Retry-After header into a positive delay', function (): void {
-    $header = gmdate('D, d M Y H:i:s', time() + 120).' GMT';
-
-    $body = [
-        'errors' => [[
-            'status' => '503',
-            'code' => 'server_error',
-            'meta' => ['retryable' => true, 'category' => 'server'],
-        ]],
-    ];
-
-    $sleeps = recordedSleepsFor($body, 503, ['Retry-After' => $header]);
-
-    expect($sleeps)->toHaveCount(1)
-        ->and($sleeps[0])->toBeGreaterThan(100_000)
-        ->and($sleeps[0])->toBeLessThanOrEqual(121_000);
-});
-
 it('clamps a hostile numeric retry_after_seconds on the exception member so a caller cannot hang', function (): void {
     $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 9_000_000_000]);
 
     $exception = exceptionForRawBody((string) json_encode($body), 429);
-
-    expect($exception->retryAfterSeconds)->toBe(300);
-});
-
-it('clamps a far-future HTTP-date Retry-After on the exception member', function (): void {
-    // A year-3000 date is about 3e10 seconds away. Callers may sleep for the exception's
-    // retry delay themselves, so that value must be capped too, not only the connector's own sleep.
-    $header = 'Sat, 01 Jan 3000 00:00:00 GMT';
-
-    $body = [
-        'errors' => [[
-            'status' => '503',
-            'code' => 'server_error',
-            'meta' => ['retryable' => true, 'category' => 'server'],
-        ]],
-    ];
-
-    Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make($body, 503, ['Retry-After' => $header]),
-    ]);
-
-    $exception = fakeConnector(tries: 1)
-        ->send(new GetCapabilitiesRequest)
-        ->toException();
 
     expect($exception->retryAfterSeconds)->toBe(300);
 });

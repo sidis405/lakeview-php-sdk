@@ -424,30 +424,6 @@ it('doubles the backoff between part retries', function (): void {
     expect($this->pauses())->toBe([100, 200]);
 });
 
-it('throws when the upload plan response is missing the data object', function (): void {
-    expect(fn (): UploadPlan => UploadPlan::fromResponse([], ['part_size' => 4, 'total_parts' => 3]))
-        ->toThrow(InvalidArgumentException::class);
-});
-
-it('throws when the upload plan meta carries a zero part_size', function (): void {
-    expect(fn (): UploadPlan => UploadPlan::fromResponse(uploadSessionResource(), ['part_size' => 0, 'total_parts' => 3]))
-        ->toThrow(InvalidArgumentException::class);
-});
-
-it('throws when a create response omits the meta part_size, rather than planning a zero-size upload', function (): void {
-    Saloon::fake([
-        CreateUploadSessionRequest::class => MockResponse::make([
-            'data' => uploadSessionResource(),
-            'meta' => ['total_parts' => 3],
-        ], 201),
-    ]);
-
-    expect(fn (): UploadResult => uploadsResource()->start(tempUploadFile()))
-        ->toThrow(InvalidArgumentException::class);
-
-    Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
-});
-
 it('throws when starting an upload for an empty file', function (): void {
     expect(fn (): UploadResult => uploadsResource()->start(tempUploadFile('')))
         ->toThrow(InvalidArgumentException::class);

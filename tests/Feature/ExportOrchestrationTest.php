@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
-use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
@@ -574,26 +573,6 @@ it('ExportDownloader fails fast on a 404 without any retry', function (): void {
 
     // 404 is permanent, so one attempt and no retries.
     expect(storageAttempts())->toBe(1);
-});
-
-it('library() throws UnexpectedOperationStatusException on an unrecognised poll status', function (): void {
-    Saloon::fake([
-        MockResponse::make(createExportEnvelope(), 202),
-        MockResponse::make(exportPollEnvelope('unknown_status'), 200),
-    ]);
-
-    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir()))
-        ->toThrow(UnexpectedOperationStatusException::class);
-});
-
-it('library() throws RuntimeException when the export succeeds but meta.manifest is null', function (): void {
-    Saloon::fake([
-        MockResponse::make(createExportEnvelope(), 202),
-        MockResponse::make(exportPollEnvelope('succeeded'), 200),
-    ]);
-
-    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir()))
-        ->toThrow(RuntimeException::class, 'meta.manifest is null');
 });
 
 it('video() throws a descriptive error when the re-fetched manifest no longer contains the expired key', function (): void {

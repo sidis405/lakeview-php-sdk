@@ -59,15 +59,6 @@ final readonly class OperationData
         return in_array($this->status, ['succeeded', 'failed', 'cancelled'], true);
     }
 
-    /**
-     * A status that is neither in progress nor finished (e.g. empty, from a broken
-     * response) is unknown, and the caller should stop instead of polling again.
-     */
-    public function isTransient(): bool
-    {
-        return in_array($this->status, ['queued', 'running'], true);
-    }
-
     public function isSuccessful(): bool
     {
         return $this->status === 'succeeded';

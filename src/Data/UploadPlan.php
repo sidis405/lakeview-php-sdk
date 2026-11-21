@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use InvalidArgumentException;
-
 /**
  * How to split a file for a multipart upload. The server picks the part size, so the SDK
  * never assumes one. On a resume, `$completedParts` holds the ETags of parts already
@@ -28,9 +26,6 @@ final readonly class UploadPlan
     ) {}
 
     /**
-     * Throws when `data` is empty or `meta` lacks a positive part size and part count, as in
-     * a dry-run response. A plan with zero-sized parts could never cover the file.
-     *
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $meta
      */
@@ -38,18 +33,8 @@ final readonly class UploadPlan
     {
         $wire = new WireAttributes($meta);
 
-        if ($data === []) {
-            throw new InvalidArgumentException('Upload create/resume response is missing the `data` object.');
-        }
-
         $partSize = $wire->int('part_size');
         $totalParts = $wire->int('total_parts');
-
-        if ($partSize <= 0 || $totalParts <= 0) {
-            throw new InvalidArgumentException(
-                'Upload create/resume response `meta` is missing a positive part_size/total_parts; cannot plan the upload.'
-            );
-        }
 
         $session = UploadSessionData::fromJsonApi($data);
 
