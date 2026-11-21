@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.7](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.6...v0.7.7) (2026-11-21)
+
+
+### Features
+
+* get a host-preview grant for a live stream ([#147](https://github.com/sidis405/lakeview-php-sdk/issues/147)) ([786e937](https://github.com/sidis405/lakeview-php-sdk/commit/786e9379bf5e32ad1eeb3ecfb9d586381796020f))
+
 ## [0.7.6](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.5...v0.7.6) (2026-11-21)
 
 
