@@ -39,11 +39,10 @@ final readonly class ExportManifestData
      */
     public static function fromArray(array $manifest): self
     {
-        /** @var array<string, mixed> $export */
-        $export = is_array($manifest['export'] ?? null) ? $manifest['export'] : [];
+        $wire = new WireAttributes($manifest);
+        $export = $wire->object('export');
 
-        /** @var array<string, mixed> $counts */
-        $counts = is_array($manifest['counts'] ?? null) ? $manifest['counts'] : [];
+        $counts = $wire->object('counts');
 
         /** @var list<array<string, mixed>> $rawVideos */
         $rawVideos = is_array($manifest['videos'] ?? null) ? array_values($manifest['videos']) : [];
@@ -51,15 +50,12 @@ final readonly class ExportManifestData
         /** @var list<array<string, mixed>> $rawObjects */
         $rawObjects = is_array($manifest['objects'] ?? null) ? array_values($manifest['objects']) : [];
 
-        /** @var list<string> $tiers */
-        $tiers = is_array($export['tiers'] ?? null) ? array_values(array_map(strval(...), $export['tiers'])) : [];
-
         return new self(
-            scope: (string) ($export['scope'] ?? ''),
-            tiers: $tiers,
-            expiresInSeconds: (int) ($export['expires_in_seconds'] ?? 0),
-            videoCount: (int) ($counts['videos'] ?? 0),
-            objectCount: (int) ($counts['objects'] ?? 0),
+            scope: $export->string('scope'),
+            tiers: $export->nullableArray('tiers') !== null ? $export->stringList('tiers') : [],
+            expiresInSeconds: $export->int('expires_in_seconds'),
+            videoCount: $counts->int('videos'),
+            objectCount: $counts->int('objects'),
             videos: array_map(ExportVideoData::fromArray(...), $rawVideos),
             objects: array_map(ExportObjectData::fromArray(...), $rawObjects),
         );

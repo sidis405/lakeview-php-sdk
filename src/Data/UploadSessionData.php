@@ -31,22 +31,21 @@ final readonly class UploadSessionData
      */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) $data['id'],
-            fileName: (string) $attrs['file_name'],
-            contentType: (string) ($attrs['content_type'] ?? ''),
-            fileSize: (int) $attrs['file_size'],
-            partSize: (int) $attrs['part_size'],
-            totalParts: (int) $attrs['total_parts'],
-            status: (string) $attrs['status'],
-            videoId: isset($attrs['video_id']) ? (string) $attrs['video_id'] : null,
-            purpose: (string) ($attrs['purpose'] ?? ''),
-            targetVideoId: isset($attrs['target_video_id']) ? (string) $attrs['target_video_id'] : null,
-            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
-            updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,
+            fileName: $attrs->requiredString('file_name'),
+            contentType: $attrs->string('content_type'),
+            fileSize: $attrs->requiredInt('file_size'),
+            partSize: $attrs->requiredInt('part_size'),
+            totalParts: $attrs->requiredInt('total_parts'),
+            status: $attrs->requiredString('status'),
+            videoId: $attrs->nullableString('video_id'),
+            purpose: $attrs->string('purpose'),
+            targetVideoId: $attrs->nullableString('target_video_id'),
+            createdAt: $attrs->nullableString('created_at'),
+            updatedAt: $attrs->nullableString('updated_at'),
         );
     }
 }

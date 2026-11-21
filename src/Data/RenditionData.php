@@ -19,15 +19,14 @@ final readonly class RenditionData
     /** @param  array<string, mixed>  $item */
     public static function fromJsonApi(array $item): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $item['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($item['attributes'] ?? []));
 
         return new self(
             id: (string) $item['id'],
-            kind: (string) ($attrs['kind'] ?? ''),
-            resolutionLabel: isset($attrs['resolution_label']) ? (string) $attrs['resolution_label'] : null,
-            bitrate: isset($attrs['bitrate']) ? (int) $attrs['bitrate'] : null,
-            status: (string) ($attrs['status'] ?? ''),
+            kind: $attrs->string('kind'),
+            resolutionLabel: $attrs->nullableString('resolution_label'),
+            bitrate: $attrs->nullableInt('bitrate'),
+            status: $attrs->string('status'),
         );
     }
 }

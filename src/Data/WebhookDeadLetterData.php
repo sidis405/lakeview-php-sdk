@@ -29,17 +29,16 @@ final readonly class WebhookDeadLetterData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) $data['id'],
-            eventId: (string) ($attrs['event_id'] ?? ''),
-            eventType: (string) ($attrs['event_type'] ?? ''),
-            attemptCount: (int) ($attrs['attempt_count'] ?? 0),
-            errorHistory: (array) ($attrs['error_history'] ?? []),
-            payload: (array) ($attrs['payload'] ?? []),
-            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
+            eventId: $attrs->string('event_id'),
+            eventType: $attrs->string('event_type'),
+            attemptCount: $attrs->int('attempt_count'),
+            errorHistory: $attrs->array('error_history'),
+            payload: $attrs->array('payload'),
+            createdAt: $attrs->nullableString('created_at'),
         );
     }
 }

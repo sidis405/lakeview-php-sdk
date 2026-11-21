@@ -20,20 +20,20 @@ final readonly class DuplicateContentData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         $video = null;
-        if (is_array($attrs['video'] ?? null)) {
+        if ($attrs->nullableArray('video') !== null) {
+            $wireVideo = $attrs->object('video');
             $video = [
-                'id' => (string) ($attrs['video']['id'] ?? ''),
-                'title' => (string) ($attrs['video']['title'] ?? ''),
+                'id' => $wireVideo->string('id'),
+                'title' => $wireVideo->string('title'),
             ];
         }
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            duplicate: (bool) ($attrs['duplicate'] ?? false),
+            duplicate: $attrs->bool('duplicate'),
             video: $video,
         );
     }

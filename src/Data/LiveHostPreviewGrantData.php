@@ -26,14 +26,13 @@ final readonly class LiveHostPreviewGrantData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            grant: (string) ($attrs['grant'] ?? ''),
-            exp: (int) ($attrs['exp'] ?? 0),
-            passUrl: (string) ($attrs['pass_url'] ?? ''),
+            grant: $attrs->string('grant'),
+            exp: $attrs->int('exp'),
+            passUrl: $attrs->string('pass_url'),
         );
     }
 }

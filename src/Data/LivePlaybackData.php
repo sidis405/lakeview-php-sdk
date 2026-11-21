@@ -28,20 +28,16 @@ final readonly class LivePlaybackData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
-        /** @var array<string, mixed>|null $transcript */
-        $transcript = is_array($attrs['transcript'] ?? null)
-            ? $attrs['transcript']
-            : null;
+        $transcript = $attrs->nullableArray('transcript');
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            playable: (bool) ($attrs['playable'] ?? false),
-            masterUrl: isset($attrs['master_url']) ? (string) $attrs['master_url'] : null,
-            whepUrl: isset($attrs['whep_url']) ? (string) $attrs['whep_url'] : null,
-            sessionRef: isset($attrs['session_ref']) ? (string) $attrs['session_ref'] : null,
+            playable: $attrs->bool('playable'),
+            masterUrl: $attrs->nullableString('master_url'),
+            whepUrl: $attrs->nullableString('whep_url'),
+            sessionRef: $attrs->nullableString('session_ref'),
             transcript: $transcript !== null ? LiveTranscriptData::fromArray($transcript) : null,
         );
     }

@@ -24,16 +24,15 @@ final readonly class AssetData
     /** @param  array<string, mixed>  $item */
     public static function fromJsonApi(array $item): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $item['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($item['attributes'] ?? []));
 
         return new self(
             id: (string) ($item['id'] ?? ''),
-            assetType: (string) ($attrs['type'] ?? ''),
-            language: isset($attrs['language']) ? (string) $attrs['language'] : null,
-            ordinal: isset($attrs['ordinal']) ? (int) $attrs['ordinal'] : null,
-            status: (string) ($attrs['status'] ?? ''),
-            origin: (string) ($attrs['origin'] ?? ''),
+            assetType: $attrs->string('type'),
+            language: $attrs->nullableString('language'),
+            ordinal: $attrs->nullableInt('ordinal'),
+            status: $attrs->string('status'),
+            origin: $attrs->string('origin'),
         );
     }
 }

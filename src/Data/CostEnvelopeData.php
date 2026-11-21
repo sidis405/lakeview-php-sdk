@@ -34,7 +34,9 @@ final readonly class CostEnvelopeData
      */
     public static function fromArray(array $cost): self
     {
-        if (! isset($cost['verdict'])) {
+        $wire = new WireAttributes($cost);
+
+        if (! $wire->has('verdict')) {
             throw new InvalidArgumentException(
                 'Cost dry-run response is missing the cost envelope (`meta.cost`).'
             );
@@ -42,17 +44,17 @@ final readonly class CostEnvelopeData
 
         $meters = array_map(
             CostMeterData::fromArray(...),
-            (array) ($cost['meters'] ?? []),
+            $wire->array('meters'),
         );
 
         return new self(
             meters: array_values($meters),
-            wouldIncurOverage: (bool) ($cost['would_incur_overage'] ?? false),
-            wouldCrossBudget: (bool) ($cost['would_cross_budget'] ?? false),
-            verdict: (string) $cost['verdict'],
-            reason: isset($cost['reason']) ? (string) $cost['reason'] : null,
-            estimatedCost: $cost['estimated_cost'] ?? null,
-            actualCost: $cost['actual_cost'] ?? null,
+            wouldIncurOverage: $wire->bool('would_incur_overage'),
+            wouldCrossBudget: $wire->bool('would_cross_budget'),
+            verdict: $wire->requiredString('verdict'),
+            reason: $wire->nullableString('reason'),
+            estimatedCost: $wire->raw('estimated_cost'),
+            actualCost: $wire->raw('actual_cost'),
         );
     }
 }

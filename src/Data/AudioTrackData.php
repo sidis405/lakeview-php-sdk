@@ -20,16 +20,15 @@ final readonly class AudioTrackData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            key: (string) ($attrs['key'] ?? ''),
-            label: isset($attrs['label']) ? (string) $attrs['label'] : null,
-            language: isset($attrs['language']) ? (string) $attrs['language'] : null,
-            isPrimary: (bool) ($attrs['is_primary'] ?? false),
-            isPlayable: (bool) ($attrs['is_playable'] ?? false),
+            key: $attrs->string('key'),
+            label: $attrs->nullableString('label'),
+            language: $attrs->nullableString('language'),
+            isPrimary: $attrs->bool('is_primary'),
+            isPlayable: $attrs->bool('is_playable'),
         );
     }
 }

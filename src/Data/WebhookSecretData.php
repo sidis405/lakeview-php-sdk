@@ -22,12 +22,11 @@ final readonly class WebhookSecretData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             endpointId: (string) $data['id'],
-            signingSecret: (string) ($attrs['signing_secret'] ?? ''),
+            signingSecret: $attrs->string('signing_secret'),
         );
     }
 }
