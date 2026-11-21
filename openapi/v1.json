@@ -18997,7 +18997,7 @@
                             },
                             "state": {
                                 "type": "string",
-                                "description": "`idle` (not pushing), `pushing` (the feed reaches the platform) or `failing` (the\npush keeps failing and is retried until the stream ends).",
+                                "description": "`idle` (not pushing), `pushing` (the feed reaches the platform) or `failing` (the\npush keeps failing and is retried until the stream ends). A move to `failing` sends\n`livestream.restream_failed`, and a move from `failing` back to `pushing` sends\n`livestream.restream_recovered`, with this destination's id and the reason in\n`meta`. Every destination goes back to `idle` when the stream ends.",
                                 "enum": [
                                     "idle",
                                     "pushing",
@@ -20061,6 +20061,8 @@
                                 "livestream.bridge.removed_from_call",
                                 "livestream.bridge.no_media",
                                 "livestream.scheduling_failed",
+                                "livestream.restream_failed",
+                                "livestream.restream_recovered",
                                 "sync.completed",
                                 "sync.failed",
                                 "operation.succeeded",
@@ -20332,6 +20334,8 @@
                                             "livestream.bridge.removed_from_call",
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
+                                            "livestream.restream_failed",
+                                            "livestream.restream_recovered",
                                             "sync.completed",
                                             "sync.failed"
                                         ]
@@ -20440,6 +20444,8 @@
                                             "livestream.bridge.removed_from_call",
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
+                                            "livestream.restream_failed",
+                                            "livestream.restream_recovered",
                                             "sync.completed",
                                             "sync.failed"
                                         ]
@@ -20548,6 +20554,8 @@
                                             "livestream.bridge.removed_from_call",
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
+                                            "livestream.restream_failed",
+                                            "livestream.restream_recovered",
                                             "sync.completed",
                                             "sync.failed"
                                         ]
