@@ -19,15 +19,14 @@ final readonly class AccountOverageBudgetData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            budgetCents: isset($attrs['budget_cents']) ? (int) $attrs['budget_cents'] : null,
-            projectedOverageCents: (int) ($attrs['projected_overage_cents'] ?? 0),
-            headroomCents: isset($attrs['headroom_cents']) ? (int) $attrs['headroom_cents'] : null,
-            state: (string) ($attrs['state'] ?? ''),
+            budgetCents: $attrs->nullableInt('budget_cents'),
+            projectedOverageCents: $attrs->int('projected_overage_cents'),
+            headroomCents: $attrs->nullableInt('headroom_cents'),
+            state: $attrs->string('state'),
         );
     }
 }

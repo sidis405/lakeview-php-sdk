@@ -18,14 +18,13 @@ final readonly class CaptionTranslationData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            language: (string) ($attrs['language'] ?? ''),
-            status: (string) ($attrs['status'] ?? ''),
-            detail: isset($attrs['detail']) ? (string) $attrs['detail'] : null,
+            language: $attrs->string('language'),
+            status: $attrs->string('status'),
+            detail: $attrs->nullableString('detail'),
         );
     }
 }

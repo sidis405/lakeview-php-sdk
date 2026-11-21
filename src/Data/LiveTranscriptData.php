@@ -17,14 +17,16 @@ final readonly class LiveTranscriptData
     /** @param  array<string, mixed>  $transcript */
     public static function fromArray(array $transcript): self
     {
+        $wire = new WireAttributes($transcript);
+
         /** @var array<string, mixed> $connection */
-        $connection = is_array($transcript['connection'] ?? null)
+        $connection = is_array($wire->raw('connection'))
             ? $transcript['connection']
             : [];
 
         return new self(
-            channel: (string) ($transcript['channel'] ?? ''),
-            event: (string) ($transcript['event'] ?? ''),
+            channel: $wire->string('channel'),
+            event: $wire->string('event'),
             connection: LiveTranscriptConnectionData::fromArray($connection),
         );
     }

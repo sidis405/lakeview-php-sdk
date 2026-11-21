@@ -20,10 +20,12 @@ final readonly class ExportVideoData
     /** @param  array<string, mixed>  $video */
     public static function fromArray(array $video): self
     {
+        $wire = new WireAttributes($video);
+
         return new self(
-            id: (string) ($video['id'] ?? ''),
-            title: isset($video['title']) ? (string) $video['title'] : null,
-            description: isset($video['description']) ? (string) $video['description'] : null,
+            id: $wire->string('id'),
+            title: $wire->nullableString('title'),
+            description: $wire->nullableString('description'),
         );
     }
 }

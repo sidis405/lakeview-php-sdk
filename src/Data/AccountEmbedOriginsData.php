@@ -19,12 +19,11 @@ final readonly class AccountEmbedOriginsData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            origins: array_values(array_map(strval(...), (array) ($attrs['origins'] ?? []))),
+            origins: $attrs->stringList('origins'),
         );
     }
 }

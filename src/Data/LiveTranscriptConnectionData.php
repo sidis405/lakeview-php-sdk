@@ -18,11 +18,13 @@ final readonly class LiveTranscriptConnectionData
     /** @param  array<string, mixed>  $connection */
     public static function fromArray(array $connection): self
     {
+        $wire = new WireAttributes($connection);
+
         return new self(
-            key: (string) ($connection['key'] ?? ''),
-            host: (string) ($connection['host'] ?? ''),
-            port: (int) ($connection['port'] ?? 0),
-            scheme: (string) ($connection['scheme'] ?? ''),
+            key: $wire->string('key'),
+            host: $wire->string('host'),
+            port: $wire->int('port'),
+            scheme: $wire->string('scheme'),
         );
     }
 }

@@ -8,6 +8,7 @@ use ErrorException;
 use InvalidArgumentException;
 use JsonException;
 use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Data\WireAttributes;
 use Saloon\Http\Response;
 use Throwable;
 use TypeError;
@@ -61,28 +62,27 @@ final class ApiExceptionFactory
 
     public static function fromResponse(Response $response, ?Throwable $senderException = null): LakeviewRequestException
     {
-        $error = self::firstError($response);
-        $meta = self::metaFrom($error);
-        $links = isset($error['links']) && is_array($error['links']) ? $error['links'] : [];
+        $error = new WireAttributes(self::firstError($response));
+        $meta = $error->object('meta');
 
-        $code = self::stringOrNull($error['code'] ?? null);
+        $code = $error->stringOrNull('code');
         $mapping = $code !== null ? (self::CODE_MAP[$code] ?? null) : null;
 
         $class = $mapping['class'] ?? UnknownApiException::class;
         $retryable = $mapping['retryable'] ?? false;
 
         return new $class(
-            $response,
-            $code ?? '',
-            $class::CATEGORY ?? self::stringOrNull($meta['category'] ?? null),
-            self::stringOrNull($error['title'] ?? null),
-            self::stringOrNull($error['detail'] ?? null),
-            self::stringOrNull($meta['remediation'] ?? null),
-            $retryable,
-            self::retryAfterFor($error, $response),
-            self::stringOrNull($links['about'] ?? null),
-            $senderException,
-            self::costFrom($response),
+            response: $response,
+            errorCode: $code ?? '',
+            category: $class::CATEGORY ?? $meta->stringOrNull('category'),
+            title: $error->stringOrNull('title'),
+            detail: $error->stringOrNull('detail'),
+            remediation: $meta->stringOrNull('remediation'),
+            retryable: $retryable,
+            retryAfterSeconds: self::retryAfterFor($error, $response),
+            docsUrl: $error->object('links')->stringOrNull('about'),
+            previous: $senderException,
+            cost: self::costFrom($response),
         );
     }
 
@@ -91,7 +91,7 @@ final class ApiExceptionFactory
      */
     public static function retryable(Response $response): ?bool
     {
-        $value = self::metaFrom(self::firstError($response))['retryable'] ?? null;
+        $value = new WireAttributes(self::firstError($response))->object('meta')->raw('retryable');
 
         return is_bool($value) ? $value : null;
     }
@@ -101,16 +101,15 @@ final class ApiExceptionFactory
      */
     public static function retryAfterSeconds(Response $response): ?int
     {
-        return self::retryAfterFor(self::firstError($response), $response);
+        return self::retryAfterFor(new WireAttributes(self::firstError($response)), $response);
     }
 
-    /** @param  array<string, mixed>  $error */
-    private static function retryAfterFor(array $error, Response $response): ?int
+    private static function retryAfterFor(WireAttributes $error, Response $response): ?int
     {
-        $meta = self::metaFrom($error);
+        $seconds = $error->object('meta')->raw('retry_after_seconds');
 
-        if (isset($meta['retry_after_seconds']) && is_numeric($meta['retry_after_seconds'])) {
-            return self::clampRetryAfter(self::ceilToPositiveInt((float) $meta['retry_after_seconds']));
+        if (is_numeric($seconds)) {
+            return self::clampRetryAfter(self::ceilToPositiveInt((float) $seconds));
         }
 
         return self::clampRetryAfter(self::retryAfterFromHeader($response));
@@ -214,19 +213,5 @@ final class ApiExceptionFactory
         }
 
         return is_array($body) ? $body : [];
-    }
-
-    /**
-     * @param  array<string, mixed>  $error
-     * @return array<string, mixed>
-     */
-    private static function metaFrom(array $error): array
-    {
-        return isset($error['meta']) && is_array($error['meta']) ? $error['meta'] : [];
-    }
-
-    private static function stringOrNull(mixed $value): ?string
-    {
-        return is_string($value) ? $value : null;
     }
 }

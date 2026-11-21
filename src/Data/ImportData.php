@@ -29,22 +29,20 @@ final readonly class ImportData
      */
     public static function fromJsonApi(array $data, array $documentMeta = []): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
-        /** @var array<string, mixed> $rollup */
-        $rollup = is_array($attrs['rollup'] ?? null) ? $attrs['rollup'] : [];
+        $rollup = $attrs->object('rollup');
 
         $pollAfter = $documentMeta['poll_after_seconds'] ?? null;
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            type: (string) ($attrs['type'] ?? ''),
-            status: (string) ($attrs['status'] ?? ''),
-            rollupTotal: isset($rollup['total']) ? (int) $rollup['total'] : null,
-            rollupLanded: isset($rollup['landed']) ? (int) $rollup['landed'] : null,
-            rollupFailed: isset($rollup['failed']) ? (int) $rollup['failed'] : null,
-            rollupSkipped: isset($rollup['skipped']) ? (int) $rollup['skipped'] : null,
+            type: $attrs->string('type'),
+            status: $attrs->string('status'),
+            rollupTotal: $rollup->nullableInt('total'),
+            rollupLanded: $rollup->nullableInt('landed'),
+            rollupFailed: $rollup->nullableInt('failed'),
+            rollupSkipped: $rollup->nullableInt('skipped'),
             pollAfterSeconds: $pollAfter !== null ? (int) $pollAfter : null,
         );
     }

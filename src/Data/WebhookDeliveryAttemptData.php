@@ -25,17 +25,16 @@ final readonly class WebhookDeliveryAttemptData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) $data['id'],
-            eventId: (string) ($attrs['event_id'] ?? ''),
-            attemptNumber: (int) ($attrs['attempt_number'] ?? 0),
-            httpStatusCode: isset($attrs['http_status_code']) ? (int) $attrs['http_status_code'] : null,
-            responseTimeMs: isset($attrs['response_time_ms']) ? (int) $attrs['response_time_ms'] : null,
-            errorMessage: isset($attrs['error_message']) ? (string) $attrs['error_message'] : null,
-            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
+            eventId: $attrs->string('event_id'),
+            attemptNumber: $attrs->int('attempt_number'),
+            httpStatusCode: $attrs->nullableInt('http_status_code'),
+            responseTimeMs: $attrs->nullableInt('response_time_ms'),
+            errorMessage: $attrs->nullableString('error_message'),
+            createdAt: $attrs->nullableString('created_at'),
         );
     }
 }

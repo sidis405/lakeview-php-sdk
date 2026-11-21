@@ -25,10 +25,12 @@ final readonly class CostMeterData
      */
     public static function fromArray(array $meter): self
     {
+        $wire = new WireAttributes($meter);
+
         return new self(
-            meter: (string) $meter['meter'],
-            estimatedQuantity: (int) $meter['estimated_quantity'],
-            unit: (string) $meter['unit'],
+            meter: $wire->requiredString('meter'),
+            estimatedQuantity: $wire->requiredInt('estimated_quantity'),
+            unit: $wire->requiredString('unit'),
         );
     }
 }

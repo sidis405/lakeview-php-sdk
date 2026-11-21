@@ -29,16 +29,15 @@ final readonly class ApiTokenData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) $data['id'],
-            name: isset($attrs['name']) ? (string) $attrs['name'] : null,
-            abilities: array_values((array) ($attrs['abilities'] ?? [])),
-            lastUsedAt: isset($attrs['last_used_at']) ? (string) $attrs['last_used_at'] : null,
-            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
-            plainTextToken: isset($attrs['token']) ? (string) $attrs['token'] : null,
+            name: $attrs->nullableString('name'),
+            abilities: array_values($attrs->array('abilities')),
+            lastUsedAt: $attrs->nullableString('last_used_at'),
+            createdAt: $attrs->nullableString('created_at'),
+            plainTextToken: $attrs->nullableString('token'),
         );
     }
 }

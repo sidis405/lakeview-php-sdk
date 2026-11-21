@@ -25,17 +25,15 @@ final readonly class UsageStatsData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
-        /** @var array<string, mixed> $entitlements */
-        $entitlements = $attrs['entitlements'] ?? [];
+        $entitlements = $attrs->object('entitlements');
 
         return new self(
             id: (string) $data['id'],
-            meters: array_values((array) ($attrs['meters'] ?? [])),
-            budget: isset($attrs['budget']) && is_array($attrs['budget']) ? $attrs['budget'] : null,
-            liveStreaming: isset($entitlements['live_streaming']) ? (bool) $entitlements['live_streaming'] : null,
+            meters: array_values($attrs->array('meters')),
+            budget: $attrs->nullableArray('budget'),
+            liveStreaming: $entitlements->nullableBool('live_streaming'),
         );
     }
 }

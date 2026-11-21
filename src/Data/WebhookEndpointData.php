@@ -31,18 +31,17 @@ final readonly class WebhookEndpointData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) $data['id'],
-            url: (string) ($attrs['url'] ?? ''),
-            subscriptions: array_values((array) ($attrs['subscriptions'] ?? [])),
-            status: (string) ($attrs['status'] ?? ''),
-            isDefault: (bool) ($attrs['is_default'] ?? false),
-            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
-            updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,
-            signingSecret: isset($attrs['signing_secret']) ? (string) $attrs['signing_secret'] : null,
+            url: $attrs->string('url'),
+            subscriptions: array_values($attrs->array('subscriptions')),
+            status: $attrs->string('status'),
+            isDefault: $attrs->bool('is_default'),
+            createdAt: $attrs->nullableString('created_at'),
+            updatedAt: $attrs->nullableString('updated_at'),
+            signingSecret: $attrs->nullableString('signing_secret'),
         );
     }
 }

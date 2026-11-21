@@ -29,13 +29,15 @@ final readonly class ExportObjectData
      */
     public static function fromArray(array $object): self
     {
+        $wire = new WireAttributes($object);
+
         return new self(
-            videoId: (string) ($object['video_id'] ?? ''),
-            kind: (string) ($object['kind'] ?? ''),
-            type: isset($object['type']) ? (string) $object['type'] : null,
-            language: isset($object['language']) ? (string) $object['language'] : null,
-            key: (string) ($object['key'] ?? ''),
-            url: (string) ($object['url'] ?? ''),
+            videoId: $wire->string('video_id'),
+            kind: $wire->string('kind'),
+            type: $wire->nullableString('type'),
+            language: $wire->nullableString('language'),
+            key: $wire->string('key'),
+            url: $wire->string('url'),
         );
     }
 }

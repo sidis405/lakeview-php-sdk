@@ -32,17 +32,16 @@ final readonly class FolderShareLinkData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) $data['id'],
-            label: isset($attrs['label']) ? (string) $attrs['label'] : null,
-            status: (string) ($attrs['status'] ?? ''),
-            expiresAt: isset($attrs['expires_at']) ? (string) $attrs['expires_at'] : null,
-            lastAccessedAt: isset($attrs['last_accessed_at']) ? (string) $attrs['last_accessed_at'] : null,
-            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
-            url: isset($attrs['url']) ? (string) $attrs['url'] : null,
+            label: $attrs->nullableString('label'),
+            status: $attrs->string('status'),
+            expiresAt: $attrs->nullableString('expires_at'),
+            lastAccessedAt: $attrs->nullableString('last_accessed_at'),
+            createdAt: $attrs->nullableString('created_at'),
+            url: $attrs->nullableString('url'),
         );
     }
 }

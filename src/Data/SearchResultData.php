@@ -27,12 +27,14 @@ final readonly class SearchResultData
     /** @param  array<string, mixed>  $payload */
     public static function fromResponse(array $payload): self
     {
+        $wire = new WireAttributes($payload);
+
         return new self(
-            items: array_values((array) ($payload['data'] ?? [])),
-            count: (int) ($payload['count'] ?? 0),
-            indexStatus: (string) ($payload['index_status'] ?? ''),
-            requestId: (string) ($payload['request_id'] ?? ''),
-            overage: isset($payload['overage']) ? (bool) $payload['overage'] : null,
+            items: array_values($wire->array('data')),
+            count: $wire->int('count'),
+            indexStatus: $wire->string('index_status'),
+            requestId: $wire->string('request_id'),
+            overage: $wire->nullableBool('overage'),
         );
     }
 

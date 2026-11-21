@@ -38,6 +38,7 @@ use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Data\WebhookSecretData;
+use Lakeview\Sdk\Data\WireAttributes;
 use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use PHPUnit\Framework\Assert;
 
@@ -295,6 +296,7 @@ const DTO_GATE_EXCLUSIONS = [
     UploadPlan::class => 'SDK-side upload orchestration value; not a projection of any response schema.',
     UploadProgress::class => 'SDK-side upload progress value; not a projection of any response schema.',
     UploadResult::class => 'SDK-side upload result value; not a projection of any response schema.',
+    WireAttributes::class => 'The internal reader the DTOs read the wire through; not a DTO.',
 
     // The spec describes these too loosely to check, or only inside another resource.
     WebhookEndpointData::class => 'FINDING: WebhookEndpointResource in the frozen spec is an attribute-less stub (only id/type); the response schema declares none of the fields the endpoint actually returns (url, subscriptions, status, is_default, timestamps), so there is no attribute schema to gate the DTO against.',

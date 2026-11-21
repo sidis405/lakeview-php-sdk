@@ -32,19 +32,18 @@ final readonly class PlaybackData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            playable: (bool) ($attrs['playable'] ?? false),
-            playlistUrl: isset($attrs['playlist_url']) ? (string) $attrs['playlist_url'] : null,
-            storyboardUrl: isset($attrs['storyboard_url']) ? (string) $attrs['storyboard_url'] : null,
-            chaptersUrl: isset($attrs['chapters_url']) ? (string) $attrs['chapters_url'] : null,
-            chaptersJsonUrl: isset($attrs['chapters_json_url']) ? (string) $attrs['chapters_json_url'] : null,
-            captions: (array) ($attrs['captions'] ?? []),
-            audioTracks: (array) ($attrs['audio_tracks'] ?? []),
-            token: isset($attrs['token']) ? (string) $attrs['token'] : null,
+            playable: $attrs->bool('playable'),
+            playlistUrl: $attrs->nullableString('playlist_url'),
+            storyboardUrl: $attrs->nullableString('storyboard_url'),
+            chaptersUrl: $attrs->nullableString('chapters_url'),
+            chaptersJsonUrl: $attrs->nullableString('chapters_json_url'),
+            captions: $attrs->array('captions'),
+            audioTracks: $attrs->array('audio_tracks'),
+            token: $attrs->nullableString('token'),
         );
     }
 }

@@ -36,12 +36,14 @@ final readonly class UploadPlan
      */
     public static function fromResponse(array $data, array $meta): self
     {
+        $wire = new WireAttributes($meta);
+
         if ($data === []) {
             throw new InvalidArgumentException('Upload create/resume response is missing the `data` object.');
         }
 
-        $partSize = (int) ($meta['part_size'] ?? 0);
-        $totalParts = (int) ($meta['total_parts'] ?? 0);
+        $partSize = $wire->int('part_size');
+        $totalParts = $wire->int('total_parts');
 
         if ($partSize <= 0 || $totalParts <= 0) {
             throw new InvalidArgumentException(
@@ -56,7 +58,7 @@ final readonly class UploadPlan
                 'part_number' => (int) $part['part_number'],
                 'url' => (string) $part['url'],
             ],
-            (array) ($meta['presigned_urls'] ?? []),
+            $wire->array('presigned_urls'),
         );
 
         $completedParts = array_map(
@@ -64,7 +66,7 @@ final readonly class UploadPlan
                 'part_number' => (int) $part['part_number'],
                 'etag' => (string) $part['etag'],
             ],
-            (array) ($meta['completed_parts'] ?? []),
+            $wire->array('completed_parts'),
         );
 
         return new self(

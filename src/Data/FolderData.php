@@ -38,8 +38,9 @@ final readonly class FolderData
      */
     public static function fromJsonApi(array $data, array $included = [], array $meta = []): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $counts = new WireAttributes($meta);
+
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         /** @var array<string, mixed> $relationships */
         $relationships = $data['relationships'] ?? [];
@@ -64,14 +65,14 @@ final readonly class FolderData
 
         return new self(
             id: (string) $data['id'],
-            name: (string) ($attrs['name'] ?? ''),
-            parentId: isset($attrs['parent_id']) ? (int) $attrs['parent_id'] : null,
-            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
-            updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,
+            name: $attrs->string('name'),
+            parentId: $attrs->nullableInt('parent_id'),
+            createdAt: $attrs->nullableString('created_at'),
+            updatedAt: $attrs->nullableString('updated_at'),
             subfolders: $subfolders,
             videos: $videos,
-            subfoldersCount: isset($meta['subfolders_count']) ? (int) $meta['subfolders_count'] : null,
-            videosCount: isset($meta['videos_count']) ? (int) $meta['videos_count'] : null,
+            subfoldersCount: $counts->nullableInt('subfolders_count'),
+            videosCount: $counts->nullableInt('videos_count'),
         );
     }
 }

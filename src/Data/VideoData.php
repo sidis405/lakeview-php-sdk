@@ -56,28 +56,54 @@ final readonly class VideoData
      */
     public static function fromJsonApi(array $data, array $included = []): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
-        /** @var array<string, mixed> $relationships */
-        $relationships = $data['relationships'] ?? [];
+        $relationships = new WireAttributes((array) ($data['relationships'] ?? []));
+        $meta = new WireAttributes((array) ($data['meta'] ?? []));
 
-        /** @var array<string, mixed> $meta */
-        $meta = $data['meta'] ?? [];
+        $renditionIds = array_column($relationships->object('renditions')->array('data'), 'id');
+        $assetIds = array_column($relationships->object('assets')->array('data'), 'id');
 
-        $renditionIds = array_column(
-            (array) ($relationships['renditions']['data'] ?? []),
-            'id',
+        $latestJob = $relationships->object('latestProcessingJob');
+        $latestProcessingJobId = $latestJob->nullableArray('data') !== null ? $latestJob->object('data')->string('id') : null;
+
+        return new self(
+            id: (string) $data['id'],
+            title: $attrs->string('title'),
+            description: $attrs->nullableString('description'),
+            status: $attrs->string('status'),
+            archivedAt: $attrs->nullableString('archived_at'),
+            archivedReason: $attrs->nullableString('archived_reason'),
+            replacedAt: $attrs->nullableString('replaced_at'),
+            orientation: $attrs->nullableString('orientation'),
+            duration: $attrs->nullableInt('duration'),
+            resolutionWidth: $attrs->nullableInt('resolution_width'),
+            resolutionHeight: $attrs->nullableInt('resolution_height'),
+            fileSize: $attrs->nullableInt('file_size'),
+            mimeType: $attrs->nullableString('mime_type'),
+            processingStatus: $attrs->nullableString('processing_status'),
+            processingStages: $attrs->nullableArray('processing_stages'),
+            createdAt: $attrs->nullableString('created_at'),
+            updatedAt: $attrs->nullableString('updated_at'),
+            renditionIds: $renditionIds,
+            assetIds: $assetIds,
+            latestProcessingJobId: $latestProcessingJobId,
+            renditions: self::includedRenditions($renditionIds, $included),
+            availableActions: $meta->array('available_actions'),
+            folderId: $attrs->nullableInt('folder_id'),
+            tags: $attrs->stringList('tags'),
         );
+    }
 
-        $assetIds = array_column(
-            (array) ($relationships['assets']['data'] ?? []),
-            'id',
-        );
-
-        $latestJobRef = $relationships['latestProcessingJob']['data'] ?? null;
-        $latestProcessingJobId = is_array($latestJobRef) ? (string) ($latestJobRef['id'] ?? '') : null;
-
+    /**
+     * The renditions the relationship names that the response also carries in `included`.
+     *
+     * @param  array<mixed>  $renditionIds
+     * @param  array<int, array<string, mixed>>  $included
+     * @return array<RenditionData>
+     */
+    private static function includedRenditions(array $renditionIds, array $included): array
+    {
         $includedIndex = self::indexIncluded($included);
 
         $renditions = [];
@@ -87,33 +113,6 @@ final readonly class VideoData
             }
         }
 
-        return new self(
-            id: (string) $data['id'],
-            title: (string) ($attrs['title'] ?? ''),
-            description: isset($attrs['description']) ? (string) $attrs['description'] : null,
-            status: (string) ($attrs['status'] ?? ''),
-            archivedAt: isset($attrs['archived_at']) ? (string) $attrs['archived_at'] : null,
-            archivedReason: isset($attrs['archived_reason']) ? (string) $attrs['archived_reason'] : null,
-            replacedAt: isset($attrs['replaced_at']) ? (string) $attrs['replaced_at'] : null,
-            orientation: isset($attrs['orientation']) ? (string) $attrs['orientation'] : null,
-            duration: isset($attrs['duration']) ? (int) $attrs['duration'] : null,
-            resolutionWidth: isset($attrs['resolution_width']) ? (int) $attrs['resolution_width'] : null,
-            resolutionHeight: isset($attrs['resolution_height']) ? (int) $attrs['resolution_height'] : null,
-            fileSize: isset($attrs['file_size']) ? (int) $attrs['file_size'] : null,
-            mimeType: isset($attrs['mime_type']) ? (string) $attrs['mime_type'] : null,
-            processingStatus: isset($attrs['processing_status']) ? (string) $attrs['processing_status'] : null,
-            processingStages: isset($attrs['processing_stages']) && is_array($attrs['processing_stages'])
-                ? $attrs['processing_stages']
-                : null,
-            createdAt: isset($attrs['created_at']) ? (string) $attrs['created_at'] : null,
-            updatedAt: isset($attrs['updated_at']) ? (string) $attrs['updated_at'] : null,
-            renditionIds: $renditionIds,
-            assetIds: $assetIds,
-            latestProcessingJobId: $latestProcessingJobId,
-            renditions: $renditions,
-            availableActions: (array) ($meta['available_actions'] ?? []),
-            folderId: isset($attrs['folder_id']) ? (int) $attrs['folder_id'] : null,
-            tags: array_values(array_map(strval(...), (array) ($attrs['tags'] ?? []))),
-        );
+        return $renditions;
     }
 }

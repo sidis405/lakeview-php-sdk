@@ -31,31 +31,26 @@ final readonly class OperationData
      */
     public static function fromJsonApi(array $data, array $documentMeta = []): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
-        /** @var array<string, mixed> $progress */
-        $progress = is_array($attrs['progress'] ?? null) ? $attrs['progress'] : [];
-
-        $error = $attrs['error'] ?? null;
-        $errorClass = is_array($error) && isset($error['class']) ? (string) $error['class'] : null;
-        $errorReason = is_array($error) && isset($error['reason']) ? (string) $error['reason'] : null;
+        $progress = $attrs->object('progress');
+        $error = $attrs->object('error');
 
         // The wire contract falls back to document meta when the attribute is null.
-        $pollAfter = $attrs['poll_after_seconds'] ?? null;
+        $pollAfter = $attrs->raw('poll_after_seconds');
         $pollAfter ??= $documentMeta['poll_after_seconds'] ?? null;
 
         return new self(
             id: (string) ($data['id'] ?? ''),
-            type: (string) ($attrs['type'] ?? ''),
-            status: (string) ($attrs['status'] ?? ''),
-            progressPercentage: isset($progress['percentage']) ? (int) $progress['percentage'] : null,
-            progressStages: is_array($progress['stages'] ?? null) ? $progress['stages'] : null,
-            result: is_array($attrs['result'] ?? null) ? $attrs['result'] : null,
-            errorClass: $errorClass,
-            errorReason: $errorReason,
+            type: $attrs->string('type'),
+            status: $attrs->string('status'),
+            progressPercentage: $progress->nullableInt('percentage'),
+            progressStages: $progress->nullableArray('stages'),
+            result: $attrs->nullableArray('result'),
+            errorClass: $error->nullableString('class'),
+            errorReason: $error->nullableString('reason'),
             pollAfterSeconds: $pollAfter !== null ? (int) $pollAfter : null,
-            statusReason: isset($attrs['status_reason']) ? (string) $attrs['status_reason'] : null,
+            statusReason: $attrs->nullableString('status_reason'),
         );
     }
 

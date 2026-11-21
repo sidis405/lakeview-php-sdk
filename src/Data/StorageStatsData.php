@@ -24,16 +24,15 @@ final readonly class StorageStatsData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        /** @var array<string, mixed> $attrs */
-        $attrs = $data['attributes'] ?? [];
+        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
 
         return new self(
             id: (string) $data['id'],
-            levelBytes: isset($attrs['level_bytes']) ? (int) $attrs['level_bytes'] : null,
-            ledgerBytes: isset($attrs['ledger_bytes']) ? (int) $attrs['ledger_bytes'] : null,
-            driftBytes: isset($attrs['drift_bytes']) ? (int) $attrs['drift_bytes'] : null,
-            inSync: isset($attrs['in_sync']) ? (bool) $attrs['in_sync'] : null,
-            syncedAt: isset($attrs['synced_at']) ? (string) $attrs['synced_at'] : null,
+            levelBytes: $attrs->nullableInt('level_bytes'),
+            ledgerBytes: $attrs->nullableInt('ledger_bytes'),
+            driftBytes: $attrs->nullableInt('drift_bytes'),
+            inSync: $attrs->nullableBool('in_sync'),
+            syncedAt: $attrs->nullableString('synced_at'),
         );
     }
 }
