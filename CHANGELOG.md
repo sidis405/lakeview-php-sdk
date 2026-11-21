@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.8.0...v0.8.1) (2026-11-21)
+
+
+### Features
+
+* daily stats and restream destinations ([#170](https://github.com/sidis405/lakeview-php-sdk/issues/170)) ([691aeb5](https://github.com/sidis405/lakeview-php-sdk/commit/691aeb516d16db8c570925cfceab506dd86199dc))
+
 ## [0.8.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.8...v0.8.0) (2026-11-21)
 
 
