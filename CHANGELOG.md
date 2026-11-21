@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.4...v0.7.5) (2026-11-21)
+
+
+### Documentation
+
+* describe playback URLs on the viewing address ([#138](https://github.com/sidis405/lakeview-php-sdk/issues/138)) ([1900fce](https://github.com/sidis405/lakeview-php-sdk/commit/1900fce10a77ef0e8a05811c655564a9fdde1b7f)), closes [#129](https://github.com/sidis405/lakeview-php-sdk/issues/129)
+
 ## [0.7.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.3...v0.7.4) (2026-11-21)
 
 
