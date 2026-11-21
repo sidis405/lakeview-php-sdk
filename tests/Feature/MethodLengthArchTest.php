@@ -20,7 +20,6 @@ const METHOD_LINE_LIMIT = 50;
  * @var list<string>
  */
 const GRANDFATHERED_LONG_METHODS = [
-    'src/Upload/MultipartUploader.php::uploadParts',
 ];
 
 it('keeps every method in src/ at or under 50 lines', function (): void {

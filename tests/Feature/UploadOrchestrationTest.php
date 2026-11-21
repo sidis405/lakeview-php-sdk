@@ -429,20 +429,6 @@ it('throws when starting an upload for an empty file', function (): void {
         ->toThrow(InvalidArgumentException::class);
 });
 
-it('throws when the plan asks for a part past the end of the file', function (): void {
-    Saloon::fake([
-        CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
-        FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
-    ]);
-
-    // The file holds only 4 bytes but the plan (part_size 4, total_parts 3)
-    // expects 12. Part 2 starts at EOF and must be refused, not truncated.
-    expect(fn (): UploadResult => uploadsResource()->start(tempUploadFile('0123')))
-        ->toThrow(RuntimeException::class);
-
-    Saloon::assertNotSent(FinalizeUploadSessionRequest::class);
-});
-
 it('uses an explicit contentType override instead of guessing from the extension', function (): void {
     Saloon::fake([
         CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),

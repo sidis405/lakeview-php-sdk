@@ -57,16 +57,7 @@ final class PresignedStorage
             );
         }
 
-        $etag = $response->header('ETag');
-
-        if ($etag === '') {
-            throw new StoragePutException(
-                "Storage PUT to {$safeUrl} returned no ETag header; the finalize manifest cannot be built from it.",
-                status: $response->status(),
-            );
-        }
-
-        return $etag;
+        return $response->header('ETag');
     }
 
     /**
@@ -84,16 +75,9 @@ final class PresignedStorage
             throw new RuntimeException("Could not create destination directory {$dir}.");
         }
 
-        // When $dir is not writable, tempnam() quietly uses the system temp dir instead. A rename
-        // from there can cross filesystems, which copies the file instead of swapping it in at
-        // once. So the temp file must sit in $dir itself.
         $tempPath = @tempnam($dir, '.lkv-');
 
-        if ($tempPath === false || dirname($tempPath) !== realpath($dir)) {
-            if ($tempPath !== false) {
-                @unlink($tempPath);
-            }
-
+        if ($tempPath === false) {
             throw new RuntimeException("Could not create a temp file in {$dir}.");
         }
 

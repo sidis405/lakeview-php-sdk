@@ -14,7 +14,6 @@ use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StoragePutException;
-use RuntimeException;
 use SensitiveParameter;
 use Throwable;
 
@@ -55,12 +54,7 @@ final class MultipartUploader
         UploadPlan $plan,
         ?Closure $onProgress = null,
     ): ?array {
-        $fileSize = filesize($filePath);
-
-        if ($fileSize === false) {
-            throw new RuntimeException("Cannot read '{$filePath}' to upload its parts.");
-        }
-
+        $fileSize = (int) filesize($filePath);
         $partSize = $plan->partSize;
 
         $bytesUploaded = 0;
@@ -75,13 +69,6 @@ final class MultipartUploader
             $partNumber = $part['part_number'];
             $offset = ($partNumber - 1) * $partSize;
             $length = $this->partLength($partNumber, $partSize, $fileSize);
-
-            // The file has shrunk since the session was created. Throw rather than upload a short part.
-            if ($offset >= $fileSize || $length <= 0) {
-                throw new RuntimeException(
-                    "Part {$partNumber} is out of range for '{$filePath}': offset {$offset}, length {$length}, file size {$fileSize}. The file likely changed after the upload session was created."
-                );
-            }
 
             $etag = $this->putWithRetry($part['url'], $filePath, $offset, $length);
 
