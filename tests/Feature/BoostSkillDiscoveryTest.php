@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Lakeview;
+use Saloon\Http\BaseResource;
+
 /**
  * Boost needs a non-empty `name` and `description` in the frontmatter to load
  * a skill from a vendor package.
@@ -34,6 +37,29 @@ it('carries a substantive body that teaches the SDK surface', function () use ($
         ->and($contents)->toContain('Lakeview::uploads()')
         ->and($contents)->toContain('operations()->wait(')
         ->and($contents)->toContain('lakeview.webhook');
+});
+
+it('shows a call to every public resource method', function () use ($skillPath): void {
+    $skill = (string) file_get_contents($skillPath);
+    $missing = [];
+
+    foreach (new ReflectionClass(Lakeview::class)->getMethods(ReflectionMethod::IS_PUBLIC) as $entry) {
+        $resource = (string) $entry->getReturnType();
+
+        if (! is_subclass_of($resource, BaseResource::class)) {
+            continue;
+        }
+
+        foreach (new ReflectionClass($resource)->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            $call = "{$entry->getName()}()->{$method->getName()}(";
+
+            if (! $method->isConstructor() && ! str_contains($skill, $call)) {
+                $missing[] = $call;
+            }
+        }
+    }
+
+    expect($missing)->toBe([], 'SKILL.md ships to consumers. Add an example for each call it does not show.');
 });
 
 /**

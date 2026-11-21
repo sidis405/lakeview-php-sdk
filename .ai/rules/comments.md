@@ -10,13 +10,13 @@ paths:
 
 ## Comments a newcomer can read
 
-Write a comment or docblock only for a _why_ the code can't say, or a type the static analyser can't infer (generics, array shapes, a model's `@property`). Names, types and GLOSSARY.md already say _what_ a thing is. A precondition becomes code: take the value as an argument, type it, or check it.
+Write a comment or docblock only for a _why_ the code can't say, or a type the static analyser can't infer (generics, array shapes, a model's `@property`). Names, types and lakeview's GLOSSARY.md already say _what_ a thing is. A precondition becomes code: take the value as an argument, type it, or check it.
 
 Write each comment for a developer who is new to this file and reads only the comment and the code under it. If they would have to open another file or set a breakpoint to follow it, rewrite it. If it tells them nothing the code doesn't, delete it.
 
 - Plain words. Say what happens in concrete terms, then why.
 - One idea per sentence. Split a sentence that carries a "so", a "because" and an "unless" at once.
-- No private shorthand ("terminal path", "the gate", "slot", "streak", "re-arm", "tick"). A domain term is fine if GLOSSARY.md defines it; anything else gets plain words.
+- No private shorthand ("terminal path", "the gate", "slot", "streak", "re-arm", "tick"). A domain term is fine if lakeview's GLOSSARY.md defines it; anything else gets plain words.
 - Say it positively. "Stays quiet until it recovers", not "does not re-alert unless a non-degraded reading".
 - Name the consequence: what leaks, breaks or floods if someone changes this line.
 - No history: no ticket or PR numbers, no "now", "previously", "used to", "new".

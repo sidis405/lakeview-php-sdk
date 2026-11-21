@@ -9,9 +9,10 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 
 /**
- * openapi/v1.json is a copy of the Lakeview app's spec. The app's CI runs oasdiff so
- * v1 only ever gains operations and never breaks existing ones. So the SDK can fall
- * behind only by missing a new operation, and this test fails CI when it does.
+ * openapi/v1.json is a copy of the Lakeview app's spec. The app's pre-push gate runs
+ * oasdiff so v1 only ever gains operations and never breaks existing ones. So the SDK
+ * can fall behind only by missing a new operation, and this test fails the pre-push
+ * gate when it does.
  */
 
 /**

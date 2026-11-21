@@ -22,9 +22,9 @@ PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a cop
 
 Issues and specs live in GitHub Issues on `sidis405/lakeview-php-sdk`, managed with the `gh` CLI. To create, label, link or close issues, see `docs/agents/issue-tracker.md`.
 
-- A `ready-for-agent` ticket is self-contained: build from its body, `GLOSSARY.md` and the code.
+- A `ready-for-agent` ticket is self-contained: build from its body, lakeview's `GLOSSARY.md` and the code.
 - Size each ticket for one `/implement` session.
-- A ticket names what a caller of the SDK sees and does with terms from `GLOSSARY.md`; a word that is not there is added as a term when the ticket is written, not left for the build to choose.
+- A ticket names what a caller of the SDK sees and does with terms from lakeview's `GLOSSARY.md`; a word that is not there is added there as a term when the ticket is written, not left for the build to choose.
 
 ### Triage labels
 
@@ -32,4 +32,4 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. When a term is missing from `GLOSSARY.md` or a change may conflict with an ADR, see `docs/agents/domain.md`.
+This repo has no glossary of its own. Lakeview owns the vocabulary, so the terms are in `GLOSSARY.md` at the root of the lakeview repo (`../lakeview/GLOSSARY.md` beside this checkout). When a term is missing there, see `docs/agents/domain.md`.

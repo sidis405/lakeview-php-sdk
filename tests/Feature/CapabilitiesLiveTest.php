@@ -6,7 +6,7 @@ use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 
 /**
- * CI has no live API, so this skips unless both env vars are set:
+ * The pre-push gate has no live API, so this skips unless both env vars are set:
  *   LAKEVIEW_SDK_BASE_URL  e.g. https://lakeview.test/api/v1
  *   LAKEVIEW_SDK_TOKEN     a real API Token
  */
