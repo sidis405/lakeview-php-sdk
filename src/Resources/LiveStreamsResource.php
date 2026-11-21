@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
+use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Requests\LiveStreams\CreateHostPreviewGrantRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
 use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
@@ -76,5 +78,11 @@ class LiveStreamsResource extends BaseResource
         }
 
         return $this->sendFor($request, LivePlaybackData::class);
+    }
+
+    /** A single-use, 120-second grant for the owner's own preview; get a new one for each swap. */
+    public function hostPreviewGrant(string $liveStreamId): LiveHostPreviewGrantData
+    {
+        return $this->sendFor(new CreateHostPreviewGrantRequest($liveStreamId), LiveHostPreviewGrantData::class);
     }
 }

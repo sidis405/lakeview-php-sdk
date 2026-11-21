@@ -5483,6 +5483,175 @@
                 }
             }
         },
+        "/v1/live-streams/{liveStream}/host-preview-grant": {
+            "post": {
+                "operationId": "v1.live-streams.host-preview-grant.store",
+                "description": "Returns a grant, as a JSON:API resource, that lives 120 seconds and works once. Your host page POSTs it as\n`{\"token\": \"<grant>\"}` to `pass_url` and gets a live pass back. The preview takes no realtime\nseat and is never counted. The swap works only from a browser page whose `Origin` is one of\nthe stream's allowed sites, so a server-side swap is refused. Ask for a new grant before\neach swap, and again before the live pass expires. An ended stream returns a 409.\n\nThe response holds a signed credential, so it is sent `no-store, private`.",
+                "summary": "Get a host-preview grant for a Live Stream",
+                "tags": [
+                    "LiveHostPreviewGrants"
+                ],
+                "parameters": [
+                    {
+                        "name": "liveStream",
+                        "in": "path",
+                        "required": true,
+                        "description": "The live stream ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The grant and where to swap it.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LiveHostPreviewGrantResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The live stream has ended, so there is nothing to preview (live_stream_state_conflict).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/live-streams": {
             "get": {
                 "operationId": "v1.live-streams.index",
@@ -15574,6 +15743,49 @@
                     "type"
                 ],
                 "title": "IssuedApiTokenResource"
+            },
+            "LiveHostPreviewGrantResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "live-host-preview-grant"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "grant": {
+                                "type": "string",
+                                "description": "A Playback Token for the stream with `preview: true`. POST it as `{\"token\": \"<grant>\"}` to `pass_url` from a browser page on one of the stream's allowed sites. It works once only.",
+                                "examples": [
+                                    "eyJhbGciOiJFZERTQSIsImtpZCI6IjAxSlhGUzQ4QTFCMkMzRDRFNUY2RzdIOE4yIiwidHlwIjoiSldUIn0.eyJsaWQiOiIwMWpoOHI3czl0MHYxdzJ4M3k0ejVhNmI3YyIsInByZXZpZXciOnRydWV9.4f2a9c"
+                                ]
+                            },
+                            "exp": {
+                                "type": "integer",
+                                "description": "When the grant stops working, in Unix seconds: 120 seconds after it was made. Ask for a new grant for each swap.",
+                                "examples": [
+                                    1768473720
+                                ]
+                            },
+                            "pass_url": {
+                                "type": "string",
+                                "description": "The viewing domain's URL that swaps the grant for a live pass.",
+                                "examples": [
+                                    "https://play.withlakeview.com/pass"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "LiveHostPreviewGrantResource"
             },
             "LivePlaybackResource": {
                 "type": "object",

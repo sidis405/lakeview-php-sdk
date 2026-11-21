@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\LiveStreams;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
+use Override;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+
+final class CreateHostPreviewGrantRequest extends Request
+{
+    use EncodesPathParameters;
+    use HasIdempotencyKey;
+
+    #[Override]
+    protected Method $method = Method::POST;
+
+    public function __construct(private readonly string $liveStreamId) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/live-streams/{$this->encodePathParameter($this->liveStreamId)}/host-preview-grant";
+    }
+
+    public function createDtoFromResponse(Response $response): LiveHostPreviewGrantData
+    {
+        return LiveHostPreviewGrantData::fromJsonApi((array) $response->json('data'));
+    }
+}

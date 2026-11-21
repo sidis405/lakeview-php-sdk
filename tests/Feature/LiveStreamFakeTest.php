@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
 use Lakeview\Sdk\Facades\Lakeview;
+use Lakeview\Sdk\Requests\LiveStreams\CreateHostPreviewGrantRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
 use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
@@ -308,4 +310,32 @@ it('Lakeview::liveStreams()->playback() forwards the session_ref query parameter
     expect($mock->getLastPendingRequest()->query()->get('session_ref'))->toBe('sess-abc');
 
     Saloon::assertSent(GetLivePlaybackRequest::class);
+});
+
+it('Lakeview::liveStreams()->hostPreviewGrant() posts for a grant and flattens it', function (): void {
+    Saloon::fake([
+        CreateHostPreviewGrantRequest::class => MockResponse::make([
+            'data' => [
+                'id' => 'ls-1',
+                'type' => 'live-host-preview-grant',
+                'attributes' => [
+                    'grant' => 'header.claims.signature',
+                    'exp' => 1768473720,
+                    'pass_url' => 'https://play.test/pass',
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $grant = Lakeview::liveStreams()->hostPreviewGrant('ls-1');
+
+    expect($grant)->toBeInstanceOf(LiveHostPreviewGrantData::class)
+        ->and($grant->id)->toBe('ls-1')
+        ->and($grant->grant)->toBe('header.claims.signature')
+        ->and($grant->exp)->toBe(1768473720)
+        ->and($grant->passUrl)->toBe('https://play.test/pass');
+
+    Saloon::assertSent(fn ($request): bool => $request instanceof CreateHostPreviewGrantRequest
+        && $request->getMethod()->value === 'POST'
+        && $request->resolveEndpoint() === '/live-streams/ls-1/host-preview-grant');
 });
