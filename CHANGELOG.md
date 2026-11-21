@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.8](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.7...v0.7.8) (2026-11-21)
+
+
+### Refactors
+
+* one wire-attribute reader for every DTO and the error factory ([#154](https://github.com/sidis405/lakeview-php-sdk/issues/154)) ([91d4c81](https://github.com/sidis405/lakeview-php-sdk/commit/91d4c81e763060ffc7492057aa8fd3acbc4a2e94)), refs [#150](https://github.com/sidis405/lakeview-php-sdk/issues/150)
+* oneFrom() beside listFrom() for the single-item requests ([#155](https://github.com/sidis405/lakeview-php-sdk/issues/155)) ([f1f8dfa](https://github.com/sidis405/lakeview-php-sdk/commit/f1f8dfacca05e4d9854582821453fbeae6a7807a)), refs [#151](https://github.com/sidis405/lakeview-php-sdk/issues/151)
+
 ## [0.7.7](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.6...v0.7.7) (2026-11-21)
 
 
