@@ -313,6 +313,72 @@ $asset     = Lakeview::assets()->update($assetId, $vtt, 'captions.vtt'); // Asse
 $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durationSeconds: 142); // AudioTrackData
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
 $check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData
+$storage   = Lakeview::account()->storage();                    // StorageStatsData: levelBytes, ledgerBytes, driftBytes, inSync, syncedAt
+$usage     = Lakeview::account()->usage();                      // UsageStatsData: meters, budget, liveStreaming
+$asset     = Lakeview::assets()->attach($videoId, 'en', $vtt, 'captions.vtt'); // AssetData; a WebVTT or SRT caption file
+$asset     = Lakeview::assets()->get($assetId);                 // AssetData
+             Lakeview::assets()->delete($assetId);              // void; 204
+$rendition = Lakeview::renditions()->get($renditionId);         // RenditionData
+```
+
+## API tokens and search (quick reference)
+
+```php
+$token = Lakeview::apiTokens()->create(['name' => 'Nightly sync', 'preset' => 'read-only']); // ApiTokenData; pass `preset` (`read-only`, `full`) or `abilities`, never both
+$token->plainTextToken;                           // shown only on this response; store it now
+         Lakeview::apiTokens()->revoke($token->id); // void; 204
+$found = Lakeview::search()->query('pricing', ['folder_id' => 7, 'language' => 'en']); // SearchResultData: items, count, indexStatus
+```
+
+## Live streams (quick reference)
+
+An encoder stream goes `reserve()`, then the encoder connects with the ingest credentials, then `goLive()`, then `end()`.
+
+```php
+$stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' => true]); // LiveStreamData
+$stream->ingestServerUrl; $stream->ingestStreamKey;       // shown only on this response; store them now
+$stream = Lakeview::liveStreams()->get($stream->id);      // LiveStreamData; feedConnected is true once the encoder sends
+$stream = Lakeview::liveStreams()->goLive($stream->id);   // prep to live; a stream that is not in prep is a 409
+$watch  = Lakeview::liveStreams()->playback($stream->id, sessionRef: 'room-42'); // LivePlaybackData: playable, masterUrl, whepUrl
+$stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
+```
+
+With `dvr_mode` on, the stream becomes a Video shortly after it ends, and `videoId` names it.
+
+A meeting stream needs no encoder: a bot joins the meeting and sends the feed. `layout` is `speaker` or `gallery`. `start` is `now`, or `scheduled` with a `scheduled_start_at`.
+
+```php
+$stream = Lakeview::liveStreams()->meeting([
+    'title' => 'Board call', 'meeting_url' => $meetingUrl, 'layout' => 'speaker', 'start' => 'now',
+]);                                                       // LiveStreamData; ->bridge has the bot's status
+```
+
+## Exports (quick reference)
+
+```php
+use Lakeview\Sdk\Export\ExportDownloadProgress;
+
+$outcome  = Lakeview::exports()->video($videoId, '/backups/lakeview', tiers: ['renditions', 'assets']); // ExportDownloadOutcome
+$outcome->downloadedKeys; $outcome->paused;               // each object lands at /backups/lakeview/<key>
+$outcome  = Lakeview::exports()->library('/backups/lakeview', onProgress: fn (ExportDownloadProgress $progress) => true); // every video; blocks until the Export succeeds; return false to pause
+$manifest = Lakeview::exports()->manifestForVideo($videoId); // ExportManifestData, when you download the objects yourself
+$manifest->urlsByKey();                                   // presigned URLs by object key; they expire after $manifest->expiresInSeconds
+```
+
+Without `tiers`, an export holds the Source and the uploaded Assets. A presigned URL that expires during a download is fetched again for you.
+
+## Webhook endpoints (quick reference)
+
+```php
+$endpoint = Lakeview::webhookEndpoints()->create(['url' => 'https://example.com/webhooks/lakeview', 'subscriptions' => ['video.*', 'upload.completed']]); // WebhookEndpointData
+$endpoint->signingSecret;                                 // shown only on this response; store it now
+$endpoint = Lakeview::webhookEndpoints()->get($endpoint->id);
+$endpoint = Lakeview::webhookEndpoints()->update($endpoint->id, ['url' => $url, 'subscriptions' => $subscriptions]); // replaces every setting; send the full state
+$secret   = Lakeview::webhookEndpoints()->rotateSecret($endpoint->id); // WebhookSecretData; ->signingSecret is shown only here
+            Lakeview::webhookEndpoints()->delete($endpoint->id);       // void; 204
+$dead     = Lakeview::webhookEndpoints()->deadLetters();   // list<WebhookDeadLetterData>: deliveries that failed on every retry (all pages)
+$replayed = Lakeview::webhookEndpoints()->replayDeadLetter($dead[0]->id); // resends the payload as it was first sent
+$attempts = Lakeview::webhookEndpoints()->deliveryAttempts(); // list<WebhookDeliveryAttemptData> (all pages)
 ```
 
 ## Restream destinations (quick reference)
