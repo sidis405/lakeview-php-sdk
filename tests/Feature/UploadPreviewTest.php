@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\CostMeterData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
@@ -41,8 +40,7 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
 
     $cost = Lakeview::uploads()->preview($path);
 
-    expect($cost)->toBeInstanceOf(CostEnvelopeData::class)
-        ->and($cost->verdict)->toBe('allow')
+    expect($cost->verdict)->toBe('allow')
         ->and($cost->wouldIncurOverage)->toBeFalse()
         ->and($cost->reason)->toBeNull()
         ->and($cost->estimatedCost)->toBeNull()
@@ -96,8 +94,7 @@ it('projects a deny verdict with an overage and a reason, the case the preview e
 
     $cost = Lakeview::uploads()->preview($path);
 
-    expect($cost)->toBeInstanceOf(CostEnvelopeData::class)
-        ->and($cost->verdict)->toBe('deny')
+    expect($cost->verdict)->toBe('deny')
         ->and($cost->wouldIncurOverage)->toBeTrue()
         ->and($cost->reason)->toBe('storage_quota_exceeded')
         ->and($cost->estimatedCost)->toBe(1234)

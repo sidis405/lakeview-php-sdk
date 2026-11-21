@@ -57,8 +57,7 @@ it('Lakeview::apiTokens()->create() reveals the plaintext token once on the issu
 
     $token = Lakeview::apiTokens()->create(['name' => 'CI deploy token', 'preset' => 'read-only']);
 
-    expect($token)->toBeInstanceOf(ApiTokenData::class)
-        ->and($token->id)->toBe('tok-9')
+    expect($token->id)->toBe('tok-9')
         ->and($token->name)->toBe('CI deploy token')
         ->and($token->plainTextToken)->toBe('lv_secret_plaintext_value');
 

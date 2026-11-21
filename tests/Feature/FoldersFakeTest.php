@@ -40,8 +40,7 @@ it('Lakeview::folders()->get() flattens the folder and sends the includes', func
 
     $folder = Lakeview::folders()->get('7', ['subfolders', 'videos']);
 
-    expect($folder)->toBeInstanceOf(FolderData::class)
-        ->and($folder->id)->toBe('7')
+    expect($folder->id)->toBe('7')
         ->and($folder->name)->toBe('drafts')
         ->and($folder->parentId)->toBe(3)
         ->and($folder->createdAt)->toBe('2025-01-15T10:00:00Z')

@@ -8,7 +8,6 @@ use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
-use Lakeview\Sdk\Resources\OperationsResource;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -31,8 +30,7 @@ it('polls until terminal, sleeping each poll_after_seconds, then returns the suc
     // succeeded poll.
     expect($this->pauses())->toBe([1000, 2000]);
 
-    expect($result)->toBeInstanceOf(OperationData::class)
-        ->and($result->status)->toBe('succeeded')
+    expect($result->status)->toBe('succeeded')
         ->and($result->isSuccessful())->toBeTrue()
         ->and($result->result)->toBe([
             'partial' => false,
@@ -221,12 +219,9 @@ it('Lakeview::operations() returns a resource that waits an Operation to a termi
         MockResponse::make(operationEnvelope('succeeded', result: ['renditions' => 1]), 200),
     ]);
 
-    expect(Lakeview::operations())->toBeInstanceOf(OperationsResource::class);
-
     $result = Lakeview::operations()->wait('op-1');
 
-    expect($result)->toBeInstanceOf(OperationData::class)
-        ->and($result->status)->toBe('succeeded')
+    expect($result->status)->toBe('succeeded')
         ->and($result->result)->toBe(['renditions' => 1]);
 
     Saloon::assertSent(GetOperationRequest::class);

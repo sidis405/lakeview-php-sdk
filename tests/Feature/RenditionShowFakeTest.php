@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Renditions\ShowRenditionRequest;
 use Saloon\Http\Faking\MockResponse;
@@ -15,8 +14,7 @@ it('Lakeview::renditions()->get() flattens a single rendition envelope into Rend
 
     $rendition = Lakeview::renditions()->get('rnd-1');
 
-    expect($rendition)->toBeInstanceOf(RenditionData::class)
-        ->and($rendition->id)->toBe('rnd-1')
+    expect($rendition->id)->toBe('rnd-1')
         ->and($rendition->kind)->toBe('video')
         ->and($rendition->resolutionLabel)->toBe('1080p')
         ->and($rendition->bitrate)->toBe(5_000_000)

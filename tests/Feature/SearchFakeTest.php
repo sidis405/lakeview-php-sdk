@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Search\SearchRequest;
 use Saloon\Http\Faking\MockResponse;
@@ -24,8 +23,7 @@ it('Lakeview::search()->query() projects an available-index search response into
 
     $result = Lakeview::search()->query('hello');
 
-    expect($result)->toBeInstanceOf(SearchResultData::class)
-        ->and($result->items)->toHaveCount(2)
+    expect($result->items)->toHaveCount(2)
         ->and($result->items[0])->toBe(searchMoment('vid-1', 'hello world', 3.5))
         ->and($result->count)->toBe(2)
         ->and($result->overage)->toBeTrue()

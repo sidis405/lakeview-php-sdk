@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+function liveStreamResource(array $attributeOverrides = [], array $overrides = []): array
+{
+    return array_merge([
+        'id' => 'ls-1',
+        'type' => 'live-streams',
+        'attributes' => array_merge([
+            'title' => 'Launch keynote',
+            'status' => 'live',
+            'feeder_kind' => 'encoder',
+            'video_id' => null,
+            'watch_url' => 'https://watch.test/ls-1',
+            'video_url' => null,
+            'dvr_mode' => true,
+            'latency_tier' => 'normal',
+            'feed_connected' => true,
+            'scheduled_start_at' => null,
+            'feed_last_seen_at' => '2025-01-15T10:01:00Z',
+            'reserved_at' => '2025-01-15T09:59:00Z',
+            'feed_connected_at' => '2025-01-15T10:00:30Z',
+            'went_live_at' => '2025-01-15T10:01:00Z',
+            'ended_at' => null,
+            'archived_at' => null,
+            'created_at' => '2025-01-15T09:59:00Z',
+            'updated_at' => '2025-01-15T10:01:00Z',
+        ], $attributeOverrides),
+    ], $overrides);
+}
+
+function liveStreamEnvelope(array $attributeOverrides = []): array
+{
+    return ['data' => liveStreamResource($attributeOverrides)];
+}

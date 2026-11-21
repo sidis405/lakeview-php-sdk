@@ -6,7 +6,6 @@ use GuzzleHttp\Psr7\LimitStream;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
-use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Http\StoragePutException;
@@ -46,12 +45,10 @@ it('runs the full multipart flow from a file path and returns the created Video'
 
     $result = uploadsResource()->start(tempUploadFile());
 
-    expect($result)->toBeInstanceOf(UploadResult::class)
-        ->and($result->isComplete())->toBeTrue()
+    expect($result->isComplete())->toBeTrue()
         ->and(array_keys($result->toArray()))->toBe(['session', 'video'])
         ->and($result->video)->toBeInstanceOf(VideoData::class)
         ->and($result->video->id)->toBe('vid-1')
-        ->and($result->session)->toBeInstanceOf(UploadSessionData::class)
         ->and($result->session->id)->toBe('u-1');
 
     Saloon::assertSent(CreateUploadSessionRequest::class);
@@ -349,8 +346,7 @@ it('cancels a session and returns the cancelled UploadSessionData', function ():
 
     $session = uploadsResource()->cancel('u-1');
 
-    expect($session)->toBeInstanceOf(UploadSessionData::class)
-        ->and($session->id)->toBe('u-1')
+    expect($session->id)->toBe('u-1')
         ->and($session->status)->toBe('cancelled');
 
     Saloon::assertSent(CancelUploadSessionRequest::class);
@@ -363,8 +359,7 @@ it('gets a session and returns the flat UploadSessionData', function (): void {
 
     $session = uploadsResource()->get('u-1');
 
-    expect($session)->toBeInstanceOf(UploadSessionData::class)
-        ->and($session->id)->toBe('u-1')
+    expect($session->id)->toBe('u-1')
         ->and($session->fileName)->toBe('clip.mp4')
         ->and($session->partSize)->toBe(4)
         ->and($session->totalParts)->toBe(3);

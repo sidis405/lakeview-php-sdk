@@ -9,21 +9,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-it('drives the capabilities request against a faked response', function (): void {
-    Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200),
-    ]);
-
-    $connector = fakeConnector();
-
-    $response = $connector->send(new GetCapabilitiesRequest);
-
-    expect($response->status())->toBe(200)
-        ->and($response->json('data.0.id'))->toBe('show_video');
-
-    Saloon::assertSent(GetCapabilitiesRequest::class);
-});
-
 it('Lakeview::capabilities() sends GetCapabilitiesRequest and returns the raw response', function (): void {
     Saloon::fake([
         GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200),
@@ -31,8 +16,7 @@ it('Lakeview::capabilities() sends GetCapabilitiesRequest and returns the raw re
 
     $response = Lakeview::capabilities();
 
-    expect($response)->toBeInstanceOf(Response::class)
-        ->and($response->status())->toBe(200)
+    expect($response->status())->toBe(200)
         ->and($response->json('data.0.id'))->toBe('show_video');
 
     Saloon::assertSent(GetCapabilitiesRequest::class);

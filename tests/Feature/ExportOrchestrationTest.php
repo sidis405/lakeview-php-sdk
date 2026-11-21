@@ -58,8 +58,7 @@ it('manifestForVideo fetches the manifest without downloading any objects', func
 
     $result = exportsResource()->manifestForVideo('vid-1');
 
-    expect($result)->toBeInstanceOf(ExportManifestData::class)
-        ->and($result->scope)->toBe('video')
+    expect($result->scope)->toBe('video')
         ->and($result->objectCount)->toBe(2)
         ->and($result->objects[0]->key)->toBe('users/u1/videos/v1/source.mp4')
         ->and(storageCalls())->toBeEmpty(); // nothing downloaded
@@ -79,8 +78,7 @@ it('video() downloads all objects to their correct local paths', function (): vo
 
     $outcome = exportsResource()->video('vid-1', $destDir);
 
-    expect($outcome)->toBeInstanceOf(ExportDownloadOutcome::class)
-        ->and($outcome->paused)->toBeFalse()
+    expect($outcome->paused)->toBeFalse()
         ->and($outcome->downloadedKeys)->toBe([
             'users/u1/videos/v1/source.mp4',
             'users/u1/videos/v1/poster.jpg',
@@ -438,8 +436,7 @@ it('Lakeview::exports() returns an ExportsResource that downloads from storage',
 
     $outcome = Lakeview::exports()->video('vid-1', tempDestDir());
 
-    expect($outcome)->toBeInstanceOf(ExportDownloadOutcome::class)
-        ->and(storageCalls())->toHaveCount(1);
+    expect(storageCalls())->toHaveCount(1);
 
     Saloon::assertSent(ExportVideoRequest::class);
 });

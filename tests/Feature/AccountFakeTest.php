@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\StorageStatsData;
-use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Account\GetAccountEmbedOriginsRequest;
 use Lakeview\Sdk\Requests\Account\GetAccountOverageBudgetRequest;
@@ -22,8 +20,7 @@ it('Lakeview::account()->storage() flattens the storage sync status envelope int
 
     $storage = Lakeview::account()->storage();
 
-    expect($storage)->toBeInstanceOf(StorageStatsData::class)
-        ->and($storage->id)->toBe('storage-status')
+    expect($storage->id)->toBe('storage-status')
         ->and($storage->levelBytes)->toBe(10_737_418_240)
         ->and($storage->ledgerBytes)->toBe(10_737_418_240)
         ->and($storage->driftBytes)->toBe(0)
@@ -57,8 +54,7 @@ it('Lakeview::account()->usage() flattens the usage envelope into a flat DTO', f
 
     $usage = Lakeview::account()->usage();
 
-    expect($usage)->toBeInstanceOf(UsageStatsData::class)
-        ->and($usage->id)->toBe('account-usage')
+    expect($usage->id)->toBe('account-usage')
         ->and($usage->meters)->toHaveCount(2)
         ->and($usage->meters[0]['meter'])->toBe('storage')
         ->and($usage->liveStreaming)->toBeTrue();

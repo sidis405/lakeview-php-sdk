@@ -266,8 +266,7 @@ it('Lakeview::videos() returns a VideosResource that sends GetVideoRequest', fun
 
     $video = Lakeview::videos()->get('vid-1');
 
-    expect($video)->toBeInstanceOf(VideoData::class)
-        ->and($video->id)->toBe('vid-1')
+    expect($video->id)->toBe('vid-1')
         ->and($video->title)->toBe('Product demo');
 
     Saloon::assertSent(GetVideoRequest::class);

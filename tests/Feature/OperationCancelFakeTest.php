@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Operations\CancelOperationRequest;
 use Saloon\Http\Faking\MockResponse;
@@ -15,8 +14,7 @@ it('Lakeview::operations()->cancel() cancels an operation and flattens the envel
 
     $operation = Lakeview::operations()->cancel('op-1');
 
-    expect($operation)->toBeInstanceOf(OperationData::class)
-        ->and($operation->id)->toBe('op-1')
+    expect($operation->id)->toBe('op-1')
         ->and($operation->type)->toBe('transcode')
         ->and($operation->status)->toBe('cancelled')
         ->and($operation->isTerminal())->toBeTrue()

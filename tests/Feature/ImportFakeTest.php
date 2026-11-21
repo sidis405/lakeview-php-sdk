@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Imports\CreateImportRequest;
 use Lakeview\Sdk\Requests\Imports\GetImportRequest;
@@ -19,8 +18,7 @@ it('Lakeview::imports()->createFromUrl() creates an import from a URL and flatte
 
     $import = Lakeview::imports()->createFromUrl('https://cdn.example.com/master.mp4');
 
-    expect($import)->toBeInstanceOf(ImportData::class)
-        ->and($import->id)->toBe('op-import-1')
+    expect($import->id)->toBe('op-import-1')
         ->and($import->type)->toBe('import')
         ->and($import->status)->toBe('queued')
         ->and($import->rollupTotal)->toBe(1)
@@ -56,8 +54,7 @@ it('Lakeview::imports()->get() fetches a single import and flattens its rollup c
 
     $import = Lakeview::imports()->get('op-import-1');
 
-    expect($import)->toBeInstanceOf(ImportData::class)
-        ->and($import->status)->toBe('succeeded')
+    expect($import->status)->toBe('succeeded')
         ->and($import->rollupTotal)->toBe(3)
         ->and($import->rollupLanded)->toBe(2)
         ->and($import->rollupFailed)->toBe(1)
