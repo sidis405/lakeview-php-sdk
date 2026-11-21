@@ -17,6 +17,7 @@ use Lakeview\Sdk\Data\ExportVideoData;
 use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\ImportData;
+use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
@@ -102,6 +103,13 @@ function dtoSchemaMappings(): array
             'label' => 'LiveStreamResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'LiveStreamResource'],
+            'aliases' => [],
+        ],
+        'LiveHostPreviewGrantData' => [
+            'dto' => LiveHostPreviewGrantData::class,
+            'label' => 'LiveHostPreviewGrantResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'LiveHostPreviewGrantResource'],
             'aliases' => [],
         ],
         'LivePlaybackData' => [
