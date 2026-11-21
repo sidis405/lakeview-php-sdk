@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.6](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.5...v0.7.6) (2026-11-21)
+
+
+### Features
+
+* filter the video list by tags ([#140](https://github.com/sidis405/lakeview-php-sdk/issues/140)) ([37eaece](https://github.com/sidis405/lakeview-php-sdk/commit/37eaecef85a165eba824733f0e4839c73f37d38b)), closes [#133](https://github.com/sidis405/lakeview-php-sdk/issues/133)
+
 ## [0.7.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.4...v0.7.5) (2026-11-21)
 
 
