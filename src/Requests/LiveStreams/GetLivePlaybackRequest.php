@@ -20,7 +20,10 @@ final class GetLivePlaybackRequest extends Request
     #[Override]
     protected Method $method = Method::GET;
 
-    public function __construct(private readonly string $liveStreamId) {}
+    public function __construct(
+        private readonly string $liveStreamId,
+        private readonly ?string $sessionRef = null,
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -30,5 +33,11 @@ final class GetLivePlaybackRequest extends Request
     public function createDtoFromResponse(Response $response): LivePlaybackData
     {
         return $this->oneFrom($response, LivePlaybackData::fromJsonApi(...));
+    }
+
+    /** @return array<string, string> */
+    protected function defaultQuery(): array
+    {
+        return $this->sessionRef === null ? [] : ['session_ref' => $this->sessionRef];
     }
 }

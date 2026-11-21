@@ -31,10 +31,10 @@ final readonly class WebhookEndpointData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             url: $attrs->string('url'),
             subscriptions: array_values($attrs->array('subscriptions')),
             status: $attrs->string('status'),

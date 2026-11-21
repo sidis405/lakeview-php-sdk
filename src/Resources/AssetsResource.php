@@ -64,6 +64,6 @@ class AssetsResource extends BaseResource
      */
     public function delete(string $assetId): void
     {
-        $this->connector->send(new DeleteAssetRequest($assetId))->throw();
+        $this->sendForNoContent(new DeleteAssetRequest($assetId));
     }
 }

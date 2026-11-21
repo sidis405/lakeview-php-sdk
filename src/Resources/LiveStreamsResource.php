@@ -77,13 +77,7 @@ class LiveStreamsResource extends BaseResource
      */
     public function playback(string $liveStreamId, ?string $sessionRef = null): LivePlaybackData
     {
-        $request = new GetLivePlaybackRequest($liveStreamId);
-
-        if ($sessionRef !== null) {
-            $request->query()->add('session_ref', $sessionRef);
-        }
-
-        return $this->sendFor($request, LivePlaybackData::class);
+        return $this->sendFor(new GetLivePlaybackRequest($liveStreamId, $sessionRef), LivePlaybackData::class);
     }
 
     /** A single-use, 120-second grant for the owner's own preview; get a new one for each swap. */
@@ -120,6 +114,6 @@ class LiveStreamsResource extends BaseResource
 
     public function removeRestreamDestination(string $liveStreamId, string $destinationId): void
     {
-        $this->connector->send(new RemoveRestreamDestinationRequest($liveStreamId, $destinationId))->throw();
+        $this->sendForNoContent(new RemoveRestreamDestinationRequest($liveStreamId, $destinationId));
     }
 }

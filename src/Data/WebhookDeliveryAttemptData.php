@@ -25,10 +25,10 @@ final readonly class WebhookDeliveryAttemptData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             eventId: $attrs->string('event_id'),
             attemptNumber: $attrs->int('attempt_number'),
             httpStatusCode: $attrs->nullableInt('http_status_code'),

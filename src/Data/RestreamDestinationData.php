@@ -27,7 +27,9 @@ final readonly class RestreamDestinationData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        return self::fromAttributes((string) $data['id'], new WireAttributes((array) ($data['attributes'] ?? [])));
+        $attrs = WireAttributes::ofResource($data);
+
+        return self::fromAttributes($attrs->id(), $attrs);
     }
 
     /** The live stream lists its destinations as flat objects that carry their `id`. */

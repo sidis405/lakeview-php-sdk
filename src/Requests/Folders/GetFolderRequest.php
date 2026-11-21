@@ -24,7 +24,11 @@ final class GetFolderRequest extends Request
     #[Override]
     protected Method $method = Method::GET;
 
-    public function __construct(private readonly string $folderId) {}
+    /** @param  array<string>  $include */
+    public function __construct(
+        private readonly string $folderId,
+        private readonly array $include = [],
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -34,5 +38,11 @@ final class GetFolderRequest extends Request
     public function createDtoFromResponse(Response $response): FolderData
     {
         return $this->oneFrom($response, FolderData::fromJsonApi(...));
+    }
+
+    /** @return array<string, string> */
+    protected function defaultQuery(): array
+    {
+        return $this->include === [] ? [] : ['include' => implode(',', $this->include)];
     }
 }

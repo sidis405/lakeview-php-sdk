@@ -15,7 +15,6 @@ use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StoragePutException;
 use SensitiveParameter;
-use Throwable;
 
 final class MultipartUploader
 {
@@ -59,7 +58,7 @@ final class MultipartUploader
 
         $bytesUploaded = 0;
         foreach ($plan->completedParts as $part) {
-            $bytesUploaded += $this->partLength($part['part_number'], $partSize, $fileSize);
+            $bytesUploaded += $this->partLength($this->partOffset($part['part_number'], $partSize), $partSize, $fileSize);
         }
         $partsCompleted = count($plan->completedParts);
 
@@ -67,8 +66,8 @@ final class MultipartUploader
 
         foreach ($plan->presignedUrls as $part) {
             $partNumber = $part['part_number'];
-            $offset = ($partNumber - 1) * $partSize;
-            $length = $this->partLength($partNumber, $partSize, $fileSize);
+            $offset = $this->partOffset($partNumber, $partSize);
+            $length = $this->partLength($offset, $partSize, $fileSize);
 
             $etag = $this->putWithRetry($part['url'], $filePath, $offset, $length);
 
@@ -113,8 +112,8 @@ final class MultipartUploader
                 );
 
                 return PresignedStorage::put($url, $body, $length);
-            } catch (Throwable $exception) {
-                if ($attempt >= self::MAX_ATTEMPTS || ! $this->isRetryable($exception)) {
+            } catch (StoragePutException $exception) {
+                if ($attempt >= self::MAX_ATTEMPTS || ! $exception->isRetryable()) {
                     throw $exception;
                 }
 
@@ -123,15 +122,13 @@ final class MultipartUploader
         }
     }
 
-    private function isRetryable(Throwable $exception): bool
+    private function partOffset(int $partNumber, int $partSize): int
     {
-        return $exception instanceof StoragePutException && $exception->isRetryable();
+        return ($partNumber - 1) * $partSize;
     }
 
-    private function partLength(int $partNumber, int $partSize, int $fileSize): int
+    private function partLength(int $offset, int $partSize, int $fileSize): int
     {
-        $offset = ($partNumber - 1) * $partSize;
-
         return max(0, min($partSize, $fileSize - $offset));
     }
 }

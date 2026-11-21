@@ -48,6 +48,6 @@ class ApiTokensResource extends BaseResource
      */
     public function revoke(string $tokenId): void
     {
-        $this->connector->send(new DeleteApiTokenRequest($tokenId))->throw();
+        $this->sendForNoContent(new DeleteApiTokenRequest($tokenId));
     }
 }

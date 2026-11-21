@@ -25,12 +25,12 @@ final readonly class UsageStatsData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         $entitlements = $attrs->object('entitlements');
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             meters: array_values($attrs->array('meters')),
             budget: $attrs->nullableArray('budget'),
             liveStreaming: $entitlements->nullableBool('live_streaming'),

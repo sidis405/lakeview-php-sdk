@@ -15,8 +15,28 @@ final readonly class WireAttributes
 {
     /**
      * @param  array<array-key, mixed>  $values
+     * @param  array<array-key, mixed>  $resource
      */
-    public function __construct(private array $values) {}
+    public function __construct(private array $values, private array $resource = []) {}
+
+    /**
+     * Reads the `attributes` of a JSON:API resource.
+     *
+     * @param  array<array-key, mixed>  $resource
+     */
+    public static function ofResource(array $resource): self
+    {
+        return new self((array) ($resource['attributes'] ?? []), $resource);
+    }
+
+    /**
+     * The id of the resource given to `ofResource()`. An absent id raises PHP's
+     * undefined-key warning, the same as a direct array read.
+     */
+    public function id(): string
+    {
+        return (string) $this->resource['id'];
+    }
 
     public function has(string $key): bool
     {

@@ -28,7 +28,7 @@ final readonly class LivePlaybackData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         $transcript = $attrs->nullableArray('transcript');
 
