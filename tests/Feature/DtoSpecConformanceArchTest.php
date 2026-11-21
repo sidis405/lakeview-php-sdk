@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\AudioTrackData;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\CostMeterData;
+use Lakeview\Sdk\Data\DailyStatData;
 use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\ExportObjectData;
@@ -230,6 +231,13 @@ function dtoSchemaMappings(): array
             'label' => 'StorageSyncStatusResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'StorageSyncStatusResource'],
+            'aliases' => [],
+        ],
+        'DailyStatData' => [
+            'dto' => DailyStatData::class,
+            'label' => 'DailyRowResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'DailyRowResource'],
             'aliases' => [],
         ],
         'UsageStatsData' => [

@@ -16,6 +16,7 @@ use Lakeview\Sdk\Resources\LiveStreamsResource;
 use Lakeview\Sdk\Resources\OperationsResource;
 use Lakeview\Sdk\Resources\RenditionsResource;
 use Lakeview\Sdk\Resources\SearchResource;
+use Lakeview\Sdk\Resources\StatsResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
@@ -110,6 +111,11 @@ class Lakeview
     public function search(): SearchResource
     {
         return new SearchResource($this->connector());
+    }
+
+    public function stats(): StatsResource
+    {
+        return new StatsResource($this->connector());
     }
 
     public function capabilities(): Response

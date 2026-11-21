@@ -49,6 +49,7 @@ Lakeview::renditions()       // RenditionsResource
 Lakeview::imports()          // ImportsResource
 Lakeview::folders()          // FoldersResource
 Lakeview::search()           // SearchResource
+Lakeview::stats()            // StatsResource
 Lakeview::connector()        // LakeviewConnector (raw Saloon connector)
 ```
 
@@ -313,6 +314,15 @@ $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durat
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
 $check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData
 ```
+
+## Daily stats (quick reference)
+
+```php
+$rows = Lakeview::stats()->daily(from: '2026-11-01', to: '2026-11-20');     // list<DailyStatData>, every cursor page
+$rows = Lakeview::stats()->daily(changedSince: '2026-11-20T02:00:00Z');     // rows changed since your last read
+```
+
+A `DailyStatData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt` and `videoDeleted`. Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
 
 ## Discovery: confirm against the live contract
 

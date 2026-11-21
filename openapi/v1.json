@@ -2883,6 +2883,251 @@
                 }
             }
         },
+        "/v1/stats/daily": {
+            "get": {
+                "operationId": "v1.stats.daily",
+                "description": "Returns the viewing totals of each of your Videos for each finished UTC day, ordered by\ndate and then by Video, in cursor pages. Pass `filter[from]` and `filter[to]` for a range\nof days, or `filter[changed_since]` for the rows that changed since your last read. Today's\nrow never comes back. A deleted Video's rows come back with `video_deleted: true`.",
+                "summary": "List Daily Rows",
+                "tags": [
+                    "DailyStats"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[from]",
+                        "in": "query",
+                        "description": "The first UTC day, as `YYYY-MM-DD`.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-01"
+                    },
+                    {
+                        "name": "filter[to]",
+                        "in": "query",
+                        "description": "The last UTC day, as `YYYY-MM-DD`. At most yesterday, because today is not finished.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-20"
+                    },
+                    {
+                        "name": "filter[changed_since]",
+                        "in": "query",
+                        "description": "Only rows that changed after this time, on any finished day. A late watch summary\nchanges a row up to 2 days after its day, so poll with the time of your last read.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "example": "2026-11-20T00:00:00Z"
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "The `next_cursor` of the page before.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of your Daily Rows.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DailyRowResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/videos/{video}/export": {
             "get": {
                 "operationId": "v1.videos.export",
@@ -6184,21 +6429,6 @@
                             }
                         }
                     },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -6261,6 +6491,21 @@
                     },
                     "404": {
                         "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -7400,6 +7645,628 @@
                     },
                     "403": {
                         "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/live-streams/{liveStream}/restream-destinations": {
+            "get": {
+                "operationId": "v1.live-streams.restream-destinations.index",
+                "description": "Returns where else the stream's feed is pushed, oldest first. Stream keys are never shown.",
+                "summary": "List a Live Stream's restream destinations",
+                "tags": [
+                    "RestreamDestinations"
+                ],
+                "parameters": [
+                    {
+                        "name": "liveStream",
+                        "in": "path",
+                        "required": true,
+                        "description": "The live stream ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The stream's restream destinations, oldest first.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RestreamDestinationResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.live-streams.restream-destinations.store",
+                "description": "Pushes the stream's feed to another platform too, such as LinkedIn, YouTube or Facebook.\nEvery kind of live stream can have up to 5. A 6th is a 422. The change takes effect the next\ntime the feed connects.",
+                "summary": "Add a restream destination",
+                "tags": [
+                    "RestreamDestinations"
+                ],
+                "parameters": [
+                    {
+                        "name": "liveStream",
+                        "in": "path",
+                        "required": true,
+                        "description": "The live stream ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddRestreamDestinationData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The new restream destination, without its stream key.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RestreamDestinationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/live-streams/{liveStream}/restream-destinations/{restreamDestination}": {
+            "patch": {
+                "operationId": "v1.live-streams.restream-destinations.update",
+                "description": "Changes its label, its address or its stream key. Send only the fields that change. The\nchange takes effect the next time the feed connects.",
+                "summary": "Change a restream destination",
+                "tags": [
+                    "RestreamDestinations"
+                ],
+                "parameters": [
+                    {
+                        "name": "liveStream",
+                        "in": "path",
+                        "required": true,
+                        "description": "The live stream ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "restreamDestination",
+                        "in": "path",
+                        "required": true,
+                        "description": "The restream destination ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeRestreamDestinationData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The changed restream destination, without its stream key.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RestreamDestinationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.live-streams.restream-destinations.destroy",
+                "description": "The feed stops going there the next time it connects. Returns no content.",
+                "summary": "Remove a restream destination",
+                "tags": [
+                    "RestreamDestinations"
+                ],
+                "parameters": [
+                    {
+                        "name": "liveStream",
+                        "in": "path",
+                        "required": true,
+                        "description": "The live stream ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "restreamDestination",
+                        "in": "path",
+                        "required": true,
+                        "description": "The restream destination ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content",
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -13471,6 +14338,51 @@
                 ],
                 "title": "AccountUsageResource"
             },
+            "AddRestreamDestinationData": {
+                "type": "object",
+                "description": "A place the Live Stream's feed is also pushed to. The change takes effect the next time the\nfeed connects.",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "description": "A name for the destination, shown to the host. At most 255 characters.",
+                        "examples": [
+                            "LinkedIn company page"
+                        ],
+                        "maxLength": 255
+                    },
+                    "platform": {
+                        "description": "The platform: `linkedin`, `youtube`, `facebook` or `other`.",
+                        "examples": [
+                            "linkedin"
+                        ],
+                        "$ref": "#/components/schemas/RestreamPlatform"
+                    },
+                    "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "The platform's ingest address. It must start with `rtmp://` or `rtmps://`.",
+                        "examples": [
+                            "rtmps://a.rtmps.youtube.com/live2"
+                        ],
+                        "maxLength": 2048
+                    },
+                    "stream_key": {
+                        "type": "string",
+                        "description": "The platform's stream key. It is stored encrypted and never shown again.",
+                        "examples": [
+                            "abcd-efgh-ijkl-mnop"
+                        ],
+                        "maxLength": 512
+                    }
+                },
+                "required": [
+                    "label",
+                    "platform",
+                    "url",
+                    "stream_key"
+                ],
+                "title": "AddRestreamDestinationData"
+            },
             "ApiAbility": {
                 "type": "string",
                 "description": "The abilities an API token can have, each written `resource:verb`. Each endpoint needs one ability. They cover broad areas, such as `videos:read`, rather than single actions. A finer ability may be added later without breaking existing tokens.\n",
@@ -14076,6 +14988,38 @@
                 ],
                 "title": "CaptionTranslationResource"
             },
+            "ChangeRestreamDestinationData": {
+                "type": "object",
+                "description": "Send only the fields that change. The change takes effect the next time the feed connects.",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "description": "A name for the destination, shown to the host. At most 255 characters.",
+                        "examples": [
+                            "YouTube channel"
+                        ],
+                        "maxLength": 255
+                    },
+                    "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "The platform's ingest address. It must start with `rtmp://` or `rtmps://`.",
+                        "examples": [
+                            "rtmp://a.rtmp.youtube.com/live2"
+                        ],
+                        "maxLength": 2048
+                    },
+                    "stream_key": {
+                        "type": "string",
+                        "description": "A new stream key, replacing the old one. It is stored encrypted and never shown.",
+                        "examples": [
+                            "qrst-uvwx-yz12-3456"
+                        ],
+                        "maxLength": 512
+                    }
+                },
+                "title": "ChangeRestreamDestinationData"
+            },
             "CreateAudioTrackUploadData": {
                 "type": "object",
                 "description": "Starts an upload of an extra audio file for an existing Video, such as a dub in another\nlanguage or a cleaner mix. Once uploaded, it is encoded as an HLS audio Rendition that\nviewers can switch to while the Video plays.\n\n`content_type` must be one of the audio types the encoder accepts: AAC, MP3 or WAV.\n`content_hash` is the file's SHA-256, as on a Source upload, and is optional. You send the\naudio's duration when you finalize the upload, not here.",
@@ -14677,6 +15621,66 @@
                     "type"
                 ],
                 "title": "CreatedWatchLinkResource"
+            },
+            "DailyRowResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "daily-rows"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "video_id": {
+                                "type": "string"
+                            },
+                            "date": {
+                                "type": "string",
+                                "description": "The UTC day, as `YYYY-MM-DD`."
+                            },
+                            "plays": {
+                                "type": "integer"
+                            },
+                            "loads": {
+                                "type": "integer"
+                            },
+                            "viewers": {
+                                "type": "integer",
+                                "description": "Distinct viewers. A Play without a `viewer_ref` counts as one viewer."
+                            },
+                            "minutes_watched": {
+                                "type": "number"
+                            },
+                            "completion_rate": {
+                                "type": "number",
+                                "description": "The share of sessions that watched to the end, from 0 to 1."
+                            },
+                            "average_percent_watched": {
+                                "type": "number",
+                                "description": "The mean share of the Video each session watched, from 0 to 1."
+                            },
+                            "changed_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When a value on this row last changed."
+                            },
+                            "video_deleted": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "DailyRowResource"
             },
             "DuplicateContentResource": {
                 "type": "object",
@@ -16172,6 +17176,28 @@
                                     "platform"
                                 ]
                             },
+                            "restream_destinations": {
+                                "type": "array",
+                                "description": "Where else the stream's feed is pushed, oldest first, at most 5. Each has the same\nfields as a restream destination, with its `id`. A change takes effect the next\ntime the feed connects.",
+                                "examples": [
+                                    [
+                                        {
+                                            "id": "01jh8s2b3c4d5e6f7g8h9j0k1m",
+                                            "label": "LinkedIn company page",
+                                            "platform": "linkedin",
+                                            "url": "rtmps://live-api.linkedin.com/live",
+                                            "key_set": true,
+                                            "state": "idle",
+                                            "failure_reason": null,
+                                            "state_changed_at": "2026-01-20T16:45:00.000000Z"
+                                        }
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            },
                             "ingest": {
                                 "type": "object",
                                 "description": "Where your encoder sends the feed: the RTMP server address and the stream key.\nOnly this response returns the key, so store it now.",
@@ -16457,6 +17483,28 @@
                                     "failure_reason",
                                     "platform"
                                 ]
+                            },
+                            "restream_destinations": {
+                                "type": "array",
+                                "description": "Where else the stream's feed is pushed, oldest first, at most 5. Each has the same\nfields as a restream destination, with its `id`. A change takes effect the next\ntime the feed connects.",
+                                "examples": [
+                                    [
+                                        {
+                                            "id": "01jh8s2b3c4d5e6f7g8h9j0k1m",
+                                            "label": "LinkedIn company page",
+                                            "platform": "linkedin",
+                                            "url": "rtmps://live-api.linkedin.com/live",
+                                            "key_set": true,
+                                            "state": "idle",
+                                            "failure_reason": null,
+                                            "state_changed_at": "2026-01-20T16:45:00.000000Z"
+                                        }
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
                             }
                         }
                     }
@@ -17899,6 +18947,101 @@
                     "title"
                 ],
                 "title": "ReserveLiveStreamData"
+            },
+            "RestreamDestinationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "restream-destinations"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "label": {
+                                "type": "string",
+                                "description": "The name the host gave the destination.",
+                                "examples": [
+                                    "LinkedIn company page"
+                                ]
+                            },
+                            "platform": {
+                                "type": "string",
+                                "description": "The platform: `linkedin`, `youtube`, `facebook` or `other`.",
+                                "enum": [
+                                    "linkedin",
+                                    "youtube",
+                                    "facebook",
+                                    "other"
+                                ],
+                                "examples": [
+                                    "linkedin"
+                                ]
+                            },
+                            "url": {
+                                "type": "string",
+                                "description": "The platform's ingest address.",
+                                "examples": [
+                                    "rtmps://a.rtmps.youtube.com/live2"
+                                ]
+                            },
+                            "key_set": {
+                                "type": "boolean",
+                                "description": "Always true, because a destination is added with its stream key. The key itself is\nnever shown.",
+                                "examples": [
+                                    true
+                                ]
+                            },
+                            "state": {
+                                "type": "string",
+                                "description": "`idle` (not pushing), `pushing` (the feed reaches the platform) or `failing` (the\npush keeps failing and is retried until the stream ends).",
+                                "enum": [
+                                    "idle",
+                                    "pushing",
+                                    "failing"
+                                ],
+                                "examples": [
+                                    "idle"
+                                ]
+                            },
+                            "failure_reason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Why the last push failed, or null.",
+                                "examples": [
+                                    null
+                                ]
+                            },
+                            "state_changed_at": {
+                                "type": "string",
+                                "description": "When `state` last changed.",
+                                "examples": [
+                                    "2026-01-20T17:00:05.000000Z"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "RestreamDestinationResource"
+            },
+            "RestreamPlatform": {
+                "type": "string",
+                "enum": [
+                    "linkedin",
+                    "youtube",
+                    "facebook",
+                    "other"
+                ],
+                "title": "RestreamPlatform"
             },
             "StorageSyncStatusResource": {
                 "type": "object",
