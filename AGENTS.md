@@ -10,7 +10,7 @@ PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a cop
 
 ## Rules
 
-- Coding standards: `.ai/rules/app.md` (`src/**`), `.ai/rules/tests.md` (`tests/**`), `.ai/rules/domain-language.md` (both).
+- Coding standards: `.ai/rules/app.md` (`src/**`), `.ai/rules/tests.md` (`tests/**`), `.ai/rules/comments.md` (`src/**`, `tests/**`, `scripts/**`, `config/**`), `.ai/rules/domain-language.md` (`src/**`, `tests/**`).
 - Every public class and method is used by outside callers (Shorelive and clients). A change that breaks a caller is `feat!`.
 - Commit types follow release-please: any type with a visible changelog section in `release-please-config.json` (`feat:`, `fix:`, `perf:`, `revert:`, `refactor:`, `docs:`) cuts a release, and `scripts/release.sh`, run from a clean checkout of main, opens its release PR, signs it when the diff is only `CHANGELOG.md` and `.release-please-manifest.json`, merges it and tags the release. No GitHub Actions run: every check is in the pre-push gate. Cleanup that must not release is `chore:`, `test:`, `build:`, `ci:` or `style:`.
 - `resources/boost/` ships to consumers' Laravel Boost; keep it accurate when the public API changes.
