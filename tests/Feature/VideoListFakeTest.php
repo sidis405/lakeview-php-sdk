@@ -33,6 +33,29 @@ it('Lakeview::videos()->list() sends the folder filter it is given', function (i
     'directly in one folder' => [7, ['filter[folder_id]' => '7', 'page' => 1]],
 ]);
 
+it('Lakeview::videos()->list() sends the tags filter it is given, alone or with a folder', function (int|false|null $folderId, array $tags, array $expectedQuery): void {
+    Saloon::fake([ListVideosRequest::class => MockResponse::make(videoListPage([videoEnvelope()['data']]), 200)]);
+
+    Lakeview::videos()->list($folderId, $tags);
+
+    Saloon::assertSent(fn (ListVideosRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === $expectedQuery);
+})->with([
+    'no tags' => [false, [], ['page' => 1]],
+    'tags only' => [false, ['onboarding', 'product-demo'], ['filter[tags]' => 'onboarding,product-demo', 'page' => 1]],
+    'tags in a folder' => [7, ['onboarding'], ['filter[folder_id]' => '7', 'filter[tags]' => 'onboarding', 'page' => 1]],
+]);
+
+it('Lakeview::videos()->list() sends the tags filter on every page', function (): void {
+    Saloon::fake([
+        ListVideosRequest::class => fn (PendingRequest $request): MockResponse => MockResponse::make(videoListPage([videoEnvelope()['data']], (int) $request->query()->get('page'), 2), 200),
+    ]);
+
+    Lakeview::videos()->list(tags: ['onboarding']);
+
+    Saloon::assertSentCount(2);
+    Saloon::assertSent(fn (ListVideosRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === ['filter[tags]' => 'onboarding', 'page' => 2]);
+});
+
 it('Lakeview::videos()->list() walks every page and returns one list', function (): void {
     Saloon::fake([
         ListVideosRequest::class => function (PendingRequest $request): MockResponse {

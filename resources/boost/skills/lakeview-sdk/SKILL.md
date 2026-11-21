@@ -262,6 +262,7 @@ When Context has no `trace_id`, or holds null, an empty string, a string of only
 $videos    = Lakeview::videos()->list();             // list<VideoData>, every video, newest first (all pages)
 $videos    = Lakeview::videos()->list(null);         // videos not in any folder
 $videos    = Lakeview::videos()->list(7);            // videos directly inside folder 7
+$videos    = Lakeview::videos()->list(tags: ['onboarding', 'product-demo']); // only videos with every one of these tags; combines with a folder
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<string>, every tag in use, sorted by name

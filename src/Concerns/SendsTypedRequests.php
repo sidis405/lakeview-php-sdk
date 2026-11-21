@@ -58,7 +58,7 @@ trait SendsTypedRequests
      * @template T of object
      *
      * @param  Closure(): Request  $newRequest
-     * @param  array<string, int|false|null>  $filters
+     * @param  array<string, int|string|false|null>  $filters
      * @param  class-string<T>  $item
      * @return list<T>
      */
