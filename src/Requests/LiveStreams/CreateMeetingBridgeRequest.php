@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\LiveStreams;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
@@ -21,6 +22,7 @@ final class CreateMeetingBridgeRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -35,7 +37,7 @@ final class CreateMeetingBridgeRequest extends Request implements HasBody
 
     public function createDtoFromResponse(Response $response): LiveStreamData
     {
-        return LiveStreamData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, LiveStreamData::fromJsonApi(...));
     }
 
     /** @return array<string, mixed> */

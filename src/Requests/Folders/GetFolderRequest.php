@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Folders;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\FolderData;
 use Override;
 use Saloon\Enums\Method;
@@ -18,6 +19,7 @@ use Saloon\Http\Response;
 final class GetFolderRequest extends Request
 {
     use EncodesPathParameters;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::GET;
@@ -31,10 +33,6 @@ final class GetFolderRequest extends Request
 
     public function createDtoFromResponse(Response $response): FolderData
     {
-        return FolderData::fromJsonApi(
-            data: (array) $response->json('data'),
-            included: (array) $response->json('included', []),
-            meta: (array) $response->json('meta', []),
-        );
+        return $this->oneFrom($response, FolderData::fromJsonApi(...));
     }
 }

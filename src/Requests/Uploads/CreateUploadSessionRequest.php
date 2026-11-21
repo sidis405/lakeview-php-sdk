@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Uploads;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Override;
 use Saloon\Contracts\Body\HasBody;
@@ -17,6 +18,7 @@ final class CreateUploadSessionRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -31,10 +33,7 @@ final class CreateUploadSessionRequest extends Request implements HasBody
 
     public function createDtoFromResponse(Response $response): UploadPlan
     {
-        return UploadPlan::fromResponse(
-            data: (array) $response->json('data'),
-            meta: (array) $response->json('meta', []),
-        );
+        return $this->oneFrom($response, fn (array $data, array $included, array $meta): UploadPlan => UploadPlan::fromResponse($data, $meta));
     }
 
     /** @return array<string, mixed> */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Override;
 use Saloon\Enums\Method;
@@ -14,6 +15,7 @@ use Saloon\Http\Response;
 final class GetWebhookEndpointRequest extends Request
 {
     use EncodesPathParameters;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::GET;
@@ -27,6 +29,6 @@ final class GetWebhookEndpointRequest extends Request
 
     public function createDtoFromResponse(Response $response): WebhookEndpointData
     {
-        return WebhookEndpointData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, WebhookEndpointData::fromJsonApi(...));
     }
 }

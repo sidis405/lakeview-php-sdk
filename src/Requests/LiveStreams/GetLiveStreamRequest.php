@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\LiveStreams;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Override;
 use Saloon\Enums\Method;
@@ -17,6 +18,7 @@ use Saloon\Http\Response;
 final class GetLiveStreamRequest extends Request
 {
     use EncodesPathParameters;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::GET;
@@ -30,6 +32,6 @@ final class GetLiveStreamRequest extends Request
 
     public function createDtoFromResponse(Response $response): LiveStreamData
     {
-        return LiveStreamData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, LiveStreamData::fromJsonApi(...));
     }
 }

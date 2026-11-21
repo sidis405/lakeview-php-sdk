@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\OperationData;
 use Override;
 use Saloon\Enums\Method;
@@ -19,6 +20,7 @@ final class RetryFailedVideoRequest extends Request
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -32,9 +34,6 @@ final class RetryFailedVideoRequest extends Request
 
     public function createDtoFromResponse(Response $response): OperationData
     {
-        return OperationData::fromJsonApi(
-            data: (array) $response->json('data'),
-            documentMeta: (array) $response->json('meta', []),
-        );
+        return $this->oneFrom($response, fn (array $data, array $included, array $meta): OperationData => OperationData::fromJsonApi($data, documentMeta: $meta));
     }
 }

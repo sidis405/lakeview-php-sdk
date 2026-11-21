@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Uploads;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Override;
 use Saloon\Enums\Method;
@@ -14,6 +15,7 @@ use Saloon\Http\Response;
 final class GetUploadSessionRequest extends Request
 {
     use EncodesPathParameters;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::GET;
@@ -27,6 +29,6 @@ final class GetUploadSessionRequest extends Request
 
     public function createDtoFromResponse(Response $response): UploadSessionData
     {
-        return UploadSessionData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, UploadSessionData::fromJsonApi(...));
     }
 }

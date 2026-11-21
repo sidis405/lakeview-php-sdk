@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Uploads;
 
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\DuplicateContentData;
 use Override;
 use Saloon\Enums\Method;
@@ -12,6 +13,8 @@ use Saloon\Http\Response;
 
 final class CheckDuplicateUploadRequest extends Request
 {
+    use HydratesData;
+
     #[Override]
     protected Method $method = Method::GET;
 
@@ -24,7 +27,7 @@ final class CheckDuplicateUploadRequest extends Request
 
     public function createDtoFromResponse(Response $response): DuplicateContentData
     {
-        return DuplicateContentData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, DuplicateContentData::fromJsonApi(...));
     }
 
     protected function defaultQuery(): array

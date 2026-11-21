@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
@@ -22,6 +23,7 @@ final class UpdateWebhookEndpointRequest extends Request implements HasBody
     use EncodesPathParameters;
     use HasIdempotencyKey;
     use HasJsonBody;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::PUT;
@@ -39,7 +41,7 @@ final class UpdateWebhookEndpointRequest extends Request implements HasBody
 
     public function createDtoFromResponse(Response $response): WebhookEndpointData
     {
-        return WebhookEndpointData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, WebhookEndpointData::fromJsonApi(...));
     }
 
     /** @return array<string, mixed> */

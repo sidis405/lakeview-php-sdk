@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\AudioTrackData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
@@ -19,6 +20,7 @@ final class FinalizeAudioTrackUploadRequest extends Request implements HasBody
     use EncodesPathParameters;
     use HasIdempotencyKey;
     use HasJsonBody;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -40,7 +42,7 @@ final class FinalizeAudioTrackUploadRequest extends Request implements HasBody
 
     public function createDtoFromResponse(Response $response): AudioTrackData
     {
-        return AudioTrackData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, AudioTrackData::fromJsonApi(...));
     }
 
     /** @return array<string, mixed> */

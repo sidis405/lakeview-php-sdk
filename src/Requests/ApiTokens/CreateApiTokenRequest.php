@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\ApiTokens;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\ApiTokenData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
@@ -21,6 +22,7 @@ final class CreateApiTokenRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
     use HasJsonBody;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -35,7 +37,7 @@ final class CreateApiTokenRequest extends Request implements HasBody
 
     public function createDtoFromResponse(Response $response): ApiTokenData
     {
-        return ApiTokenData::fromJsonApi((array) $response->json('data'));
+        return $this->oneFrom($response, ApiTokenData::fromJsonApi(...));
     }
 
     /** @return array<string, mixed> */

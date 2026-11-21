@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\VideoData;
 use Override;
 use Saloon\Enums\Method;
@@ -19,6 +20,7 @@ use Saloon\Http\Response;
 final class GetVideoRequest extends Request
 {
     use EncodesPathParameters;
+    use HydratesData;
 
     #[Override]
     protected Method $method = Method::GET;
@@ -32,9 +34,6 @@ final class GetVideoRequest extends Request
 
     public function createDtoFromResponse(Response $response): VideoData
     {
-        return VideoData::fromJsonApi(
-            data: (array) $response->json('data'),
-            included: (array) $response->json('included', []),
-        );
+        return $this->oneFrom($response, VideoData::fromJsonApi(...));
     }
 }
