@@ -2,9 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\OperationData;
-use Lakeview\Sdk\Data\PlaybackData;
-use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
@@ -32,8 +29,7 @@ it('creates a Video and flattens the 201 envelope into VideoData', function (): 
         'tags' => ['demo'],
     ]);
 
-    expect($video)->toBeInstanceOf(VideoData::class)
-        ->and($video->id)->toBe('vid-1')
+    expect($video->id)->toBe('vid-1')
         ->and($video->title)->toBe('Product demo')
         ->and($video->status)->toBe('ready');
 
@@ -53,8 +49,7 @@ it('updates a Video and flattens the 200 envelope into VideoData', function (): 
         'tags' => ['demo', 'updated'],
     ]);
 
-    expect($video)->toBeInstanceOf(VideoData::class)
-        ->and($video->title)->toBe('Renamed demo');
+    expect($video->title)->toBe('Renamed demo');
 
     Saloon::assertSent(fn (UpdateVideoRequest $request): bool => $request->body()->all() === ['title' => 'Renamed demo', 'tags' => ['demo', 'updated']]);
 });
@@ -85,8 +80,7 @@ it('archives a Video synchronously and returns the updated VideoData', function 
 
     $video = Lakeview::videos()->archive('vid-1');
 
-    expect($video)->toBeInstanceOf(VideoData::class)
-        ->and($video->status)->toBe('archived')
+    expect($video->status)->toBe('archived')
         ->and($video->archivedAt)->toBe('2025-02-01T12:00:00Z')
         ->and($video->archivedReason)->toBe('manual');
 
@@ -100,8 +94,7 @@ it('reprocesses a Video and returns the initial Operation handle', function (): 
 
     $operation = Lakeview::videos()->reprocess('vid-1');
 
-    expect($operation)->toBeInstanceOf(OperationData::class)
-        ->and($operation->id)->toBe('op-1')
+    expect($operation->id)->toBe('op-1')
         ->and($operation->type)->toBe('transcode')
         ->and($operation->status)->toBe('queued')
         ->and($operation->pollAfterSeconds)->toBe(5);
@@ -116,8 +109,7 @@ it('retries failed stages and returns the initial Operation handle', function ()
 
     $operation = Lakeview::videos()->retryFailed('vid-1');
 
-    expect($operation)->toBeInstanceOf(OperationData::class)
-        ->and($operation->type)->toBe('transcode')
+    expect($operation->type)->toBe('transcode')
         ->and($operation->status)->toBe('running')
         ->and($operation->pollAfterSeconds)->toBe(3);
 
@@ -136,8 +128,7 @@ it('replaces a Video source and returns the initial Operation handle', function 
         ['duration_seconds' => 42],
     );
 
-    expect($operation)->toBeInstanceOf(OperationData::class)
-        ->and($operation->type)->toBe('replace_source')
+    expect($operation->type)->toBe('replace_source')
         ->and($operation->status)->toBe('queued');
 
     Saloon::assertSent(fn (Request $request): bool => $request instanceof ReplaceVideoSourceRequest
@@ -168,8 +159,7 @@ it('fetches the playback handle and flattens it into PlaybackData', function ():
 
     $playback = Lakeview::videos()->playback('vid-1');
 
-    expect($playback)->toBeInstanceOf(PlaybackData::class)
-        ->and($playback->id)->toBe('vid-1')
+    expect($playback->id)->toBe('vid-1')
         ->and($playback->playable)->toBeTrue()
         ->and($playback->playlistUrl)->toBe('https://play.test/signed-token-abc/published/v1/master.m3u8')
         ->and($playback->storyboardUrl)->toBe('https://play.test/signed-token-abc/published/v1/storyboard.vtt')

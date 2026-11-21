@@ -2,10 +2,8 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
-use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\LiveStreams\CreateHostPreviewGrantRequest;
@@ -96,8 +94,7 @@ it('Lakeview::liveStreams()->reserve() surfaces the one-time ingest credential o
 
     $stream = Lakeview::liveStreams()->reserve(['title' => 'Launch keynote']);
 
-    expect($stream)->toBeInstanceOf(LiveStreamData::class)
-        ->and($stream->status)->toBe('reserved')
+    expect($stream->status)->toBe('reserved')
         ->and($stream->ingestServerUrl)->toBe('rtmps://ingest.test/app')
         ->and($stream->ingestStreamKey)->toBe('sk_live_secret');
 
@@ -158,8 +155,7 @@ it('Lakeview::liveStreams()->goLive() and ->end() drive the synchronous transiti
     $live = Lakeview::liveStreams()->goLive('ls-1');
     $ended = Lakeview::liveStreams()->end('ls-1');
 
-    expect($live)->toBeInstanceOf(LiveStreamData::class)
-        ->and($live->status)->toBe('live')
+    expect($live->status)->toBe('live')
         ->and($ended->status)->toBe('ended')
         ->and($ended->endedAt)->toBe('2025-01-15T11:00:00Z');
 
@@ -242,7 +238,6 @@ it('flattens the live playback envelope', function (): void {
         ->and($playback->transcript)->toBeInstanceOf(LiveTranscriptData::class)
         ->and($playback->transcript->channel)->toBe('live.ls-1.transcript')
         ->and($playback->transcript->event)->toBe('transcript.utterance')
-        ->and($playback->transcript->connection)->toBeInstanceOf(LiveTranscriptConnectionData::class)
         ->and($playback->transcript->connection->key)->toBe('reverb-public-key')
         ->and($playback->transcript->connection->host)->toBe('reverb.example.test')
         ->and($playback->transcript->connection->port)->toBe(443)
@@ -303,9 +298,7 @@ it('Lakeview::liveStreams()->playback() forwards the session_ref query parameter
         ], 200),
     ]);
 
-    $playback = Lakeview::liveStreams()->playback('ls-1', 'sess-abc');
-
-    expect($playback)->toBeInstanceOf(LivePlaybackData::class);
+    Lakeview::liveStreams()->playback('ls-1', 'sess-abc');
 
     expect($mock->getLastPendingRequest()->query()->get('session_ref'))->toBe('sess-abc');
 
@@ -329,8 +322,7 @@ it('Lakeview::liveStreams()->hostPreviewGrant() posts for a grant and flattens i
 
     $grant = Lakeview::liveStreams()->hostPreviewGrant('ls-1');
 
-    expect($grant)->toBeInstanceOf(LiveHostPreviewGrantData::class)
-        ->and($grant->id)->toBe('ls-1')
+    expect($grant->id)->toBe('ls-1')
         ->and($grant->grant)->toBe('header.claims.signature')
         ->and($grant->exp)->toBe(1768473720)
         ->and($grant->passUrl)->toBe('https://play.test/pass');

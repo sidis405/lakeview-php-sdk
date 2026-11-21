@@ -13,15 +13,6 @@ use PhpParser\ParserFactory;
 
 const METHOD_LINE_LIMIT = 50;
 
-/**
- * Methods allowed over the limit until they are split, as `path::method`. This
- * list only shrinks. Never add to it: split the method instead.
- *
- * @var list<string>
- */
-const GRANDFATHERED_LONG_METHODS = [
-];
-
 it('keeps every method in src/ at or under 50 lines', function (): void {
     $parser = new ParserFactory()->createForHostVersion();
     $finder = new NodeFinder;
@@ -36,6 +27,5 @@ it('keeps every method in src/ at or under 50 lines', function (): void {
         }
     }
 
-    expect(array_values(array_diff($long, GRANDFATHERED_LONG_METHODS)))->toBe([], 'Split these methods: they are over '.METHOD_LINE_LIMIT.' lines.')
-        ->and(array_values(array_diff(GRANDFATHERED_LONG_METHODS, $long)))->toBe([], 'These methods are at or under the limit: remove them from the list.');
+    expect($long)->toBe([], 'Split these methods: they are over '.METHOD_LINE_LIMIT.' lines.');
 });

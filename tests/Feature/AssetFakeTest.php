@@ -49,8 +49,7 @@ it('Lakeview::assets()->attach() attaches a caption asset and projects the creat
 
     $asset = Lakeview::assets()->attach('vid-1', 'en', "WEBVTT\n\n00:00.000 --> 00:01.000\nHi", 'captions.vtt');
 
-    expect($asset)->toBeInstanceOf(AssetData::class)
-        ->and($asset->id)->toBe('ast-9')
+    expect($asset->id)->toBe('ast-9')
         ->and($asset->assetType)->toBe('caption')
         ->and($asset->language)->toBe('en')
         ->and($asset->ordinal)->toBeNull();

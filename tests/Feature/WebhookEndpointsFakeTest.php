@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
-use Lakeview\Sdk\Data\WebhookSecretData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\WebhookEndpoints\CreateWebhookEndpointRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\DeleteWebhookEndpointRequest;
@@ -71,8 +70,7 @@ it('creates a webhook endpoint and returns the flat DTO', function (): void {
         'status' => 'active',
     ]);
 
-    expect($endpoint)->toBeInstanceOf(WebhookEndpointData::class)
-        ->and($endpoint->id)->toBe('whe-1')
+    expect($endpoint->id)->toBe('whe-1')
         ->and($endpoint->signingSecret)->toBe('whsec_live_abc123');
 
     Saloon::assertSent(fn (CreateWebhookEndpointRequest $request): bool => $request->body()->all()['url'] === 'https://example.com/webhooks/lakeview'
@@ -130,8 +128,7 @@ it('rotates the signing secret and surfaces the one-time plaintext secret', func
 
     $secret = Lakeview::webhookEndpoints()->rotateSecret('whe-1');
 
-    expect($secret)->toBeInstanceOf(WebhookSecretData::class)
-        ->and($secret->endpointId)->toBe('whe-1')
+    expect($secret->endpointId)->toBe('whe-1')
         ->and($secret->signingSecret)->toBe('whsec_live_abc123');
 
     Saloon::assertSent(RotateWebhookEndpointSecretRequest::class);
@@ -171,8 +168,7 @@ it('replays a dead letter and returns the flat DTO', function (): void {
 
     $deadLetter = Lakeview::webhookEndpoints()->replayDeadLetter('dl-1');
 
-    expect($deadLetter)->toBeInstanceOf(WebhookDeadLetterData::class)
-        ->and($deadLetter->id)->toBe('dl-1')
+    expect($deadLetter->id)->toBe('dl-1')
         ->and($deadLetter->eventId)->toBe('evt-7');
 
     Saloon::assertSent(ReplayWebhookDeadLetterRequest::class);
