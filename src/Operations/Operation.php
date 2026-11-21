@@ -12,7 +12,6 @@ use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
-use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
 use Saloon\Http\Connector;
 
@@ -51,7 +50,6 @@ final class Operation
     /**
      * @throws InvalidArgumentException When `$maxPolls` is less than one.
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
-     * @throws UnexpectedOperationStatusException When a poll reports a status other than queued, running, succeeded, failed or cancelled.
      * @throws OperationTimedOutException When the Operation is still queued or running after `$maxPolls` polls.
      * @throws LakeviewRequestException
      */

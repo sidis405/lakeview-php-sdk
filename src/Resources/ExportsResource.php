@@ -14,14 +14,12 @@ use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
-use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Requests\Exports\GetExportRequest;
-use RuntimeException;
 use Saloon\Http\BaseResource;
 use Saloon\Http\Connector;
 
@@ -113,9 +111,7 @@ class ExportsResource extends BaseResource
 
     /**
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
-     * @throws UnexpectedOperationStatusException When a poll reports a status other than queued, running, succeeded, failed or cancelled.
      * @throws OperationTimedOutException When the export does not succeed within `$maxPolls`.
-     * @throws RuntimeException When the export succeeds but `meta.manifest` is null.
      */
     private function waitForExport(string $exportId, int $maxPolls): ExportManifestData
     {
@@ -128,13 +124,8 @@ class ExportsResource extends BaseResource
             return $this->dtoFrom($lastResponse, OperationData::class);
         });
 
+        /** @var array<string, mixed> $manifest */
         $manifest = $lastResponse?->json('meta.manifest');
-
-        if (! is_array($manifest)) {
-            throw new RuntimeException(
-                "Export {$exportId} succeeded but meta.manifest is null."
-            );
-        }
 
         return ExportManifestData::fromArray($manifest);
     }

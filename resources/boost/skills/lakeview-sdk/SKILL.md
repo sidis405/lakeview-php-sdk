@@ -159,7 +159,7 @@ $operationData = Lakeview::videos()->reprocess($videoId); // OperationData (init
 $terminal = Lakeview::operations()->wait($operationData->id); // OperationData (terminal snapshot)
 ```
 
-`wait()` polls `GET /api/v1/operations/{id}`, honors `poll_after_seconds` from each response (clamped to 300 s), and throws `OperationFailedException` on `failed`/`cancelled` or `OperationTimedOutException` after 600 polls by default.
+`wait()` polls `GET /api/v1/operations/{id}`, honors `poll_after_seconds` from each response, and throws `OperationFailedException` on `failed`/`cancelled` or `OperationTimedOutException` after 600 polls by default.
 
 ### Handle: manual control
 

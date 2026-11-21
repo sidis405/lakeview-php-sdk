@@ -9,7 +9,6 @@ use InvalidArgumentException;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
-use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 
 /**
  * Every blocking wait polls through this loop: the Operation handle and the
@@ -18,13 +17,7 @@ use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
  */
 trait PacesOperationPolls
 {
-    /**
-     * The longest sleep between polls, whatever `poll_after_seconds` says. A hostile
-     * server then can't stall a wait for hours.
-     */
-    private const int MAX_POLL_AFTER_SECONDS = 300;
-
-    /** Used when `poll_after_seconds` is missing, zero or negative, so we never poll without a pause. */
+    /** Used when `poll_after_seconds` is missing, so we never poll without a pause. */
     private const int DEFAULT_POLL_AFTER_SECONDS = 2;
 
     /**
@@ -54,7 +47,6 @@ trait PacesOperationPolls
      * @param  Closure(): OperationData  $poll  Sends one poll.
      *
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
-     * @throws UnexpectedOperationStatusException When a poll reports a status other than queued, running, succeeded, failed or cancelled.
      * @throws OperationTimedOutException When the Operation is still queued or running after `$maxPolls` polls.
      */
     private function pollUntilSucceeded(string $operationId, int $maxPolls, Closure $poll): OperationData
@@ -66,10 +58,6 @@ trait PacesOperationPolls
 
             if ($latest->isTerminal()) {
                 return $this->succeededOrThrow($latest);
-            }
-
-            if (! $latest->isTransient()) {
-                throw UnexpectedOperationStatusException::fromOperation($latest);
             }
 
             // A sleep after the final poll would only delay the timeout.
@@ -93,10 +81,6 @@ trait PacesOperationPolls
 
     private function pollWaitFor(OperationData $operation): int
     {
-        $hint = $operation->pollAfterSeconds;
-
-        $wait = ($hint !== null && $hint > 0) ? $hint : self::DEFAULT_POLL_AFTER_SECONDS;
-
-        return min($wait, self::MAX_POLL_AFTER_SECONDS);
+        return $operation->pollAfterSeconds ?? self::DEFAULT_POLL_AFTER_SECONDS;
     }
 }
