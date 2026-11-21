@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.2...v0.7.3) (2026-11-21)
+
+
+### Features
+
+* list the account's tags and read each video's tags ([#134](https://github.com/sidis405/lakeview-php-sdk/issues/134)) ([082e359](https://github.com/sidis405/lakeview-php-sdk/commit/082e359a643288209c5f7960409dac7e720eeec6)), closes [#132](https://github.com/sidis405/lakeview-php-sdk/issues/132)
+
 ## [0.7.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.1...v0.7.2) (2026-11-19)
 
 
