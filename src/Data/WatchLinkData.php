@@ -32,10 +32,10 @@ final readonly class WatchLinkData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             label: $attrs->nullableString('label'),
             viewerWatermark: $attrs->nullableString('viewer_watermark'),
             status: $attrs->string('status'),

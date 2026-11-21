@@ -29,10 +29,10 @@ final readonly class DailyStatData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             videoId: $attrs->string('video_id'),
             date: $attrs->string('date'),
             plays: $attrs->int('plays'),

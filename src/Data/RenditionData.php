@@ -16,13 +16,13 @@ final readonly class RenditionData
         public string $status,
     ) {}
 
-    /** @param  array<string, mixed>  $item */
-    public static function fromJsonApi(array $item): self
+    /** @param  array<string, mixed>  $data */
+    public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($item['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) $item['id'],
+            id: $attrs->id(),
             kind: $attrs->string('kind'),
             resolutionLabel: $attrs->nullableString('resolution_label'),
             bitrate: $attrs->nullableInt('bitrate'),

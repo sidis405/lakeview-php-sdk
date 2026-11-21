@@ -56,7 +56,7 @@ final readonly class VideoData
      */
     public static function fromJsonApi(array $data, array $included = []): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         $relationships = new WireAttributes((array) ($data['relationships'] ?? []));
         $meta = new WireAttributes((array) ($data['meta'] ?? []));
@@ -68,7 +68,7 @@ final readonly class VideoData
         $latestProcessingJobId = $latestJob->nullableArray('data') !== null ? $latestJob->object('data')->string('id') : null;
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             title: $attrs->string('title'),
             description: $attrs->nullableString('description'),
             status: $attrs->string('status'),

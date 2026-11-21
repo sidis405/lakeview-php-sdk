@@ -31,10 +31,10 @@ final readonly class UploadSessionData
      */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             fileName: $attrs->requiredString('file_name'),
             contentType: $attrs->string('content_type'),
             fileSize: $attrs->requiredInt('file_size'),

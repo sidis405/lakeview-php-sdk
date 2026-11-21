@@ -51,13 +51,7 @@ class FoldersResource extends BaseResource
      */
     public function get(string $folderId, array $include = []): FolderData
     {
-        $request = new GetFolderRequest($folderId);
-
-        if ($include !== []) {
-            $request->query()->add('include', implode(',', $include));
-        }
-
-        return $this->sendFor($request, FolderData::class);
+        return $this->sendFor(new GetFolderRequest($folderId, $include), FolderData::class);
     }
 
     /**
@@ -100,7 +94,7 @@ class FoldersResource extends BaseResource
      */
     public function delete(string $folderId): void
     {
-        $this->connector->send(new DeleteFolderRequest($folderId))->throw();
+        $this->sendForNoContent(new DeleteFolderRequest($folderId));
     }
 
     /**
@@ -138,6 +132,6 @@ class FoldersResource extends BaseResource
      */
     public function revokeShareLink(string $shareLinkId): void
     {
-        $this->connector->send(new DeleteFolderShareLinkRequest($shareLinkId))->throw();
+        $this->sendForNoContent(new DeleteFolderShareLinkRequest($shareLinkId));
     }
 }

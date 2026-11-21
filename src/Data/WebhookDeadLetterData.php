@@ -29,10 +29,10 @@ final readonly class WebhookDeadLetterData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             eventId: $attrs->string('event_id'),
             eventType: $attrs->string('event_type'),
             attemptCount: $attrs->int('attempt_count'),

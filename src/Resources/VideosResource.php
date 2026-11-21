@@ -86,13 +86,7 @@ class VideosResource extends BaseResource
      */
     public function get(string $videoId, array $include = []): VideoData
     {
-        $request = new GetVideoRequest($videoId);
-
-        if ($include !== []) {
-            $request->query()->add('include', implode(',', $include));
-        }
-
-        return $this->sendFor($request, VideoData::class);
+        return $this->sendFor(new GetVideoRequest($videoId, $include), VideoData::class);
     }
 
     /**
@@ -144,7 +138,7 @@ class VideosResource extends BaseResource
      */
     public function delete(string $videoId): void
     {
-        $this->connector->send(new DeleteVideoRequest($videoId))->throw();
+        $this->sendForNoContent(new DeleteVideoRequest($videoId));
     }
 
     /**
@@ -180,7 +174,7 @@ class VideosResource extends BaseResource
      */
     public function revokeWatchLink(string $watchLinkId): void
     {
-        $this->connector->send(new DeleteWatchLinkRequest($watchLinkId))->throw();
+        $this->sendForNoContent(new DeleteWatchLinkRequest($watchLinkId));
     }
 
     /**
@@ -240,13 +234,7 @@ class VideosResource extends BaseResource
      */
     public function playback(string $videoId, ?string $viewerRef = null): PlaybackData
     {
-        $request = new GetVideoPlaybackRequest($videoId);
-
-        if ($viewerRef !== null) {
-            $request->query()->add('viewer_ref', $viewerRef);
-        }
-
-        return $this->sendFor($request, PlaybackData::class);
+        return $this->sendFor(new GetVideoPlaybackRequest($videoId, $viewerRef), PlaybackData::class);
     }
 
     /**
@@ -267,12 +255,11 @@ class VideosResource extends BaseResource
         bool $retranslate = false,
         bool $force = false,
     ): array {
-        /** @var list<CaptionTranslationData> */
-        return $this->connector->send(new RequestCaptionTranslationRequest($videoId, [
+        return $this->sendForList(new RequestCaptionTranslationRequest($videoId, [
             'target_languages' => $targetLanguages,
             'audio_track_id' => $audioTrackId,
             'retranslate' => $retranslate,
             'force' => $force,
-        ]))->throw()->dto();
+        ]), CaptionTranslationData::class);
     }
 }

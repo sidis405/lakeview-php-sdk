@@ -20,7 +20,10 @@ final class GetVideoPlaybackRequest extends Request
     #[Override]
     protected Method $method = Method::GET;
 
-    public function __construct(private readonly string $videoId) {}
+    public function __construct(
+        private readonly string $videoId,
+        private readonly ?string $viewerRef = null,
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -30,5 +33,11 @@ final class GetVideoPlaybackRequest extends Request
     public function createDtoFromResponse(Response $response): PlaybackData
     {
         return $this->oneFrom($response, PlaybackData::fromJsonApi(...));
+    }
+
+    /** @return array<string, string> */
+    protected function defaultQuery(): array
+    {
+        return $this->viewerRef === null ? [] : ['viewer_ref' => $this->viewerRef];
     }
 }

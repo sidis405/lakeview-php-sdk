@@ -29,7 +29,7 @@ final readonly class ImportData
      */
     public static function fromJsonApi(array $data, array $documentMeta = []): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         $rollup = $attrs->object('rollup');
 

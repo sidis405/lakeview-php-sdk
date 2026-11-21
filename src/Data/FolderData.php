@@ -40,7 +40,7 @@ final readonly class FolderData
     {
         $counts = new WireAttributes($meta);
 
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         /** @var array<string, mixed> $relationships */
         $relationships = $data['relationships'] ?? [];
@@ -64,7 +64,7 @@ final readonly class FolderData
         }
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             name: $attrs->string('name'),
             parentId: $attrs->nullableInt('parent_id'),
             createdAt: $attrs->nullableString('created_at'),

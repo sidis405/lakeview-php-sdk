@@ -20,7 +20,7 @@ final readonly class DuplicateContentData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         $video = null;
         if ($attrs->nullableArray('video') !== null) {

@@ -72,7 +72,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function delete(string $webhookEndpointId): void
     {
-        $this->connector->send(new DeleteWebhookEndpointRequest($webhookEndpointId))->throw();
+        $this->sendForNoContent(new DeleteWebhookEndpointRequest($webhookEndpointId));
     }
 
     /**

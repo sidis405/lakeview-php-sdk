@@ -25,7 +25,11 @@ final class GetVideoRequest extends Request
     #[Override]
     protected Method $method = Method::GET;
 
-    public function __construct(private readonly string $videoId) {}
+    /** @param  array<string>  $include */
+    public function __construct(
+        private readonly string $videoId,
+        private readonly array $include = [],
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -35,5 +39,11 @@ final class GetVideoRequest extends Request
     public function createDtoFromResponse(Response $response): VideoData
     {
         return $this->oneFrom($response, VideoData::fromJsonApi(...));
+    }
+
+    /** @return array<string, string> */
+    protected function defaultQuery(): array
+    {
+        return $this->include === [] ? [] : ['include' => implode(',', $this->include)];
     }
 }

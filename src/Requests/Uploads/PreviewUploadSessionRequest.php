@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Uploads;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
-use Saloon\Traits\Body\HasJsonBody;
 
 /**
  * Sends the same `POST /uploads` as CreateUploadSessionRequest, plus a
@@ -22,7 +22,7 @@ use Saloon\Traits\Body\HasJsonBody;
 final class PreviewUploadSessionRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
-    use HasJsonBody;
+    use SendsPayload;
 
     private const string PREFER_DRY_RUN = 'dry-run';
 
@@ -46,11 +46,5 @@ final class PreviewUploadSessionRequest extends Request implements HasBody
     protected function defaultHeaders(): array
     {
         return ['Prefer' => self::PREFER_DRY_RUN];
-    }
-
-    /** @return array<string, mixed> */
-    protected function defaultBody(): array
-    {
-        return $this->payload;
     }
 }

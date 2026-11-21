@@ -21,6 +21,11 @@ trait SendsTypedRequests
         return $this->dtoFrom($this->connector->send($request)->throw(), $dto);
     }
 
+    private function sendForNoContent(Request $request): void
+    {
+        $this->connector->send($request)->throw();
+    }
+
     /**
      * @template T of object
      *

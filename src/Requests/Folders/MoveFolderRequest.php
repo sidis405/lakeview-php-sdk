@@ -7,13 +7,13 @@ namespace Lakeview\Sdk\Requests\Folders;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
+use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\FolderData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
-use Saloon\Traits\Body\HasJsonBody;
 
 /**
  * Gives a folder a new parent. The body always carries `parent_id`: null moves
@@ -23,8 +23,8 @@ final class MoveFolderRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
-    use HasJsonBody;
     use HydratesData;
+    use SendsPayload;
 
     #[Override]
     protected Method $method = Method::PATCH;
@@ -43,11 +43,5 @@ final class MoveFolderRequest extends Request implements HasBody
     public function createDtoFromResponse(Response $response): FolderData
     {
         return $this->oneFrom($response, fn (array $data): FolderData => FolderData::fromJsonApi($data));
-    }
-
-    /** @return array<string, mixed> */
-    protected function defaultBody(): array
-    {
-        return $this->payload;
     }
 }

@@ -6,13 +6,13 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
+use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\VideoData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
-use Saloon\Traits\Body\HasJsonBody;
 
 /**
  * The created Video has no Source attached. The Idempotency-Key stops a retried
@@ -21,8 +21,8 @@ use Saloon\Traits\Body\HasJsonBody;
 final class CreateVideoRequest extends Request implements HasBody
 {
     use HasIdempotencyKey;
-    use HasJsonBody;
     use HydratesData;
+    use SendsPayload;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -38,11 +38,5 @@ final class CreateVideoRequest extends Request implements HasBody
     public function createDtoFromResponse(Response $response): VideoData
     {
         return $this->oneFrom($response, VideoData::fromJsonApi(...));
-    }
-
-    /** @return array<string, mixed> */
-    protected function defaultBody(): array
-    {
-        return $this->payload;
     }
 }

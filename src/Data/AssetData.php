@@ -21,13 +21,13 @@ final readonly class AssetData
         public string $origin,
     ) {}
 
-    /** @param  array<string, mixed>  $item */
-    public static function fromJsonApi(array $item): self
+    /** @param  array<string, mixed>  $data */
+    public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($item['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) ($item['id'] ?? ''),
+            id: (string) ($data['id'] ?? ''),
             assetType: $attrs->string('type'),
             language: $attrs->nullableString('language'),
             ordinal: $attrs->nullableInt('ordinal'),

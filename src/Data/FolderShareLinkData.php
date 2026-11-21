@@ -32,10 +32,10 @@ final readonly class FolderShareLinkData
     /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
-        $attrs = new WireAttributes((array) ($data['attributes'] ?? []));
+        $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) $data['id'],
+            id: $attrs->id(),
             label: $attrs->nullableString('label'),
             status: $attrs->string('status'),
             expiresAt: $attrs->nullableString('expires_at'),

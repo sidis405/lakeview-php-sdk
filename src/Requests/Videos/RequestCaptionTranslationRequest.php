@@ -6,19 +6,19 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
-use Saloon\Traits\Body\HasJsonBody;
 
 final class RequestCaptionTranslationRequest extends Request implements HasBody
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
-    use HasJsonBody;
+    use SendsPayload;
 
     #[Override]
     protected Method $method = Method::POST;
@@ -41,11 +41,5 @@ final class RequestCaptionTranslationRequest extends Request implements HasBody
             CaptionTranslationData::fromJsonApi(...),
             (array) $response->json('data', []),
         );
-    }
-
-    /** @return array<string, mixed> */
-    protected function defaultBody(): array
-    {
-        return $this->payload;
     }
 }
