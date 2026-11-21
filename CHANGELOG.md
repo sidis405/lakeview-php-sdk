@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.8...v0.8.0) (2026-11-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* Lakeview and LakeviewConnector no longer take tries and retryInterval, and config/lakeview-sdk.php no longer has a retry block.
+* UnexpectedOperationStatusException and
+
+### Refactors
+
+* drop local-file checks that a real upload never hits ([#161](https://github.com/sidis405/lakeview-php-sdk/issues/161)) ([59a9a9d](https://github.com/sidis405/lakeview-php-sdk/commit/59a9a9dba3297a1166281e49b0b80c9017c4791c)), refs [#160](https://github.com/sidis405/lakeview-php-sdk/issues/160)
+* drop the retry env knobs and the maxPolls check ([#165](https://github.com/sidis405/lakeview-php-sdk/issues/165)) ([7d4b6c1](https://github.com/sidis405/lakeview-php-sdk/commit/7d4b6c1ffb0a8a3da320750703fc4b6f1236976a)), refs [#164](https://github.com/sidis405/lakeview-php-sdk/issues/164)
+* stop guarding against a server that breaks the API contract ([#159](https://github.com/sidis405/lakeview-php-sdk/issues/159)) ([4cd4307](https://github.com/sidis405/lakeview-php-sdk/commit/4cd43078c64c861ad4e1405069c2c4e7f3f1e4df)), refs [#158](https://github.com/sidis405/lakeview-php-sdk/issues/158)
+* treat a trace id as blank only when trim() leaves nothing ([#163](https://github.com/sidis405/lakeview-php-sdk/issues/163)) ([2b19a87](https://github.com/sidis405/lakeview-php-sdk/commit/2b19a87cc2e2603e07d2649df0dcaa8c09f6ff50)), refs [#162](https://github.com/sidis405/lakeview-php-sdk/issues/162)
+
 ## [0.7.8](https://github.com/sidis405/lakeview-php-sdk/compare/v0.7.7...v0.7.8) (2026-11-21)
 
 
