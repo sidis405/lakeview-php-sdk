@@ -65,7 +65,13 @@ class LiveStreamsResource extends BaseResource
         return $this->sendFor(new EndLiveStreamRequest($liveStreamId), LiveStreamData::class);
     }
 
-    /** @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null}  $payload */
+    /**
+     * `restream_from` is the id of an earlier live stream of yours. Its restream destinations
+     * are copied to the new stream, stream keys included, so an event you move to a new time
+     * keeps pushing to the same places.
+     *
+     * @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null, restream_from?: string|null}  $payload
+     */
     public function meeting(array $payload): LiveStreamData
     {
         return $this->sendFor(new CreateMeetingBridgeRequest($payload), LiveStreamData::class);
