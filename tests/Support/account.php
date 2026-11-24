@@ -38,23 +38,17 @@ function usageEnvelope(array $attributes = []): array
     ];
 }
 
-function tokenResource(string $id, string $name, array $abilities, ?string $plaintext = null): array
+function tokenResource(string $id, string $name, array $abilities): array
 {
-    $attributes = [
-        'name' => $name,
-        'abilities' => $abilities,
-        'last_used_at' => '2026-06-20T12:00:00Z',
-        'created_at' => '2026-06-01T09:00:00Z',
-    ];
-
-    if ($plaintext !== null) {
-        $attributes['token'] = $plaintext;
-    }
-
     return [
         'id' => $id,
         'type' => 'api-tokens',
-        'attributes' => $attributes,
+        'attributes' => [
+            'name' => $name,
+            'abilities' => $abilities,
+            'last_used_at' => '2026-06-20T12:00:00Z',
+            'created_at' => '2026-06-01T09:00:00Z',
+        ],
     ];
 }
 

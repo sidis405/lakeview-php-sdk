@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\WatchLinkData;
@@ -29,7 +28,6 @@ it('hides credentials from stack-trace arguments, which error reporters capture'
     'storage GET URL' => [PresignedStorage::class, 'get', 'url'],
     'part upload URL' => [MultipartUploader::class, 'putWithRetry', 'url'],
     'export object URLs' => [ExportDownloader::class, 'downloadWithRetry', 'urls'],
-    'issued API token' => [ApiTokenData::class, '__construct', 'plainTextToken'],
     'created webhook secret' => [WebhookEndpointData::class, '__construct', 'signingSecret'],
     'rotated webhook secret' => [WebhookSecretData::class, '__construct', 'signingSecret'],
     'live ingest key' => [LiveStreamData::class, '__construct', 'ingestStreamKey'],

@@ -163,12 +163,9 @@ function dtoSchemaMappings(): array
         ],
         'ApiTokenData' => [
             'dto' => ApiTokenData::class,
-            // The issued-token schema has every field of the listed one, plus the one-time `token`.
-            'label' => 'IssuedApiTokenResource',
+            'label' => 'ApiTokenResource',
             'mode' => 'jsonapi',
-            'path' => [...$componentsBase, 'IssuedApiTokenResource'],
-            // The one-time `token` becomes `plainTextToken`.
-            'aliases' => ['token' => 'plainTextToken'],
+            'path' => [...$componentsBase, 'ApiTokenResource'],
         ],
         'WatchLinkData' => [
             'dto' => WatchLinkData::class,

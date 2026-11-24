@@ -325,9 +325,8 @@ $rendition = Lakeview::renditions()->get($renditionId);         // RenditionData
 ## API tokens and search (quick reference)
 
 ```php
-$token = Lakeview::apiTokens()->create(['name' => 'Nightly sync', 'preset' => 'read-only']); // ApiTokenData; pass `preset` (`read-only`, `full`) or `abilities`, never both
-$token->plainTextToken;                           // shown only on this response; store it now
-         Lakeview::apiTokens()->revoke($token->id); // void; 204
+$tokens = Lakeview::apiTokens()->list();          // list<ApiTokenData>; keys are made in the dashboard, never through the API
+          Lakeview::apiTokens()->revoke($tokens[0]->id); // void; 204
 $found = Lakeview::search()->query('pricing', ['folder_id' => 7, 'language' => 'en']); // SearchResultData: items, count, indexStatus
 ```
 
