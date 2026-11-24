@@ -9917,7 +9917,7 @@
         "/v1/videos": {
             "get": {
                 "operationId": "v1.videos.index",
-                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. Pass `filter[custom_fields.<key>]=<value>` to list only the Videos whose\ncustom field holds that value, `filter[custom_fields_missing]=a,b` for the Videos with no\nvalue for those fields, and `filter[field_mismatches]=true` for the Videos with fields that\ndo not match their field schema. The filters can be used together.",
+                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. Pass `filter[custom_fields.<key>]=<value>` to list only the Videos whose\ncustom field holds that value, `filter[custom_fields_missing]=a,b` for the Videos with no\nvalue for those fields, and `filter[not_matching_fields]=true` for the Videos with fields that\ndo not match their field schema. The filters can be used together.",
                 "summary": "List Videos",
                 "tags": [
                     "Videos"
@@ -9951,9 +9951,9 @@
                         "example": "partner,score"
                     },
                     {
-                        "name": "filter[field_mismatches]",
+                        "name": "filter[not_matching_fields]",
                         "in": "query",
-                        "description": "Pass `true` to list only the Videos with custom fields that do not match their\nfield schema, the ones named in a Video's `field_mismatches`.",
+                        "description": "Pass `true` to list only the Videos with custom fields that do not match their\nfield schema, the ones named in a Video's `not_matching_fields`.",
                         "schema": {
                             "type": "string",
                             "enum": [
@@ -17342,7 +17342,7 @@
                                     12
                                 ]
                             },
-                            "field_mismatches": {
+                            "not_matching_fields": {
                                 "type": "array",
                                 "description": "The keys of the custom fields whose value does not fit the field schema: a required\nfield with no value, or a value kept from before the schema changed. Empty when\nevery field fits.",
                                 "examples": [
@@ -17740,7 +17740,7 @@
                                     12
                                 ]
                             },
-                            "field_mismatches": {
+                            "not_matching_fields": {
                                 "type": "array",
                                 "description": "The keys of the custom fields whose value does not fit the field schema: a required\nfield with no value, or a value kept from before the schema changed. Empty when\nevery field fits.",
                                 "examples": [
@@ -20086,7 +20086,7 @@
                                     12
                                 ]
                             },
-                            "field_mismatches": {
+                            "not_matching_fields": {
                                 "type": "array",
                                 "description": "The keys of the custom fields whose value does not fit the field schema: a required\nfield with no value, or a value kept from before the schema changed. Empty when\nevery field fits.",
                                 "examples": [

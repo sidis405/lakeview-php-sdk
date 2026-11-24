@@ -32,7 +32,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function list(): array
     {
-        return $this->sendForList(new ListWebhookEndpointsRequest, WebhookEndpointData::class);
+        return $this->sendFor(new ListWebhookEndpointsRequest);
     }
 
     /**
@@ -44,7 +44,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function create(array $payload): WebhookEndpointData
     {
-        return $this->sendFor(new CreateWebhookEndpointRequest($payload), WebhookEndpointData::class);
+        return $this->sendFor(new CreateWebhookEndpointRequest($payload));
     }
 
     /**
@@ -52,7 +52,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function get(string $webhookEndpointId): WebhookEndpointData
     {
-        return $this->sendFor(new GetWebhookEndpointRequest($webhookEndpointId), WebhookEndpointData::class);
+        return $this->sendFor(new GetWebhookEndpointRequest($webhookEndpointId));
     }
 
     /**
@@ -64,7 +64,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function update(string $webhookEndpointId, array $payload): WebhookEndpointData
     {
-        return $this->sendFor(new UpdateWebhookEndpointRequest($webhookEndpointId, $payload), WebhookEndpointData::class);
+        return $this->sendFor(new UpdateWebhookEndpointRequest($webhookEndpointId, $payload));
     }
 
     /**
@@ -82,7 +82,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function rotateSecret(string $webhookEndpointId): WebhookSecretData
     {
-        return $this->sendFor(new RotateWebhookEndpointSecretRequest($webhookEndpointId), WebhookSecretData::class);
+        return $this->sendFor(new RotateWebhookEndpointSecretRequest($webhookEndpointId));
     }
 
     /**
@@ -94,7 +94,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function deadLetters(): array
     {
-        return $this->sendForAllPages(fn (): ListWebhookDeadLettersRequest => new ListWebhookDeadLettersRequest, [], WebhookDeadLetterData::class);
+        return $this->sendForAllPages(fn (): ListWebhookDeadLettersRequest => new ListWebhookDeadLettersRequest);
     }
 
     /**
@@ -104,7 +104,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function replayDeadLetter(string $deadLetterId): WebhookDeadLetterData
     {
-        return $this->sendFor(new ReplayWebhookDeadLetterRequest($deadLetterId), WebhookDeadLetterData::class);
+        return $this->sendFor(new ReplayWebhookDeadLetterRequest($deadLetterId));
     }
 
     /**
@@ -114,6 +114,6 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function deliveryAttempts(): array
     {
-        return $this->sendForAllPages(fn (): ListWebhookDeliveryAttemptsRequest => new ListWebhookDeliveryAttemptsRequest, [], WebhookDeliveryAttemptData::class);
+        return $this->sendForAllPages(fn (): ListWebhookDeliveryAttemptsRequest => new ListWebhookDeliveryAttemptsRequest);
     }
 }

@@ -14,32 +14,30 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-const CUSTOM_FIELDS = ['partner' => 'Acme', 'score' => 4, 'speakers' => ['Ann', 'Bo']];
-
-it('hydrates the custom fields, the field schema and the mismatches of a Video', function (): void {
-    $video = VideoData::fromJsonApi(videoEnvelope(['field_mismatches' => ['partner']])['data']);
+it('hydrates the custom fields, the field schema and the not matching fields of a Video', function (): void {
+    $video = VideoData::fromJsonApi(videoEnvelope(['not_matching_fields' => ['partner']])['data']);
 
     expect($video->customFields)->toBe(CUSTOM_FIELDS)
         ->and($video->fieldSchemaId)->toBe(12)
-        ->and($video->fieldMismatches)->toBe(['partner']);
+        ->and($video->notMatchingFields)->toBe(['partner']);
 });
 
-it('hydrates the custom fields, the field schema and the mismatches of a Live Stream', function (): void {
-    $stream = LiveStreamData::fromJsonApi(liveStreamResource(['field_mismatches' => ['partner']]));
+it('hydrates the custom fields, the field schema and the not matching fields of a Live Stream', function (): void {
+    $stream = LiveStreamData::fromJsonApi(liveStreamResource(['not_matching_fields' => ['partner']]));
 
     expect($stream->customFields)->toBe(CUSTOM_FIELDS)
         ->and($stream->fieldSchemaId)->toBe(12)
-        ->and($stream->fieldMismatches)->toBe(['partner']);
+        ->and($stream->notMatchingFields)->toBe(['partner']);
 });
 
 it('Lakeview::videos()->list() sends the custom field filters it is given', function (array $arguments, array $expectedQuery): void {
     Saloon::fake([
-        ListVideosRequest::class => MockResponse::make(videoListPage([videoEnvelope()['data']], 1, 1), 200),
+        ListVideosRequest::class => MockResponse::make(videoListPage([videoEnvelope()['data'], [...videoEnvelope(['custom_fields' => ['partner' => 'Globex']])['data'], 'id' => 'vid-2']], 1, 1), 200),
     ]);
 
     $videos = Lakeview::videos()->list(...$arguments);
 
-    expect($videos[0]->customFields)->toBe(CUSTOM_FIELDS);
+    expect(array_map(fn (VideoData $video): array => [$video->id, $video->customFields], $videos))->toBe([['vid-1', CUSTOM_FIELDS], ['vid-2', ['partner' => 'Globex']]]);
 
     Saloon::assertSent(fn (ListVideosRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === $expectedQuery);
 })->with([
@@ -59,13 +57,13 @@ it('Lakeview::videos()->list() sends the custom field filters it is given', func
         ['customFieldsMissing' => ['partner', 'score']],
         ['filter[custom_fields_missing]' => 'partner,score', 'page' => 1],
     ],
-    'only mismatches' => [
-        ['fieldMismatches' => true],
-        ['filter[field_mismatches]' => 'true', 'page' => 1],
+    'only not matching fields' => [
+        ['notMatchingFields' => true],
+        ['filter[not_matching_fields]' => 'true', 'page' => 1],
     ],
     'together with a tag' => [
-        ['tags' => ['demo'], 'customFields' => ['partner' => 'Acme'], 'fieldMismatches' => true],
-        ['filter[tags]' => 'demo', 'filter[custom_fields.partner]' => 'Acme', 'filter[field_mismatches]' => 'true', 'page' => 1],
+        ['tags' => ['demo'], 'customFields' => ['partner' => 'Acme'], 'notMatchingFields' => true],
+        ['filter[tags]' => 'demo', 'filter[custom_fields.partner]' => 'Acme', 'filter[not_matching_fields]' => 'true', 'page' => 1],
     ],
 ]);
 

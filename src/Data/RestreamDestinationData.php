@@ -29,11 +29,22 @@ final readonly class RestreamDestinationData
     {
         $attrs = WireAttributes::ofResource($data);
 
-        return self::fromAttributes($attrs->id(), $attrs);
+        return self::fromWire($attrs->id(), $attrs);
     }
 
-    /** The live stream lists its destinations as flat objects that carry their `id`. */
-    public static function fromAttributes(string $id, WireAttributes $attrs): self
+    /**
+     * The live stream lists its destinations as flat objects that carry their `id`.
+     *
+     * @param  array<array-key, mixed>  $destination
+     */
+    public static function fromEmbedded(array $destination): self
+    {
+        $attrs = new WireAttributes($destination);
+
+        return self::fromWire($attrs->requiredString('id'), $attrs);
+    }
+
+    private static function fromWire(string $id, WireAttributes $attrs): self
     {
         return new self(
             id: $id,

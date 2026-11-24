@@ -6,12 +6,14 @@ namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class ListWebhookDeadLettersRequest extends Request
+/** @implements ProducesDto<list<WebhookDeadLetterData>> */
+final class ListWebhookDeadLettersRequest extends Request implements ProducesDto
 {
     use HydratesDataList;
 

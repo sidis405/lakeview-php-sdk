@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -19,8 +20,10 @@ use Saloon\Http\Response;
  * The Idempotency-Key stops a retried create from making a second stream.
  * `latency_tier` can't be `realtime` here: only meeting-bridged streams use it.
  * A read of a meeting-bridged stream can still return `realtime`.
+ *
+ * @implements ProducesDto<LiveStreamData>
  */
-final class CreateLiveStreamRequest extends Request implements HasBody
+final class CreateLiveStreamRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use HydratesData;

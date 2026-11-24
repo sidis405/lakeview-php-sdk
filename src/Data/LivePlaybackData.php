@@ -33,7 +33,7 @@ final readonly class LivePlaybackData
         $transcript = $attrs->nullableArray('transcript');
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             playable: $attrs->bool('playable'),
             masterUrl: $attrs->nullableString('master_url'),
             whepUrl: $attrs->nullableString('whep_url'),

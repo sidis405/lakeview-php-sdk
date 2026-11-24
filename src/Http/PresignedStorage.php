@@ -57,7 +57,16 @@ final class PresignedStorage
             );
         }
 
-        return $response->header('ETag');
+        $etag = $response->header('ETag');
+
+        if ($etag === '') {
+            throw new StoragePutException(
+                "Storage PUT to {$safeUrl} returned no ETag header.",
+                status: $response->status(),
+            );
+        }
+
+        return $etag;
     }
 
     /**

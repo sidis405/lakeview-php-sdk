@@ -9,31 +9,10 @@ use Lakeview\Sdk\Requests\LiveStreams\ChangeRestreamDestinationRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GetLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListRestreamDestinationsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\RemoveRestreamDestinationRequest;
-use Lakeview\Sdk\WebhookEvent;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
-
-/** @return array<string, mixed> */
-function restreamAttributes(string $state = 'failing', ?string $failureReason = 'connection refused'): array
-{
-    return [
-        'label' => 'LinkedIn company page',
-        'platform' => 'linkedin',
-        'url' => 'rtmps://live-api.linkedin.com/live',
-        'key_set' => true,
-        'state' => $state,
-        'failure_reason' => $failureReason,
-        'state_changed_at' => '2026-11-21T10:00:00.000000Z',
-    ];
-}
-
-/** @return array<string, mixed> */
-function restreamResource(string $id = 'rd-1'): array
-{
-    return ['id' => $id, 'type' => 'restream-destinations', 'attributes' => restreamAttributes()];
-}
 
 function expectRestreamDestination(RestreamDestinationData $destination, string $id = 'rd-1'): void
 {
@@ -62,12 +41,12 @@ function sentRestreamRequest(string $class, Method $method, string $path, ?array
 }
 
 it('lists a live stream\'s restream destinations', function (): void {
-    Saloon::fake([ListRestreamDestinationsRequest::class => MockResponse::make(['data' => [restreamResource()]], 200)]);
+    Saloon::fake([ListRestreamDestinationsRequest::class => MockResponse::make(['data' => [restreamResource('rd-1'), restreamResource('rd-2')]], 200)]);
 
     $destinations = Lakeview::liveStreams()->restreamDestinations('ls-1');
 
-    expect($destinations)->toHaveCount(1);
-    expectRestreamDestination($destinations[0]);
+    expectRestreamDestination($destinations[0], 'rd-1');
+    expectRestreamDestination($destinations[1], 'rd-2');
     sentRestreamRequest(ListRestreamDestinationsRequest::class, Method::GET, 'restream-destinations');
 });
 
@@ -100,16 +79,11 @@ it('removes a restream destination', function (): void {
 
 it('lists a live stream\'s restream destinations on the live stream', function (): void {
     Saloon::fake([GetLiveStreamRequest::class => MockResponse::make(['data' => liveStreamResource([
-        'restream_destinations' => [['id' => 'rd-1', ...restreamAttributes()]],
+        'restream_destinations' => [['id' => 'rd-1', ...restreamAttributes()], ['id' => 'rd-2', ...restreamAttributes()]],
     ], ['id' => 'ls-1'])], 200)]);
 
     $liveStream = Lakeview::liveStreams()->get('ls-1');
 
-    expect($liveStream->restreamDestinations)->toHaveCount(1);
-    expectRestreamDestination($liveStream->restreamDestinations[0]);
-});
-
-it('names the restream webhook events', function (): void {
-    expect(WebhookEvent::LIVESTREAM_RESTREAM_FAILED)->toBe('livestream.restream_failed')
-        ->and(WebhookEvent::LIVESTREAM_RESTREAM_RECOVERED)->toBe('livestream.restream_recovered');
+    expectRestreamDestination($liveStream->restreamDestinations[0], 'rd-1');
+    expectRestreamDestination($liveStream->restreamDestinations[1], 'rd-2');
 });

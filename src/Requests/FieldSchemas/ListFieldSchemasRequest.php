@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\FieldSchemas;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\FieldSchemaData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -13,8 +14,10 @@ use Saloon\Http\Response;
 
 /**
  * The server does not paginate this list.
+ *
+ * @implements ProducesDto<list<FieldSchemaData>>
  */
-final class ListFieldSchemasRequest extends Request
+final class ListFieldSchemasRequest extends Request implements ProducesDto
 {
     use HydratesDataList;
 

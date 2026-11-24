@@ -6,12 +6,14 @@ namespace Lakeview\Sdk\Requests\Account;
 
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\AccountEmbedOriginsData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class GetAccountEmbedOriginsRequest extends Request
+/** @implements ProducesDto<AccountEmbedOriginsData> */
+final class GetAccountEmbedOriginsRequest extends Request implements ProducesDto
 {
     use HydratesData;
 

@@ -27,8 +27,8 @@ final readonly class FolderShareLinkData
         public ?string $lastAccessedAt,
         public ?string $createdAt,
         #[SensitiveParameter] public ?string $url,
-        public ?int $teamId = null,
-        public ?CreatedByData $createdBy = null,
+        public int $teamId,
+        public ?CreatedByData $createdBy,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -44,8 +44,8 @@ final readonly class FolderShareLinkData
             lastAccessedAt: $attrs->nullableString('last_accessed_at'),
             createdAt: $attrs->nullableString('created_at'),
             url: $attrs->nullableString('url'),
-            teamId: $attrs->nullableInt('team_id'),
-            createdBy: CreatedByData::fromAttributes($attrs),
+            teamId: $attrs->requiredInt('team_id'),
+            createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }
 }

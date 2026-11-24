@@ -15,7 +15,7 @@ final readonly class TagData
     public function __construct(
         public string $id,
         public string $name,
-        public ?int $teamId,
+        public int $teamId,
         public ?CreatedByData $createdBy,
     ) {}
 
@@ -27,8 +27,8 @@ final readonly class TagData
         return new self(
             id: $attrs->id(),
             name: $attrs->string('name'),
-            teamId: $attrs->nullableInt('team_id'),
-            createdBy: CreatedByData::fromAttributes($attrs),
+            teamId: $attrs->requiredInt('team_id'),
+            createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }
 }

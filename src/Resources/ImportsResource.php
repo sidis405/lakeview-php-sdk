@@ -23,7 +23,7 @@ class ImportsResource extends BaseResource
      */
     public function createFromUrl(string $url): ImportData
     {
-        return $this->sendFor(new CreateImportRequest($url), ImportData::class);
+        return $this->sendFor(new CreateImportRequest($url));
     }
 
     /**
@@ -31,6 +31,6 @@ class ImportsResource extends BaseResource
      */
     public function get(string $importId): ImportData
     {
-        return $this->sendFor(new GetImportRequest($importId), ImportData::class);
+        return $this->sendFor(new GetImportRequest($importId));
     }
 }

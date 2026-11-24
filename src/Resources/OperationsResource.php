@@ -43,6 +43,6 @@ class OperationsResource extends BaseResource
      */
     public function cancel(string $operationId): OperationData
     {
-        return $this->sendFor(new CancelOperationRequest($operationId), OperationData::class);
+        return $this->sendFor(new CancelOperationRequest($operationId));
     }
 }

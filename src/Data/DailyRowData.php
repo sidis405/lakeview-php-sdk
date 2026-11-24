@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * One Video's viewing totals for one finished UTC day. `$completionRate` and
+ * A Daily Row: one Video's viewing totals for one finished UTC day. `$completionRate` and
  * `$averagePercentWatched` are shares from 0 to 1. `$customFields` holds the Video's
  * values as they are now, not as they were on that day.
  */
-final readonly class DailyStatData
+final readonly class DailyRowData
 {
     use SerializesToArray;
 
@@ -26,7 +26,7 @@ final readonly class DailyStatData
         public float $averagePercentWatched,
         public ?string $changedAt,
         public bool $videoDeleted,
-        public array $customFields = [],
+        public array $customFields,
     ) {}
 
     /** @param  array<string, mixed>  $data */

@@ -21,6 +21,8 @@ require_once __DIR__.'/Support/exports.php';
 require_once __DIR__.'/Support/fieldSchemas.php';
 require_once __DIR__.'/Support/folders.php';
 require_once __DIR__.'/Support/live.php';
+require_once __DIR__.'/Support/restream.php';
+require_once __DIR__.'/Support/stats.php';
 require_once __DIR__.'/Support/uploads.php';
 require_once __DIR__.'/Support/videos.php';
 require_once __DIR__.'/Support/webhooks.php';

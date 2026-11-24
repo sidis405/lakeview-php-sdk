@@ -133,6 +133,21 @@ final readonly class WireAttributes
     }
 
     /**
+     * A nested object handed to a DTO's reader, or null unless the wire sent an array.
+     *
+     * @template T
+     *
+     * @param  callable(array<array-key, mixed>): T  $reader
+     * @return T|null
+     */
+    public function nullableInto(string $key, callable $reader): mixed
+    {
+        $value = $this->nullableArray($key);
+
+        return $value === null ? null : $reader($value);
+    }
+
+    /**
      * @return list<string>
      */
     public function stringList(string $key): array

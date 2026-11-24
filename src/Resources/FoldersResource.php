@@ -38,7 +38,7 @@ class FoldersResource extends BaseResource
      */
     public function list(int|false|null $parentId = false): array
     {
-        return $this->sendForAllPages(fn (): ListFoldersRequest => new ListFoldersRequest, ['filter[parent_id]' => $parentId], FolderData::class);
+        return $this->sendForAllPages(fn (): ListFoldersRequest => new ListFoldersRequest($parentId));
     }
 
     /**
@@ -51,7 +51,7 @@ class FoldersResource extends BaseResource
      */
     public function get(string $folderId, array $include = []): FolderData
     {
-        return $this->sendFor(new GetFolderRequest($folderId, $include), FolderData::class);
+        return $this->sendFor(new GetFolderRequest($folderId, $include));
     }
 
     /**
@@ -64,7 +64,7 @@ class FoldersResource extends BaseResource
      */
     public function create(array $attributes): FolderData
     {
-        return $this->sendFor(new CreateFolderRequest($attributes), FolderData::class);
+        return $this->sendFor(new CreateFolderRequest($attributes));
     }
 
     /**
@@ -76,7 +76,7 @@ class FoldersResource extends BaseResource
      */
     public function update(string $folderId, array $attributes): FolderData
     {
-        return $this->sendFor(new UpdateFolderRequest($folderId, $attributes), FolderData::class);
+        return $this->sendFor(new UpdateFolderRequest($folderId, $attributes));
     }
 
     /**
@@ -86,7 +86,7 @@ class FoldersResource extends BaseResource
      */
     public function move(string $folderId, ?int $parentId): FolderData
     {
-        return $this->sendFor(new MoveFolderRequest($folderId, ['parent_id' => $parentId]), FolderData::class);
+        return $this->sendFor(new MoveFolderRequest($folderId, ['parent_id' => $parentId]));
     }
 
     /**
@@ -106,7 +106,7 @@ class FoldersResource extends BaseResource
      */
     public function shareLinks(string $folderId): array
     {
-        return $this->sendForList(new ListFolderShareLinksRequest($folderId), FolderShareLinkData::class);
+        return $this->sendFor(new ListFolderShareLinksRequest($folderId));
     }
 
     /**
@@ -121,7 +121,7 @@ class FoldersResource extends BaseResource
      */
     public function createShareLink(string $folderId, array $attributes): FolderShareLinkData
     {
-        return $this->sendFor(new CreateFolderShareLinkRequest($folderId, $attributes), FolderShareLinkData::class);
+        return $this->sendFor(new CreateFolderShareLinkRequest($folderId, $attributes));
     }
 
     /**

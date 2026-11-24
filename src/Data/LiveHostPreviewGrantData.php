@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * A grant for the stream owner's own preview, `id` being the live stream's id. Hand `grant` to
+ * A grant for the host's own preview, `id` being the live stream's id. Hand `grant` to
  * the host's browser page, which POSTs `{"token": grant}` to `passUrl` and gets a live pass
  * back. The preview takes no realtime seat and is never counted.
  *
@@ -29,7 +29,7 @@ final readonly class LiveHostPreviewGrantData
         $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             grant: $attrs->string('grant'),
             exp: $attrs->int('exp'),
             passUrl: $attrs->string('pass_url'),

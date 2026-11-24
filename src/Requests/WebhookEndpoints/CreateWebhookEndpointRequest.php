@@ -8,13 +8,15 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\WebhookEndpointData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class CreateWebhookEndpointRequest extends Request implements HasBody
+/** @implements ProducesDto<WebhookEndpointData> */
+final class CreateWebhookEndpointRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use HydratesData;

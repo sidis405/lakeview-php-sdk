@@ -122,6 +122,13 @@ function moduleKInstantiate(ReflectionClass $reflection): array
             continue;
         }
 
+        // A union type has no single name; such a parameter is a filter, not a path id.
+        if ($type instanceof ReflectionUnionType && $parameter->isDefaultValueAvailable()) {
+            $args[] = $parameter->getDefaultValue();
+
+            continue;
+        }
+
         if ($typeName === null || $typeName === 'string') {
             $value = '__P'.$index.'__';
             $args[] = $value;

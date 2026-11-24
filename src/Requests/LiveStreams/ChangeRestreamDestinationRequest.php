@@ -9,6 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\RestreamDestinationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -16,7 +17,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use SensitiveParameter;
 
-final class ChangeRestreamDestinationRequest extends Request implements HasBody
+/** @implements ProducesDto<RestreamDestinationData> */
+final class ChangeRestreamDestinationRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
@@ -29,13 +31,13 @@ final class ChangeRestreamDestinationRequest extends Request implements HasBody
     /** @param  array{label?: string, url?: string, stream_key?: string}  $payload */
     public function __construct(
         private readonly string $liveStreamId,
-        private readonly string $destinationId,
+        private readonly string $restreamDestinationId,
         #[SensitiveParameter] private readonly array $payload,
     ) {}
 
     public function resolveEndpoint(): string
     {
-        return "/live-streams/{$this->encodePathParameter($this->liveStreamId)}/restream-destinations/{$this->encodePathParameter($this->destinationId)}";
+        return "/live-streams/{$this->encodePathParameter($this->liveStreamId)}/restream-destinations/{$this->encodePathParameter($this->restreamDestinationId)}";
     }
 
     public function createDtoFromResponse(Response $response): RestreamDestinationData

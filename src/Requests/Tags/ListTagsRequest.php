@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Tags;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\TagData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -13,8 +14,10 @@ use Saloon\Http\Response;
 
 /**
  * The server does not paginate this list.
+ *
+ * @implements ProducesDto<list<TagData>>
  */
-final class ListTagsRequest extends Request
+final class ListTagsRequest extends Request implements ProducesDto
 {
     use HydratesDataList;
 

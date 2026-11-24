@@ -6,7 +6,7 @@ namespace Lakeview\Sdk\Data;
 
 /**
  * Carries no endpoint id. The server leaves it out, so a dead letter can't be used
- * to find or reach another account's endpoint.
+ * to find or reach another Team's endpoint.
  */
 final readonly class WebhookDeadLetterData
 {

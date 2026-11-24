@@ -7,7 +7,6 @@ namespace Lakeview\Sdk\Resources;
 use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\AudioTrackData;
-use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\AudioTracks\UpdateAudioTrackRequest;
 use Lakeview\Sdk\Requests\Videos\CreateAudioTrackUploadRequest;
@@ -42,12 +41,12 @@ class AudioTracksResource extends BaseResource
             'file_name' => basename($filePath),
             'file_size' => MultipartUploader::fileSize($filePath),
             'content_type' => $this->contentType($filePath),
-        ]), UploadPlan::class);
+        ]));
 
         return $this->sendFor(new FinalizeAudioTrackUploadRequest($videoId, $plan->session->id, [
             'declared_duration_seconds' => $durationSeconds,
             'parts' => $this->uploader->uploadParts($filePath, $plan),
-        ]), AudioTrackData::class);
+        ]));
     }
 
     /**
@@ -59,7 +58,7 @@ class AudioTracksResource extends BaseResource
      */
     public function update(string $audioTrackId, array $attributes): AudioTrackData
     {
-        return $this->sendFor(new UpdateAudioTrackRequest($audioTrackId, $attributes), AudioTrackData::class);
+        return $this->sendFor(new UpdateAudioTrackRequest($audioTrackId, $attributes));
     }
 
     private function contentType(string $filePath): string

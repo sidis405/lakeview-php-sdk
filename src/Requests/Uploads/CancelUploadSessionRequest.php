@@ -8,12 +8,14 @@ use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\UploadSessionData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class CancelUploadSessionRequest extends Request
+/** @implements ProducesDto<UploadSessionData> */
+final class CancelUploadSessionRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

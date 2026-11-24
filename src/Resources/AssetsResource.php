@@ -27,7 +27,7 @@ class AssetsResource extends BaseResource
      */
     public function forVideo(string $videoId): array
     {
-        return $this->sendForList(new ListVideoAssetsRequest($videoId), AssetData::class);
+        return $this->sendFor(new ListVideoAssetsRequest($videoId));
     }
 
     /**
@@ -37,7 +37,7 @@ class AssetsResource extends BaseResource
      */
     public function attach(string $videoId, string $language, string $fileContents, string $fileName): AssetData
     {
-        return $this->sendFor(new AttachAssetRequest($videoId, $language, $fileContents, $fileName), AssetData::class);
+        return $this->sendFor(new AttachAssetRequest($videoId, $language, $fileContents, $fileName));
     }
 
     /**
@@ -45,7 +45,7 @@ class AssetsResource extends BaseResource
      */
     public function get(string $assetId): AssetData
     {
-        return $this->sendFor(new GetAssetRequest($assetId), AssetData::class);
+        return $this->sendFor(new GetAssetRequest($assetId));
     }
 
     /**
@@ -56,7 +56,7 @@ class AssetsResource extends BaseResource
      */
     public function update(string $assetId, string $fileContents, string $fileName): AssetData
     {
-        return $this->sendFor(new UpdateAssetRequest($assetId, $fileContents, $fileName), AssetData::class);
+        return $this->sendFor(new UpdateAssetRequest($assetId, $fileContents, $fileName));
     }
 
     /**

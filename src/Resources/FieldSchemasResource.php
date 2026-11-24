@@ -24,6 +24,6 @@ class FieldSchemasResource extends BaseResource
      */
     public function list(): array
     {
-        return $this->sendForList(new ListFieldSchemasRequest, FieldSchemaData::class);
+        return $this->sendFor(new ListFieldSchemasRequest);
     }
 }

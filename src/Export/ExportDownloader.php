@@ -6,7 +6,6 @@ namespace Lakeview\Sdk\Export;
 
 use Closure;
 use Lakeview\Sdk\Concerns\BacksOffExponentially;
-use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StorageGetException;
@@ -22,7 +21,6 @@ use SensitiveParameter;
 final class ExportDownloader
 {
     use BacksOffExponentially;
-    use PausesWithJitter;
 
     /** Caps the re-fetches per object, so storage that always answers 403 can't keep us re-fetching forever. */
     private const int MAX_REFETCHES_PER_OBJECT = 2;
@@ -86,36 +84,22 @@ final class ExportDownloader
         #[SensitiveParameter] array $urls,
         Closure $refetch,
     ): array {
-        $attempt = 0;
-        $refetchCount = 0;
-
-        while (true) {
+        for ($refetches = 0; ; $refetches++) {
             // Every key is in the first map; only a re-fetched manifest can drop one.
             $url = $urls[$key] ?? throw new RuntimeException(
                 "Object '{$key}' is no longer present in the re-fetched manifest."
             );
-            $attempt++;
 
             try {
-                return ['bytes' => PresignedStorage::get($url, $localPath), 'urls' => $urls];
+                $bytes = $this->retryingStorage(static fn (): int => PresignedStorage::get($url, $localPath));
+
+                return ['bytes' => $bytes, 'urls' => $urls];
             } catch (StorageGetException $exception) {
-                if ($exception->isExpired()) {
-                    if ($refetchCount >= self::MAX_REFETCHES_PER_OBJECT) {
-                        throw $exception;
-                    }
-
-                    $refetchCount++;
-                    $urls = ($refetch)()->urlsByKey();
-                    $attempt = 0;
-
-                    continue;
-                }
-
-                if (! $exception->isRetryable() || $attempt >= self::MAX_ATTEMPTS) {
+                if (! $exception->isExpired() || $refetches >= self::MAX_REFETCHES_PER_OBJECT) {
                     throw $exception;
                 }
 
-                $this->pause($this->backoffMs($attempt));
+                $urls = ($refetch)()->urlsByKey();
             }
         }
     }

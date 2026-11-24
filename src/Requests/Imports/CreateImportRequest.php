@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Imports;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\ImportData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -14,7 +15,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
-final class CreateImportRequest extends Request implements HasBody
+/** @implements ProducesDto<ImportData> */
+final class CreateImportRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use HasJsonBody;

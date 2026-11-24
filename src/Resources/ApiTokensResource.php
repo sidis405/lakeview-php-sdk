@@ -25,12 +25,12 @@ class ApiTokensResource extends BaseResource
      */
     public function list(): array
     {
-        return $this->sendForList(new ListApiTokensRequest, ApiTokenData::class);
+        return $this->sendFor(new ListApiTokensRequest);
     }
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response,
-     *                                  including a 404 for another user's token id.
+     *                                  including a 404 for another Team's token id.
      */
     public function revoke(string $tokenId): void
     {

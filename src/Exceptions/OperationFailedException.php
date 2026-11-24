@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Exceptions;
 
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Enums\OperationStatus;
 use RuntimeException;
 
 /**
@@ -16,14 +17,14 @@ final class OperationFailedException extends RuntimeException
     public function __construct(
         public readonly string $operationId,
         public readonly string $operationType,
-        public readonly string $status,
+        public readonly OperationStatus $status,
         public readonly ?string $errorClass,
         public readonly ?string $errorReason,
     ) {
         $reason = $errorReason ?? 'no reason supplied';
 
         parent::__construct(
-            "Operation {$operationId} ({$operationType}) ended as '{$status}': {$reason}"
+            "Operation {$operationId} ({$operationType}) ended as '{$status->value}': {$reason}"
         );
     }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Enums\OperationStatus;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
@@ -96,7 +97,7 @@ it('reprocesses a Video and returns the initial Operation handle', function (): 
 
     expect($operation->id)->toBe('op-1')
         ->and($operation->type)->toBe('transcode')
-        ->and($operation->status)->toBe('queued')
+        ->and($operation->status)->toBe(OperationStatus::Queued)
         ->and($operation->pollAfterSeconds)->toBe(5);
 
     Saloon::assertSent(ReprocessVideoRequest::class);
@@ -110,7 +111,7 @@ it('retries failed stages and returns the initial Operation handle', function ()
     $operation = Lakeview::videos()->retryFailed('vid-1');
 
     expect($operation->type)->toBe('transcode')
-        ->and($operation->status)->toBe('running')
+        ->and($operation->status)->toBe(OperationStatus::Running)
         ->and($operation->pollAfterSeconds)->toBe(3);
 
     Saloon::assertSent(RetryFailedVideoRequest::class);
@@ -129,7 +130,7 @@ it('replaces a Video source and returns the initial Operation handle', function 
     );
 
     expect($operation->type)->toBe('replace_source')
-        ->and($operation->status)->toBe('queued');
+        ->and($operation->status)->toBe(OperationStatus::Queued);
 
     Saloon::assertSent(fn (Request $request): bool => $request instanceof ReplaceVideoSourceRequest
         && $request->body()->all() === [

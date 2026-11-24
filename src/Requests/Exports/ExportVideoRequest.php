@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Exports;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\ExportManifestData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -16,8 +17,10 @@ use Saloon\Http\Response;
  * The Source (when the Video has one) and any Assets a person uploaded are always in it.
  * `tiers` adds more, e.g. `renditions,assets` also lists the Renditions and generated
  * Assets.
+ *
+ * @implements ProducesDto<ExportManifestData>
  */
-final class ExportVideoRequest extends Request
+final class ExportVideoRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
 

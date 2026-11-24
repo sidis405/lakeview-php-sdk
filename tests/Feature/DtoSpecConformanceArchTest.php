@@ -11,7 +11,7 @@ use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\CostMeterData;
 use Lakeview\Sdk\Data\CreatedByData;
-use Lakeview\Sdk\Data\DailyStatData;
+use Lakeview\Sdk\Data\DailyRowData;
 use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\ExportObjectData;
@@ -54,6 +54,10 @@ use PHPUnit\Framework\Assert;
  *      quietly drops data the server sends.
  *   2. Every constructor parameter must match a spec attribute (camelCase or
  *      alias), the resource `id`, or an entry in DTO_DERIVED_PARAMETERS.
+ *   3. A parameter is nullable when the spec types its attribute with `null`, and
+ *      not nullable when the schema lists the attribute as `required` with no `null`.
+ *      Most attribute schemas have no `required` list, so for those the spec cannot
+ *      say whether a nullable parameter is right, and the check passes it.
  *
  * A DTO that spreads one sub-object over several parameters (e.g. `attributes.rollup`
  * onto rollupTotal/Landed/Failed/Skipped) aliases the sub-object to one parameter and
@@ -234,8 +238,8 @@ function dtoSchemaMappings(): array
             'path' => [...$componentsBase, 'StorageSyncStatusResource'],
             'aliases' => [],
         ],
-        'DailyStatData' => [
-            'dto' => DailyStatData::class,
+        'DailyRowData' => [
+            'dto' => DailyRowData::class,
             'label' => 'DailyRowResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'DailyRowResource'],
@@ -431,6 +435,41 @@ const DTO_DERIVED_PARAMETERS = [
     ],
 ];
 
+/**
+ * Attributes check 3 skips, each with the reason the spec and the DTO differ.
+ *
+ * @var array<string, array<string, string>>
+ */
+const DTO_NULLABILITY_EXCEPTIONS = [
+    'OperationData' => [
+        'progress' => 'The required `progress` object is spread over scalar parameters; `progress.percentage` inside it is null until the server reports one.',
+    ],
+    'SearchResultData' => [
+        'overage' => 'Required only in the index-available branch the mapping reads; the index-unavailable branch omits it.',
+    ],
+];
+
+/**
+ * The schema node that holds the attribute `properties` and their `required` list.
+ *
+ * @param  array{mode: string, path: list<string>}  $mapping
+ * @return array<string, mixed>
+ */
+function dtoSpecFieldHolder(array $mapping): array
+{
+    $node = OpenApiSpec::node($mapping['path']);
+
+    return $mapping['mode'] === 'jsonapi' ? $node['properties']['attributes'] : $node;
+}
+
+/**
+ * @param  array<string, mixed>  $attribute
+ */
+function dtoSpecDeclaresNull(array $attribute): bool
+{
+    return in_array('null', (array) ($attribute['type'] ?? []), true);
+}
+
 dataset('dtoSchemaMappings', array_map(
     static fn (string $name): array => [$name],
     array_keys(dtoSchemaMappings()),
@@ -484,6 +523,45 @@ it('accounts for every DTO constructor parameter against the frozen contract', f
             'contract does not define: remove it, correct its name to match the spec attribute, '.
             'or allowlist it as an SDK-side/derived field with a justification.'
         );
+    }
+})->with('dtoSchemaMappings');
+
+it('agrees with the frozen contract on which attributes can be null', function (string $name): void {
+    $mapping = dtoSchemaMappings()[$name];
+    $holder = dtoSpecFieldHolder($mapping);
+    $required = $holder['required'] ?? [];
+    $exceptions = DTO_NULLABILITY_EXCEPTIONS[$name] ?? [];
+    $dto = $mapping['dto'];
+
+    foreach (new ReflectionMethod($dto, '__construct')->getParameters() as $parameter) {
+        $allowsNull[$parameter->getName()] = $parameter->allowsNull();
+    }
+
+    foreach ($holder['properties'] as $key => $attribute) {
+        if (array_key_exists($key, $exceptions)) {
+            continue;
+        }
+
+        $parameter = $mapping['aliases'][$key] ?? dtoCamelCase($key);
+
+        if (dtoSpecDeclaresNull($attribute)) {
+            Assert::assertTrue(
+                $allowsNull[$parameter],
+                "The frozen contract schema `{$mapping['label']}` types `{$key}` with `null`, but ".
+                "{$dto}::\${$parameter} cannot be null, so a null from the server breaks the DTO."
+            );
+
+            continue;
+        }
+
+        if (in_array($key, $required, true)) {
+            Assert::assertFalse(
+                $allowsNull[$parameter],
+                "The frozen contract schema `{$mapping['label']}` requires `{$key}` and never types it ".
+                "`null`, but {$dto}::\${$parameter} is nullable. Make it required, or record why in ".
+                'DTO_NULLABILITY_EXCEPTIONS.'
+            );
+        }
     }
 })->with('dtoSchemaMappings');
 

@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -17,8 +18,10 @@ use Saloon\Http\Response;
 /**
  * The created Video has no Source attached. The Idempotency-Key stops a retried
  * POST from creating a second Video.
+ *
+ * @implements ProducesDto<VideoData>
  */
-final class CreateVideoRequest extends Request implements HasBody
+final class CreateVideoRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use HydratesData;

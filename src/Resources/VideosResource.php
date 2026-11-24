@@ -52,7 +52,7 @@ class VideosResource extends BaseResource
      * key. Every field must match. A list of values is for a field that takes several;
      * true and false are for a yes or no field.
      * `$customFieldsMissing` keeps only the videos with no value for every one of these keys.
-     * `$fieldMismatches` keeps only the videos with a value that does not fit their field schema.
+     * `$notMatchingFields` keeps only the videos with a value that does not match its field schema.
      *
      * @param  list<string>  $tags
      * @param  array<string, string|int|float|bool|list<string>>  $customFields
@@ -66,22 +66,10 @@ class VideosResource extends BaseResource
         array $tags = [],
         array $customFields = [],
         array $customFieldsMissing = [],
-        bool $fieldMismatches = false,
+        bool $notMatchingFields = false,
     ): array {
-        $filters = ['filter[folder_id]' => $folderId, 'filter[tags]' => $tags === [] ? false : implode(',', $tags)];
-
-        foreach ($customFields as $key => $value) {
-            $filters["filter[custom_fields.{$key}]"] = match (true) {
-                is_bool($value) => $value ? 'true' : 'false',
-                is_float($value) => (string) $value,
-                default => $value,
-            };
-        }
-
-        $filters['filter[custom_fields_missing]'] = $customFieldsMissing === [] ? false : implode(',', $customFieldsMissing);
-        $filters['filter[field_mismatches]'] = $fieldMismatches ? 'true' : false;
-
-        return $this->sendForAllPages(fn (): ListVideosRequest => new ListVideosRequest, $filters, VideoData::class);
+        return $this->sendForAllPages(
+            fn (): ListVideosRequest => new ListVideosRequest($folderId, $tags, $customFields, $customFieldsMissing, $notMatchingFields));
     }
 
     /**
@@ -94,7 +82,7 @@ class VideosResource extends BaseResource
      */
     public function tags(): array
     {
-        return $this->sendForList(new ListTagsRequest, TagData::class);
+        return $this->sendFor(new ListTagsRequest);
     }
 
     /**
@@ -108,7 +96,7 @@ class VideosResource extends BaseResource
      */
     public function get(string $videoId, array $include = []): VideoData
     {
-        return $this->sendFor(new GetVideoRequest($videoId, $include), VideoData::class);
+        return $this->sendFor(new GetVideoRequest($videoId, $include));
     }
 
     /**
@@ -120,7 +108,7 @@ class VideosResource extends BaseResource
      */
     public function renditions(string $videoId): array
     {
-        return $this->sendForList(new ListVideoRenditionsRequest($videoId), RenditionData::class);
+        return $this->sendFor(new ListVideoRenditionsRequest($videoId));
     }
 
     /**
@@ -134,7 +122,7 @@ class VideosResource extends BaseResource
      */
     public function create(array $attributes): VideoData
     {
-        return $this->sendFor(new CreateVideoRequest($attributes), VideoData::class);
+        return $this->sendFor(new CreateVideoRequest($attributes));
     }
 
     /**
@@ -146,7 +134,7 @@ class VideosResource extends BaseResource
      */
     public function update(string $videoId, array $attributes): VideoData
     {
-        return $this->sendFor(new UpdateVideoRequest($videoId, $attributes), VideoData::class);
+        return $this->sendFor(new UpdateVideoRequest($videoId, $attributes));
     }
 
     /**
@@ -156,7 +144,7 @@ class VideosResource extends BaseResource
      */
     public function moveToFolder(string $videoId, ?int $folderId): VideoData
     {
-        return $this->sendFor(new MoveVideoToFolderRequest($videoId, ['folder_id' => $folderId]), VideoData::class);
+        return $this->sendFor(new MoveVideoToFolderRequest($videoId, ['folder_id' => $folderId]));
     }
 
     /**
@@ -176,7 +164,7 @@ class VideosResource extends BaseResource
      */
     public function watchLinks(string $videoId): array
     {
-        return $this->sendForList(new ListWatchLinksRequest($videoId), WatchLinkData::class);
+        return $this->sendFor(new ListWatchLinksRequest($videoId));
     }
 
     /**
@@ -190,7 +178,7 @@ class VideosResource extends BaseResource
      */
     public function createWatchLink(string $videoId, array $attributes): WatchLinkData
     {
-        return $this->sendFor(new CreateWatchLinkRequest($videoId, $attributes), WatchLinkData::class);
+        return $this->sendFor(new CreateWatchLinkRequest($videoId, $attributes));
     }
 
     /**
@@ -210,7 +198,7 @@ class VideosResource extends BaseResource
      */
     public function archive(string $videoId): VideoData
     {
-        return $this->sendFor(new ArchiveVideoRequest($videoId), VideoData::class);
+        return $this->sendFor(new ArchiveVideoRequest($videoId));
     }
 
     /**
@@ -221,7 +209,7 @@ class VideosResource extends BaseResource
      */
     public function reprocess(string $videoId): OperationData
     {
-        return $this->sendFor(new ReprocessVideoRequest($videoId), OperationData::class);
+        return $this->sendFor(new ReprocessVideoRequest($videoId));
     }
 
     /**
@@ -232,7 +220,7 @@ class VideosResource extends BaseResource
      */
     public function retryFailed(string $videoId): OperationData
     {
-        return $this->sendFor(new RetryFailedVideoRequest($videoId), OperationData::class);
+        return $this->sendFor(new RetryFailedVideoRequest($videoId));
     }
 
     /**
@@ -247,7 +235,7 @@ class VideosResource extends BaseResource
      */
     public function replaceSource(string $videoId, string $uploadSessionId, array $parts, array $sourceMetadata = []): OperationData
     {
-        return $this->sendFor(new ReplaceVideoSourceRequest($videoId, $uploadSessionId, $parts, $sourceMetadata), OperationData::class);
+        return $this->sendFor(new ReplaceVideoSourceRequest($videoId, $uploadSessionId, $parts, $sourceMetadata));
     }
 
     /**
@@ -260,7 +248,7 @@ class VideosResource extends BaseResource
      */
     public function playback(string $videoId, ?string $viewerRef = null): PlaybackData
     {
-        return $this->sendFor(new GetVideoPlaybackRequest($videoId, $viewerRef), PlaybackData::class);
+        return $this->sendFor(new GetVideoPlaybackRequest($videoId, $viewerRef));
     }
 
     /**
@@ -281,11 +269,11 @@ class VideosResource extends BaseResource
         bool $retranslate = false,
         bool $force = false,
     ): array {
-        return $this->sendForList(new RequestCaptionTranslationRequest($videoId, [
+        return $this->sendFor(new RequestCaptionTranslationRequest($videoId, [
             'target_languages' => $targetLanguages,
             'audio_track_id' => $audioTrackId,
             'retranslate' => $retranslate,
             'force' => $force,
-        ]), CaptionTranslationData::class);
+        ]));
     }
 }

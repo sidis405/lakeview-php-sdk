@@ -6,12 +6,14 @@ namespace Lakeview\Sdk\Requests\Account;
 
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\AccountOverageBudgetData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class GetAccountOverageBudgetRequest extends Request
+/** @implements ProducesDto<AccountOverageBudgetData> */
+final class GetAccountOverageBudgetRequest extends Request implements ProducesDto
 {
     use HydratesData;
 

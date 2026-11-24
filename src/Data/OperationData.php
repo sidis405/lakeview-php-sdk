@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+use Lakeview\Sdk\Enums\OperationStatus;
+use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
+
 /**
  * `$teamId` and `$createdBy` are set on an export's Operation only; the API leaves
  * them off every other Operation.
@@ -19,16 +22,16 @@ final readonly class OperationData
     public function __construct(
         public string $id,
         public string $type,
-        public string $status,
+        public OperationStatus $status,
         public ?int $progressPercentage,
         public ?array $progressStages,
         public ?array $result,
         public ?string $errorClass,
         public ?string $errorReason,
         public ?int $pollAfterSeconds,
-        public ?string $statusReason = null,
-        public ?int $teamId = null,
-        public ?CreatedByData $createdBy = null,
+        public ?string $statusReason,
+        public ?int $teamId,
+        public ?CreatedByData $createdBy,
     ) {}
 
     /**
@@ -43,32 +46,33 @@ final readonly class OperationData
         $error = $attrs->object('error');
 
         // The wire contract falls back to document meta when the attribute is null.
-        $pollAfter = $attrs->raw('poll_after_seconds');
-        $pollAfter ??= $documentMeta['poll_after_seconds'] ?? null;
+        $pollAfter = $attrs->nullableInt('poll_after_seconds') ?? new WireAttributes($documentMeta)->nullableInt('poll_after_seconds');
+
+        $status = $attrs->string('status');
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             type: $attrs->string('type'),
-            status: $attrs->string('status'),
+            status: OperationStatus::tryFrom($status) ?? throw new UnexpectedOperationStatusException($attrs->id(), $status),
             progressPercentage: $progress->nullableInt('percentage'),
             progressStages: $progress->nullableArray('stages'),
             result: $attrs->nullableArray('result'),
             errorClass: $error->nullableString('class'),
             errorReason: $error->nullableString('reason'),
-            pollAfterSeconds: $pollAfter !== null ? (int) $pollAfter : null,
+            pollAfterSeconds: $pollAfter,
             statusReason: $attrs->nullableString('status_reason'),
             teamId: $attrs->nullableInt('team_id'),
-            createdBy: CreatedByData::fromAttributes($attrs),
+            createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }
 
     public function isTerminal(): bool
     {
-        return in_array($this->status, ['succeeded', 'failed', 'cancelled'], true);
+        return $this->status->isTerminal();
     }
 
     public function isSuccessful(): bool
     {
-        return $this->status === 'succeeded';
+        return $this->status === OperationStatus::Succeeded;
     }
 }

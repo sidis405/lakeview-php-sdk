@@ -9,6 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -18,8 +19,10 @@ use Saloon\Http\Response;
 /**
  * Puts a video in a folder. The body always carries `folder_id`: null takes the
  * video out of any folder.
+ *
+ * @implements ProducesDto<VideoData>
  */
-final class MoveVideoToFolderRequest extends Request implements HasBody
+final class MoveVideoToFolderRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

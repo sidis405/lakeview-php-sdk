@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+use BackedEnum;
+
 /**
- * Turns a DTO into a plain array, converting nested DTOs too. Enums and dates need no
- * handling, because the DTOs hold only scalars, arrays and other DTOs.
+ * Turns a DTO into a plain array, converting nested DTOs and backed enums too.
  */
 trait SerializesToArray
 {
@@ -23,6 +24,10 @@ trait SerializesToArray
 
     private static function normalizeValue(mixed $value): mixed
     {
+        if ($value instanceof BackedEnum) {
+            return $value->value;
+        }
+
         if (is_object($value) && method_exists($value, 'toArray')) {
             return $value->toArray();
         }

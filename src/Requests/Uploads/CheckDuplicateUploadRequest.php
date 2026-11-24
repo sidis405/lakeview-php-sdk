@@ -6,12 +6,14 @@ namespace Lakeview\Sdk\Requests\Uploads;
 
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\DuplicateContentData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class CheckDuplicateUploadRequest extends Request
+/** @implements ProducesDto<DuplicateContentData> */
+final class CheckDuplicateUploadRequest extends Request implements ProducesDto
 {
     use HydratesData;
 

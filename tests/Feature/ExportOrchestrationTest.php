@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\ExportManifestData;
+use Lakeview\Sdk\Enums\OperationStatus;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
+use Lakeview\Sdk\Export\ExportManifestMissingException;
 use Lakeview\Sdk\Export\UnsafeExportKeyException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Http\StorageGetException;
@@ -165,6 +167,16 @@ it('library() creates an export, polls until succeeded, then downloads the manif
     expect($this->pauses())->toBe([3000]);
 });
 
+it('library() throws a named exception when a succeeded export has no manifest', function (): void {
+    Saloon::fake([
+        MockResponse::make(createExportEnvelope(), 202),
+        MockResponse::make(exportPollEnvelope('succeeded'), 200),
+    ]);
+
+    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir()))
+        ->toThrow(ExportManifestMissingException::class, 'Export exp-1 succeeded without a manifest.');
+});
+
 it('library() throws OperationFailedException when the export fails', function (): void {
     // The server sends attributes.error as a plain string on /exports/{id}.
     Saloon::fake([
@@ -176,7 +188,7 @@ it('library() throws OperationFailedException when the export fails', function (
         exportsResource()->library(tempDestDir());
         expect(false)->toBeTrue('Expected OperationFailedException.');
     } catch (OperationFailedException $exception) {
-        expect($exception->status)->toBe('failed')
+        expect($exception->status)->toBe(OperationStatus::Failed)
             ->and($exception->errorReason)->toBe('no objects to export');
     }
 
@@ -207,7 +219,7 @@ it('library() throws OperationTimedOutException when the export never reaches a 
         expect(false)->toBeTrue('Expected OperationTimedOutException.');
     } catch (OperationTimedOutException $exception) {
         expect($exception->operationId)->toBe('exp-1')
-            ->and($exception->lastStatus)->toBe('running')
+            ->and($exception->lastStatus)->toBe(OperationStatus::Running)
             ->and($exception->maxPolls)->toBe(3);
     }
 

@@ -22,7 +22,7 @@ final readonly class AccountOverageBudgetData
         $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             budgetCents: $attrs->nullableInt('budget_cents'),
             projectedOverageCents: $attrs->int('projected_overage_cents'),
             headroomCents: $attrs->nullableInt('headroom_cents'),

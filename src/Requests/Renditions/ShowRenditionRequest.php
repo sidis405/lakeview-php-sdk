@@ -7,12 +7,14 @@ namespace Lakeview\Sdk\Requests\Renditions;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\RenditionData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class ShowRenditionRequest extends Request
+/** @implements ProducesDto<RenditionData> */
+final class ShowRenditionRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesData;

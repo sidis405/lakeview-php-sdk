@@ -12,13 +12,12 @@ use Saloon\Laravel\Facades\Saloon;
 
 it('Lakeview::fieldSchemas()->list() reads the field schemas of the team', function (): void {
     Saloon::fake([
-        ListFieldSchemasRequest::class => MockResponse::make(['data' => [fieldSchemaResource()]], 200),
+        ListFieldSchemasRequest::class => MockResponse::make(['data' => [fieldSchemaResource(), fieldSchemaResource('13', 'Podcasts')]], 200),
     ]);
 
     $schemas = Lakeview::fieldSchemas()->list();
 
-    expect($schemas)->toHaveCount(1)
-        ->and($schemas[0])->toBeInstanceOf(FieldSchemaData::class)
+    expect(array_map(fn (FieldSchemaData $schema): array => [$schema->id, $schema->name], $schemas))->toBe([['12', 'Webinars'], ['13', 'Podcasts']])
         ->and($schemas[0]->toArray())->toBe([
             'id' => '12',
             'teamId' => 42,

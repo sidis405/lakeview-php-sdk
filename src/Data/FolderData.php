@@ -25,12 +25,12 @@ final readonly class FolderData
         public ?int $parentId,
         public ?string $createdAt,
         public ?string $updatedAt,
-        public array $subfolders = [],
-        public array $videos = [],
-        public ?int $subfoldersCount = null,
-        public ?int $videosCount = null,
-        public ?int $teamId = null,
-        public ?CreatedByData $createdBy = null,
+        public array $subfolders,
+        public array $videos,
+        public ?int $subfoldersCount,
+        public ?int $videosCount,
+        public int $teamId,
+        public ?CreatedByData $createdBy,
     ) {}
 
     /**
@@ -75,8 +75,8 @@ final readonly class FolderData
             videos: $videos,
             subfoldersCount: $counts->nullableInt('subfolders_count'),
             videosCount: $counts->nullableInt('videos_count'),
-            teamId: $attrs->nullableInt('team_id'),
-            createdBy: CreatedByData::fromAttributes($attrs),
+            teamId: $attrs->requiredInt('team_id'),
+            createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }
 }

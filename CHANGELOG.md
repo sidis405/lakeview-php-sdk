@@ -50,7 +50,10 @@
 ### ⚠ BREAKING CHANGES
 
 * Lakeview and LakeviewConnector no longer take tries and retryInterval, and config/lakeview-sdk.php no longer has a retry block.
-* UnexpectedOperationStatusException and
+* UnexpectedOperationStatusException is removed. Waiting on an operation keeps polling when a poll reports a status other than queued, running, succeeded, failed or cancelled.
+* OperationData::isTransient() is removed.
+* A maxPolls below one does not throw InvalidArgumentException.
+* A storage PUT that answers with a blank ETag header does not throw StoragePutException.
 
 ### Refactors
 

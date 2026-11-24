@@ -22,7 +22,7 @@ final readonly class VideoData
      * @param  list<string>  $tags
      * @param  array<string, mixed>|null  $processingStages
      * @param  array<string, mixed>  $customFields  Values by field key; the keys come from the field schema.
-     * @param  list<string>  $fieldMismatches  Keys of the custom fields whose value does not fit the field schema.
+     * @param  list<string>  $notMatchingFields  Keys of the custom fields whose value does not match its field schema.
      */
     public function __construct(
         public string $id,
@@ -47,14 +47,13 @@ final readonly class VideoData
         public ?string $latestProcessingJobId,
         public array $renditions,
         public array $availableActions,
-        // These two come last, with defaults, so callers that build VideoData positionally keep working.
-        public ?int $folderId = null,
-        public array $tags = [],
-        public ?int $teamId = null,
-        public ?CreatedByData $createdBy = null,
-        public array $customFields = [],
-        public ?int $fieldSchemaId = null,
-        public array $fieldMismatches = [],
+        public ?int $folderId,
+        public array $tags,
+        public int $teamId,
+        public ?CreatedByData $createdBy,
+        public array $customFields,
+        public ?int $fieldSchemaId,
+        public array $notMatchingFields,
     ) {}
 
     /**
@@ -99,11 +98,11 @@ final readonly class VideoData
             availableActions: $meta->array('available_actions'),
             folderId: $attrs->nullableInt('folder_id'),
             tags: $attrs->stringList('tags'),
-            teamId: $attrs->nullableInt('team_id'),
-            createdBy: CreatedByData::fromAttributes($attrs),
+            teamId: $attrs->requiredInt('team_id'),
+            createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
             customFields: $attrs->array('custom_fields'),
             fieldSchemaId: $attrs->nullableInt('field_schema_id'),
-            fieldMismatches: $attrs->stringList('field_mismatches'),
+            notMatchingFields: $attrs->stringList('not_matching_fields'),
         );
     }
 

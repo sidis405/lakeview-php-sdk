@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Enums\OperationStatus;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
+use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Operations\Operation;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
@@ -30,7 +32,7 @@ it('polls until terminal, sleeping each poll_after_seconds, then returns the suc
     // succeeded poll.
     expect($this->pauses())->toBe([1000, 2000]);
 
-    expect($result->status)->toBe('succeeded')
+    expect($result->status)->toBe(OperationStatus::Succeeded)
         ->and($result->isSuccessful())->toBeTrue()
         ->and($result->result)->toBe([
             'partial' => false,
@@ -56,7 +58,7 @@ it('raises the terminal error when the Operation fails', function (): void {
         $operation->wait();
         $this->fail('Expected OperationFailedException to be raised.');
     } catch (OperationFailedException $exception) {
-        expect($exception->status)->toBe('failed')
+        expect($exception->status)->toBe(OperationStatus::Failed)
             ->and($exception->operationId)->toBe('op-1')
             ->and($exception->operationType)->toBe('media.transcode')
             ->and($exception->errorClass)->toBe('App\\Exceptions\\TranscodeFailed')
@@ -78,7 +80,7 @@ it('raises when the Operation is cancelled', function (): void {
         $operation->wait();
         $this->fail('Expected OperationFailedException to be raised.');
     } catch (OperationFailedException $exception) {
-        expect($exception->status)->toBe('cancelled');
+        expect($exception->status)->toBe(OperationStatus::Cancelled);
     }
 
     // The first poll already had a final status, so it never slept.
@@ -121,7 +123,7 @@ it('raises a distinct timeout exception when the Operation never reaches a termi
         $this->fail('Expected OperationTimedOutException to be raised.');
     } catch (OperationTimedOutException $exception) {
         expect($exception->operationId)->toBe('op-1')
-            ->and($exception->lastStatus)->toBe('running')
+            ->and($exception->lastStatus)->toBe(OperationStatus::Running)
             ->and($exception->maxPolls)->toBe(3);
     }
 
@@ -174,7 +176,7 @@ it('flattens the operations envelope and prefers the attribute poll hint over me
 
     expect($data->id)->toBe('op-1')
         ->and($data->type)->toBe('media.transcode')
-        ->and($data->status)->toBe('running')
+        ->and($data->status)->toBe(OperationStatus::Running)
         ->and($data->pollAfterSeconds)->toBe(3)
         ->and($data->isTerminal())->toBeFalse()
         ->and($data->isSuccessful())->toBeFalse();
@@ -211,7 +213,7 @@ it('builds a handle from an async mutation snapshot ready to wait', function ():
     expect($handle->id)->toBe('op-7')
         ->and($handle->latest())->toBe($snapshot);
 
-    expect($handle->wait()->status)->toBe('succeeded');
+    expect($handle->wait()->status)->toBe(OperationStatus::Succeeded);
 });
 
 it('Lakeview::operations() returns a resource that waits an Operation to a terminal status', function (): void {
@@ -221,8 +223,37 @@ it('Lakeview::operations() returns a resource that waits an Operation to a termi
 
     $result = Lakeview::operations()->wait('op-1');
 
-    expect($result->status)->toBe('succeeded')
+    expect($result->status)->toBe(OperationStatus::Succeeded)
         ->and($result->result)->toBe(['renditions' => 1]);
 
     Saloon::assertSent(GetOperationRequest::class);
+});
+
+it('bounds the server poll delay between one second and five minutes', function (int $hint, int $milliseconds): void {
+    Saloon::fake([
+        MockResponse::make(operationEnvelope('running', pollAfter: $hint), 200),
+        MockResponse::make(operationEnvelope('succeeded'), 200),
+    ]);
+
+    new Operation(fakeConnector(), 'op-1')->wait();
+
+    expect($this->pauses())->toBe([$milliseconds]);
+})->with(['zero' => [0, 1000], 'negative' => [-2, 1000], 'huge' => [9000, 300000]]);
+
+it('stops at once when an Operation has an unknown status', function (): void {
+    Saloon::fake([
+        MockResponse::make(operationEnvelope('awaiting_worker'), 200),
+        MockResponse::make(operationEnvelope('succeeded'), 200),
+    ]);
+
+    try {
+        new Operation(fakeConnector(), 'op-1')->wait();
+        $this->fail('Expected UnexpectedOperationStatusException.');
+    } catch (UnexpectedOperationStatusException $exception) {
+        expect($exception->operationId)->toBe('op-1')
+            ->and($exception->status)->toBe('awaiting_worker');
+    }
+
+    Saloon::assertSentCount(1);
+    expect($this->pauses())->toBe([]);
 });

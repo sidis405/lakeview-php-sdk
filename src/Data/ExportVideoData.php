@@ -13,7 +13,7 @@ final readonly class ExportVideoData
 
     public function __construct(
         public string $id,
-        public ?string $title,
+        public string $title,
         public ?string $description,
     ) {}
 
@@ -24,7 +24,7 @@ final readonly class ExportVideoData
 
         return new self(
             id: $wire->string('id'),
-            title: $wire->nullableString('title'),
+            title: $wire->requiredString('title'),
             description: $wire->nullableString('description'),
         );
     }

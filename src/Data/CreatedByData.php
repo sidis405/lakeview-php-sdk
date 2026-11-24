@@ -5,32 +5,26 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * Who made a resource: a person in the dashboard or an API key.
+ * The Maker of a resource: a person in the dashboard or an API Token. A resource's
+ * `createdBy` is null once its Maker has been deleted.
  */
 final readonly class CreatedByData
 {
     use SerializesToArray;
 
     /**
-     * @param  string  $type  `user` or `api_key`.
+     * @param  string  $type  `user` for a person, `api_key` for an API Token.
+     * @param  int  $id  The id of that person or API Token.
      */
     public function __construct(
         public string $type,
         public int $id,
     ) {}
 
-    /**
-     * Null once the person or key that made the resource has been deleted.
-     */
-    public static function fromAttributes(WireAttributes $attrs): ?self
+    /** @param  array<array-key, mixed>  $data */
+    public static function fromArray(array $data): self
     {
-        $maker = $attrs->nullableArray('created_by');
-
-        if ($maker === null) {
-            return null;
-        }
-
-        $maker = new WireAttributes($maker);
+        $maker = new WireAttributes($data);
 
         return new self(
             type: $maker->requiredString('type'),

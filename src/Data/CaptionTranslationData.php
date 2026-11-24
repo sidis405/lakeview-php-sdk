@@ -21,7 +21,7 @@ final readonly class CaptionTranslationData
         $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             language: $attrs->string('language'),
             status: $attrs->string('status'),
             detail: $attrs->nullableString('detail'),

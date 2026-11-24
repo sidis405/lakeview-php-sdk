@@ -35,12 +35,12 @@ class LiveStreamsResource extends BaseResource
     /** @return list<LiveStreamData> */
     public function list(): array
     {
-        return $this->sendForList(new ListLiveStreamsRequest, LiveStreamData::class);
+        return $this->sendFor(new ListLiveStreamsRequest);
     }
 
     public function get(string $liveStreamId): LiveStreamData
     {
-        return $this->sendFor(new GetLiveStreamRequest($liveStreamId), LiveStreamData::class);
+        return $this->sendFor(new GetLiveStreamRequest($liveStreamId));
     }
 
     /**
@@ -54,17 +54,17 @@ class LiveStreamsResource extends BaseResource
      */
     public function reserve(array $payload): LiveStreamData
     {
-        return $this->sendFor(new CreateLiveStreamRequest($payload), LiveStreamData::class);
+        return $this->sendFor(new CreateLiveStreamRequest($payload));
     }
 
     public function goLive(string $liveStreamId): LiveStreamData
     {
-        return $this->sendFor(new GoLiveRequest($liveStreamId), LiveStreamData::class);
+        return $this->sendFor(new GoLiveRequest($liveStreamId));
     }
 
     public function end(string $liveStreamId): LiveStreamData
     {
-        return $this->sendFor(new EndLiveStreamRequest($liveStreamId), LiveStreamData::class);
+        return $this->sendFor(new EndLiveStreamRequest($liveStreamId));
     }
 
     /**
@@ -85,7 +85,7 @@ class LiveStreamsResource extends BaseResource
      */
     public function meeting(array $payload): LiveStreamData
     {
-        return $this->sendFor(new CreateMeetingBridgeRequest($payload), LiveStreamData::class);
+        return $this->sendFor(new CreateMeetingBridgeRequest($payload));
     }
 
     /**
@@ -94,19 +94,19 @@ class LiveStreamsResource extends BaseResource
      */
     public function playback(string $liveStreamId, ?string $sessionRef = null): LivePlaybackData
     {
-        return $this->sendFor(new GetLivePlaybackRequest($liveStreamId, $sessionRef), LivePlaybackData::class);
+        return $this->sendFor(new GetLivePlaybackRequest($liveStreamId, $sessionRef));
     }
 
-    /** A single-use, 120-second grant for the owner's own preview; get a new one for each swap. */
+    /** A single-use, 120-second grant for the host's own preview; get a new one for each swap. */
     public function hostPreviewGrant(string $liveStreamId): LiveHostPreviewGrantData
     {
-        return $this->sendFor(new CreateHostPreviewGrantRequest($liveStreamId), LiveHostPreviewGrantData::class);
+        return $this->sendFor(new CreateHostPreviewGrantRequest($liveStreamId));
     }
 
     /** @return list<RestreamDestinationData> */
     public function restreamDestinations(string $liveStreamId): array
     {
-        return $this->sendForList(new ListRestreamDestinationsRequest($liveStreamId), RestreamDestinationData::class);
+        return $this->sendFor(new ListRestreamDestinationsRequest($liveStreamId));
     }
 
     /**
@@ -116,7 +116,7 @@ class LiveStreamsResource extends BaseResource
      */
     public function addRestreamDestination(string $liveStreamId, #[SensitiveParameter] array $payload): RestreamDestinationData
     {
-        return $this->sendFor(new AddRestreamDestinationRequest($liveStreamId, $payload), RestreamDestinationData::class);
+        return $this->sendFor(new AddRestreamDestinationRequest($liveStreamId, $payload));
     }
 
     /**
@@ -124,13 +124,13 @@ class LiveStreamsResource extends BaseResource
      *
      * @param  array{label?: string, url?: string, stream_key?: string}  $payload
      */
-    public function changeRestreamDestination(string $liveStreamId, string $destinationId, #[SensitiveParameter] array $payload): RestreamDestinationData
+    public function changeRestreamDestination(string $liveStreamId, string $restreamDestinationId, #[SensitiveParameter] array $payload): RestreamDestinationData
     {
-        return $this->sendFor(new ChangeRestreamDestinationRequest($liveStreamId, $destinationId, $payload), RestreamDestinationData::class);
+        return $this->sendFor(new ChangeRestreamDestinationRequest($liveStreamId, $restreamDestinationId, $payload));
     }
 
-    public function removeRestreamDestination(string $liveStreamId, string $destinationId): void
+    public function removeRestreamDestination(string $liveStreamId, string $restreamDestinationId): void
     {
-        $this->sendForNoContent(new RemoveRestreamDestinationRequest($liveStreamId, $destinationId));
+        $this->sendForNoContent(new RemoveRestreamDestinationRequest($liveStreamId, $restreamDestinationId));
     }
 }

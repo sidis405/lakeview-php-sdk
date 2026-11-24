@@ -7,12 +7,14 @@ namespace Lakeview\Sdk\Requests\Operations;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class GetOperationRequest extends Request
+/** @implements ProducesDto<OperationData> */
+final class GetOperationRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesData;
