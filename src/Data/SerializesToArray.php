@@ -11,9 +11,8 @@ namespace Lakeview\Sdk\Data;
 trait SerializesToArray
 {
     /**
-     * The output includes secrets when the DTO holds one (ApiTokenData::$plainTextToken,
-     * WebhookEndpointData::$signingSecret, WebhookSecretData::$signingSecret,
-     * LiveStreamData::$ingestStreamKey). Never log the array for those DTOs.
+     * The output includes secrets when the DTO holds one (WebhookEndpointData::$signingSecret,
+     * WebhookSecretData::$signingSecret, LiveStreamData::$ingestStreamKey). Never log the array for those DTOs.
      *
      * @return array<string, mixed>
      */

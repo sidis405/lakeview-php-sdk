@@ -3,7 +3,7 @@
     "info": {
         "title": "Lakeview",
         "version": "0.0.1",
-        "description": "The Lakeview API is a JSON:API service. Every response uses the `application/vnd.api+json`\ncontent type and the standard resource object shape (`type`, `id`, `attributes`,\n`relationships`), with top-level `links` and `meta` where relevant. Errors share one shape,\ndocumented under each operation.\n\n## Authentication\n\nEvery call carries an API token in the `Authorization: Bearer <token>` header. Create your\nfirst token in the dashboard under Settings, API tokens. After that you can also create\ntokens with `POST /v1/account/tokens`, using a token that has the `account:write` ability.\n\nA token gets its abilities from a preset (`read-only` or `full`) or from a list of\n`resource:verb` abilities. A token can only create tokens with abilities it has itself. The\ntoken value is returned once, in `data.attributes.token`, when the token is created. Store it\nthen, because it can't be read again. A call that needs an ability the token lacks returns a\n403 `missing_ability` error.\n\n## Verifying webhook signatures\n\nEvery webhook request Lakeview sends carries a `Signature` header. Its value is the\nHMAC-SHA256 of the raw request body, keyed with the endpoint's signing secret, written as\nlowercase hex. Each webhook endpoint has its own secret. It is returned once, in\n`data.attributes.signing_secret`, when you create the endpoint or rotate its secret with\n`POST /v1/webhook-endpoints/{webhookEndpoint}/secret`.\n\nTo check a request, compute the HMAC over the body exactly as received, before parsing the\nJSON, and compare it with the header using a constant-time comparison. Reject the request\nif they differ. In PHP:\n\n```php\n$expected = hash_hmac('sha256', $rawBody, $signingSecret);\n\nif (! hash_equals($expected, (string) $request->header('Signature'))) {\n    abort(401);\n}\n```\n\nRotating a secret replaces the old one at once, with no overlap, so update your receiver\nwhen you rotate.\n\n## Sparse fieldsets and includes\n\nEvery resource response supports two JSON:API query conventions, so you can ask for exactly\nthe data you need in a single request. They apply uniformly to every endpoint that returns a\nresource, so they are described here once rather than repeated on each operation.\n\n### Sparse fieldsets\n\n`fields[<type>]` limits the attributes returned for a given resource type to a comma separated\nlist. For example, `fields[videos]=title,status` returns only `title` and `status` on `videos`\nresources.\n\n### Compound includes\n\n`include` returns related resources in the same document. A comma separated list includes\nseveral relationships, for example `include=renditions,assets` on a video or\n`include=subject` on an operation. Each endpoint accepts only its own resource's\nrelationships, not nested paths such as `folder.videos`, and answers any other include\nwith a 422 `validation_failed` error on `include`."
+        "description": "The Lakeview API is a JSON:API service. Every response uses the `application/vnd.api+json`\ncontent type and the standard resource object shape (`type`, `id`, `attributes`,\n`relationships`), with top-level `links` and `meta` where relevant. Errors share one shape,\ndocumented under each operation.\n\n## Authentication\n\nEvery call carries an API token in the `Authorization: Bearer <token>` header. A team\nowner or admin creates tokens in the dashboard under Settings, API tokens. API tokens\ncannot create other tokens through the API.\n\nA token gets its abilities from a preset (`read-only` or `full`) or from a list of\n`resource:verb` abilities. The token value is returned once when it is created. Store it\nthen, because it can't be read again. A call that needs an ability the token lacks returns a\n403 `missing_ability` error.\n\n## Verifying webhook signatures\n\nEvery webhook request Lakeview sends carries a `Signature` header. Its value is the\nHMAC-SHA256 of the raw request body, keyed with the endpoint's signing secret, written as\nlowercase hex. Each webhook endpoint has its own secret. It is returned once, in\n`data.attributes.signing_secret`, when you create the endpoint or rotate its secret with\n`POST /v1/webhook-endpoints/{webhookEndpoint}/secret`.\n\nTo check a request, compute the HMAC over the body exactly as received, before parsing the\nJSON, and compare it with the header using a constant-time comparison. Reject the request\nif they differ. In PHP:\n\n```php\n$expected = hash_hmac('sha256', $rawBody, $signingSecret);\n\nif (! hash_equals($expected, (string) $request->header('Signature'))) {\n    abort(401);\n}\n```\n\nRotating a secret replaces the old one at once, with no overlap, so update your receiver\nwhen you rotate.\n\n## Sparse fieldsets and includes\n\nEvery resource response supports two JSON:API query conventions, so you can ask for exactly\nthe data you need in a single request. They apply uniformly to every endpoint that returns a\nresource, so they are described here once rather than repeated on each operation.\n\n### Sparse fieldsets\n\n`fields[<type>]` limits the attributes returned for a given resource type to a comma separated\nlist. For example, `fields[videos]=title,status` returns only `title` and `status` on `videos`\nresources.\n\n### Compound includes\n\n`include` returns related resources in the same document. A comma separated list includes\nseveral relationships, for example `include=renditions,assets` on a video or\n`include=subject` on an operation. Each endpoint accepts only its own resource's\nrelationships, not nested paths such as `folder.videos`, and answers any other include\nwith a 422 `validation_failed` error on `include`."
     },
     "servers": [
         {
@@ -31,7 +31,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Your usage lines for this period, and the state of your overage budget.",
+                        "description": "Your Team's usage lines for this period, and the state of its overage budget.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -279,7 +279,7 @@
         "/v1/account/embed-origins": {
             "get": {
                 "operationId": "v1.account.embed-origins",
-                "description": "Returns the account-wide origins (`https://host[:port]`) allowed to embed the User's\nVideos, newest first. A Video with its own origin list uses that list instead.",
+                "description": "Returns the account-wide origins (`https://host[:port]`) allowed to embed the Team's\nVideos, newest first. A Video with its own origin list uses that list instead.",
                 "summary": "Get account embed origins",
                 "tags": [
                     "Accounts"
@@ -744,159 +744,6 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "The requested resource does not exist.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests; retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "operationId": "v1.account.tokens.store",
-                "description": "Creates a token with either a preset (`read-only`, `full`) or a list of abilities, and\nreturns the token value this once. Save it now; it can't be read again. When you call\nthis with a token, you can only grant abilities that token has. Any other ability returns\na 403 `missing_ability`.",
-                "summary": "Issue an API token",
-                "tags": [
-                    "ApiTokens"
-                ],
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/TraceId"
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/IssueApiTokenData"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "The new API Token, with its value in `data.attributes.token`. This is the\nonly time the value is shown.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/IssuedApiTokenResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication is required or failed.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3344,7 +3191,7 @@
         "/v1/exports": {
             "post": {
                 "operationId": "v1.exports.store",
-                "description": "Starts an Export of every Video you own in the background and returns the Export. Poll\n`GET /exports/{export}` until it has succeeded or failed; the Operations endpoint doesn't\nserve exports. The Source and any Assets a person uploaded are always included. Pass\n`tiers` to add Renditions and generated Assets, which can be rebuilt from the Source.",
+                "description": "Starts an Export of every Video in your Team in the background and returns the Export. Poll\n`GET /exports/{export}` until it has succeeded or failed; the Operations endpoint doesn't\nserve exports. The Source and any Assets a person uploaded are always included. Pass\n`tiers` to add Renditions and generated Assets, which can be rebuilt from the Source.",
                 "summary": "Start a whole-library export",
                 "tags": [
                     "Exports"
@@ -4196,7 +4043,7 @@
         "/v1/folders": {
             "get": {
                 "operationId": "v1.folders.index",
-                "description": "Returns a paginated, flat list of all your Folders, ordered by name. Pass\n`filter[parent_id]` with a Folder id to list only the Folders directly inside it, or\n`filter[parent_id]=null` for the top level.",
+                "description": "Returns a paginated, flat list of all your Team's Folders, ordered by name. Pass\n`filter[parent_id]` with a Folder id to list only the Folders directly inside it, or\n`filter[parent_id]=null` for the top level.",
                 "summary": "List Folders",
                 "tags": [
                     "Folders"
@@ -4225,7 +4072,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "A page of your Folders, ordered by name.",
+                        "description": "A page of your Team's Folders, ordered by name.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4423,8 +4270,8 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4438,8 +4285,8 @@
                             }
                         }
                     },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4619,21 +4466,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
                         "content": {
@@ -4651,6 +4483,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4829,8 +4676,8 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4844,8 +4691,8 @@
                             }
                         }
                     },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5001,21 +4848,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
                         "content": {
@@ -5033,6 +4865,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5327,21 +5174,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
                         "content": {
@@ -5359,6 +5191,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -5578,7 +5425,7 @@
         "/v1/imports/{import}": {
             "get": {
                 "operationId": "v1.imports.show",
-                "description": "Returns the Import's status and the progress of each file it fetches. Its statuses have\nthe same names as an Operation's. An Import you don't own returns the same 404 as one\nthat doesn't exist.",
+                "description": "Returns the Import's status and the progress of each file it fetches. Its statuses have\nthe same names as an Operation's. Another Team's Import returns the same 404 as one\nthat doesn't exist.",
                 "summary": "Poll an Import",
                 "tags": [
                     "Imports"
@@ -8316,7 +8163,7 @@
         "/v1/tags": {
             "get": {
                 "operationId": "v1.tags.index",
-                "description": "Returns every tag that is on at least one of your Videos, sorted by name. The list is\nnot paginated.",
+                "description": "Returns every tag that is on at least one of your Team's Videos, sorted by name. The list is\nnot paginated.",
                 "summary": "List tags",
                 "tags": [
                     "Tags"
@@ -8328,7 +8175,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Your tags that are in use, sorted by name.",
+                        "description": "Your Team's tags that are in use, sorted by name.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -9325,21 +9172,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The Upload Session is no longer in the uploading state.",
                         "content": {
@@ -9357,6 +9189,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10173,8 +10020,8 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10188,8 +10035,8 @@
                             }
                         }
                     },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10321,21 +10168,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
                         "content": {
@@ -10353,6 +10185,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10515,8 +10362,8 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10530,8 +10377,8 @@
                             }
                         }
                     },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10687,21 +10534,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
                         "content": {
@@ -10719,6 +10551,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11153,21 +11000,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. Another retry, reprocess, archive or source replacement is already running for this Video.",
                         "content": {
@@ -11185,6 +11017,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11342,21 +11189,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
                         "content": {
@@ -11374,6 +11206,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11473,21 +11320,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. Another retry, reprocess, archive or source replacement is already running for this Video.",
                         "content": {
@@ -11505,6 +11337,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11710,21 +11557,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. Another retry, reprocess, archive or source replacement is already running for this Video.",
                         "content": {
@@ -11742,6 +11574,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11919,21 +11766,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay. The Upload Session is no longer in the uploading state, or another recovery operation is already running for this Video.",
                         "content": {
@@ -11951,6 +11783,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -14383,28 +14230,6 @@
                 ],
                 "title": "AddRestreamDestinationData"
             },
-            "ApiAbility": {
-                "type": "string",
-                "description": "The abilities an API token can have, each written `resource:verb`. Each endpoint needs one ability. They cover broad areas, such as `videos:read`, rather than single actions. A finer ability may be added later without breaking existing tokens.\n",
-                "enum": [
-                    "videos:read",
-                    "videos:write",
-                    "folders:read",
-                    "folders:write",
-                    "uploads:read",
-                    "uploads:write",
-                    "assets:write",
-                    "live:read",
-                    "live:write",
-                    "operations:read",
-                    "operations:write",
-                    "playback:read",
-                    "account:read",
-                    "account:write",
-                    "webhooks:write"
-                ],
-                "title": "ApiAbility"
-            },
             "ApiError": {
                 "type": "object",
                 "properties": {
@@ -14522,15 +14347,6 @@
                     "errors"
                 ],
                 "title": "ApiError"
-            },
-            "ApiTokenPreset": {
-                "type": "string",
-                "description": "A ready-made set of abilities for a new token. `read-only` grants every `:read` ability and `full` grants them all. The token stores the abilities the preset stands for, the same ones you could list yourself.\n",
-                "enum": [
-                    "read-only",
-                    "full"
-                ],
-                "title": "ApiTokenPreset"
             },
             "ApiTokenResource": {
                 "type": "object",
@@ -15498,6 +15314,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "label": {
                                 "type": [
                                     "string",
@@ -15576,6 +15436,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "label": {
                                 "type": [
                                     "string",
@@ -15805,6 +15709,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "type": {
                                 "type": "string",
                                 "description": "The kind of Operation. Always `export`.",
@@ -16372,6 +16320,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "name": {
                                 "type": "string",
                                 "description": "The Folder's name, shown in the library.",
@@ -16513,6 +16505,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "label": {
                                 "type": [
                                     "string",
@@ -16584,6 +16620,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "type": {
                                 "type": "string",
                                 "description": "The kind of Operation. Always `import`.",
@@ -16666,116 +16746,6 @@
                     "type"
                 ],
                 "title": "ImportOperationResource"
-            },
-            "IssueApiTokenData": {
-                "type": "object",
-                "description": "Creates an API token: a name, and either a `preset` or a list of `abilities`. Send exactly\none of the two; a body with both or neither returns a 422. An unknown ability also returns\na 422 `validation_failed`. The dashboard accepts the same body.",
-                "examples": [
-                    {
-                        "name": "CI deploy token",
-                        "preset": "read-only"
-                    }
-                ],
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "description": "A name for the token, to tell your tokens apart. At most 255 characters.",
-                        "examples": [
-                            "CI deploy"
-                        ],
-                        "maxLength": 255
-                    },
-                    "preset": {
-                        "description": "A ready-made set of abilities: `read-only` grants every `:read` ability, and `full`\ngrants all of them. Send exactly one of `preset` or `abilities`.",
-                        "examples": [
-                            "read-only"
-                        ],
-                        "$ref": "#/components/schemas/ApiTokenPreset"
-                    },
-                    "abilities": {
-                        "type": "array",
-                        "description": "The exact abilities the token gets. Send exactly one of `preset` or `abilities`.",
-                        "examples": [
-                            [
-                                "videos:read",
-                                "videos:write"
-                            ]
-                        ],
-                        "items": {
-                            "$ref": "#/components/schemas/ApiAbility"
-                        }
-                    }
-                },
-                "required": [
-                    "name"
-                ],
-                "title": "IssueApiTokenData"
-            },
-            "IssuedApiTokenResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "type": {
-                        "type": "string",
-                        "const": "api-tokens"
-                    },
-                    "attributes": {
-                        "type": "object",
-                        "properties": {
-                            "name": {
-                                "type": "string",
-                                "description": "The name you gave the token, to tell your tokens apart.",
-                                "examples": [
-                                    "CI deploys"
-                                ]
-                            },
-                            "abilities": {
-                                "type": "array",
-                                "description": "The `resource:verb` abilities the token carries.",
-                                "examples": [
-                                    [
-                                        "videos:read",
-                                        "videos:write"
-                                    ]
-                                ],
-                                "items": {
-                                    "type": "string"
-                                }
-                            },
-                            "last_used_at": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "description": "When the token was last used, or null if it never has been.",
-                                "examples": [
-                                    "2026-01-20T14:05:00+00:00"
-                                ]
-                            },
-                            "created_at": {
-                                "type": "string",
-                                "description": "When the token was created.",
-                                "examples": [
-                                    "2026-01-15T10:30:00+00:00"
-                                ]
-                            },
-                            "token": {
-                                "type": "string",
-                                "description": "The token value to send as `Authorization: Bearer <token>`. It appears only in this\nresponse, so store it now.",
-                                "examples": [
-                                    "42|kL8vQ2xR7mN4pT9wY3zB6cF1hJ5sD0gA"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "required": [
-                    "id",
-                    "type"
-                ],
-                "title": "IssuedApiTokenResource"
             },
             "LiveHostPreviewGrantResource": {
                 "type": "object",
@@ -16980,6 +16950,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "title": {
                                 "type": "string",
                                 "description": "The stream's name, shown on its watch page.",
@@ -17297,6 +17311,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "title": {
                                 "type": "string",
                                 "description": "The stream's name, shown on its watch page.",
@@ -17591,7 +17649,7 @@
             },
             "MoveFolderData": {
                 "type": "object",
-                "description": "Moves a Folder under another of your own Folders, or to the top level when `parent_id` is\nnull. `parent_id` must be sent, so leaving it out by mistake can't move a Folder to the top.",
+                "description": "Moves a Folder under another of your team's Folders, or to the top level when `parent_id` is\nnull. `parent_id` must be sent, so leaving it out by mistake can't move a Folder to the top.",
                 "properties": {
                     "parent_id": {
                         "type": [
@@ -17611,7 +17669,7 @@
             },
             "MoveVideoToFolderData": {
                 "type": "object",
-                "description": "Puts a Video in one of your own Folders, or back at the top level when `folder_id` is null.\n`folder_id` must be sent, so leaving it out by mistake can't take a Video out of its Folder.",
+                "description": "Puts a Video in one of your team's Folders, or back at the top level when `folder_id` is null.\n`folder_id` must be sent, so leaving it out by mistake can't take a Video out of its Folder.",
                 "properties": {
                     "folder_id": {
                         "type": [
@@ -19181,6 +19239,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "name": {
                                 "type": "string",
                                 "description": "The tag in its cleaned form: lowercase, with words joined by hyphens. Pass it to\n`filter[tags]` on the video list.",
@@ -19210,6 +19312,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "file_name": {
                                 "type": "string",
                                 "description": "The name of the file being uploaded, as you gave it.",
@@ -19407,6 +19553,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "title": {
                                 "type": "string",
                                 "description": "The Video's title.",
@@ -19782,6 +19972,50 @@
                     "attributes": {
                         "type": "object",
                         "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
                             "label": {
                                 "type": [
                                     "string",
@@ -20291,8 +20525,8 @@
                     }
                 }
             },
-            "AuthorizationException": {
-                "description": "Authorization error",
+            "ModelNotFoundException": {
+                "description": "Not found",
                 "content": {
                     "application/json": {
                         "schema": {
@@ -20310,8 +20544,8 @@
                     }
                 }
             },
-            "ModelNotFoundException": {
-                "description": "Not found",
+            "AuthorizationException": {
+                "description": "Authorization error",
                 "content": {
                     "application/json": {
                         "schema": {

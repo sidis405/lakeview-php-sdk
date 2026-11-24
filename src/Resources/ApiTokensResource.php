@@ -7,7 +7,6 @@ namespace Lakeview\Sdk\Resources;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
-use Lakeview\Sdk\Requests\ApiTokens\CreateApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
 use Saloon\Http\BaseResource;
@@ -17,8 +16,8 @@ class ApiTokensResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * Returns every token in one response; this endpoint has no pages. A listed token
-     * never includes the token text itself.
+     * Returns every token in one response; this endpoint has no pages. Tokens are made
+     * in the dashboard, so no response includes the token text itself.
      *
      * @return list<ApiTokenData>
      *
@@ -27,19 +26,6 @@ class ApiTokensResource extends BaseResource
     public function list(): array
     {
         return $this->sendForList(new ListApiTokensRequest, ApiTokenData::class);
-    }
-
-    /**
-     * Pass a `preset` (`read-only`, `full`) or `abilities`, never both. Only this response
-     * carries the token text, in `$plainTextToken`. Store it now: it can't be read again.
-     *
-     * @param  array{name: string, preset?: string, abilities?: array<string>}  $payload
-     *
-     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
-     */
-    public function create(array $payload): ApiTokenData
-    {
-        return $this->sendFor(new CreateApiTokenRequest($payload), ApiTokenData::class);
     }
 
     /**

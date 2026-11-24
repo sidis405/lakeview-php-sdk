@@ -14,6 +14,8 @@ function folderResource(string $id = '7', string $name = 'drafts', ?int $parentI
         'attributes' => [
             'name' => $name,
             'parent_id' => $parentId,
+            'team_id' => 42,
+            'created_by' => ['type' => 'api_key', 'id' => 7],
             'created_at' => '2025-01-15T10:00:00Z',
             'updated_at' => '2025-01-15T10:05:00Z',
         ],
@@ -40,6 +42,8 @@ function folderShareLinkResource(string $id = 'fsl-1', ?string $url = null): arr
 {
     $attributes = [
         'label' => 'Team review',
+        'team_id' => 42,
+        'created_by' => ['type' => 'api_key', 'id' => 7],
         'status' => 'active',
         'expires_at' => null,
         'last_accessed_at' => '2026-07-02T09:00:00Z',

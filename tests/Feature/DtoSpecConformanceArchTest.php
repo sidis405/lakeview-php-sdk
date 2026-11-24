@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\AudioTrackData;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\CostMeterData;
+use Lakeview\Sdk\Data\CreatedByData;
 use Lakeview\Sdk\Data\DailyStatData;
 use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\ExportManifestData;
@@ -162,12 +163,9 @@ function dtoSchemaMappings(): array
         ],
         'ApiTokenData' => [
             'dto' => ApiTokenData::class,
-            // The issued-token schema has every field of the listed one, plus the one-time `token`.
-            'label' => 'IssuedApiTokenResource',
+            'label' => 'ApiTokenResource',
             'mode' => 'jsonapi',
-            'path' => [...$componentsBase, 'IssuedApiTokenResource'],
-            // The one-time `token` becomes `plainTextToken`.
-            'aliases' => ['token' => 'plainTextToken'],
+            'path' => [...$componentsBase, 'ApiTokenResource'],
         ],
         'WatchLinkData' => [
             'dto' => WatchLinkData::class,
@@ -320,6 +318,7 @@ const DTO_GATE_EXCLUSIONS = [
     ExportObjectData::class => 'FINDING: the export manifest pins `objects.items` as the open schema `{}` in every response variant, so the object-entry field set is unconstrained by the contract; nothing to gate against.',
     ExportManifestData::class => 'The manifest is a flattening projection of a bespoke, example-derived inline shape (nested export{} and counts{} groups plus arrays collapsed into flat scalars); it mirrors no 1:1 field schema. Its gate-able child element is covered by ExportVideoData.',
     LiveTranscriptData::class => 'Nested projection of LivePlaybackResource.attributes.transcript, not a standalone resource schema.',
+    CreatedByData::class => 'Nested projection of the `created_by` attribute on team-owned resources, not a standalone resource schema.',
     LiveTranscriptConnectionData::class => 'Nested projection of LivePlaybackResource.attributes.transcript.connection, not a standalone resource schema.',
 ];
 

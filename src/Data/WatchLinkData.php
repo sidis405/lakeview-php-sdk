@@ -27,6 +27,8 @@ final readonly class WatchLinkData
         public ?string $lastAccessedAt,
         public ?string $createdAt,
         #[SensitiveParameter] public ?string $url,
+        public ?int $teamId = null,
+        public ?CreatedByData $createdBy = null,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -43,6 +45,8 @@ final readonly class WatchLinkData
             lastAccessedAt: $attrs->nullableString('last_accessed_at'),
             createdAt: $attrs->nullableString('created_at'),
             url: $attrs->nullableString('url'),
+            teamId: $attrs->nullableInt('team_id'),
+            createdBy: CreatedByData::fromAttributes($attrs),
         );
     }
 }

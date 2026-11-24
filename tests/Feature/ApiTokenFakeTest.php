@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\Requests\ApiTokens\CreateApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
 use Saloon\Http\Faking\MockResponse;
@@ -33,48 +32,6 @@ it('Lakeview::apiTokens()->list() flattens a token list response into a list of 
         ->and($first->createdAt)->toBe('2026-06-01T09:00:00Z');
 
     Saloon::assertSent(ListApiTokensRequest::class);
-});
-
-it('never exposes a plaintext token on a listed token', function (): void {
-    Saloon::fake([
-        ListApiTokensRequest::class => MockResponse::make([
-            'data' => [tokenResource('tok-1', 'CI deploy token', ['videos:read'])],
-        ], 200),
-    ]);
-
-    $connector = fakeConnector();
-    $list = $connector->send(new ListApiTokensRequest)->dto();
-
-    expect($list[0]->plainTextToken)->toBeNull();
-});
-
-it('Lakeview::apiTokens()->create() reveals the plaintext token once on the issue response', function (): void {
-    Saloon::fake([
-        CreateApiTokenRequest::class => MockResponse::make([
-            'data' => tokenResource('tok-9', 'CI deploy token', ['videos:read'], 'lv_secret_plaintext_value'),
-        ], 201),
-    ]);
-
-    $token = Lakeview::apiTokens()->create(['name' => 'CI deploy token', 'preset' => 'read-only']);
-
-    expect($token->id)->toBe('tok-9')
-        ->and($token->name)->toBe('CI deploy token')
-        ->and($token->plainTextToken)->toBe('lv_secret_plaintext_value');
-
-    Saloon::assertSent(CreateApiTokenRequest::class);
-});
-
-it('sends the issue body as the JSON payload', function (): void {
-    Saloon::fake([
-        CreateApiTokenRequest::class => MockResponse::make([
-            'data' => tokenResource('tok-9', 'CI deploy token', ['videos:read'], 'lv_secret'),
-        ], 201),
-    ]);
-
-    $connector = fakeConnector();
-    $connector->send(new CreateApiTokenRequest(['name' => 'CI deploy token', 'abilities' => ['videos:read']]));
-
-    Saloon::assertSent(fn (CreateApiTokenRequest $request): bool => $request->body()->all() === ['name' => 'CI deploy token', 'abilities' => ['videos:read']]);
 });
 
 it('Lakeview::apiTokens()->revoke() sends DeleteApiTokenRequest and returns void on 204', function (): void {

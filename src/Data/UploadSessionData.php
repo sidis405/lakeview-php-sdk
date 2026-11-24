@@ -21,6 +21,8 @@ final readonly class UploadSessionData
         public ?string $targetVideoId,
         public ?string $createdAt,
         public ?string $updatedAt,
+        public ?int $teamId = null,
+        public ?CreatedByData $createdBy = null,
     ) {}
 
     /**
@@ -46,6 +48,8 @@ final readonly class UploadSessionData
             targetVideoId: $attrs->nullableString('target_video_id'),
             createdAt: $attrs->nullableString('created_at'),
             updatedAt: $attrs->nullableString('updated_at'),
+            teamId: $attrs->nullableInt('team_id'),
+            createdBy: CreatedByData::fromAttributes($attrs),
         );
     }
 }
