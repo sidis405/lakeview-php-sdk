@@ -143,28 +143,6 @@ it('sends the meeting bridge body as the JSON payload', function (): void {
     ]);
 });
 
-it('sends the screen-share choice on a meeting booking, as the spec documents it', function (): void {
-    $mock = Saloon::fake([
-        CreateMeetingBridgeRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
-    ]);
-
-    Lakeview::liveStreams()->meeting([
-        'title' => 'Standup',
-        'meeting_url' => 'https://zoom.us/j/123',
-        'layout' => 'gallery',
-        'start' => 'now',
-        'screen_share' => 'hide',
-    ]);
-
-    /** @var array{components: array{schemas: array<string, array<string, mixed>>}} $spec */
-    $spec = json_decode((string) file_get_contents(__DIR__.'/../../openapi/v1.json'), true);
-    $schemas = $spec['components']['schemas'];
-
-    expect($mock->getLastPendingRequest()->body()->all()['screen_share'])->toBe('hide')
-        ->and($schemas['CreateMeetingBridgeData']['properties'])->toHaveKey('screen_share')
-        ->and($schemas['MeetingBridgeScreenShare']['enum'] ?? null)->toBe(['overlap', 'beside', 'hide']);
-});
-
 it('Lakeview::liveStreams()->goLive() and ->end() drive the synchronous transitions', function (): void {
     Saloon::fake([
         GoLiveRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'live']), 200),

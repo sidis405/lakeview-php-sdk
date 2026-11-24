@@ -74,7 +74,7 @@ class LiveStreamsResource extends BaseResource
      * `overlap`, `beside` (the default) or `hide`. To change it before the meeting, cancel and
      * book again.
      *
-     * @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'}  $payload
+     * @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'|null}  $payload
      */
     public function meeting(array $payload): LiveStreamData
     {
