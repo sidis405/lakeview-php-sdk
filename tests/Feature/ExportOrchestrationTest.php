@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\ExportManifestData;
+use Lakeview\Sdk\Enums\OperationStatus;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Export\ExportDownloader;
@@ -176,7 +177,7 @@ it('library() throws OperationFailedException when the export fails', function (
         exportsResource()->library(tempDestDir());
         expect(false)->toBeTrue('Expected OperationFailedException.');
     } catch (OperationFailedException $exception) {
-        expect($exception->status)->toBe('failed')
+        expect($exception->status)->toBe(OperationStatus::Failed)
             ->and($exception->errorReason)->toBe('no objects to export');
     }
 
@@ -207,7 +208,7 @@ it('library() throws OperationTimedOutException when the export never reaches a 
         expect(false)->toBeTrue('Expected OperationTimedOutException.');
     } catch (OperationTimedOutException $exception) {
         expect($exception->operationId)->toBe('exp-1')
-            ->and($exception->lastStatus)->toBe('running')
+            ->and($exception->lastStatus)->toBe(OperationStatus::Running)
             ->and($exception->maxPolls)->toBe(3);
     }
 

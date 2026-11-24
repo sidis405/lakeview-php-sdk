@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Exceptions;
 
+use Lakeview\Sdk\Enums\OperationStatus;
 use RuntimeException;
 
 /**
@@ -14,13 +15,11 @@ final class OperationTimedOutException extends RuntimeException
 {
     public function __construct(
         public readonly string $operationId,
-        public readonly string $lastStatus,
+        public readonly OperationStatus $lastStatus,
         public readonly int $maxPolls,
     ) {
-        $observed = $lastStatus === '' ? 'no status observed' : "last status '{$lastStatus}'";
-
         parent::__construct(
-            "Operation {$operationId} did not reach a terminal status within {$maxPolls} polls ({$observed})."
+            "Operation {$operationId} did not reach a terminal status within {$maxPolls} polls (last status '{$lastStatus->value}')."
         );
     }
 }

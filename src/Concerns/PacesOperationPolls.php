@@ -8,6 +8,7 @@ use Closure;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
+use Lakeview\Sdk\Http\RetryDelay;
 
 /**
  * Every blocking wait polls through this loop: the Operation handle and the
@@ -16,6 +17,8 @@ use Lakeview\Sdk\Exceptions\OperationTimedOutException;
  */
 trait PacesOperationPolls
 {
+    use PausesWithJitter;
+
     /** Used when `poll_after_seconds` is missing, so we never poll without a pause. */
     private const int DEFAULT_POLL_AFTER_SECONDS = 2;
 
@@ -25,9 +28,8 @@ trait PacesOperationPolls
      */
     private const int DEFAULT_MAX_POLLS = 600;
 
-    abstract private function pause(int $milliseconds): void;
-
     /**
+     * @param  positive-int  $maxPolls
      * @param  Closure(): OperationData  $poll  Sends one poll.
      *
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
@@ -35,9 +37,9 @@ trait PacesOperationPolls
      */
     private function pollUntilSucceeded(string $operationId, int $maxPolls, Closure $poll): OperationData
     {
-        $latest = null;
-
-        for ($attempt = 0; $attempt < $maxPolls; $attempt++) {
+        $attempt = 0;
+        do {
+            $attempt++;
             $latest = $poll();
 
             if ($latest->isTerminal()) {
@@ -45,13 +47,12 @@ trait PacesOperationPolls
             }
 
             // A sleep after the final poll would only delay the timeout.
-            if ($attempt < $maxPolls - 1) {
+            if ($attempt < $maxPolls) {
                 $this->pause($this->pollWaitFor($latest) * 1000);
             }
-        }
+        } while ($attempt < $maxPolls);
 
-        // No poll ran, and there is no status to report, only when `$maxPolls` is below 1.
-        throw new OperationTimedOutException($operationId, $latest->status ?? '', $maxPolls);
+        throw new OperationTimedOutException($operationId, $latest->status, $maxPolls);
     }
 
     /** @throws OperationFailedException */
@@ -66,6 +67,6 @@ trait PacesOperationPolls
 
     private function pollWaitFor(OperationData $operation): int
     {
-        return $operation->pollAfterSeconds ?? self::DEFAULT_POLL_AFTER_SECONDS;
+        return RetryDelay::seconds($operation->pollAfterSeconds ?? self::DEFAULT_POLL_AFTER_SECONDS);
     }
 }

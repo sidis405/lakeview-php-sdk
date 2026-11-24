@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Exceptions;
 use JsonException;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\WireAttributes;
+use Lakeview\Sdk\Http\RetryDelay;
 use Saloon\Http\Response;
 use Throwable;
 use TypeError;
@@ -22,12 +23,6 @@ use TypeError;
  */
 final class ApiExceptionFactory
 {
-    /**
-     * A hostile server can send a Retry-After years in the future. Capping it keeps the
-     * connector's retry, and any caller that sleeps on `retryAfterSeconds`, from hanging.
-     */
-    private const int MAX_RETRY_AFTER_SECONDS = 300;
-
     /**
      * The SDK decides `retryable` here, and a class's CATEGORY beats the body's, so a wrong
      * or missing value in the error body can't mislead a caller.
@@ -106,36 +101,11 @@ final class ApiExceptionFactory
     {
         $seconds = $error->object('meta')->raw('retry_after_seconds');
 
-        if (is_numeric($seconds)) {
-            return self::clampRetryAfter(self::ceilSeconds((float) $seconds));
+        if (! is_numeric($seconds)) {
+            $seconds = $response->header('Retry-After');
         }
 
-        return self::clampRetryAfter(self::retryAfterFromHeader($response));
-    }
-
-    private static function clampRetryAfter(?int $seconds): ?int
-    {
-        if ($seconds === null) {
-            return null;
-        }
-
-        return min($seconds, self::MAX_RETRY_AFTER_SECONDS);
-    }
-
-    /**
-     * Laravel's throttle and Cloudflare both send the header in seconds.
-     */
-    private static function retryAfterFromHeader(Response $response): ?int
-    {
-        $header = $response->header('Retry-After');
-
-        return is_numeric($header) ? self::ceilSeconds((float) $header) : null;
-    }
-
-    /** Rounds up, because the server's delay is the least it wants us to wait. */
-    private static function ceilSeconds(float $seconds): int
-    {
-        return (int) ceil($seconds);
+        return is_numeric($seconds) ? RetryDelay::seconds((float) $seconds) : null;
     }
 
     /**

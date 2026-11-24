@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Operations;
 
 use Lakeview\Sdk\Concerns\PacesOperationPolls;
-use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
@@ -17,7 +16,6 @@ use Saloon\Http\Connector;
 final class Operation
 {
     use PacesOperationPolls;
-    use PausesWithJitter;
     use SendsTypedRequests;
 
     private ?OperationData $latest = null;
@@ -47,6 +45,8 @@ final class Operation
     }
 
     /**
+     * @param  positive-int  $maxPolls
+     *
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Operation is still queued or running after `$maxPolls` polls.
      * @throws LakeviewRequestException

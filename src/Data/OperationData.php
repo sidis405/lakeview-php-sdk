@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+use Lakeview\Sdk\Enums\OperationStatus;
+use Lakeview\Sdk\Exceptions\UnexpectedOperationStatusException;
+
 /**
  * `$teamId` and `$createdBy` are set on an export's Operation only; the API leaves
  * them off every other Operation.
@@ -19,7 +22,7 @@ final readonly class OperationData
     public function __construct(
         public string $id,
         public string $type,
-        public string $status,
+        public OperationStatus $status,
         public ?int $progressPercentage,
         public ?array $progressStages,
         public ?array $result,
@@ -48,7 +51,8 @@ final readonly class OperationData
         return new self(
             id: $attrs->id(),
             type: $attrs->string('type'),
-            status: $attrs->string('status'),
+            status: OperationStatus::tryFrom($attrs->string('status'))
+                ?? throw new UnexpectedOperationStatusException($attrs->id(), $attrs->string('status')),
             progressPercentage: $progress->nullableInt('percentage'),
             progressStages: $progress->nullableArray('stages'),
             result: $attrs->nullableArray('result'),
@@ -63,11 +67,11 @@ final readonly class OperationData
 
     public function isTerminal(): bool
     {
-        return in_array($this->status, ['succeeded', 'failed', 'cancelled'], true);
+        return $this->status->isTerminal();
     }
 
     public function isSuccessful(): bool
     {
-        return $this->status === 'succeeded';
+        return $this->status === OperationStatus::Succeeded;
     }
 }

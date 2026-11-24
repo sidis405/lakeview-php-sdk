@@ -6,7 +6,6 @@ namespace Lakeview\Sdk\Resources;
 
 use Closure;
 use Lakeview\Sdk\Concerns\PacesOperationPolls;
-use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
@@ -34,7 +33,6 @@ use Saloon\Http\Connector;
 class ExportsResource extends BaseResource
 {
     use PacesOperationPolls;
-    use PausesWithJitter;
     use SendsTypedRequests;
 
     private readonly ExportDownloader $downloader;
@@ -82,7 +80,7 @@ class ExportsResource extends BaseResource
      *
      * @param  list<string>  $tiers  Adds `renditions` or `assets` to the Source and uploaded Assets; empty adds neither.
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
-     * @param  int  $maxPolls  How many polls to make before giving up on a server that never finishes.
+     * @param  positive-int  $maxPolls  How many polls to make before giving up on a server that never finishes.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
@@ -106,6 +104,8 @@ class ExportsResource extends BaseResource
     }
 
     /**
+     * @param  positive-int  $maxPolls
+     *
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the export does not succeed within `$maxPolls`.
      */
