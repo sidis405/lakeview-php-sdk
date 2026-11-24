@@ -49,12 +49,13 @@ class VideosResource extends BaseResource
      * tag the way it saves them, so 'Product Demo' finds 'product-demo'. Up to 20 tags.
      *
      * `$customFields` keeps only the videos whose custom fields hold these values, by field
-     * key. Every field must match. A list of values is for a field that takes several.
+     * key. Every field must match. A list of values is for a field that takes several;
+     * true and false are for a yes or no field.
      * `$customFieldsMissing` keeps only the videos with no value for every one of these keys.
      * `$fieldMismatches` keeps only the videos with a value that does not fit their field schema.
      *
      * @param  list<string>  $tags
-     * @param  array<string, string|list<string>>  $customFields
+     * @param  array<string, string|int|float|bool|list<string>>  $customFields
      * @param  list<string>  $customFieldsMissing
      * @return list<VideoData>
      *
@@ -70,7 +71,11 @@ class VideosResource extends BaseResource
         $filters = ['filter[folder_id]' => $folderId, 'filter[tags]' => $tags === [] ? false : implode(',', $tags)];
 
         foreach ($customFields as $key => $value) {
-            $filters["filter[custom_fields.{$key}]"] = $value;
+            $filters["filter[custom_fields.{$key}]"] = match (true) {
+                is_bool($value) => $value ? 'true' : 'false',
+                is_float($value) => (string) $value,
+                default => $value,
+            };
         }
 
         $filters['filter[custom_fields_missing]'] = $customFieldsMissing === [] ? false : implode(',', $customFieldsMissing);
@@ -121,7 +126,7 @@ class VideosResource extends BaseResource
     /**
      * Creates an empty Video. It has no Source yet, so it stays pending until one is uploaded.
      * `custom_fields` holds values by field key and must fit the field schema: `field_schema_id`,
-     * or your Team's default schema without it.
+     * or your Team's default schema without it. Send `custom_fields` whenever you send `field_schema_id`.
      *
      * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $attributes
      *

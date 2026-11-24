@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\DailyStatData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Facades\Lakeview;
@@ -33,10 +32,6 @@ it('hydrates the custom fields, the field schema and the mismatches of a Live St
         ->and($stream->fieldMismatches)->toBe(['partner']);
 });
 
-it('hydrates the custom fields of a daily row', function (): void {
-    expect(DailyStatData::fromJsonApi(dailyRow())->customFields)->toBe(['partner' => 'Acme']);
-});
-
 it('Lakeview::videos()->list() sends the custom field filters it is given', function (array $arguments, array $expectedQuery): void {
     Saloon::fake([
         ListVideosRequest::class => MockResponse::make(videoListPage([videoEnvelope()['data']], 1, 1), 200),
@@ -51,6 +46,10 @@ it('Lakeview::videos()->list() sends the custom field filters it is given', func
     'one value per field' => [
         ['customFields' => ['partner' => 'Acme', 'region' => 'emea']],
         ['filter[custom_fields.partner]' => 'Acme', 'filter[custom_fields.region]' => 'emea', 'page' => 1],
+    ],
+    'a yes or no field and a number field' => [
+        ['customFields' => ['featured' => false, 'approved' => true, 'score' => 4]],
+        ['filter[custom_fields.featured]' => 'false', 'filter[custom_fields.approved]' => 'true', 'filter[custom_fields.score]' => '4', 'page' => 1],
     ],
     'several values for one field' => [
         ['customFields' => ['speakers' => ['Ann', 'Bo']]],

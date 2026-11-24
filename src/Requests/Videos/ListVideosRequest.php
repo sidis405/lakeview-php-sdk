@@ -12,9 +12,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * One page of videos, newest first. The caller adds the `page` and
- * `filter[folder_id]` query parameters, and asks again for each page up to
- * `meta.last_page`.
+ * One page of videos, newest first. The caller adds the `page` and `filter[...]`
+ * query parameters, and asks again for each page up to `meta.last_page`.
  */
 final class ListVideosRequest extends Request
 {

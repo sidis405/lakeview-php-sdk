@@ -273,7 +273,7 @@ $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]); // $video->tags is list<string>, cleaned: 'Product Demo' becomes 'product-demo'
 $video     = Lakeview::videos()->update($id, ['title' => 'Updated', 'tags' => []]);
-$video     = Lakeview::videos()->create(['title' => 'Demo', 'field_schema_id' => 12, 'custom_fields' => ['partner' => 'Acme']]); // without field_schema_id, your Team's default schema
+$video     = Lakeview::videos()->create(['title' => 'Demo', 'field_schema_id' => 12, 'custom_fields' => ['partner' => 'Acme']]); // without field_schema_id, your Team's default schema; field_schema_id needs custom_fields with it
 $video     = Lakeview::videos()->update($id, ['title' => 'Demo', 'tags' => [], 'custom_fields' => ['partner' => 'Acme']]); // replaces every custom field value
 $schemas   = Lakeview::fieldSchemas()->list();       // list<FieldSchemaData>: id, teamId, name, isDefault, fields (key, label, type, required, multiple, choices)
             Lakeview::videos()->delete($id);           // void; 204

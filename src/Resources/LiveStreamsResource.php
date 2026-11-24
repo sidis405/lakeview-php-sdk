@@ -48,7 +48,7 @@ class LiveStreamsResource extends BaseResource
      * `ingestStreamKey`); store them now. A reserve accepts only `normal` for `latency_tier`.
      * Reads can also return `realtime`, which only meeting streams use.
      * `custom_fields` holds values by field key and must fit the field schema: `field_schema_id`,
-     * or your Team's default schema without it.
+     * or your Team's default schema without it. Send `custom_fields` whenever you send `field_schema_id`.
      *
      * @param  array{title: string, dvr_mode?: bool, latency_tier?: string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $payload
      */
