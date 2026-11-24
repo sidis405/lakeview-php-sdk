@@ -29,13 +29,13 @@ final class ChangeRestreamDestinationRequest extends Request implements HasBody
     /** @param  array{label?: string, url?: string, stream_key?: string}  $payload */
     public function __construct(
         private readonly string $liveStreamId,
-        private readonly string $destinationId,
+        private readonly string $restreamDestinationId,
         #[SensitiveParameter] private readonly array $payload,
     ) {}
 
     public function resolveEndpoint(): string
     {
-        return "/live-streams/{$this->encodePathParameter($this->liveStreamId)}/restream-destinations/{$this->encodePathParameter($this->destinationId)}";
+        return "/live-streams/{$this->encodePathParameter($this->liveStreamId)}/restream-destinations/{$this->encodePathParameter($this->restreamDestinationId)}";
     }
 
     public function createDtoFromResponse(Response $response): RestreamDestinationData

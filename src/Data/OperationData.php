@@ -26,9 +26,9 @@ final readonly class OperationData
         public ?string $errorClass,
         public ?string $errorReason,
         public ?int $pollAfterSeconds,
-        public ?string $statusReason = null,
-        public ?int $teamId = null,
-        public ?CreatedByData $createdBy = null,
+        public ?string $statusReason,
+        public ?int $teamId,
+        public ?CreatedByData $createdBy,
     ) {}
 
     /**
@@ -43,11 +43,10 @@ final readonly class OperationData
         $error = $attrs->object('error');
 
         // The wire contract falls back to document meta when the attribute is null.
-        $pollAfter = $attrs->raw('poll_after_seconds');
-        $pollAfter ??= $documentMeta['poll_after_seconds'] ?? null;
+        $pollAfter = $attrs->nullableInt('poll_after_seconds') ?? new WireAttributes($documentMeta)->nullableInt('poll_after_seconds');
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             type: $attrs->string('type'),
             status: $attrs->string('status'),
             progressPercentage: $progress->nullableInt('percentage'),
@@ -55,10 +54,10 @@ final readonly class OperationData
             result: $attrs->nullableArray('result'),
             errorClass: $error->nullableString('class'),
             errorReason: $error->nullableString('reason'),
-            pollAfterSeconds: $pollAfter !== null ? (int) $pollAfter : null,
+            pollAfterSeconds: $pollAfter,
             statusReason: $attrs->nullableString('status_reason'),
             teamId: $attrs->nullableInt('team_id'),
-            createdBy: CreatedByData::fromAttributes($attrs),
+            createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }
 

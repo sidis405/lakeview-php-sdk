@@ -23,7 +23,7 @@ final readonly class AudioTrackData
         $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             key: $attrs->string('key'),
             label: $attrs->nullableString('label'),
             language: $attrs->nullableString('language'),

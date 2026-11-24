@@ -20,11 +20,11 @@ final class RemoveRestreamDestinationRequest extends Request
 
     public function __construct(
         private readonly string $liveStreamId,
-        private readonly string $destinationId,
+        private readonly string $restreamDestinationId,
     ) {}
 
     public function resolveEndpoint(): string
     {
-        return "/live-streams/{$this->encodePathParameter($this->liveStreamId)}/restream-destinations/{$this->encodePathParameter($this->destinationId)}";
+        return "/live-streams/{$this->encodePathParameter($this->liveStreamId)}/restream-destinations/{$this->encodePathParameter($this->restreamDestinationId)}";
     }
 }

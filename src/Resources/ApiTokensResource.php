@@ -30,7 +30,7 @@ class ApiTokensResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response,
-     *                                  including a 404 for another user's token id.
+     *                                  including a 404 for another Team's token id.
      */
     public function revoke(string $tokenId): void
     {

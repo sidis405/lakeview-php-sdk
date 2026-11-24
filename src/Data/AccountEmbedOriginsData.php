@@ -22,7 +22,7 @@ final readonly class AccountEmbedOriginsData
         $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             origins: $attrs->stringList('origins'),
         );
     }

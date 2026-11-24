@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+/** The custom field values the video and live stream fixtures carry. */
+const CUSTOM_FIELDS = ['partner' => 'Acme', 'score' => 4, 'speakers' => ['Ann', 'Bo']];
+
 /**
  * `pollAfter` sets the operation's own `poll_after_seconds`, which wins when set.
  * `metaPollAfter` sets the top-level `meta.poll_after_seconds`, used when the first is null.
@@ -68,7 +71,7 @@ function videoEnvelope(array $attrOverrides = []): array
                 'tags' => ['onboarding', 'product-demo'],
                 'team_id' => 42,
                 'created_by' => ['type' => 'api_key', 'id' => 7],
-                'custom_fields' => ['partner' => 'Acme', 'score' => 4, 'speakers' => ['Ann', 'Bo']],
+                'custom_fields' => CUSTOM_FIELDS,
                 'field_schema_id' => 12,
                 'field_mismatches' => [],
                 'created_at' => '2025-01-15T10:00:00Z',

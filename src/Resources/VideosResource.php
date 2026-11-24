@@ -52,7 +52,7 @@ class VideosResource extends BaseResource
      * key. Every field must match. A list of values is for a field that takes several;
      * true and false are for a yes or no field.
      * `$customFieldsMissing` keeps only the videos with no value for every one of these keys.
-     * `$fieldMismatches` keeps only the videos with a value that does not fit their field schema.
+     * `$fieldMismatches` keeps only the videos with a value that does not match its field schema.
      *
      * @param  list<string>  $tags
      * @param  array<string, string|int|float|bool|list<string>>  $customFields

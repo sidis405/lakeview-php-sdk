@@ -13,7 +13,7 @@ function liveStreamResource(array $attributeOverrides = [], array $overrides = [
             'feeder_kind' => 'encoder',
             'team_id' => 42,
             'created_by' => ['type' => 'api_key', 'id' => 7],
-            'custom_fields' => ['partner' => 'Acme', 'score' => 4, 'speakers' => ['Ann', 'Bo']],
+            'custom_fields' => CUSTOM_FIELDS,
             'field_schema_id' => 12,
             'field_mismatches' => [],
             'video_id' => null,

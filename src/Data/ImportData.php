@@ -21,8 +21,8 @@ final readonly class ImportData
         public ?int $rollupFailed,
         public ?int $rollupSkipped,
         public ?int $pollAfterSeconds,
-        public ?int $teamId = null,
-        public ?CreatedByData $createdBy = null,
+        public int $teamId,
+        public ?CreatedByData $createdBy,
     ) {}
 
     /**
@@ -35,19 +35,17 @@ final readonly class ImportData
 
         $rollup = $attrs->object('rollup');
 
-        $pollAfter = $documentMeta['poll_after_seconds'] ?? null;
-
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             type: $attrs->string('type'),
             status: $attrs->string('status'),
             rollupTotal: $rollup->nullableInt('total'),
             rollupLanded: $rollup->nullableInt('landed'),
             rollupFailed: $rollup->nullableInt('failed'),
             rollupSkipped: $rollup->nullableInt('skipped'),
-            pollAfterSeconds: $pollAfter !== null ? (int) $pollAfter : null,
-            teamId: $attrs->nullableInt('team_id'),
-            createdBy: CreatedByData::fromAttributes($attrs),
+            pollAfterSeconds: new WireAttributes($documentMeta)->nullableInt('poll_after_seconds'),
+            teamId: $attrs->requiredInt('team_id'),
+            createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }
 }

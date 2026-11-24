@@ -64,10 +64,10 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `OperationData` — an async Operation handle (`status`, `statusReason`, `progressPercentage`, `progressStages`, `result`, `pollAfterSeconds`). An export's Operation also carries `teamId` and `createdBy`.
 - `UploadSessionData` — a multipart Upload Session.
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
-- `CreatedByData` — who made a resource: `type` (`user` or `api_key`) and `id`. Videos, folders, upload sessions, live streams, imports, tags, watch links and folder share links carry it as `createdBy`, next to `teamId` (the team they belong to). `createdBy` is null once that person or key has been deleted.
+- `CreatedByData` — the Maker of a resource: `type` (`user` for a person, `api_key` for an API Token) and `id`. Videos, folders, upload sessions, live streams, imports, tags, watch links and folder share links carry it as `createdBy`, next to `teamId` (the Team they belong to, always set). `createdBy` is null once the Maker has been deleted.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
-- `LiveHostPreviewGrantData` — from `liveStreams()->hostPreviewGrant($id)`, for the stream owner's own preview: `grant`, `exp`, `passUrl`. The host's browser page POSTs `{"token": grant}` to `passUrl` for a live pass that takes no realtime seat. A grant works once, for 120 seconds, and only from a page on one of the stream's allowed sites, so get a new one for each swap.
+- `LiveHostPreviewGrantData` — from `liveStreams()->hostPreviewGrant($id)`, for the host's own preview: `grant`, `exp`, `passUrl`. The host's browser page POSTs `{"token": grant}` to `passUrl` for a live pass that takes no realtime seat. A grant works once, for 120 seconds, and only from a page on one of the stream's allowed sites, so get a new one for each swap.
 - List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages the last four, and the SDK fetches every page for you.
 - `WatchLinkData` and `FolderShareLinkData` — a link that lets anyone watch a video, or every video under a folder, without signing in. `url` is set only on the create response; store it then.
 - `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
@@ -267,7 +267,7 @@ $videos    = Lakeview::videos()->list(7);            // videos directly inside f
 $videos    = Lakeview::videos()->list(tags: ['onboarding', 'product-demo']); // only videos with every one of these tags; combines with a folder
 $videos    = Lakeview::videos()->list(customFields: ['partner' => 'Acme', 'speakers' => ['Ann', 'Bo']]); // only videos whose custom fields hold these values; a list is for a field that takes several
 $videos    = Lakeview::videos()->list(customFieldsMissing: ['partner']); // only videos with no value for these field keys
-$videos    = Lakeview::videos()->list(fieldMismatches: true);            // only videos with a value that does not fit their field schema
+$videos    = Lakeview::videos()->list(fieldMismatches: true);            // only videos with a value that does not match its field schema
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
@@ -290,7 +290,7 @@ $link->url;                                          // shown only on this respo
             Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
 
-A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `fieldMismatches` (keys of the values that do not fit the schema). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
+A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `fieldMismatches` (keys of the values that do not match the field schema). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
 
 `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none` (lasts until revoked); the server works out `expiresAt`.
 
@@ -390,6 +390,8 @@ $replayed = Lakeview::webhookEndpoints()->replayDeadLetter($dead[0]->id); // res
 $attempts = Lakeview::webhookEndpoints()->deliveryAttempts(); // list<WebhookDeliveryAttemptData> (all pages)
 ```
 
+`Lakeview\Sdk\WebhookEvent` has one constant for every event an endpoint can subscribe to (`WebhookEvent::VIDEO_CREATED` is `video.created`, `WebhookEvent::LIVESTREAM_WENT_LIVE` is `livestream.went_live`). Use them in `subscriptions` and when matching the `event` of a delivery; the wildcards (`*`, `video.*`) stay plain strings.
+
 ## Restream destinations (quick reference)
 
 ```php
@@ -404,14 +406,14 @@ $dest = Lakeview::liveStreams()->changeRestreamDestination($liveStreamId, $dest-
 
 The stream key is never read back: `keySet` is always true. `state` is `idle`, `pushing` or `failing`, with `failureReason`; `LiveStreamData::$restreamDestinations` lists them too. A change takes effect the next time the feed connects. The `WebhookEvent::LIVESTREAM_RESTREAM_FAILED` and `WebhookEvent::LIVESTREAM_RESTREAM_RECOVERED` webhooks carry the live stream as `data` and the `destination_id` and `reason` in `meta`.
 
-## Daily stats (quick reference)
+## Daily Rows (quick reference)
 
 ```php
-$rows = Lakeview::stats()->daily(from: '2026-11-01', to: '2026-11-20');     // list<DailyStatData>, every cursor page
+$rows = Lakeview::stats()->daily(from: '2026-11-01', to: '2026-11-20');     // list<DailyRowData>, every cursor page
 $rows = Lakeview::stats()->daily(changedSince: '2026-11-20T02:00:00Z');     // rows changed since your last read
 ```
 
-A `DailyStatData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt`, `videoDeleted` and `customFields` (the Video's values as they are now). Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
+A `DailyRowData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt`, `videoDeleted` and `customFields` (the Video's values as they are now). Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
 
 ## Discovery: confirm against the live contract
 

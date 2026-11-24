@@ -90,6 +90,7 @@ it('has empty relationship fields when the server omits relationships (default r
                 'id' => 'vid-1',
                 'type' => 'videos',
                 'attributes' => [
+                    'team_id' => 42,
                     'title' => 'Product demo',
                     'description' => null,
                     'status' => 'ready',
@@ -174,6 +175,7 @@ dataset('envelopeLeakDtos', [
         'id' => 'vid-x',
         'type' => 'videos',
         'attributes' => [
+            'team_id' => 42,
             'title' => 'Test',
             'status' => 'ready',
             'created_at' => '2025-01-01T00:00:00Z',
@@ -183,7 +185,7 @@ dataset('envelopeLeakDtos', [
     'LiveStreamData' => [fn (): LiveStreamData => LiveStreamData::fromJsonApi([
         'id' => 'ls-1',
         'type' => 'live-streams',
-        'attributes' => ['title' => 'Launch keynote', 'status' => 'live'],
+        'attributes' => ['team_id' => 42, 'title' => 'Launch keynote', 'status' => 'live'],
     ])],
     'WebhookEndpointData' => [fn (): WebhookEndpointData => WebhookEndpointData::fromJsonApi([
         'id' => 'whe-1',

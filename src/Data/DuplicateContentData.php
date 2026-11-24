@@ -32,7 +32,7 @@ final readonly class DuplicateContentData
         }
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             duplicate: $attrs->bool('duplicate'),
             video: $video,
         );

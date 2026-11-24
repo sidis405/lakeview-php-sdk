@@ -22,7 +22,7 @@ final readonly class LiveStreamData
      * @param  array<string>  $availableActions
      * @param  list<RestreamDestinationData>  $restreamDestinations
      * @param  array<string, mixed>  $customFields  Values by field key; the keys come from the field schema.
-     * @param  list<string>  $fieldMismatches  Keys of the custom fields whose value does not fit the field schema.
+     * @param  list<string>  $fieldMismatches  Keys of the custom fields whose value does not match its field schema.
      */
     public function __construct(
         public string $id,
@@ -49,12 +49,12 @@ final readonly class LiveStreamData
         public ?string $ingestServerUrl,
         #[SensitiveParameter] public ?string $ingestStreamKey,
         public array $availableActions,
-        public array $restreamDestinations = [],
-        public ?int $teamId = null,
-        public ?CreatedByData $createdBy = null,
-        public array $customFields = [],
-        public ?int $fieldSchemaId = null,
-        public array $fieldMismatches = [],
+        public array $restreamDestinations,
+        public int $teamId,
+        public ?CreatedByData $createdBy,
+        public array $customFields,
+        public ?int $fieldSchemaId,
+        public array $fieldMismatches,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -67,7 +67,7 @@ final readonly class LiveStreamData
         $ingest = $attrs->object('ingest');
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             title: $attrs->string('title'),
             status: $attrs->string('status'),
             feederKind: $attrs->nullableString('feeder_kind'),
@@ -92,11 +92,11 @@ final readonly class LiveStreamData
             ingestStreamKey: $ingest->nullableString('stream_key'),
             availableActions: $meta->array('available_actions'),
             restreamDestinations: array_map(
-                static fn (array $destination): RestreamDestinationData => RestreamDestinationData::fromAttributes((string) $destination['id'], new WireAttributes($destination)),
+                RestreamDestinationData::fromEmbedded(...),
                 array_values($attrs->array('restream_destinations')),
             ),
-            teamId: $attrs->nullableInt('team_id'),
-            createdBy: CreatedByData::fromAttributes($attrs),
+            teamId: $attrs->requiredInt('team_id'),
+            createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
             customFields: $attrs->array('custom_fields'),
             fieldSchemaId: $attrs->nullableInt('field_schema_id'),
             fieldMismatches: $attrs->stringList('field_mismatches'),

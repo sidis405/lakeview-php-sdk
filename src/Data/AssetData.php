@@ -27,7 +27,7 @@ final readonly class AssetData
         $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             assetType: $attrs->string('type'),
             language: $attrs->nullableString('language'),
             ordinal: $attrs->nullableInt('ordinal'),

@@ -14,8 +14,6 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-const CUSTOM_FIELDS = ['partner' => 'Acme', 'score' => 4, 'speakers' => ['Ann', 'Bo']];
-
 it('hydrates the custom fields, the field schema and the mismatches of a Video', function (): void {
     $video = VideoData::fromJsonApi(videoEnvelope(['field_mismatches' => ['partner']])['data']);
 
@@ -34,12 +32,12 @@ it('hydrates the custom fields, the field schema and the mismatches of a Live St
 
 it('Lakeview::videos()->list() sends the custom field filters it is given', function (array $arguments, array $expectedQuery): void {
     Saloon::fake([
-        ListVideosRequest::class => MockResponse::make(videoListPage([videoEnvelope()['data']], 1, 1), 200),
+        ListVideosRequest::class => MockResponse::make(videoListPage([videoEnvelope()['data'], [...videoEnvelope(['custom_fields' => ['partner' => 'Globex']])['data'], 'id' => 'vid-2']], 1, 1), 200),
     ]);
 
     $videos = Lakeview::videos()->list(...$arguments);
 
-    expect($videos[0]->customFields)->toBe(CUSTOM_FIELDS);
+    expect(array_map(fn (VideoData $video): array => [$video->id, $video->customFields], $videos))->toBe([['vid-1', CUSTOM_FIELDS], ['vid-2', ['partner' => 'Globex']]]);
 
     Saloon::assertSent(fn (ListVideosRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === $expectedQuery);
 })->with([

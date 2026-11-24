@@ -35,7 +35,7 @@ final readonly class PlaybackData
         $attrs = WireAttributes::ofResource($data);
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
+            id: $attrs->id(),
             playable: $attrs->bool('playable'),
             playlistUrl: $attrs->nullableString('playlist_url'),
             storyboardUrl: $attrs->nullableString('storyboard_url'),

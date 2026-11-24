@@ -124,13 +124,13 @@ class LiveStreamsResource extends BaseResource
      *
      * @param  array{label?: string, url?: string, stream_key?: string}  $payload
      */
-    public function changeRestreamDestination(string $liveStreamId, string $destinationId, #[SensitiveParameter] array $payload): RestreamDestinationData
+    public function changeRestreamDestination(string $liveStreamId, string $restreamDestinationId, #[SensitiveParameter] array $payload): RestreamDestinationData
     {
-        return $this->sendFor(new ChangeRestreamDestinationRequest($liveStreamId, $destinationId, $payload), RestreamDestinationData::class);
+        return $this->sendFor(new ChangeRestreamDestinationRequest($liveStreamId, $restreamDestinationId, $payload), RestreamDestinationData::class);
     }
 
-    public function removeRestreamDestination(string $liveStreamId, string $destinationId): void
+    public function removeRestreamDestination(string $liveStreamId, string $restreamDestinationId): void
     {
-        $this->sendForNoContent(new RemoveRestreamDestinationRequest($liveStreamId, $destinationId));
+        $this->sendForNoContent(new RemoveRestreamDestinationRequest($liveStreamId, $restreamDestinationId));
     }
 }

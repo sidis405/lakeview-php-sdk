@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-function fieldSchemaResource(): array
+function fieldSchemaResource(string $id = '12', string $name = 'Webinars'): array
 {
     return [
-        'id' => '12',
+        'id' => $id,
         'type' => 'field-schemas',
         'attributes' => [
             'team_id' => 42,
-            'name' => 'Webinars',
+            'name' => $name,
             'is_default' => true,
             'fields' => [
                 ['key' => 'partner', 'label' => 'Partner', 'type' => 'text', 'required' => true, 'multiple' => false, 'choices' => []],
