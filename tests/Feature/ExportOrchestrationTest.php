@@ -9,6 +9,7 @@ use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
+use Lakeview\Sdk\Export\ExportManifestMissingException;
 use Lakeview\Sdk\Export\UnsafeExportKeyException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Http\StorageGetException;
@@ -164,6 +165,16 @@ it('library() creates an export, polls until succeeded, then downloads the manif
 
     // One sleep after the running poll, none after the succeeded one.
     expect($this->pauses())->toBe([3000]);
+});
+
+it('library() throws a named exception when a succeeded export has no manifest', function (): void {
+    Saloon::fake([
+        MockResponse::make(createExportEnvelope(), 202),
+        MockResponse::make(exportPollEnvelope('succeeded'), 200),
+    ]);
+
+    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir()))
+        ->toThrow(ExportManifestMissingException::class, 'Export exp-1 succeeded without a manifest.');
 });
 
 it('library() throws OperationFailedException when the export fails', function (): void {

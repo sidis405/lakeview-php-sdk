@@ -15,6 +15,8 @@ use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
+use Lakeview\Sdk\Export\ExportManifestMissingException;
+use Lakeview\Sdk\Export\ExportPoll;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Requests\Exports\GetExportRequest;
@@ -85,6 +87,7 @@ class ExportsResource extends BaseResource
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Export does not resolve within `$maxPolls`.
+     * @throws ExportManifestMissingException When the Export succeeds without a manifest.
      */
     public function library(
         string $destinationDir,
@@ -108,20 +111,19 @@ class ExportsResource extends BaseResource
      *
      * @throws OperationFailedException When the export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the export does not succeed within `$maxPolls`.
+     * @throws ExportManifestMissingException When the export succeeds without a manifest.
      */
     private function waitForExport(string $exportId, int $maxPolls): ExportManifestData
     {
-        $manifest = [];
+        $latest = null;
 
-        // Only `/exports/{id}` returns meta.manifest, so each poll keeps the one it saw.
-        $this->pollUntilSucceeded($exportId, $maxPolls, function () use ($exportId, &$manifest): OperationData {
-            $response = $this->connector->send(new GetExportRequest($exportId))->throw();
-            $manifest = $response->json('meta.manifest');
+        // Only `/exports/{id}` returns the manifest, so each poll keeps the answer it saw.
+        $this->pollUntilSucceeded($exportId, $maxPolls, function () use ($exportId, &$latest): OperationData {
+            $latest = $this->sendFor(new GetExportRequest($exportId), ExportPoll::class);
 
-            return $this->dtoFrom($response, OperationData::class);
+            return $latest->export;
         });
 
-        /** @var array<string, mixed> $manifest */
-        return ExportManifestData::fromArray($manifest);
+        return $latest->manifest ?? throw new ExportManifestMissingException($exportId);
     }
 }
