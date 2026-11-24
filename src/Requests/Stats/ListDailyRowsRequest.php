@@ -33,7 +33,7 @@ final class ListDailyRowsRequest extends Request implements ProducesDto
 
     public function resolveEndpoint(): string
     {
-        return '/stats/daily';
+        return '/daily-rows';
     }
 
     /** @return list<DailyRowData> */

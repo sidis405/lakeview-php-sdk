@@ -415,6 +415,16 @@ $rows = Lakeview::stats()->daily(changedSince: '2026-11-20T02:00:00Z');     // r
 
 A `DailyRowData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt`, `videoDeleted` and `customFields` (the Video's values as they are now). Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
 
+## Live Rows (quick reference)
+
+```php
+$rows = Lakeview::stats()->liveDaily(from: '2026-11-01', to: '2026-11-20');   // list<LiveRowData>, every cursor page
+$rows = Lakeview::stats()->liveDaily(changedSince: '2026-11-20T02:00:00Z');   // rows changed since your last read
+$rows = Lakeview::stats()->liveDaily(liveStreamId: $liveStreamId);            // one Live Stream only
+```
+
+A `LiveRowData` is one Live Stream's totals for one finished UTC day: `liveStreamId`, `recordingVideoId` (null until the live has a recording), `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1, null until the live has ended) and `changedAt`. Today's row never comes back. The replay counts on the recording Video's Daily Rows, not here.
+
 ## Discovery: confirm against the live contract
 
 Two surfaces keep this skill honest. Read them when a detail here is stale or when you need team-specific facts. **The live spec wins on any disagreement with this document.**

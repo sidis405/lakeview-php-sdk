@@ -35,6 +35,8 @@ it('reads each wire value the way the DTOs cast it', function (string $method, s
     'false nullable string' => ['nullableString', 'false', ''],
     'absent nullable int' => ['nullableInt', 'absent', null],
     'zero nullable int' => ['nullableInt', 'zero', 0],
+    'absent nullable float' => ['nullableFloat', 'absent', null],
+    'zero nullable float' => ['nullableFloat', 'zero', 0.0],
     'empty nullable int' => ['nullableInt', 'empty', 0],
     'numeric nullable int' => ['nullableInt', 'numeric', 12],
     'null nullable bool' => ['nullableBool', 'null', null],

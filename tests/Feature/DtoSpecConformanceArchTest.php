@@ -20,6 +20,7 @@ use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
+use Lakeview\Sdk\Data\LiveRowData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
@@ -243,6 +244,13 @@ function dtoSchemaMappings(): array
             'label' => 'DailyRowResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'DailyRowResource'],
+            'aliases' => [],
+        ],
+        'LiveRowData' => [
+            'dto' => LiveRowData::class,
+            'label' => 'LiveRowResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'LiveRowResource'],
             'aliases' => [],
         ],
         'FieldSchemaData' => [

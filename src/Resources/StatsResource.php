@@ -6,8 +6,10 @@ namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\DailyRowData;
+use Lakeview\Sdk\Data\LiveRowData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\Stats\ListDailyRowsRequest;
+use Lakeview\Sdk\Requests\Stats\ListLiveRowsRequest;
 use Saloon\Http\BaseResource;
 
 class StatsResource extends BaseResource
@@ -29,5 +31,22 @@ class StatsResource extends BaseResource
     {
         return $this->sendForAllCursorPages(
             fn (): ListDailyRowsRequest => new ListDailyRowsRequest($from, $to, $changedSince));
+    }
+
+    /**
+     * Every Live Row for a range of finished UTC days (`$from` and `$to` as
+     * `YYYY-MM-DD`), or every one that changed after `$changedSince` (ISO 8601),
+     * for all Live Streams or only `$liveStreamId`. Today's row never comes back,
+     * so a nightly job passes the time of its last read. Walks every cursor page
+     * into one list.
+     *
+     * @return list<LiveRowData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function liveDaily(?string $from = null, ?string $to = null, ?string $changedSince = null, ?string $liveStreamId = null): array
+    {
+        return $this->sendForAllCursorPages(
+            fn (): ListLiveRowsRequest => new ListLiveRowsRequest($from, $to, $changedSince, $liveStreamId));
     }
 }
