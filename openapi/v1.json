@@ -15208,7 +15208,7 @@
             },
             "CreateMeetingBridgeData": {
                 "type": "object",
-                "description": "Streams a meeting live. You send the meeting URL, the layout to capture, and when to start;\nyou never send a stream key. Lakeview works out the meeting platform from the URL. With\n`now`, the meeting goes live straight away. With `scheduled`, it goes live at\n`scheduled_start_at`, which must be in the future. `restream_from` carries the restream\ndestinations of an earlier stream over to the new one. Whether your plan allows meeting streams is\nchecked when the stream is reserved, not during validation.",
+                "description": "Streams a meeting live. You send the meeting URL, the layout to capture, and when to start;\nyou never send a stream key. Lakeview works out the meeting platform from the URL. With\n`now`, the meeting goes live straight away. With `scheduled`, it goes live at\n`scheduled_start_at`, which must be in the future. `restream_from` carries the restream\ndestinations of an earlier stream over to the new one. `screen_share` says where the\nparticipants' video goes while someone shares their screen. Whether your plan allows meeting streams is\nchecked when the stream is reserved, not during validation.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -15259,6 +15259,20 @@
                         "description": "The id of an earlier Live Stream of yours. Its restream destinations are copied to\nthe new stream, stream keys included, so a moved event keeps pushing to the same\nplaces. The earlier stream may have ended. One with no destinations copies nothing.",
                         "examples": [
                             "01jh8s2b3c4d5e6f7g8h9j0k1m"
+                        ]
+                    },
+                    "screen_share": {
+                        "anyOf": [
+                            {
+                                "description": "Where the participants' video goes while someone shares their screen: `overlap` puts\nit over a corner of the shared screen, `beside` next to it, and `hide` shows only the\nshared screen. Defaults to `beside`. To change it before the meeting starts, cancel\nthe stream and book it again.\n\n| |\n|---|\n| `overlap` <br/> Participants' video sits over a corner of the shared screen. |\n| `beside` <br/> Participants' video sits next to the shared screen. |\n| `hide` <br/> Only the shared screen is shown. |",
+                                "examples": [
+                                    "beside"
+                                ],
+                                "$ref": "#/components/schemas/MeetingBridgeScreenShare"
+                            },
+                            {
+                                "type": "null"
+                            }
                         ]
                     }
                 },
@@ -17529,6 +17543,16 @@
                     "gallery"
                 ],
                 "title": "MeetingBridgeLayout"
+            },
+            "MeetingBridgeScreenShare": {
+                "type": "string",
+                "description": "Where the participants' video goes while someone shares their screen: `overlap` puts it over the shared screen, `beside` puts it next to it, and `hide` leaves only the shared screen. You choose it when you create the stream, and it is fixed from then on. To change it before the meeting, cancel the stream and book a new one.\n| |\n|---|\n| `overlap` <br/> Participants' video sits over a corner of the shared screen. |\n| `beside` <br/> Participants' video sits next to the shared screen. |\n| `hide` <br/> Only the shared screen is shown. |",
+                "enum": [
+                    "overlap",
+                    "beside",
+                    "hide"
+                ],
+                "title": "MeetingBridgeScreenShare"
             },
             "MeetingStart": {
                 "type": "string",

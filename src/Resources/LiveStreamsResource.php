@@ -70,7 +70,11 @@ class LiveStreamsResource extends BaseResource
      * are copied to the new stream, stream keys included, so an event you move to a new time
      * keeps pushing to the same places.
      *
-     * @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null, restream_from?: string|null}  $payload
+     * `screen_share` says where the participants' video goes while someone shares their screen:
+     * `overlap`, `beside` (the default) or `hide`. To change it before the meeting, cancel and
+     * book again.
+     *
+     * @param  array{title: string, meeting_url: string, layout: string, start: string, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'}  $payload
      */
     public function meeting(array $payload): LiveStreamData
     {
