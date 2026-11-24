@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Str;
 use Lakeview\Sdk\Facades\Lakeview;
-use Lakeview\Sdk\Requests\Account\GetAccountStorageRequest;
 use Lakeview\Sdk\Requests\Folders\ListFoldersRequest;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Requests\Imports\CreateImportRequest;
+use Lakeview\Sdk\Requests\Team\GetTeamStorageRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
@@ -24,7 +24,7 @@ it('sends the Trace Id from Context unchanged', function (string $requestClass, 
     expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe('caller-trace-1');
 })->with([
     'capabilities' => [GetCapabilitiesRequest::class, capabilitiesEnvelope(), fn (): mixed => Lakeview::capabilities()],
-    'account storage' => [GetAccountStorageRequest::class, storageEnvelope(), fn (): mixed => Lakeview::account()->storage()],
+    'team storage' => [GetTeamStorageRequest::class, storageEnvelope(), fn (): mixed => Lakeview::team()->storage()],
     'video' => [GetVideoRequest::class, videoEnvelope(), fn (): mixed => Lakeview::videos()->get('vid-1')],
     'folder list' => [ListFoldersRequest::class, folderListPage([]), fn (): mixed => Lakeview::folders()->list()],
     'import create' => [CreateImportRequest::class, importEnvelope('queued', ['total' => 1, 'landed' => 0, 'failed' => 0, 'skipped' => 0]), fn (): mixed => Lakeview::imports()->createFromUrl('https://cdn.example.com/master.mp4')],

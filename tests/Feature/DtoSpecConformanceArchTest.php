@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use Lakeview\Sdk\Data\AccountEmbedOriginsData;
-use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Data\AssetData;
 use Lakeview\Sdk\Data\AudioTrackData;
@@ -22,6 +20,7 @@ use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
+use Lakeview\Sdk\Data\LiveRowData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
@@ -32,6 +31,8 @@ use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\TagData;
+use Lakeview\Sdk\Data\TeamEmbedOriginsData;
+use Lakeview\Sdk\Data\TeamOverageBudgetData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
@@ -203,18 +204,18 @@ function dtoSchemaMappings(): array
             'path' => [...$componentsBase, 'WebhookDeliveryAttemptResource'],
             'aliases' => [],
         ],
-        'AccountOverageBudgetData' => [
-            'dto' => AccountOverageBudgetData::class,
-            'label' => 'AccountOverageBudgetResource',
+        'TeamOverageBudgetData' => [
+            'dto' => TeamOverageBudgetData::class,
+            'label' => 'TeamOverageBudgetResource',
             'mode' => 'jsonapi',
-            'path' => [...$componentsBase, 'AccountOverageBudgetResource'],
+            'path' => [...$componentsBase, 'TeamOverageBudgetResource'],
             'aliases' => [],
         ],
-        'AccountEmbedOriginsData' => [
-            'dto' => AccountEmbedOriginsData::class,
-            'label' => 'AccountEmbedOriginsResource',
+        'TeamEmbedOriginsData' => [
+            'dto' => TeamEmbedOriginsData::class,
+            'label' => 'TeamEmbedOriginsResource',
             'mode' => 'jsonapi',
-            'path' => [...$componentsBase, 'AccountEmbedOriginsResource'],
+            'path' => [...$componentsBase, 'TeamEmbedOriginsResource'],
             'aliases' => [],
         ],
         'DuplicateContentData' => [
@@ -245,6 +246,13 @@ function dtoSchemaMappings(): array
             'path' => [...$componentsBase, 'DailyRowResource'],
             'aliases' => [],
         ],
+        'LiveRowData' => [
+            'dto' => LiveRowData::class,
+            'label' => 'LiveRowResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'LiveRowResource'],
+            'aliases' => [],
+        ],
         'FieldSchemaData' => [
             'dto' => FieldSchemaData::class,
             'label' => 'FieldSchemaResource',
@@ -268,9 +276,9 @@ function dtoSchemaMappings(): array
         ],
         'UsageStatsData' => [
             'dto' => UsageStatsData::class,
-            'label' => 'AccountUsageResource',
+            'label' => 'TeamUsageResource',
             'mode' => 'jsonapi',
-            'path' => [...$componentsBase, 'AccountUsageResource'],
+            'path' => [...$componentsBase, 'TeamUsageResource'],
             // `entitlements` is a sub-object; the DTO keeps only its `live_streaming` flag.
             'aliases' => ['entitlements' => 'liveStreaming'],
         ],

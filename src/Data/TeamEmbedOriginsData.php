@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-final readonly class AccountEmbedOriginsData
+final readonly class TeamEmbedOriginsData
 {
     use SerializesToArray;
 

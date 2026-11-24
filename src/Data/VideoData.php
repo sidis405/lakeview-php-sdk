@@ -29,6 +29,10 @@ final readonly class VideoData
         public string $title,
         public ?string $description,
         public string $status,
+        /** How the Video came to exist: `uploaded`, `imported` or `live`. */
+        public string $origin,
+        /** The Live Stream this Video is the recording of; null for any other Video. */
+        public ?string $liveStreamId,
         public ?string $archivedAt,
         public ?string $archivedReason,
         public ?string $replacedAt,
@@ -78,6 +82,8 @@ final readonly class VideoData
             title: $attrs->string('title'),
             description: $attrs->nullableString('description'),
             status: $attrs->string('status'),
+            origin: $attrs->string('origin'),
+            liveStreamId: $attrs->nullableString('live_stream_id'),
             archivedAt: $attrs->nullableString('archived_at'),
             archivedReason: $attrs->nullableString('archived_reason'),
             replacedAt: $attrs->nullableString('replaced_at'),

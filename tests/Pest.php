@@ -16,7 +16,7 @@ expect()->extend('toMatchResponseSchema', function (string $method, string $path
     return $this;
 });
 
-require_once __DIR__.'/Support/account.php';
+require_once __DIR__.'/Support/team.php';
 require_once __DIR__.'/Support/exports.php';
 require_once __DIR__.'/Support/fieldSchemas.php';
 require_once __DIR__.'/Support/folders.php';

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Lakeview\Sdk;
 
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
-use Lakeview\Sdk\Resources\AccountResource;
 use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
 use Lakeview\Sdk\Resources\AudioTracksResource;
@@ -18,6 +17,7 @@ use Lakeview\Sdk\Resources\OperationsResource;
 use Lakeview\Sdk\Resources\RenditionsResource;
 use Lakeview\Sdk\Resources\SearchResource;
 use Lakeview\Sdk\Resources\StatsResource;
+use Lakeview\Sdk\Resources\TeamResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
@@ -74,9 +74,9 @@ class Lakeview
         return new WebhookEndpointsResource($this->connector());
     }
 
-    public function account(): AccountResource
+    public function team(): TeamResource
     {
-        return new AccountResource($this->connector());
+        return new TeamResource($this->connector());
     }
 
     public function apiTokens(): ApiTokensResource

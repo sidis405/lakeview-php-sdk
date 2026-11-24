@@ -22,7 +22,7 @@ final class ListWebhookDeadLettersRequest extends Request implements ProducesDto
 
     public function resolveEndpoint(): string
     {
-        return '/account/webhook/dead-letters';
+        return '/team/webhook/dead-letters';
     }
 
     /** @return list<WebhookDeadLetterData> */

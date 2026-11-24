@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Lakeview\Sdk\Requests\Account;
+namespace Lakeview\Sdk\Requests\Team;
 
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
-use Lakeview\Sdk\Data\AccountOverageBudgetData;
+use Lakeview\Sdk\Data\TeamOverageBudgetData;
 use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
@@ -15,8 +15,8 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-/** @implements ProducesDto<AccountOverageBudgetData> */
-final class UpdateAccountOverageBudgetRequest extends Request implements HasBody, ProducesDto
+/** @implements ProducesDto<TeamOverageBudgetData> */
+final class UpdateTeamOverageBudgetRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use HydratesData;
@@ -30,11 +30,11 @@ final class UpdateAccountOverageBudgetRequest extends Request implements HasBody
 
     public function resolveEndpoint(): string
     {
-        return '/account/overage-budget';
+        return '/team/overage-budget';
     }
 
-    public function createDtoFromResponse(Response $response): AccountOverageBudgetData
+    public function createDtoFromResponse(Response $response): TeamOverageBudgetData
     {
-        return $this->oneFrom($response, AccountOverageBudgetData::fromJsonApi(...));
+        return $this->oneFrom($response, TeamOverageBudgetData::fromJsonApi(...));
     }
 }

@@ -16,695 +16,9 @@
         }
     ],
     "paths": {
-        "/v1/account/usage": {
+        "/v1/team/tokens": {
             "get": {
-                "operationId": "v1.account.usage",
-                "description": "Returns this period's usage lines for storage, processing and semantic searches, plus\nlive streaming when the plan includes it. Each line has the amount used, the plan cap\nand, for the monthly meters, a projected end-of-period figure. Live streaming is counted\nin hundredths of a minute, weighted by how much capacity the stream reserves. The\nresponse also says whether the plan includes live streaming, and gives the overage\nbudget's state: the budget, the projected overage, the headroom left, and the alert level.",
-                "summary": "Get account usage",
-                "tags": [
-                    "Accounts"
-                ],
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/TraceId"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Your Team's usage lines for this period, and the state of its overage budget.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/AccountUsageResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication is required or failed.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "The requested resource does not exist.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests; retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/account/storage": {
-            "get": {
-                "operationId": "v1.account.storage",
-                "description": "Returns two storage figures and whether they agree: the running total that usage checks\nuse, and the sum of every recorded storage change, which is the true figure. A daily job\ncorrects the running total when the two drift apart.",
-                "summary": "Get storage sync status",
-                "tags": [
-                    "Accounts"
-                ],
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/TraceId"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Your storage figures and whether they agree.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/StorageSyncStatusResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication is required or failed.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "The requested resource does not exist.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests; retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/account/embed-origins": {
-            "get": {
-                "operationId": "v1.account.embed-origins",
-                "description": "Returns the account-wide origins (`https://host[:port]`) allowed to embed the Team's\nVideos, newest first. A Video with its own origin list uses that list instead.",
-                "summary": "Get account embed origins",
-                "tags": [
-                    "Accounts"
-                ],
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/TraceId"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The origins allowed to embed your Videos, newest first.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/AccountEmbedOriginsResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication is required or failed.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "The requested resource does not exist.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests; retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/account/overage-budget": {
-            "get": {
-                "operationId": "v1.account.overage-budget.show",
-                "description": "Returns the monthly overage limit you set, the projected overage for this period, how much\nis left, and the alert level. Amounts are whole cents.",
-                "summary": "Get the overage budget",
-                "tags": [
-                    "Accounts"
-                ],
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/TraceId"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Your overage budget, the projected overage and the alert level.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/AccountOverageBudgetResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication is required or failed.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "The requested resource does not exist.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests; retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "operationId": "v1.account.overage-budget.update",
-                "description": "Sets the monthly overage limit from a dollar amount, stored as whole cents. Send null, or\nleave the amount out, to remove the limit. Only paid plans can set one; a free plan gets a\n422. The smallest amount is $0.01, so a limit can't round down to zero. Returns the updated\nbudget, including the projected overage for this period.",
-                "summary": "Set or clear the overage budget",
-                "tags": [
-                    "Accounts"
-                ],
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/TraceId"
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "budget_dollars": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
-                                        "description": "The monthly overage limit in dollars, from 0.01 to 100000, rounded to whole cents.\nSend null, or leave it out, to remove the limit.",
-                                        "examples": [
-                                            50
-                                        ],
-                                        "minimum": 0.01,
-                                        "maximum": 100000
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Your overage budget after the change, with the projected overage for this period.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/AccountOverageBudgetResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication is required or failed.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "The requested resource does not exist.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests; retry after the Retry-After delay.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/account/tokens": {
-            "get": {
-                "operationId": "v1.account.tokens.index",
+                "operationId": "v1.team.tokens.index",
                 "description": "Returns your tokens with their id, name, abilities and timestamps. The token value itself\nis never included.",
                 "summary": "List API tokens",
                 "tags": [
@@ -835,9 +149,9 @@
                 }
             }
         },
-        "/v1/account/tokens/{tokenId}": {
+        "/v1/team/tokens/{tokenId}": {
             "delete": {
-                "operationId": "v1.account.tokens.destroy",
+                "operationId": "v1.team.tokens.destroy",
                 "description": "Deletes one of your tokens. A token that isn't yours, or doesn't exist, returns 404.\nReturns no content.",
                 "summary": "Revoke an API token",
                 "tags": [
@@ -2730,13 +2044,13 @@
                 }
             }
         },
-        "/v1/stats/daily": {
+        "/v1/daily-rows": {
             "get": {
-                "operationId": "v1.stats.daily",
-                "description": "Returns the viewing totals of each of your Videos for each finished UTC day, ordered by\ndate and then by Video, in cursor pages. Pass `filter[from]` and `filter[to]` for a range\nof days, or `filter[changed_since]` for the rows that changed since your last read. Today's\nrow never comes back. A deleted Video's rows come back with `video_deleted: true`.",
+                "operationId": "v1.daily-rows.index",
+                "description": "Returns the viewing totals of each of your Videos for each finished UTC day, ordered by\ndate and then by Video, in cursor pages. Pass `filter[from]` and `filter[to]` for a range\nof days, or `filter[changed_since]` for the rows that changed since your last read. Pass\nboth to get only the rows in the range that changed. Today's row never comes back. A deleted Video's rows come back with `video_deleted: true`.",
                 "summary": "List Daily Rows",
                 "tags": [
-                    "DailyStats"
+                    "DailyRows"
                 ],
                 "parameters": [
                     {
@@ -2762,7 +2076,7 @@
                     {
                         "name": "filter[changed_since]",
                         "in": "query",
-                        "description": "Only rows that changed after this time, on any finished day. A late watch summary\nchanges a row up to 2 days after its day, so poll with the time of your last read.",
+                        "description": "Only rows that changed after this time, and rows of a finished day that had not\nended yet at this time. May be combined with a date range; a row must then match\nboth. A late watch summary changes a row up to 2 days after its day, so poll with\nthe time of your last read.",
                         "schema": {
                             "type": "string",
                             "format": "date-time"
@@ -5877,10 +5191,278 @@
                 }
             }
         },
+        "/v1/live-rows": {
+            "get": {
+                "operationId": "v1.live-rows.index",
+                "description": "Returns the live viewing totals of each of your Live Streams for each finished UTC day,\nordered by date and then by Live Stream, in cursor pages. Pass `filter[from]` and\n`filter[to]` for a range of days, or `filter[changed_since]` for the rows that changed\nsince your last read. Pass both to get only the rows in the range that changed. Add\n`filter[live_stream_id]` for one Live Stream. Today's row never comes back. A row names\nits recording Video once the live has one; the replay counts on that Video's Daily Rows.",
+                "summary": "List Live Rows",
+                "tags": [
+                    "LiveRows"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[from]",
+                        "in": "query",
+                        "description": "The first UTC day, as `YYYY-MM-DD`.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-01"
+                    },
+                    {
+                        "name": "filter[to]",
+                        "in": "query",
+                        "description": "The last UTC day, as `YYYY-MM-DD`. At most yesterday, because today is not finished.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-20"
+                    },
+                    {
+                        "name": "filter[changed_since]",
+                        "in": "query",
+                        "description": "Only rows that changed after this time, and rows of a finished day that had not\nended yet at this time. May be combined with a date range; a row must then match\nboth. Poll with the time of your last read.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "example": "2026-11-20T00:00:00Z"
+                    },
+                    {
+                        "name": "filter[live_stream_id]",
+                        "in": "query",
+                        "description": "Only the rows of this Live Stream.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "The `next_cursor` of the page before.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of your Live Rows.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/LiveRowResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/live-streams": {
             "get": {
                 "operationId": "v1.live-streams.index",
-                "description": "Returns the authenticated User's own live streams, most recent first, as a JSON:API\ncollection spanning scheduled, active, ended, and archived streams.",
+                "description": "Returns the Acting Team's live streams, most recent first, as a JSON:API\ncollection spanning scheduled, active, ended, and archived streams.",
                 "summary": "List the caller's Live Streams",
                 "tags": [
                     "LiveStreams"
@@ -8395,6 +7977,692 @@
                     },
                     "422": {
                         "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/team/usage": {
+            "get": {
+                "operationId": "v1.team.usage",
+                "description": "Returns this period's usage lines for storage, processing and semantic searches, plus\nlive streaming when the plan includes it. Each line has the amount used, the plan cap\nand, for the monthly meters, a projected end-of-period figure. Live streaming is counted\nin hundredths of a minute, weighted by how much capacity the stream reserves. The\nresponse also says whether the plan includes live streaming, and gives the overage\nbudget's state: the budget, the projected overage, the headroom left, and the alert level.",
+                "summary": "Get the Team's usage",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Your Team's usage lines for this period, and the state of its overage budget.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TeamUsageResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/team/storage": {
+            "get": {
+                "operationId": "v1.team.storage",
+                "description": "Returns two storage figures and whether they agree: the running total that usage checks\nuse, and the sum of every recorded storage change, which is the true figure. A daily job\ncorrects the running total when the two drift apart.",
+                "summary": "Get storage sync status",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Your storage figures and whether they agree.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StorageSyncStatusResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/team/embed-origins": {
+            "get": {
+                "operationId": "v1.team.embed-origins",
+                "description": "Returns the Team-wide origins (`https://host[:port]`) allowed to embed the Team's\nVideos, newest first. A Video with its own origin list uses that list instead.",
+                "summary": "Get the Team's embed origins",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The origins allowed to embed your Videos, newest first.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TeamEmbedOriginsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/team/overage-budget": {
+            "get": {
+                "operationId": "v1.team.overage-budget.show",
+                "description": "Returns the monthly overage limit you set, the projected overage for this period, how much\nis left, and the alert level. Amounts are whole cents.",
+                "summary": "Get the overage budget",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Your overage budget, the projected overage and the alert level.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TeamOverageBudgetResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.team.overage-budget.update",
+                "description": "Sets the monthly overage limit from a dollar amount, stored as whole cents. Send null, or\nleave the amount out, to remove the limit. Only paid plans can set one; a free plan gets a\n422. The smallest amount is $0.01, so a limit can't round down to zero. Returns the updated\nbudget, including the projected overage for this period.",
+                "summary": "Set or clear the overage budget",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "budget_dollars": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "description": "The monthly overage limit in dollars, from 0.01 to 100000, rounded to whole cents.\nSend null, or leave it out, to remove the limit.",
+                                        "examples": [
+                                            50
+                                        ],
+                                        "minimum": 0.01,
+                                        "maximum": 100000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Your overage budget after the change, with the projected overage for this period.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TeamOverageBudgetResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed (idempotency_conflict_in_flight); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -12522,9 +12790,9 @@
                 }
             }
         },
-        "/v1/account/webhook/dead-letters": {
+        "/v1/team/webhook/dead-letters": {
             "get": {
-                "operationId": "v1.account.webhook.dead-letters.index",
+                "operationId": "v1.team.webhook.dead-letters.index",
                 "description": "Returns a paginated list of the webhook deliveries that failed every retry, for all your\nendpoints, most recent first. With no endpoints, the page is empty.",
                 "summary": "List webhook dead letters",
                 "tags": [
@@ -12773,9 +13041,9 @@
                 }
             }
         },
-        "/v1/account/webhook/dead-letters/{deadLetter}/replay": {
+        "/v1/team/webhook/dead-letters/{deadLetter}/replay": {
             "post": {
-                "operationId": "v1.account.webhook.dead-letters.replay",
+                "operationId": "v1.team.webhook.dead-letters.replay",
                 "description": "Sends the dead letter's original payload to its endpoint again as a new delivery, with a\nnew event id and its own retries. A dead letter you don't own returns 404. When its\nendpoint is disabled, you get a 422, because a disabled endpoint receives nothing.",
                 "summary": "Replay a webhook dead letter",
                 "tags": [
@@ -12926,9 +13194,9 @@
                 }
             }
         },
-        "/v1/account/webhook/delivery-attempts": {
+        "/v1/team/webhook/delivery-attempts": {
             "get": {
-                "operationId": "v1.account.webhook.delivery-attempts.index",
+                "operationId": "v1.team.webhook.delivery-attempts.index",
                 "description": "Returns a paginated list of every delivery attempt to any of your webhook endpoints, most\nrecent first, both successful and failed. With no endpoints, the page is empty.",
                 "summary": "List webhook delivery attempts",
                 "tags": [
@@ -14061,294 +14329,6 @@
             }
         },
         "schemas": {
-            "AccountEmbedOriginsResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "type": {
-                        "type": "string",
-                        "const": "account-embed-origins"
-                    },
-                    "attributes": {
-                        "type": "object",
-                        "properties": {
-                            "origins": {
-                                "type": "array",
-                                "description": "The sites allowed to embed your Videos, as origins (scheme, host and an optional\nport, with no path), newest first. A Video with its own list uses that list instead.",
-                                "examples": [
-                                    [
-                                        "https://example.com",
-                                        "https://app.example.com:8443"
-                                    ]
-                                ],
-                                "items": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    }
-                },
-                "required": [
-                    "id",
-                    "type"
-                ],
-                "title": "AccountEmbedOriginsResource"
-            },
-            "AccountOverageBudgetResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "type": {
-                        "type": "string",
-                        "const": "account-overage-budget"
-                    },
-                    "attributes": {
-                        "type": "object",
-                        "properties": {
-                            "budget_cents": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ],
-                                "description": "The monthly spend budget for Overage, in whole cents, or null if none is set.",
-                                "examples": [
-                                    5000
-                                ]
-                            },
-                            "projected_overage_cents": {
-                                "type": "integer",
-                                "description": "The Overage expected by the end of the billing period, in whole cents.",
-                                "examples": [
-                                    1200
-                                ]
-                            },
-                            "headroom_cents": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ],
-                                "description": "What is left of the budget after the projected Overage, in whole cents and never below\nzero, or null if no budget is set.",
-                                "examples": [
-                                    3800
-                                ]
-                            },
-                            "state": {
-                                "type": "string",
-                                "description": "How close the projected Overage is to the budget: `under`, then `warn` at 75%,\n`critical` at 90% and `paused` at 100%. While `paused`, work that would add more\nOverage is not started. `off` when no budget is set.",
-                                "enum": [
-                                    "off",
-                                    "under",
-                                    "warn",
-                                    "critical",
-                                    "paused"
-                                ],
-                                "examples": [
-                                    "under"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "required": [
-                    "id",
-                    "type"
-                ],
-                "title": "AccountOverageBudgetResource"
-            },
-            "AccountUsageResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "type": {
-                        "type": "string",
-                        "const": "account-usage"
-                    },
-                    "attributes": {
-                        "type": "object",
-                        "properties": {
-                            "meters": {
-                                "type": "array",
-                                "description": "Usage so far this billing period, one entry per Meter. `used` and `cap` are in the\nMeter's own unit (bytes for storage, seconds for processing); a null `cap` means\nunlimited. `projected` estimates `used` at the end of the period, and is null for\nstorage and while nothing has been used. `projected_overage` is true when that\nestimate goes past `cap`.",
-                                "examples": [
-                                    [
-                                        {
-                                            "label": "Processing",
-                                            "meter": "processing_seconds",
-                                            "used": 5400,
-                                            "cap": 36000,
-                                            "unlimited": false,
-                                            "projected": 12600,
-                                            "projected_overage": false
-                                        }
-                                    ]
-                                ],
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "label": {
-                                            "type": "string",
-                                            "description": "The Meter's name in words, as the dashboard shows it.",
-                                            "examples": [
-                                                "Processing"
-                                            ]
-                                        },
-                                        "meter": {
-                                            "type": "string",
-                                            "description": "The Meter: `storage_bytes`, `processing_seconds`, `semantic_queries`, or `live_transcode_minutes` when your Plan includes live streaming.",
-                                            "examples": [
-                                                "processing_seconds"
-                                            ]
-                                        },
-                                        "used": {
-                                            "type": "integer",
-                                            "description": "How much has been used this billing period, in the Meter's unit. For storage it is what you store now.",
-                                            "examples": [
-                                                5400
-                                            ]
-                                        },
-                                        "cap": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ],
-                                            "description": "How much your Plan includes, in the Meter's unit, or null when it is unlimited.",
-                                            "examples": [
-                                                36000
-                                            ]
-                                        },
-                                        "unlimited": {
-                                            "type": "boolean",
-                                            "description": "Whether your Plan sets no cap on the Meter. True exactly when `cap` is null.",
-                                            "examples": [
-                                                false
-                                            ]
-                                        },
-                                        "projected": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ],
-                                            "description": "An estimate of `used` at the end of the billing period, from the rate so far. Null for storage and while nothing has been used.",
-                                            "examples": [
-                                                12600
-                                            ]
-                                        },
-                                        "projected_overage": {
-                                            "type": "boolean",
-                                            "description": "Whether `projected` goes past `cap`. Always false when either is null.",
-                                            "examples": [
-                                                false
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "label",
-                                        "meter",
-                                        "used",
-                                        "cap",
-                                        "unlimited",
-                                        "projected",
-                                        "projected_overage"
-                                    ]
-                                }
-                            },
-                            "entitlements": {
-                                "type": "object",
-                                "description": "Whether your Plan includes each gated feature, so you can tell ahead of time\nwhether a call would fail with a 402 `feature_not_on_plan`. The one gated\nfeature is `live_streaming`.",
-                                "examples": [
-                                    {
-                                        "live_streaming": true
-                                    }
-                                ],
-                                "properties": {
-                                    "live_streaming": {
-                                        "type": "boolean",
-                                        "description": "Whether your Plan includes live streaming. When false, creating a Live Stream fails\nwith a 402 `feature_not_on_plan`.",
-                                        "examples": [
-                                            true
-                                        ]
-                                    }
-                                },
-                                "required": [
-                                    "live_streaming"
-                                ]
-                            },
-                            "budget": {
-                                "type": "object",
-                                "description": "The monthly spend budget for Overage, in whole cents. `budget_cents` is the budget,\nor null if none is set. `projected_overage_cents` is the Overage expected by the\nend of the period and `headroom_cents` what is left of the budget after it. `state`\nis `off` with no budget. Otherwise it moves from `under` to `warn`, `critical` and\n`paused` as the projected Overage reaches 75%, 90% and 100% of the budget. While\n`paused`, work that would add more Overage is not started.",
-                                "examples": [
-                                    {
-                                        "budget_cents": 5000,
-                                        "projected_overage_cents": 1200,
-                                        "headroom_cents": 3800,
-                                        "state": "under"
-                                    }
-                                ],
-                                "properties": {
-                                    "budget_cents": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
-                                        "description": "The monthly spend budget for Overage, in whole cents, or null if none is set.",
-                                        "examples": [
-                                            5000
-                                        ]
-                                    },
-                                    "projected_overage_cents": {
-                                        "type": "integer",
-                                        "description": "The Overage expected by the end of the billing period, in whole cents.",
-                                        "examples": [
-                                            1200
-                                        ]
-                                    },
-                                    "headroom_cents": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
-                                        "description": "What is left of the budget after the projected Overage, in whole cents and never below\nzero, or null if no budget is set.",
-                                        "examples": [
-                                            3800
-                                        ]
-                                    },
-                                    "state": {
-                                        "type": "string",
-                                        "description": "How close the projected Overage is to the budget: `under`, then `warn` at 75%,\n`critical` at 90% and `paused` at 100%. While `paused`, work that would add more\nOverage is not started. `off` when no budget is set.",
-                                        "enum": [
-                                            "off",
-                                            "under",
-                                            "warn",
-                                            "critical",
-                                            "paused"
-                                        ],
-                                        "examples": [
-                                            "under"
-                                        ]
-                                    }
-                                },
-                                "required": [
-                                    "budget_cents",
-                                    "projected_overage_cents",
-                                    "headroom_cents",
-                                    "state"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "required": [
-                    "id",
-                    "type"
-                ],
-                "title": "AccountUsageResource"
-            },
             "AddRestreamDestinationData": {
                 "type": "object",
                 "description": "A place the Live Stream's feed is also pushed to. The change takes effect the next time the\nfeed connects.",
@@ -14784,8 +14764,8 @@
                                     "operations:read",
                                     "operations:write",
                                     "playback:read",
-                                    "account:read",
-                                    "account:write",
+                                    "team:read",
+                                    "team:write",
                                     "webhooks:write"
                                 ],
                                 "examples": [
@@ -17253,6 +17233,76 @@
                 ],
                 "title": "LivePlaybackResource"
             },
+            "LiveRowResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "live-rows"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "live_stream_id": {
+                                "type": "string"
+                            },
+                            "recording_video_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The Video the live was recorded to. Null until the live has a recording. The replay counts on that Video's Daily Rows."
+                            },
+                            "date": {
+                                "type": "string",
+                                "description": "The UTC day, as `YYYY-MM-DD`."
+                            },
+                            "plays": {
+                                "type": "integer"
+                            },
+                            "loads": {
+                                "type": "integer"
+                            },
+                            "viewers": {
+                                "type": "integer",
+                                "description": "Distinct live viewers. A Play without a `viewer_ref` counts as one viewer."
+                            },
+                            "minutes_watched": {
+                                "type": "number"
+                            },
+                            "completion_rate": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "description": "The share of sessions that watched to the end, from 0 to 1. Null until the live has ended."
+                            },
+                            "average_percent_watched": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "description": "The mean share of the live each session watched, from 0 to 1. Null until the live has ended."
+                            },
+                            "changed_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When a value on this row last changed."
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "LiveRowResource"
+            },
             "LiveStreamCredentialResource": {
                 "type": "object",
                 "properties": {
@@ -19711,6 +19761,294 @@
                 ],
                 "title": "TagResource"
             },
+            "TeamEmbedOriginsResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "team-embed-origins"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "origins": {
+                                "type": "array",
+                                "description": "The sites allowed to embed your Videos, as origins (scheme, host and an optional\nport, with no path), newest first. A Video with its own list uses that list instead.",
+                                "examples": [
+                                    [
+                                        "https://example.com",
+                                        "https://app.example.com:8443"
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "TeamEmbedOriginsResource"
+            },
+            "TeamOverageBudgetResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "team-overage-budget"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "budget_cents": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "The monthly spend budget for Overage, in whole cents, or null if none is set.",
+                                "examples": [
+                                    5000
+                                ]
+                            },
+                            "projected_overage_cents": {
+                                "type": "integer",
+                                "description": "The Overage expected by the end of the billing period, in whole cents.",
+                                "examples": [
+                                    1200
+                                ]
+                            },
+                            "headroom_cents": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "What is left of the budget after the projected Overage, in whole cents and never below\nzero, or null if no budget is set.",
+                                "examples": [
+                                    3800
+                                ]
+                            },
+                            "state": {
+                                "type": "string",
+                                "description": "How close the projected Overage is to the budget: `under`, then `warn` at 75%,\n`critical` at 90% and `paused` at 100%. While `paused`, work that would add more\nOverage is not started. `off` when no budget is set.",
+                                "enum": [
+                                    "off",
+                                    "under",
+                                    "warn",
+                                    "critical",
+                                    "paused"
+                                ],
+                                "examples": [
+                                    "under"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "TeamOverageBudgetResource"
+            },
+            "TeamUsageResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "team-usage"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "meters": {
+                                "type": "array",
+                                "description": "Usage so far this billing period, one entry per Meter. `used` and `cap` are in the\nMeter's own unit (bytes for storage, seconds for processing); a null `cap` means\nunlimited. `projected` estimates `used` at the end of the period, and is null for\nstorage and while nothing has been used. `projected_overage` is true when that\nestimate goes past `cap`.",
+                                "examples": [
+                                    [
+                                        {
+                                            "label": "Processing",
+                                            "meter": "processing_seconds",
+                                            "used": 5400,
+                                            "cap": 36000,
+                                            "unlimited": false,
+                                            "projected": 12600,
+                                            "projected_overage": false
+                                        }
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "description": "The Meter's name in words, as the dashboard shows it.",
+                                            "examples": [
+                                                "Processing"
+                                            ]
+                                        },
+                                        "meter": {
+                                            "type": "string",
+                                            "description": "The Meter: `storage_bytes`, `processing_seconds`, `semantic_queries`, or `live_transcode_minutes` when your Plan includes live streaming.",
+                                            "examples": [
+                                                "processing_seconds"
+                                            ]
+                                        },
+                                        "used": {
+                                            "type": "integer",
+                                            "description": "How much has been used this billing period, in the Meter's unit. For storage it is what you store now.",
+                                            "examples": [
+                                                5400
+                                            ]
+                                        },
+                                        "cap": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ],
+                                            "description": "How much your Plan includes, in the Meter's unit, or null when it is unlimited.",
+                                            "examples": [
+                                                36000
+                                            ]
+                                        },
+                                        "unlimited": {
+                                            "type": "boolean",
+                                            "description": "Whether your Plan sets no cap on the Meter. True exactly when `cap` is null.",
+                                            "examples": [
+                                                false
+                                            ]
+                                        },
+                                        "projected": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ],
+                                            "description": "An estimate of `used` at the end of the billing period, from the rate so far. Null for storage and while nothing has been used.",
+                                            "examples": [
+                                                12600
+                                            ]
+                                        },
+                                        "projected_overage": {
+                                            "type": "boolean",
+                                            "description": "Whether `projected` goes past `cap`. Always false when either is null.",
+                                            "examples": [
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "meter",
+                                        "used",
+                                        "cap",
+                                        "unlimited",
+                                        "projected",
+                                        "projected_overage"
+                                    ]
+                                }
+                            },
+                            "entitlements": {
+                                "type": "object",
+                                "description": "Whether your Plan includes each gated feature, so you can tell ahead of time\nwhether a call would fail with a 402 `feature_not_on_plan`. The one gated\nfeature is `live_streaming`.",
+                                "examples": [
+                                    {
+                                        "live_streaming": true
+                                    }
+                                ],
+                                "properties": {
+                                    "live_streaming": {
+                                        "type": "boolean",
+                                        "description": "Whether your Plan includes live streaming. When false, creating a Live Stream fails\nwith a 402 `feature_not_on_plan`.",
+                                        "examples": [
+                                            true
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "live_streaming"
+                                ]
+                            },
+                            "budget": {
+                                "type": "object",
+                                "description": "The monthly spend budget for Overage, in whole cents. `budget_cents` is the budget,\nor null if none is set. `projected_overage_cents` is the Overage expected by the\nend of the period and `headroom_cents` what is left of the budget after it. `state`\nis `off` with no budget. Otherwise it moves from `under` to `warn`, `critical` and\n`paused` as the projected Overage reaches 75%, 90% and 100% of the budget. While\n`paused`, work that would add more Overage is not started.",
+                                "examples": [
+                                    {
+                                        "budget_cents": 5000,
+                                        "projected_overage_cents": 1200,
+                                        "headroom_cents": 3800,
+                                        "state": "under"
+                                    }
+                                ],
+                                "properties": {
+                                    "budget_cents": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "description": "The monthly spend budget for Overage, in whole cents, or null if none is set.",
+                                        "examples": [
+                                            5000
+                                        ]
+                                    },
+                                    "projected_overage_cents": {
+                                        "type": "integer",
+                                        "description": "The Overage expected by the end of the billing period, in whole cents.",
+                                        "examples": [
+                                            1200
+                                        ]
+                                    },
+                                    "headroom_cents": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "description": "What is left of the budget after the projected Overage, in whole cents and never below\nzero, or null if no budget is set.",
+                                        "examples": [
+                                            3800
+                                        ]
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "description": "How close the projected Overage is to the budget: `under`, then `warn` at 75%,\n`critical` at 90% and `paused` at 100%. While `paused`, work that would add more\nOverage is not started. `off` when no budget is set.",
+                                        "enum": [
+                                            "off",
+                                            "under",
+                                            "warn",
+                                            "critical",
+                                            "paused"
+                                        ],
+                                        "examples": [
+                                            "under"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "budget_cents",
+                                    "projected_overage_cents",
+                                    "headroom_cents",
+                                    "state"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "TeamUsageResource"
+            },
             "UploadSessionResource": {
                 "type": "object",
                 "properties": {
@@ -20113,6 +20451,28 @@
                                 ],
                                 "examples": [
                                     "ready"
+                                ]
+                            },
+                            "origin": {
+                                "type": "string",
+                                "description": "How the Video's Source arrived: `uploaded` by you, `imported` from another\nplatform, or `live` when it is the recording of a Live Stream.",
+                                "enum": [
+                                    "uploaded",
+                                    "imported",
+                                    "live"
+                                ],
+                                "examples": [
+                                    "uploaded"
+                                ]
+                            },
+                            "live_stream_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The Live Stream this Video is the recording of, or null when the Video was\nuploaded or imported. The Live Stream names this Video as its `video_id`.",
+                                "examples": [
+                                    "01jq8z5k3v9x2m4n6p8r0t1w3y"
                                 ]
                             },
                             "archived_at": {

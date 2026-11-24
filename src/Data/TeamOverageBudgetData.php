@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-final readonly class AccountOverageBudgetData
+final readonly class TeamOverageBudgetData
 {
     use SerializesToArray;
 

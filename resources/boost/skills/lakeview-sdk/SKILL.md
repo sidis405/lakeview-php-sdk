@@ -41,7 +41,7 @@ Lakeview::operations()       // OperationsResource
 Lakeview::exports()          // ExportsResource
 Lakeview::liveStreams()       // LiveStreamsResource
 Lakeview::webhookEndpoints() // WebhookEndpointsResource
-Lakeview::account()          // AccountResource
+Lakeview::team()             // TeamResource
 Lakeview::apiTokens()        // ApiTokensResource
 Lakeview::assets()           // AssetsResource
 Lakeview::audioTracks()      // AudioTracksResource
@@ -290,7 +290,7 @@ $link->url;                                          // shown only on this respo
             Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
 
-A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
+A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). A `VideoData` also carries `origin` (`uploaded`, `imported` or `live`) and `liveStreamId` (set only on the recording of a Live Stream). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
 
 `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none` (lasts until revoked); the server works out `expiresAt`.
 
@@ -313,18 +313,18 @@ $link    = Lakeview::folders()->createShareLink($id, ['expiry' => 'none', 'label
            Lakeview::folders()->revokeShareLink($link->id); // void; 204
 ```
 
-## Account, assets, audio tracks and uploads (quick reference)
+## Team, assets, audio tracks and uploads (quick reference)
 
 ```php
-$budget    = Lakeview::account()->overageBudget();              // AccountOverageBudgetData
-$budget    = Lakeview::account()->updateOverageBudget(250.0);   // AccountOverageBudgetData; null clears the budget
-$origins   = Lakeview::account()->embedOrigins();               // AccountEmbedOriginsData; ->origins is list<string>, newest first
+$budget    = Lakeview::team()->overageBudget();              // TeamOverageBudgetData
+$budget    = Lakeview::team()->updateOverageBudget(250.0);   // TeamOverageBudgetData; null clears the budget
+$origins   = Lakeview::team()->embedOrigins();               // TeamEmbedOriginsData; ->origins is list<string>, newest first
 $asset     = Lakeview::assets()->update($assetId, $vtt, 'captions.vtt'); // AssetData; corrects a caption in place
 $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durationSeconds: 142); // AudioTrackData
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
 $check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData
-$storage   = Lakeview::account()->storage();                    // StorageStatsData: levelBytes, ledgerBytes, driftBytes, inSync, syncedAt
-$usage     = Lakeview::account()->usage();                      // UsageStatsData: meters, budget, liveStreaming
+$storage   = Lakeview::team()->storage();                    // StorageStatsData: levelBytes, ledgerBytes, driftBytes, inSync, syncedAt
+$usage     = Lakeview::team()->usage();                      // UsageStatsData: meters, budget, liveStreaming
 $asset     = Lakeview::assets()->attach($videoId, 'en', $vtt, 'captions.vtt'); // AssetData; a WebVTT or SRT caption file
 $asset     = Lakeview::assets()->get($assetId);                 // AssetData
              Lakeview::assets()->delete($assetId);              // void; 204
@@ -352,7 +352,7 @@ $watch  = Lakeview::liveStreams()->playback($stream->id, sessionRef: 'room-42');
 $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
 ```
 
-With `dvr_mode` on, the stream becomes a Video shortly after it ends, and `videoId` names it.
+With `dvr_mode` on, the stream becomes a Video shortly after it ends, and `videoId` names it. That Video is the recording: its `origin` is `live` and its `liveStreamId` names the stream. Any other Video has an `origin` of `uploaded` or `imported` and a null `liveStreamId`.
 
 A meeting stream needs no encoder: a bot joins the meeting and sends the feed. `layout` is `speaker` or `gallery`. `start` is `now`, or `scheduled` with a `scheduled_start_at`. The optional `screen_share` says where participants' video goes while someone shares their screen: `overlap`, `beside` (the default) or `hide`. It is fixed once booked; to change it, cancel and book again. `in_english` is required: only an English call gets a live transcript, and captions for any other call are made from the recording.
 
@@ -415,9 +415,19 @@ $rows = Lakeview::stats()->daily(changedSince: '2026-11-20T02:00:00Z');     // r
 
 A `DailyRowData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt`, `videoDeleted` and `customFields` (the Video's values as they are now). Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
 
+## Live Rows (quick reference)
+
+```php
+$rows = Lakeview::stats()->liveDaily(from: '2026-11-01', to: '2026-11-20');   // list<LiveRowData>, every cursor page
+$rows = Lakeview::stats()->liveDaily(changedSince: '2026-11-20T02:00:00Z');   // rows changed since your last read
+$rows = Lakeview::stats()->liveDaily(liveStreamId: $liveStreamId);            // one Live Stream only
+```
+
+A `LiveRowData` is one Live Stream's totals for one finished UTC day: `liveStreamId`, `recordingVideoId` (null until the live has a recording), `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1, null until the live has ended) and `changedAt`. Today's row never comes back. The replay counts on the recording Video's Daily Rows, not here.
+
 ## Discovery: confirm against the live contract
 
-Two surfaces keep this skill honest. Read them when a detail here is stale or when you need account-specific facts. **The live spec wins on any disagreement with this document.**
+Two surfaces keep this skill honest. Read them when a detail here is stale or when you need team-specific facts. **The live spec wins on any disagreement with this document.**
 
 - `https://withlakeview.com/docs/llms.txt` — curated index linking the machine-readable OpenAPI spec, the browsable API reference, and the capability endpoint.
-- `GET /api/v1/capabilities` via `Lakeview::connector()->send(new GetCapabilitiesRequest())` — returns what this specific token can do and what each operation costs, filtered by the token's abilities and the account's plan. Read it before driving an unfamiliar account.
+- `GET /api/v1/capabilities` via `Lakeview::connector()->send(new GetCapabilitiesRequest())`: returns what this specific token can do and what each operation costs, filtered by the token's abilities and the team's plan. Read it before driving an unfamiliar team.

@@ -25,6 +25,6 @@ final class DeleteApiTokenRequest extends Request
 
     public function resolveEndpoint(): string
     {
-        return "/account/tokens/{$this->encodePathParameter($this->tokenId)}";
+        return "/team/tokens/{$this->encodePathParameter($this->tokenId)}";
     }
 }

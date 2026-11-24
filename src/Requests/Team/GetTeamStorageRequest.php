@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Lakeview\Sdk\Requests\Account;
+namespace Lakeview\Sdk\Requests\Team;
 
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\StorageStatsData;
@@ -13,7 +13,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /** @implements ProducesDto<StorageStatsData> */
-final class GetAccountStorageRequest extends Request implements ProducesDto
+final class GetTeamStorageRequest extends Request implements ProducesDto
 {
     use HydratesData;
 
@@ -22,7 +22,7 @@ final class GetAccountStorageRequest extends Request implements ProducesDto
 
     public function resolveEndpoint(): string
     {
-        return '/account/storage';
+        return '/team/storage';
     }
 
     public function createDtoFromResponse(Response $response): StorageStatsData

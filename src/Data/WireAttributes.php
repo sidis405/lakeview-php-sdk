@@ -96,6 +96,11 @@ final readonly class WireAttributes
         return isset($this->values[$key]) ? (int) $this->values[$key] : null;
     }
 
+    public function nullableFloat(string $key): ?float
+    {
+        return isset($this->values[$key]) ? (float) $this->values[$key] : null;
+    }
+
     public function nullableBool(string $key): ?bool
     {
         return isset($this->values[$key]) ? (bool) $this->values[$key] : null;

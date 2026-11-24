@@ -6,7 +6,6 @@ namespace Lakeview\Sdk\Facades;
 
 use Illuminate\Support\Facades\Facade;
 use Lakeview\Sdk\LakeviewConnector;
-use Lakeview\Sdk\Resources\AccountResource;
 use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
 use Lakeview\Sdk\Resources\AudioTracksResource;
@@ -18,6 +17,7 @@ use Lakeview\Sdk\Resources\LiveStreamsResource;
 use Lakeview\Sdk\Resources\OperationsResource;
 use Lakeview\Sdk\Resources\RenditionsResource;
 use Lakeview\Sdk\Resources\SearchResource;
+use Lakeview\Sdk\Resources\TeamResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
@@ -31,7 +31,7 @@ use Lakeview\Sdk\Resources\WebhookEndpointsResource;
  * @method static ExportsResource exports()
  * @method static LiveStreamsResource liveStreams()
  * @method static WebhookEndpointsResource webhookEndpoints()
- * @method static AccountResource account()
+ * @method static TeamResource team()
  * @method static ApiTokensResource apiTokens()
  * @method static AssetsResource assets()
  * @method static AudioTracksResource audioTracks()

@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Stats;
+
+use Lakeview\Sdk\Concerns\HydratesDataList;
+use Lakeview\Sdk\Data\LiveRowData;
+use Lakeview\Sdk\Http\ProducesDto;
+use Override;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+
+/**
+ * One cursor page of Live Rows, with its filters. The caller adds the `cursor`
+ * from the page before, and asks again while `meta.next_cursor` is set.
+ *
+ * @implements ProducesDto<list<LiveRowData>>
+ */
+final class ListLiveRowsRequest extends Request implements ProducesDto
+{
+    use HydratesDataList;
+
+    #[Override]
+    protected Method $method = Method::GET;
+
+    public function __construct(
+        private readonly ?string $from,
+        private readonly ?string $to,
+        private readonly ?string $changedSince,
+        private readonly ?string $liveStreamId,
+    ) {}
+
+    public function resolveEndpoint(): string
+    {
+        return '/live-rows';
+    }
+
+    /** @return list<LiveRowData> */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return $this->listFrom($response, LiveRowData::fromJsonApi(...));
+    }
+
+    /** @return array<string, string> */
+    #[Override]
+    protected function defaultQuery(): array
+    {
+        return array_filter([
+            'filter[from]' => $this->from,
+            'filter[to]' => $this->to,
+            'filter[changed_since]' => $this->changedSince,
+            'filter[live_stream_id]' => $this->liveStreamId,
+        ], static fn (?string $value): bool => $value !== null);
+    }
+}

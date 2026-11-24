@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
-use Lakeview\Sdk\Data\AccountEmbedOriginsData;
-use Lakeview\Sdk\Data\AccountOverageBudgetData;
 use Lakeview\Sdk\Data\StorageStatsData;
+use Lakeview\Sdk\Data\TeamEmbedOriginsData;
+use Lakeview\Sdk\Data\TeamOverageBudgetData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
-use Lakeview\Sdk\Requests\Account\GetAccountEmbedOriginsRequest;
-use Lakeview\Sdk\Requests\Account\GetAccountOverageBudgetRequest;
-use Lakeview\Sdk\Requests\Account\GetAccountStorageRequest;
-use Lakeview\Sdk\Requests\Account\GetAccountUsageRequest;
-use Lakeview\Sdk\Requests\Account\UpdateAccountOverageBudgetRequest;
+use Lakeview\Sdk\Requests\Team\GetTeamEmbedOriginsRequest;
+use Lakeview\Sdk\Requests\Team\GetTeamOverageBudgetRequest;
+use Lakeview\Sdk\Requests\Team\GetTeamStorageRequest;
+use Lakeview\Sdk\Requests\Team\GetTeamUsageRequest;
+use Lakeview\Sdk\Requests\Team\UpdateTeamOverageBudgetRequest;
 use Saloon\Http\BaseResource;
 
-class AccountResource extends BaseResource
+class TeamResource extends BaseResource
 {
     use SendsTypedRequests;
 
@@ -26,7 +26,7 @@ class AccountResource extends BaseResource
      */
     public function storage(): StorageStatsData
     {
-        return $this->sendFor(new GetAccountStorageRequest);
+        return $this->sendFor(new GetTeamStorageRequest);
     }
 
     /**
@@ -34,15 +34,15 @@ class AccountResource extends BaseResource
      */
     public function usage(): UsageStatsData
     {
-        return $this->sendFor(new GetAccountUsageRequest);
+        return $this->sendFor(new GetTeamUsageRequest);
     }
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function overageBudget(): AccountOverageBudgetData
+    public function overageBudget(): TeamOverageBudgetData
     {
-        return $this->sendFor(new GetAccountOverageBudgetRequest);
+        return $this->sendFor(new GetTeamOverageBudgetRequest);
     }
 
     /**
@@ -50,20 +50,20 @@ class AccountResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function updateOverageBudget(?float $budgetDollars): AccountOverageBudgetData
+    public function updateOverageBudget(?float $budgetDollars): TeamOverageBudgetData
     {
         return $this->sendFor(
-            new UpdateAccountOverageBudgetRequest(['budget_dollars' => $budgetDollars]));
+            new UpdateTeamOverageBudgetRequest(['budget_dollars' => $budgetDollars]));
     }
 
     /**
-     * The account-wide origins allowed to embed your Videos, newest first. A Video
+     * The team-wide origins allowed to embed your Videos, newest first. A Video
      * with its own origin list uses that list instead.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function embedOrigins(): AccountEmbedOriginsData
+    public function embedOrigins(): TeamEmbedOriginsData
     {
-        return $this->sendFor(new GetAccountEmbedOriginsRequest);
+        return $this->sendFor(new GetTeamEmbedOriginsRequest);
     }
 }

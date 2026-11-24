@@ -22,7 +22,7 @@ final class ListWebhookDeliveryAttemptsRequest extends Request implements Produc
 
     public function resolveEndpoint(): string
     {
-        return '/account/webhook/delivery-attempts';
+        return '/team/webhook/delivery-attempts';
     }
 
     /** @return list<WebhookDeliveryAttemptData> */
