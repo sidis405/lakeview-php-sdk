@@ -132,6 +132,8 @@ it('sends the meeting bridge body as the JSON payload', function (): void {
         'title' => 'Standup',
         'meeting_url' => 'https://zoom.us/j/123',
         'layout' => 'gallery',
+        'start' => 'now',
+        'in_english' => true,
     ]));
 
     $pending = $mock->getLastPendingRequest();
@@ -140,6 +142,8 @@ it('sends the meeting bridge body as the JSON payload', function (): void {
         'title' => 'Standup',
         'meeting_url' => 'https://zoom.us/j/123',
         'layout' => 'gallery',
+        'start' => 'now',
+        'in_english' => true,
     ]);
 });
 
@@ -174,6 +178,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
                 'status_label' => 'Connecting bot',
                 'failure_reason' => $failureReason,
                 'platform' => 'zoom',
+                'in_english' => true,
             ],
         ]), 201),
     ]);
@@ -185,6 +190,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
         'layout' => 'speaker',
         'start' => 'scheduled',
         'scheduled_start_at' => '2025-02-01T15:00:00Z',
+        'in_english' => true,
     ]))->dto();
 
     expect($stream->feederKind)->toBe('meeting-bridge')
@@ -194,6 +200,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
             'status_label' => 'Connecting bot',
             'failure_reason' => $failureReason,
             'platform' => 'zoom',
+            'in_english' => true,
         ]);
 })->with([
     'no failure' => [null],

@@ -15208,7 +15208,7 @@
             },
             "CreateMeetingBridgeData": {
                 "type": "object",
-                "description": "Streams a meeting live. You send the meeting URL, the layout to capture, and when to start;\nyou never send a stream key. Lakeview works out the meeting platform from the URL. With\n`now`, the meeting goes live straight away. With `scheduled`, it goes live at\n`scheduled_start_at`, which must be in the future. `restream_from` carries the restream\ndestinations of an earlier stream over to the new one. `screen_share` says where the\nparticipants' video goes while someone shares their screen. Whether your plan allows meeting streams is\nchecked when the stream is reserved, not during validation.",
+                "description": "Streams a meeting live. You send the meeting URL, the layout to capture, and when to start;\nyou never send a stream key. Lakeview works out the meeting platform from the URL. With\n`now`, the meeting goes live straight away. With `scheduled`, it goes live at\n`scheduled_start_at`, which must be in the future. `restream_from` carries the restream\ndestinations of an earlier stream over to the new one. `screen_share` says where the\nparticipants' video goes while someone shares their screen. `in_english` says whether the call\nis in English: only an English call gets a live transcript. Whether your plan allows meeting streams is\nchecked when the stream is reserved, not during validation.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -15251,6 +15251,13 @@
                             "2030-01-15T10:30:00+00:00"
                         ]
                     },
+                    "in_english": {
+                        "type": "boolean",
+                        "description": "Whether the call is in English. Live transcription only understands English, so\nonly an English call gets a transcript while it is live. Captions for any other\ncall are made from the recording afterwards, in the language spoken.",
+                        "examples": [
+                            true
+                        ]
+                    },
                     "restream_from": {
                         "type": [
                             "string",
@@ -15265,6 +15272,7 @@
                         "anyOf": [
                             {
                                 "description": "Where the participants' video goes while someone shares their screen: `overlap` puts\nit over a corner of the shared screen, `beside` next to it, and `hide` shows only the\nshared screen. Defaults to `beside`. To change it before the meeting starts, cancel\nthe stream and book it again.\n\n| |\n|---|\n| `overlap` <br/> Participants' video sits over a corner of the shared screen. |\n| `beside` <br/> Participants' video sits next to the shared screen. |\n| `hide` <br/> Only the shared screen is shown. |",
+                                "default": "beside",
                                 "examples": [
                                     "beside"
                                 ],
@@ -15280,7 +15288,8 @@
                     "title",
                     "meeting_url",
                     "layout",
-                    "start"
+                    "start",
+                    "in_english"
                 ],
                 "title": "CreateMeetingBridgeData"
             },
@@ -17045,7 +17054,7 @@
                                 ]
                             },
                             "latency_tier": {
-                                "description": "How far behind the source viewers are. `normal` plays over HLS, about 15 to 20\nseconds behind. `realtime` plays over WebRTC, about 2 to 4 seconds behind, and is\nonly available on meeting streams.\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
+                                "description": "How far behind the source viewers are. `normal` plays over HLS, about 15 to 20\nseconds behind. `realtime` plays over WebRTC, about 2 to 4 seconds behind, and is\nonly available on meeting streams.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
                                 "examples": [
                                     "normal"
                                 ],
@@ -17147,13 +17156,14 @@
                                     "object",
                                     "null"
                                 ],
-                                "description": "The Meeting Bot's status for a meeting stream. Null for an encoder stream.\n`status` is the bot's state, `status_label` says it in words, `failure_reason`\nexplains a failure (null otherwise), and `platform` is `zoom`, `teams` or `meet`.",
+                                "description": "The Meeting Bot's status for a meeting stream. Null for an encoder stream.\n`status` is the bot's state, `status_label` says it in words, `failure_reason`\nexplains a failure (null otherwise), `platform` is `zoom`, `teams` or `meet`, and\n`in_english` says whether the call was booked as English, which gives it a live\ntranscript.",
                                 "examples": [
                                     {
                                         "status": "in_call",
                                         "status_label": "The bot is in the meeting",
                                         "failure_reason": null,
-                                        "platform": "zoom"
+                                        "platform": "zoom",
+                                        "in_english": true
                                     }
                                 ],
                                 "properties": {
@@ -17187,13 +17197,21 @@
                                         "examples": [
                                             "zoom"
                                         ]
+                                    },
+                                    "in_english": {
+                                        "type": "boolean",
+                                        "description": "Whether the call is in English, as said when it was booked. Only an English call\nhas a live transcript. Captions for any other call are made from the recording.",
+                                        "examples": [
+                                            true
+                                        ]
                                     }
                                 },
                                 "required": [
                                     "status",
                                     "status_label",
                                     "failure_reason",
-                                    "platform"
+                                    "platform",
+                                    "in_english"
                                 ]
                             },
                             "restream_destinations": {
@@ -17259,7 +17277,7 @@
             },
             "LiveStreamLatencyTier": {
                 "type": "string",
-                "description": "How quickly a Live Stream reaches viewers. `normal` is played over HLS. `realtime` is sent straight on to viewers over WebRTC (WHEP), with low-latency HLS as a fallback; it has a single quality level and stores no segments. Meeting streams always use `realtime`. A stream from your own encoder always uses `normal`. The tier also changes how much capacity a stream reserves.\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
+                "description": "How quickly a Live Stream reaches viewers. `normal` is played over HLS. `realtime` is sent straight on to viewers over WebRTC (WHEP), with low-latency HLS as a fallback; it has a single quality level and stores no segments. Meeting streams always use `realtime`. A stream from your own encoder always uses `normal`. The tier also changes how much capacity a stream reserves.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
                 "enum": [
                     "normal",
                     "realtime"
@@ -17353,7 +17371,7 @@
                                 ]
                             },
                             "latency_tier": {
-                                "description": "How far behind the source viewers are. `normal` plays over HLS, about 15 to 20\nseconds behind. `realtime` plays over WebRTC, about 2 to 4 seconds behind, and is\nonly available on meeting streams.\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
+                                "description": "How far behind the source viewers are. `normal` plays over HLS, about 15 to 20\nseconds behind. `realtime` plays over WebRTC, about 2 to 4 seconds behind, and is\nonly available on meeting streams.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
                                 "examples": [
                                     "normal"
                                 ],
@@ -17455,13 +17473,14 @@
                                     "object",
                                     "null"
                                 ],
-                                "description": "The Meeting Bot's status for a meeting stream. Null for an encoder stream.\n`status` is the bot's state, `status_label` says it in words, `failure_reason`\nexplains a failure (null otherwise), and `platform` is `zoom`, `teams` or `meet`.",
+                                "description": "The Meeting Bot's status for a meeting stream. Null for an encoder stream.\n`status` is the bot's state, `status_label` says it in words, `failure_reason`\nexplains a failure (null otherwise), `platform` is `zoom`, `teams` or `meet`, and\n`in_english` says whether the call was booked as English, which gives it a live\ntranscript.",
                                 "examples": [
                                     {
                                         "status": "in_call",
                                         "status_label": "The bot is in the meeting",
                                         "failure_reason": null,
-                                        "platform": "zoom"
+                                        "platform": "zoom",
+                                        "in_english": true
                                     }
                                 ],
                                 "properties": {
@@ -17495,13 +17514,21 @@
                                         "examples": [
                                             "zoom"
                                         ]
+                                    },
+                                    "in_english": {
+                                        "type": "boolean",
+                                        "description": "Whether the call is in English, as said when it was booked. Only an English call\nhas a live transcript. Captions for any other call are made from the recording.",
+                                        "examples": [
+                                            true
+                                        ]
                                     }
                                 },
                                 "required": [
                                     "status",
                                     "status_label",
                                     "failure_reason",
-                                    "platform"
+                                    "platform",
+                                    "in_english"
                                 ]
                             },
                             "restream_destinations": {
@@ -17537,7 +17564,7 @@
             },
             "MeetingBridgeLayout": {
                 "type": "string",
-                "description": "What the bot captures from the meeting: `speaker` shows whoever is talking, and `gallery` shows everyone in a grid. You choose it when you create the stream. It can't change during the stream, because that would interrupt the feed.\n| |\n|---|\n| `speaker` <br/> Shows whoever is speaking. |\n| `gallery` <br/> Shows every visible participant in a grid. |",
+                "description": "What the bot captures from the meeting: `speaker` shows whoever is talking, and `gallery` shows everyone in a grid. You choose it when you create the stream. It can't change during the stream, because that would interrupt the feed.\n\n| |\n|---|\n| `speaker` <br/> Shows whoever is speaking. |\n| `gallery` <br/> Shows every visible participant in a grid. |",
                 "enum": [
                     "speaker",
                     "gallery"
@@ -17546,7 +17573,7 @@
             },
             "MeetingBridgeScreenShare": {
                 "type": "string",
-                "description": "Where the participants' video goes while someone shares their screen: `overlap` puts it over the shared screen, `beside` puts it next to it, and `hide` leaves only the shared screen. You choose it when you create the stream, and it is fixed from then on. To change it before the meeting, cancel the stream and book a new one.\n| |\n|---|\n| `overlap` <br/> Participants' video sits over a corner of the shared screen. |\n| `beside` <br/> Participants' video sits next to the shared screen. |\n| `hide` <br/> Only the shared screen is shown. |",
+                "description": "Where the participants' video goes while someone shares their screen: `overlap` puts it over a corner of the shared screen, `beside` puts it next to it, and `hide` leaves only the shared screen. You choose it when you create the stream, and it is fixed from then on. To change it before the meeting, cancel the stream and book a new one.\n\n| |\n|---|\n| `overlap` <br/> Participants' video sits over a corner of the shared screen. |\n| `beside` <br/> Participants' video sits next to the shared screen. |\n| `hide` <br/> Only the shared screen is shown. |",
                 "enum": [
                     "overlap",
                     "beside",
