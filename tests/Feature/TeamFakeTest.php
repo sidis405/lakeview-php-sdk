@@ -92,7 +92,7 @@ it('leaves usage meters empty and entitlement null when the server omits them', 
 it('Lakeview::team()->overageBudget() fetches the overage budget into a flat DTO', function (): void {
     $body = [
         'data' => [
-            'id' => 'acct-1',
+            'id' => 'team-1',
             'type' => 'team-overage-budget',
             'attributes' => [
                 'budget_cents' => 25_000,
@@ -107,7 +107,7 @@ it('Lakeview::team()->overageBudget() fetches the overage budget into a flat DTO
 
     $budget = Lakeview::team()->overageBudget();
 
-    expect($budget->id)->toBe('acct-1')
+    expect($budget->id)->toBe('team-1')
         ->and($budget->budgetCents)->toBe(25_000)
         ->and($budget->projectedOverageCents)->toBe(21_000)
         ->and($budget->headroomCents)->toBe(4_000)
@@ -124,7 +124,7 @@ it('Lakeview::team()->overageBudget() fetches the overage budget into a flat DTO
 it('Lakeview::team()->updateOverageBudget(null) sends an explicit null to clear the budget', function (): void {
     $body = [
         'data' => [
-            'id' => 'acct-1',
+            'id' => 'team-1',
             'type' => 'team-overage-budget',
             'attributes' => [
                 'budget_cents' => null,

@@ -116,7 +116,7 @@ it('fills a Live Row from the recorded answer', function (): void {
 });
 
 it('keeps the shares of a live that has not ended as null', function (): void {
-    Saloon::fake([ListLiveRowsRequest::class => MockResponse::make(liveRowPage([liveRow(recordingVideoId: null)], null), 200)]);
+    Saloon::fake([ListLiveRowsRequest::class => MockResponse::make(liveRowPage([liveRow(recordingVideoId: null, ended: false)], null), 200)]);
 
     [$row] = Lakeview::stats()->liveDaily(liveStreamId: 'live-1');
 

@@ -26,10 +26,10 @@ final class ListLiveRowsRequest extends Request implements ProducesDto
     protected Method $method = Method::GET;
 
     public function __construct(
-        private readonly ?string $from = null,
-        private readonly ?string $to = null,
-        private readonly ?string $changedSince = null,
-        private readonly ?string $liveStreamId = null,
+        private readonly ?string $from,
+        private readonly ?string $to,
+        private readonly ?string $changedSince,
+        private readonly ?string $liveStreamId,
     ) {}
 
     public function resolveEndpoint(): string

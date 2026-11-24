@@ -41,7 +41,7 @@ Lakeview::operations()       // OperationsResource
 Lakeview::exports()          // ExportsResource
 Lakeview::liveStreams()       // LiveStreamsResource
 Lakeview::webhookEndpoints() // WebhookEndpointsResource
-Lakeview::team()          // TeamResource
+Lakeview::team()             // TeamResource
 Lakeview::apiTokens()        // ApiTokensResource
 Lakeview::assets()           // AssetsResource
 Lakeview::audioTracks()      // AudioTracksResource
@@ -290,7 +290,7 @@ $link->url;                                          // shown only on this respo
             Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
 
-A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
+A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). A `VideoData` also carries `origin` (`uploaded`, `imported` or `live`) and `liveStreamId` (set only on the recording of a Live Stream). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
 
 `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none` (lasts until revoked); the server works out `expiresAt`.
 
@@ -430,4 +430,4 @@ A `LiveRowData` is one Live Stream's totals for one finished UTC day: `liveStrea
 Two surfaces keep this skill honest. Read them when a detail here is stale or when you need team-specific facts. **The live spec wins on any disagreement with this document.**
 
 - `https://withlakeview.com/docs/llms.txt` — curated index linking the machine-readable OpenAPI spec, the browsable API reference, and the capability endpoint.
-- `GET /api/v1/capabilities` via `Lakeview::connector()->send(new GetCapabilitiesRequest())` — returns what this specific token can do and what each operation costs, filtered by the token's abilities and the team's plan. Read it before driving an unfamiliar team.
+- `GET /api/v1/capabilities` via `Lakeview::connector()->send(new GetCapabilitiesRequest())`: returns what this specific token can do and what each operation costs, filtered by the token's abilities and the team's plan. Read it before driving an unfamiliar team.

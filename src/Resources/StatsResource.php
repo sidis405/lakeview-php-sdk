@@ -36,9 +36,9 @@ class StatsResource extends BaseResource
     /**
      * Every Live Row for a range of finished UTC days (`$from` and `$to` as
      * `YYYY-MM-DD`), or every one that changed after `$changedSince` (ISO 8601),
-     * for all Live Streams or only `$liveStreamId`. Today's row never comes back,
-     * so a nightly job passes the time of its last read. Walks every cursor page
-     * into one list.
+     * for all Live Streams or only `$liveStreamId`. Today's row never comes back.
+     * A row can still change after its day, so a nightly job passes the time of its
+     * last read as `$changedSince`. Walks every cursor page into one list.
      *
      * @return list<LiveRowData>
      *

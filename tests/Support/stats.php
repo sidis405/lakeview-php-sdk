@@ -34,11 +34,9 @@ function dailyPage(array $rows, ?string $nextCursor): array
     ];
 }
 
-/** A Live Row as `/v1/live-rows` answers it. Without a recording the live has not ended, so its shares are null. */
-function liveRow(string $id = 'live-1:2026-11-20', string $liveStreamId = 'live-1', ?string $recordingVideoId = 'vid-1'): array
+/** A Live Row as `/v1/live-rows` answers it. A live that has not ended has null shares. */
+function liveRow(string $id = 'live-1:2026-11-20', string $liveStreamId = 'live-1', ?string $recordingVideoId = 'vid-1', bool $ended = true): array
 {
-    $ended = $recordingVideoId !== null;
-
     return [
         'id' => $id,
         'type' => 'live-rows',

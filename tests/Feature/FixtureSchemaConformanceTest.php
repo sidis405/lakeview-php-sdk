@@ -44,7 +44,7 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'restreamResource list' => [fn (): array => ['data' => [restreamResource('rd-1'), restreamResource('rd-2')]], 'get', '/v1/live-streams/{liveStream}/restream-destinations', 200],
     'restreamAttributes embedded' => [fn (): array => liveStreamEnvelope(['restream_destinations' => [['id' => 'rd-1', ...restreamAttributes()]]]), 'get', '/v1/live-streams/{liveStream}', 200],
     'dailyPage' => [fn (): array => dailyPage([dailyRow(), dailyRow('vid-2:2026-11-20', 'vid-2')], 'page-2'), 'get', '/v1/daily-rows', 200],
-    'liveRowPage' => [fn (): array => liveRowPage([liveRow(), liveRow('live-2:2026-11-20', 'live-2', null)], 'page-2'), 'get', '/v1/live-rows', 200],
+    'liveRowPage' => [fn (): array => liveRowPage([liveRow(), liveRow('live-2:2026-11-20', 'live-2', null, ended: false)], 'page-2'), 'get', '/v1/live-rows', 200],
     'tagsEnvelope' => [tagsEnvelope(...), 'get', '/v1/tags', 200],
     'videoListPage' => [fn (): array => videoListPage([videoEnvelope()['data']], 1, 2), 'get', '/v1/videos', 200],
     'watchLinkResource' => [fn (): array => ['data' => [watchLinkResource()]], 'get', '/v1/videos/{video}/watch-links', 200],
