@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.11.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.10.0...v0.11.0) (2026-11-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* DailyStatData is DailyRowData and ListDailyStatsRequest is ListDailyRowsRequest. Nine DTO constructors have no defaults, and `$teamId` is an int on eight DTOs. `CreatedByData::fromAttributes()` is removed (use `fromArray()`), and `RestreamDestinationData::fromAttributes()` is removed (use `fromJsonApi()` or `fromEmbedded()`). `$destinationId` is `$restreamDestinationId` on ChangeRestreamDestinationRequest, RemoveRestreamDestinationRequest and the LiveStreamsResource methods. `ExportVideoData::$title` is a string. `OperationData::$status`, `OperationFailedException::$status` and `OperationTimedOutException::$lastStatus` are an OperationStatus enum, not a string (`toArray()` still gives the string). An Operation with a status the SDK does not know throws UnexpectedOperationStatusException. A Retry-After or `poll_after_seconds` below one second waits one second. `UploadPlan::$partSize` and `UploadPlan::$totalParts` are removed (read them from `$plan->session`). `uploadParts()` throws InvalidArgumentException when the file is not the size its Upload Session was started for, and a storage PUT without an ETag throws StoragePutException. `GetExportRequest::createDtoFromResponse()` returns ExportPoll (the Operation plus its manifest), not OperationData, and a succeeded Export without a manifest throws ExportManifestMissingException. ListVideosRequest, ListFoldersRequest and ListDailyRowsRequest take their filters in the constructor; callers no longer add query parameters. `VideoData::$fieldMismatches` and `LiveStreamData::$fieldMismatches` are `$notMatchingFields`, and `videos()->list(fieldMismatches:)` is `notMatchingFields:`; they read and send Lakeview's `not_matching_fields`.
+
+### Features
+
+* SDK cleanup, Operation status enum and not matching fields ([#191](https://github.com/sidis405/lakeview-php-sdk/issues/191)) ([e1fec1f](https://github.com/sidis405/lakeview-php-sdk/commit/e1fec1f6865a5c481778a9dca88cfdbdafc802ec))
+
 ## [0.10.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.9.0...v0.10.0) (2026-11-24)
 
 
