@@ -14,6 +14,7 @@ use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Tags\ListTagsRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
+use Lakeview\Sdk\Requests\Videos\ListVideosRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -46,6 +47,25 @@ it('flattens the JSON:API envelope, exposing meta.available_actions and relation
         ->and($video->folderId)->toBeNull()
         ->and($video->tags)->toBe(['onboarding', 'product-demo']);
 });
+
+it('says where a video came from and names the live stream it is the recording of', function (array $attributes, string $origin, ?string $liveStreamId): void {
+    Saloon::fake([
+        GetVideoRequest::class => MockResponse::make(videoEnvelope($attributes), 200),
+        ListVideosRequest::class => MockResponse::make(videoListPage([videoEnvelope($attributes)['data']]), 200),
+    ]);
+
+    $video = Lakeview::videos()->get('vid-1');
+    $listed = Lakeview::videos()->list()[0];
+
+    expect($video->origin)->toBe($origin)
+        ->and($video->liveStreamId)->toBe($liveStreamId)
+        ->and($listed->origin)->toBe($origin)
+        ->and($listed->liveStreamId)->toBe($liveStreamId);
+})->with([
+    'an uploaded video' => [[], 'uploaded', null],
+    'an imported video' => [['origin' => 'imported'], 'imported', null],
+    'the recording of a live stream' => [['origin' => 'live', 'live_stream_id' => '01jq8z5k3v9x2m4n6p8r0t1w3y'], 'live', '01jq8z5k3v9x2m4n6p8r0t1w3y'],
+]);
 
 it('has no tags when the server sends none', function (): void {
     Saloon::fake([
