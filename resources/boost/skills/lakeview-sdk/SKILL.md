@@ -267,7 +267,7 @@ $videos    = Lakeview::videos()->list(7);            // videos directly inside f
 $videos    = Lakeview::videos()->list(tags: ['onboarding', 'product-demo']); // only videos with every one of these tags; combines with a folder
 $videos    = Lakeview::videos()->list(customFields: ['partner' => 'Acme', 'speakers' => ['Ann', 'Bo']]); // only videos whose custom fields hold these values; a list is for a field that takes several
 $videos    = Lakeview::videos()->list(customFieldsMissing: ['partner']); // only videos with no value for these field keys
-$videos    = Lakeview::videos()->list(fieldMismatches: true);            // only videos with a value that does not match its field schema
+$videos    = Lakeview::videos()->list(notMatchingFields: true);            // only videos with a value that does not match its field schema
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
@@ -290,7 +290,7 @@ $link->url;                                          // shown only on this respo
             Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
 
-A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `fieldMismatches` (keys of the values that do not match the field schema). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
+A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
 
 `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none` (lasts until revoked); the server works out `expiresAt`.
 

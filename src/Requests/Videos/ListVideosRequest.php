@@ -37,7 +37,7 @@ final class ListVideosRequest extends Request implements ProducesDto
         private readonly array $tags = [],
         private readonly array $customFields = [],
         private readonly array $customFieldsMissing = [],
-        private readonly bool $fieldMismatches = false,
+        private readonly bool $notMatchingFields = false,
     ) {}
 
     public function resolveEndpoint(): string
@@ -78,8 +78,8 @@ final class ListVideosRequest extends Request implements ProducesDto
             $query['filter[custom_fields_missing]'] = implode(',', $this->customFieldsMissing);
         }
 
-        if ($this->fieldMismatches) {
-            $query['filter[field_mismatches]'] = 'true';
+        if ($this->notMatchingFields) {
+            $query['filter[not_matching_fields]'] = 'true';
         }
 
         return $query;

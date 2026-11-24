@@ -15,7 +15,7 @@ function liveStreamResource(array $attributeOverrides = [], array $overrides = [
             'created_by' => ['type' => 'api_key', 'id' => 7],
             'custom_fields' => CUSTOM_FIELDS,
             'field_schema_id' => 12,
-            'field_mismatches' => [],
+            'not_matching_fields' => [],
             'video_id' => null,
             'watch_url' => 'https://watch.test/ls-1',
             'video_url' => null,

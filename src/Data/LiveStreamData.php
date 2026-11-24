@@ -22,7 +22,7 @@ final readonly class LiveStreamData
      * @param  array<string>  $availableActions
      * @param  list<RestreamDestinationData>  $restreamDestinations
      * @param  array<string, mixed>  $customFields  Values by field key; the keys come from the field schema.
-     * @param  list<string>  $fieldMismatches  Keys of the custom fields whose value does not match its field schema.
+     * @param  list<string>  $notMatchingFields  Keys of the custom fields whose value does not match its field schema.
      */
     public function __construct(
         public string $id,
@@ -54,7 +54,7 @@ final readonly class LiveStreamData
         public ?CreatedByData $createdBy,
         public array $customFields,
         public ?int $fieldSchemaId,
-        public array $fieldMismatches,
+        public array $notMatchingFields,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -99,7 +99,7 @@ final readonly class LiveStreamData
             createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
             customFields: $attrs->array('custom_fields'),
             fieldSchemaId: $attrs->nullableInt('field_schema_id'),
-            fieldMismatches: $attrs->stringList('field_mismatches'),
+            notMatchingFields: $attrs->stringList('not_matching_fields'),
         );
     }
 

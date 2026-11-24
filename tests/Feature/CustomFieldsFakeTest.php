@@ -14,20 +14,20 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-it('hydrates the custom fields, the field schema and the mismatches of a Video', function (): void {
-    $video = VideoData::fromJsonApi(videoEnvelope(['field_mismatches' => ['partner']])['data']);
+it('hydrates the custom fields, the field schema and the not matching fields of a Video', function (): void {
+    $video = VideoData::fromJsonApi(videoEnvelope(['not_matching_fields' => ['partner']])['data']);
 
     expect($video->customFields)->toBe(CUSTOM_FIELDS)
         ->and($video->fieldSchemaId)->toBe(12)
-        ->and($video->fieldMismatches)->toBe(['partner']);
+        ->and($video->notMatchingFields)->toBe(['partner']);
 });
 
-it('hydrates the custom fields, the field schema and the mismatches of a Live Stream', function (): void {
-    $stream = LiveStreamData::fromJsonApi(liveStreamResource(['field_mismatches' => ['partner']]));
+it('hydrates the custom fields, the field schema and the not matching fields of a Live Stream', function (): void {
+    $stream = LiveStreamData::fromJsonApi(liveStreamResource(['not_matching_fields' => ['partner']]));
 
     expect($stream->customFields)->toBe(CUSTOM_FIELDS)
         ->and($stream->fieldSchemaId)->toBe(12)
-        ->and($stream->fieldMismatches)->toBe(['partner']);
+        ->and($stream->notMatchingFields)->toBe(['partner']);
 });
 
 it('Lakeview::videos()->list() sends the custom field filters it is given', function (array $arguments, array $expectedQuery): void {
@@ -57,13 +57,13 @@ it('Lakeview::videos()->list() sends the custom field filters it is given', func
         ['customFieldsMissing' => ['partner', 'score']],
         ['filter[custom_fields_missing]' => 'partner,score', 'page' => 1],
     ],
-    'only mismatches' => [
-        ['fieldMismatches' => true],
-        ['filter[field_mismatches]' => 'true', 'page' => 1],
+    'only not matching fields' => [
+        ['notMatchingFields' => true],
+        ['filter[not_matching_fields]' => 'true', 'page' => 1],
     ],
     'together with a tag' => [
-        ['tags' => ['demo'], 'customFields' => ['partner' => 'Acme'], 'fieldMismatches' => true],
-        ['filter[tags]' => 'demo', 'filter[custom_fields.partner]' => 'Acme', 'filter[field_mismatches]' => 'true', 'page' => 1],
+        ['tags' => ['demo'], 'customFields' => ['partner' => 'Acme'], 'notMatchingFields' => true],
+        ['filter[tags]' => 'demo', 'filter[custom_fields.partner]' => 'Acme', 'filter[not_matching_fields]' => 'true', 'page' => 1],
     ],
 ]);
 
