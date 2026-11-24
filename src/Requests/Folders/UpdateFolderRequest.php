@@ -9,6 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\FolderData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -17,8 +18,10 @@ use Saloon\Http\Response;
 
 /**
  * Renames a folder. This endpoint cannot change the folder's parent.
+ *
+ * @implements ProducesDto<FolderData>
  */
-final class UpdateFolderRequest extends Request implements HasBody
+final class UpdateFolderRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

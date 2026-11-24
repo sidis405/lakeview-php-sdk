@@ -58,9 +58,7 @@ class UploadsResource extends BaseResource
         ?string $contentType = null,
     ): UploadResult {
         $plan = $this->sendFor(
-            new CreateUploadSessionRequest($this->createPayloadFor($filePath, $contentType)),
-            UploadPlan::class,
-        );
+            new CreateUploadSessionRequest($this->createPayloadFor($filePath, $contentType)));
 
         return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
     }
@@ -76,9 +74,7 @@ class UploadsResource extends BaseResource
     public function preview(string $filePath, ?string $contentType = null): CostEnvelopeData
     {
         return $this->sendFor(
-            new PreviewUploadSessionRequest($this->createPayloadFor($filePath, $contentType)),
-            CostEnvelopeData::class,
-        );
+            new PreviewUploadSessionRequest($this->createPayloadFor($filePath, $contentType)));
     }
 
     /**
@@ -96,7 +92,7 @@ class UploadsResource extends BaseResource
         array $sourceMetadata = [],
         ?int $folderId = null,
     ): UploadResult {
-        $plan = $this->sendFor(new ResumeUploadSessionRequest($uploadSessionId), UploadPlan::class);
+        $plan = $this->sendFor(new ResumeUploadSessionRequest($uploadSessionId));
 
         return $this->runPlan($plan, $filePath, $onProgress, $sourceMetadata, $folderId);
     }
@@ -106,7 +102,7 @@ class UploadsResource extends BaseResource
      */
     public function cancel(string $uploadSessionId): UploadSessionData
     {
-        return $this->sendFor(new CancelUploadSessionRequest($uploadSessionId), UploadSessionData::class);
+        return $this->sendFor(new CancelUploadSessionRequest($uploadSessionId));
     }
 
     /**
@@ -114,7 +110,7 @@ class UploadsResource extends BaseResource
      */
     public function get(string $uploadSessionId): UploadSessionData
     {
-        return $this->sendFor(new GetUploadSessionRequest($uploadSessionId), UploadSessionData::class);
+        return $this->sendFor(new GetUploadSessionRequest($uploadSessionId));
     }
 
     /**
@@ -125,7 +121,7 @@ class UploadsResource extends BaseResource
      */
     public function checkDuplicate(string $contentHash): DuplicateContentData
     {
-        return $this->sendFor(new CheckDuplicateUploadRequest($contentHash), DuplicateContentData::class);
+        return $this->sendFor(new CheckDuplicateUploadRequest($contentHash));
     }
 
     /** @param  array<string, mixed>  $sourceMetadata */
@@ -166,7 +162,7 @@ class UploadsResource extends BaseResource
             $payload['folder_id'] = $folderId;
         }
 
-        return $this->sendFor(new FinalizeUploadSessionRequest($uploadSessionId, $payload), VideoData::class);
+        return $this->sendFor(new FinalizeUploadSessionRequest($uploadSessionId, $payload));
     }
 
     /**

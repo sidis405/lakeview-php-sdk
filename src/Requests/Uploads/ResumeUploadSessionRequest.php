@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\UploadPlan;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -16,8 +17,10 @@ use Saloon\Http\Response;
 /**
  * `presigned_urls` covers only the parts still missing, and `completed_parts` holds
  * the ETags of the parts already uploaded.
+ *
+ * @implements ProducesDto<UploadPlan>
  */
-final class ResumeUploadSessionRequest extends Request
+final class ResumeUploadSessionRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

@@ -9,6 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\WebhookEndpointData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -17,8 +18,10 @@ use Saloon\Http\Response;
 
 /**
  * PUT replaces the whole endpoint, so send the full desired state.
+ *
+ * @implements ProducesDto<WebhookEndpointData>
  */
-final class UpdateWebhookEndpointRequest extends Request implements HasBody
+final class UpdateWebhookEndpointRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

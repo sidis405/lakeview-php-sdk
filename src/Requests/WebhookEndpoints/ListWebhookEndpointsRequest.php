@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\WebhookEndpointData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -13,8 +14,10 @@ use Saloon\Http\Response;
 
 /**
  * The server does not paginate this list, so it comes back whole.
+ *
+ * @implements ProducesDto<list<WebhookEndpointData>>
  */
-final class ListWebhookEndpointsRequest extends Request
+final class ListWebhookEndpointsRequest extends Request implements ProducesDto
 {
     use HydratesDataList;
 

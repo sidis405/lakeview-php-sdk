@@ -19,6 +19,6 @@ class RenditionsResource extends BaseResource
      */
     public function get(string $renditionId): RenditionData
     {
-        return $this->sendFor(new ShowRenditionRequest($renditionId), RenditionData::class);
+        return $this->sendFor(new ShowRenditionRequest($renditionId));
     }
 }

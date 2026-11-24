@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -17,8 +18,10 @@ use Saloon\Traits\Body\HasJsonBody;
 
 /**
  * `parts` must be in part order.
+ *
+ * @implements ProducesDto<OperationData>
  */
-final class ReplaceVideoSourceRequest extends Request implements HasBody
+final class ReplaceVideoSourceRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

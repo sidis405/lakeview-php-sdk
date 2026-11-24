@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Exports;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -19,8 +20,10 @@ use Saloon\Traits\Body\HasJsonBody;
  * instead of starting a second one. The export always holds the Source (when the Video
  * has one) and any Assets a person uploaded. `tiers` adds Renditions or generated Assets; empty `tiers` is left out
  * of the body, so neither is added.
+ *
+ * @implements ProducesDto<OperationData>
  */
-final class CreateExportRequest extends Request implements HasBody
+final class CreateExportRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use HasJsonBody;

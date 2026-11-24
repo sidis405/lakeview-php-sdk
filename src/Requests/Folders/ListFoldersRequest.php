@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Folders;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\FolderData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -14,8 +15,10 @@ use Saloon\Http\Response;
 /**
  * One page of folders, with its parent filter. The caller adds `page` and asks
  * again for each page up to `meta.last_page`.
+ *
+ * @implements ProducesDto<list<FolderData>>
  */
-final class ListFoldersRequest extends Request
+final class ListFoldersRequest extends Request implements ProducesDto
 {
     use HydratesDataList;
 

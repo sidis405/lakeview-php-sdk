@@ -25,7 +25,7 @@ class ApiTokensResource extends BaseResource
      */
     public function list(): array
     {
-        return $this->sendForList(new ListApiTokensRequest, ApiTokenData::class);
+        return $this->sendFor(new ListApiTokensRequest);
     }
 
     /**

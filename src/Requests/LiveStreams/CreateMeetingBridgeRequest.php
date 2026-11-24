@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -17,8 +18,10 @@ use Saloon\Http\Response;
 /**
  * The server detects the platform from `meeting_url`. Send `scheduled_start_at`
  * only for a `scheduled` start.
+ *
+ * @implements ProducesDto<LiveStreamData>
  */
-final class CreateMeetingBridgeRequest extends Request implements HasBody
+final class CreateMeetingBridgeRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use HydratesData;

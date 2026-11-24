@@ -7,12 +7,14 @@ namespace Lakeview\Sdk\Requests\LiveStreams;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\LivePlaybackData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class GetLivePlaybackRequest extends Request
+/** @implements ProducesDto<LivePlaybackData> */
+final class GetLivePlaybackRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesData;

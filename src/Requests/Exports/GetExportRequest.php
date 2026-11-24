@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\WireAttributes;
 use Lakeview\Sdk\Export\ExportPoll;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -19,8 +20,10 @@ use Saloon\Http\Response;
  * The export wait loop polls this instead of GetOperationRequest, because only this
  * endpoint returns `meta.manifest`. Once the export succeeds, each poll returns the
  * manifest with freshly signed URLs.
+ *
+ * @implements ProducesDto<ExportPoll>
  */
-final class GetExportRequest extends Request
+final class GetExportRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesData;

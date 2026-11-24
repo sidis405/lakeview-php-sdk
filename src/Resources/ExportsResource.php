@@ -16,7 +16,6 @@ use Lakeview\Sdk\Export\ExportDownloader;
 use Lakeview\Sdk\Export\ExportDownloadOutcome;
 use Lakeview\Sdk\Export\ExportDownloadProgress;
 use Lakeview\Sdk\Export\ExportManifestMissingException;
-use Lakeview\Sdk\Export\ExportPoll;
 use Lakeview\Sdk\Requests\Exports\CreateExportRequest;
 use Lakeview\Sdk\Requests\Exports\ExportVideoRequest;
 use Lakeview\Sdk\Requests\Exports\GetExportRequest;
@@ -53,7 +52,7 @@ class ExportsResource extends BaseResource
      */
     public function manifestForVideo(string $videoId, array $tiers = []): ExportManifestData
     {
-        return $this->sendFor(new ExportVideoRequest($videoId, $tiers), ExportManifestData::class);
+        return $this->sendFor(new ExportVideoRequest($videoId, $tiers));
     }
 
     /**
@@ -95,7 +94,7 @@ class ExportsResource extends BaseResource
         ?Closure $onProgress = null,
         int $maxPolls = self::DEFAULT_MAX_POLLS,
     ): ExportDownloadOutcome {
-        $initial = $this->sendFor(new CreateExportRequest($tiers), OperationData::class);
+        $initial = $this->sendFor(new CreateExportRequest($tiers));
 
         $exportId = $initial->id;
 
@@ -119,7 +118,7 @@ class ExportsResource extends BaseResource
 
         // Only `/exports/{id}` returns the manifest, so each poll keeps the answer it saw.
         $this->pollUntilSucceeded($exportId, $maxPolls, function () use ($exportId, &$latest): OperationData {
-            $latest = $this->sendFor(new GetExportRequest($exportId), ExportPoll::class);
+            $latest = $this->sendFor(new GetExportRequest($exportId));
 
             return $latest->export;
         });

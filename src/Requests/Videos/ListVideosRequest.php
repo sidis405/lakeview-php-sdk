@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -14,8 +15,10 @@ use Saloon\Http\Response;
 /**
  * One page of videos, newest first, with its filters. The caller adds `page`
  * and asks again for each page up to `meta.last_page`.
+ *
+ * @implements ProducesDto<list<VideoData>>
  */
-final class ListVideosRequest extends Request
+final class ListVideosRequest extends Request implements ProducesDto
 {
     use HydratesDataList;
 

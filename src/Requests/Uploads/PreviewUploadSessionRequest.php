@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Uploads;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -18,8 +19,10 @@ use Saloon\Http\Response;
  * `Prefer: dry-run` header (RFC 7240). The server then checks quota and estimates the
  * cost without creating anything: no upload session and no storage objects. The reply
  * has no `data`, only `meta`, with the cost under `meta.cost`.
+ *
+ * @implements ProducesDto<CostEnvelopeData>
  */
-final class PreviewUploadSessionRequest extends Request implements HasBody
+final class PreviewUploadSessionRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use SendsPayload;

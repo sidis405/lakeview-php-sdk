@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\AssetData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Data\MultipartValue;
@@ -18,8 +19,10 @@ use Saloon\Traits\Body\HasMultipartBody;
 
 /**
  * `language` is a BCP-47 tag and `file` is WebVTT or SRT.
+ *
+ * @implements ProducesDto<AssetData>
  */
-final class AttachAssetRequest extends Request implements HasBody
+final class AttachAssetRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

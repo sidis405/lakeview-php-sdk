@@ -7,12 +7,14 @@ namespace Lakeview\Sdk\Requests\Uploads;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\UploadSessionData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class GetUploadSessionRequest extends Request
+/** @implements ProducesDto<UploadSessionData> */
+final class GetUploadSessionRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesData;

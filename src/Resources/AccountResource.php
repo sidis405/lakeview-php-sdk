@@ -26,7 +26,7 @@ class AccountResource extends BaseResource
      */
     public function storage(): StorageStatsData
     {
-        return $this->sendFor(new GetAccountStorageRequest, StorageStatsData::class);
+        return $this->sendFor(new GetAccountStorageRequest);
     }
 
     /**
@@ -34,7 +34,7 @@ class AccountResource extends BaseResource
      */
     public function usage(): UsageStatsData
     {
-        return $this->sendFor(new GetAccountUsageRequest, UsageStatsData::class);
+        return $this->sendFor(new GetAccountUsageRequest);
     }
 
     /**
@@ -42,7 +42,7 @@ class AccountResource extends BaseResource
      */
     public function overageBudget(): AccountOverageBudgetData
     {
-        return $this->sendFor(new GetAccountOverageBudgetRequest, AccountOverageBudgetData::class);
+        return $this->sendFor(new GetAccountOverageBudgetRequest);
     }
 
     /**
@@ -53,9 +53,7 @@ class AccountResource extends BaseResource
     public function updateOverageBudget(?float $budgetDollars): AccountOverageBudgetData
     {
         return $this->sendFor(
-            new UpdateAccountOverageBudgetRequest(['budget_dollars' => $budgetDollars]),
-            AccountOverageBudgetData::class,
-        );
+            new UpdateAccountOverageBudgetRequest(['budget_dollars' => $budgetDollars]));
     }
 
     /**
@@ -66,6 +64,6 @@ class AccountResource extends BaseResource
      */
     public function embedOrigins(): AccountEmbedOriginsData
     {
-        return $this->sendFor(new GetAccountEmbedOriginsRequest, AccountEmbedOriginsData::class);
+        return $this->sendFor(new GetAccountEmbedOriginsRequest);
     }
 }

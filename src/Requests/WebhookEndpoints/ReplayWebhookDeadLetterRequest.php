@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -16,8 +17,10 @@ use Saloon\Http\Response;
 /**
  * The server queues the stored delivery again exactly as it was first sent; it does not
  * rebuild it from current data.
+ *
+ * @implements ProducesDto<WebhookDeadLetterData>
  */
-final class ReplayWebhookDeadLetterRequest extends Request
+final class ReplayWebhookDeadLetterRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

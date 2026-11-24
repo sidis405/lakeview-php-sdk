@@ -6,18 +6,22 @@ namespace Lakeview\Sdk\Requests\Videos;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\CaptionTranslationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class RequestCaptionTranslationRequest extends Request implements HasBody
+/** @implements ProducesDto<list<CaptionTranslationData>> */
+final class RequestCaptionTranslationRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
+    use HydratesDataList;
     use SendsPayload;
 
     #[Override]
@@ -34,12 +38,9 @@ final class RequestCaptionTranslationRequest extends Request implements HasBody
         return "/videos/{$this->encodePathParameter($this->videoId)}/caption-translations";
     }
 
-    /** @return array<CaptionTranslationData> */
+    /** @return list<CaptionTranslationData> */
     public function createDtoFromResponse(Response $response): array
     {
-        return array_map(
-            CaptionTranslationData::fromJsonApi(...),
-            (array) $response->json('data', []),
-        );
+        return $this->listFrom($response, CaptionTranslationData::fromJsonApi(...));
     }
 }

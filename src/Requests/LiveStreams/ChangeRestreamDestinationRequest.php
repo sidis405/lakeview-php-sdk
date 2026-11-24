@@ -9,6 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\RestreamDestinationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -16,7 +17,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 use SensitiveParameter;
 
-final class ChangeRestreamDestinationRequest extends Request implements HasBody
+/** @implements ProducesDto<RestreamDestinationData> */
+final class ChangeRestreamDestinationRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

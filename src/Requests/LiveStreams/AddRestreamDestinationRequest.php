@@ -9,6 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\RestreamDestinationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -18,8 +19,10 @@ use SensitiveParameter;
 
 /**
  * A live stream has at most 5 destinations; a 6th gets a 422.
+ *
+ * @implements ProducesDto<RestreamDestinationData>
  */
-final class AddRestreamDestinationRequest extends Request implements HasBody
+final class AddRestreamDestinationRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

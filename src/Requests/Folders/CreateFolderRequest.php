@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\FolderData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -17,8 +18,10 @@ use Saloon\Http\Response;
 /**
  * If a folder with this name already exists under the same parent, the server
  * returns that folder (200) instead of making a second one (201).
+ *
+ * @implements ProducesDto<FolderData>
  */
-final class CreateFolderRequest extends Request implements HasBody
+final class CreateFolderRequest extends Request implements HasBody, ProducesDto
 {
     use HasIdempotencyKey;
     use HydratesData;

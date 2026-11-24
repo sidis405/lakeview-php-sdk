@@ -7,12 +7,14 @@ namespace Lakeview\Sdk\Requests\LiveStreams;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\RestreamDestinationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class ListRestreamDestinationsRequest extends Request
+/** @implements ProducesDto<list<RestreamDestinationData>> */
+final class ListRestreamDestinationsRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesDataList;

@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Stats;
 
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\DailyRowData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -14,8 +15,10 @@ use Saloon\Http\Response;
 /**
  * One cursor page of Daily Rows, with its filters. The caller adds the `cursor`
  * from the page before, and asks again while `meta.next_cursor` is set.
+ *
+ * @implements ProducesDto<list<DailyRowData>>
  */
-final class ListDailyRowsRequest extends Request
+final class ListDailyRowsRequest extends Request implements ProducesDto
 {
     use HydratesDataList;
 

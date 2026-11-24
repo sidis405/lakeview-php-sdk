@@ -9,6 +9,7 @@ use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\FolderData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
@@ -18,8 +19,10 @@ use Saloon\Http\Response;
 /**
  * Gives a folder a new parent. The body always carries `parent_id`: null moves
  * the folder to the top level.
+ *
+ * @implements ProducesDto<FolderData>
  */
-final class MoveFolderRequest extends Request implements HasBody
+final class MoveFolderRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

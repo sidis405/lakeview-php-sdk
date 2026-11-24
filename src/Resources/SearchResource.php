@@ -21,6 +21,6 @@ class SearchResource extends BaseResource
      */
     public function query(string $query, array $filters = []): SearchResultData
     {
-        return $this->sendFor(new SearchRequest($query, $filters), SearchResultData::class);
+        return $this->sendFor(new SearchRequest($query, $filters));
     }
 }

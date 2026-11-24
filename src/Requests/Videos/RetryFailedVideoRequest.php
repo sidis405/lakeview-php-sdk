@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -15,8 +16,10 @@ use Saloon\Http\Response;
 
 /**
  * Reruns only the processing stages that failed, while a reprocess reruns them all.
+ *
+ * @implements ProducesDto<OperationData>
  */
-final class RetryFailedVideoRequest extends Request
+final class RetryFailedVideoRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;

@@ -7,12 +7,14 @@ namespace Lakeview\Sdk\Requests\WebhookEndpoints;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class GetWebhookEndpointRequest extends Request
+/** @implements ProducesDto<WebhookEndpointData> */
+final class GetWebhookEndpointRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesData;

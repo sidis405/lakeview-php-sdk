@@ -6,12 +6,14 @@ namespace Lakeview\Sdk\Requests\Account;
 
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\UsageStatsData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
-final class GetAccountUsageRequest extends Request
+/** @implements ProducesDto<UsageStatsData> */
+final class GetAccountUsageRequest extends Request implements ProducesDto
 {
     use HydratesData;
 

@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Folders;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\FolderShareLinkData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -15,8 +16,10 @@ use Saloon\Http\Response;
 /**
  * Only the active links, newest first, and none of them carries its url.
  * The server does not paginate this list.
+ *
+ * @implements ProducesDto<list<FolderShareLinkData>>
  */
-final class ListFolderShareLinksRequest extends Request
+final class ListFolderShareLinksRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesDataList;

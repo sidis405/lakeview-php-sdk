@@ -41,7 +41,7 @@ final class Operation
     /** @throws LakeviewRequestException */
     public function refresh(): OperationData
     {
-        return $this->latest = $this->sendFor(new GetOperationRequest($this->id), OperationData::class);
+        return $this->latest = $this->sendFor(new GetOperationRequest($this->id));
     }
 
     /**

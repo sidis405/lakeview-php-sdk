@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Folders;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\FolderData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -15,8 +16,10 @@ use Saloon\Http\Response;
 /**
  * The server omits `subfolders` and `videos` unless the `include` query
  * parameter asks for them.
+ *
+ * @implements ProducesDto<FolderData>
  */
-final class GetFolderRequest extends Request
+final class GetFolderRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesData;

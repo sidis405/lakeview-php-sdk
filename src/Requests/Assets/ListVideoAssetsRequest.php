@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Assets;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HydratesDataList;
 use Lakeview\Sdk\Data\AssetData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -14,8 +15,10 @@ use Saloon\Http\Response;
 
 /**
  * The server does not paginate this list, so it comes back whole.
+ *
+ * @implements ProducesDto<list<AssetData>>
  */
-final class ListVideoAssetsRequest extends Request
+final class ListVideoAssetsRequest extends Request implements ProducesDto
 {
     use EncodesPathParameters;
     use HydratesDataList;
