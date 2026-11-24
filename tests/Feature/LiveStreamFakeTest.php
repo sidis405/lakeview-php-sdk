@@ -143,6 +143,22 @@ it('sends the meeting bridge body as the JSON payload', function (): void {
     ]);
 });
 
+it('Lakeview::liveStreams()->meeting() sends whether the call is in English', function (): void {
+    $mock = Saloon::fake([
+        CreateMeetingBridgeRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'scheduled']), 201),
+    ]);
+
+    Lakeview::liveStreams()->meeting([
+        'title' => 'Investor call',
+        'meeting_url' => 'https://zoom.us/j/123',
+        'layout' => 'speaker',
+        'start' => 'now',
+        'in_english' => false,
+    ]);
+
+    expect($mock->getLastPendingRequest()->body()->all())->toHaveKey('in_english', false);
+});
+
 it('Lakeview::liveStreams()->goLive() and ->end() drive the synchronous transitions', function (): void {
     Saloon::fake([
         GoLiveRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'live']), 200),
@@ -174,6 +190,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
                 'status_label' => 'Connecting bot',
                 'failure_reason' => $failureReason,
                 'platform' => 'zoom',
+                'in_english' => false,
             ],
         ]), 201),
     ]);
@@ -185,6 +202,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
         'layout' => 'speaker',
         'start' => 'scheduled',
         'scheduled_start_at' => '2025-02-01T15:00:00Z',
+        'in_english' => false,
     ]))->dto();
 
     expect($stream->feederKind)->toBe('meeting-bridge')
@@ -194,6 +212,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
             'status_label' => 'Connecting bot',
             'failure_reason' => $failureReason,
             'platform' => 'zoom',
+            'in_english' => false,
         ]);
 })->with([
     'no failure' => [null],

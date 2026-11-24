@@ -18,7 +18,7 @@ final readonly class LiveStreamData
     use SerializesToArray;
 
     /**
-     * @param  array{status: string, status_label: string, failure_reason: ?string, platform: string}|null  $bridge  Null for an encoder stream.
+     * @param  array{status: string, status_label: string, failure_reason: ?string, platform: string, in_english: bool}|null  $bridge  Null for an encoder stream. `in_english` false means the meeting has no live transcript; captions come from the recording.
      * @param  array<string>  $availableActions
      * @param  list<RestreamDestinationData>  $restreamDestinations
      */
@@ -57,17 +57,6 @@ final readonly class LiveStreamData
 
         $meta = new WireAttributes((array) ($data['meta'] ?? []));
 
-        $bridge = null;
-        if ($attrs->nullableArray('bridge') !== null) {
-            $wireBridge = $attrs->object('bridge');
-            $bridge = [
-                'status' => $wireBridge->string('status'),
-                'status_label' => $wireBridge->string('status_label'),
-                'failure_reason' => $wireBridge->nullableString('failure_reason'),
-                'platform' => $wireBridge->string('platform'),
-            ];
-        }
-
         $ingest = $attrs->object('ingest');
 
         return new self(
@@ -91,7 +80,7 @@ final readonly class LiveStreamData
             archivedAt: $attrs->nullableString('archived_at'),
             createdAt: $attrs->nullableString('created_at'),
             updatedAt: $attrs->nullableString('updated_at'),
-            bridge: $bridge,
+            bridge: self::bridge($attrs),
             ingestServerUrl: $ingest->nullableString('server_url'),
             ingestStreamKey: $ingest->nullableString('stream_key'),
             availableActions: $meta->array('available_actions'),
@@ -100,5 +89,23 @@ final readonly class LiveStreamData
                 array_values($attrs->array('restream_destinations')),
             ),
         );
+    }
+
+    /** @return array{status: string, status_label: string, failure_reason: ?string, platform: string, in_english: bool}|null */
+    private static function bridge(WireAttributes $attrs): ?array
+    {
+        if ($attrs->nullableArray('bridge') === null) {
+            return null;
+        }
+
+        $wireBridge = $attrs->object('bridge');
+
+        return [
+            'status' => $wireBridge->string('status'),
+            'status_label' => $wireBridge->string('status_label'),
+            'failure_reason' => $wireBridge->nullableString('failure_reason'),
+            'platform' => $wireBridge->string('platform'),
+            'in_english' => $wireBridge->bool('in_english'),
+        ];
     }
 }
