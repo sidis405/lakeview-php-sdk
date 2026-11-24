@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.9.0...v0.10.0) (2026-11-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* videos()->tags() returns list<TagData> instead of list<string>; read the tag from TagData::$name.
+* CreateApiTokenRequest, ApiTokensResource::create() and ApiTokenData::$plainTextToken are removed. Create API keys in the dashboard. Claude-Session: https://claude.ai/code/session_01AdVRVYPKhvuXGUWCYyWcvH
+
+### Features
+
+* custom fields on videos, live streams and daily rows, and fieldSchemas() ([#189](https://github.com/sidis405/lakeview-php-sdk/issues/189)) ([1e16ef3](https://github.com/sidis405/lakeview-php-sdk/commit/1e16ef3d61a2275b07dc62936f46e6f9f9bf8192))
+* team_id and created_by on resource DTOs; drop API token creation ([#188](https://github.com/sidis405/lakeview-php-sdk/issues/188)) ([55b13ed](https://github.com/sidis405/lakeview-php-sdk/commit/55b13ed3339d7094bb909c9bd7c8186948c9b192))
+
 ## [0.9.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.8.1...v0.9.0) (2026-11-24)
 
 
