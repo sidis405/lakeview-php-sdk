@@ -10,6 +10,7 @@ use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
 use Lakeview\Sdk\Resources\AudioTracksResource;
 use Lakeview\Sdk\Resources\ExportsResource;
+use Lakeview\Sdk\Resources\FieldSchemasResource;
 use Lakeview\Sdk\Resources\FoldersResource;
 use Lakeview\Sdk\Resources\ImportsResource;
 use Lakeview\Sdk\Resources\LiveStreamsResource;
@@ -116,6 +117,11 @@ class Lakeview
     public function stats(): StatsResource
     {
         return new StatsResource($this->connector());
+    }
+
+    public function fieldSchemas(): FieldSchemasResource
+    {
+        return new FieldSchemasResource($this->connector());
     }
 
     public function capabilities(): Response

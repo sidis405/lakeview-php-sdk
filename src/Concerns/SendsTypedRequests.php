@@ -53,11 +53,12 @@ trait SendsTypedRequests
      * Asks for page 1, 2 and on up to `meta.last_page`, and returns every item as
      * one list. A filter set to false is left out. A null filter is sent as the
      * string 'null', which the server reads as "none", e.g. no parent or folder.
+     * A list is sent as one filter with several values.
      *
      * @template T of object
      *
      * @param  Closure(): Request  $newRequest
-     * @param  array<string, int|string|false|null>  $filters
+     * @param  array<string, int|string|list<string>|false|null>  $filters
      * @param  class-string<T>  $item
      * @return list<T>
      */
@@ -72,7 +73,11 @@ trait SendsTypedRequests
 
             foreach ($filters as $name => $value) {
                 if ($value !== false) {
-                    $request->query()->add($name, $value === null ? 'null' : (string) $value);
+                    $request->query()->add($name, match (true) {
+                        $value === null => 'null',
+                        is_array($value) => $value,
+                        default => (string) $value,
+                    });
                 }
             }
 

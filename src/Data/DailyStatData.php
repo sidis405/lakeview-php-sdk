@@ -6,12 +6,14 @@ namespace Lakeview\Sdk\Data;
 
 /**
  * One Video's viewing totals for one finished UTC day. `$completionRate` and
- * `$averagePercentWatched` are shares from 0 to 1.
+ * `$averagePercentWatched` are shares from 0 to 1. `$customFields` holds the Video's
+ * values as they are now, not as they were on that day.
  */
 final readonly class DailyStatData
 {
     use SerializesToArray;
 
+    /** @param  array<string, mixed>  $customFields */
     public function __construct(
         public string $id,
         public string $videoId,
@@ -24,6 +26,7 @@ final readonly class DailyStatData
         public float $averagePercentWatched,
         public ?string $changedAt,
         public bool $videoDeleted,
+        public array $customFields = [],
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -43,6 +46,7 @@ final readonly class DailyStatData
             averagePercentWatched: $attrs->float('average_percent_watched'),
             changedAt: $attrs->nullableString('changed_at'),
             videoDeleted: $attrs->bool('video_deleted'),
+            customFields: $attrs->array('custom_fields'),
         );
     }
 }

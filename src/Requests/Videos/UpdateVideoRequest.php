@@ -25,7 +25,7 @@ final class UpdateVideoRequest extends Request implements HasBody
     #[Override]
     protected Method $method = Method::PUT;
 
-    /** @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string}  $payload */
+    /** @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $payload */
     public function __construct(
         private readonly string $videoId,
         private readonly array $payload,

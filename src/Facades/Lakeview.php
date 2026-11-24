@@ -11,6 +11,7 @@ use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
 use Lakeview\Sdk\Resources\AudioTracksResource;
 use Lakeview\Sdk\Resources\ExportsResource;
+use Lakeview\Sdk\Resources\FieldSchemasResource;
 use Lakeview\Sdk\Resources\FoldersResource;
 use Lakeview\Sdk\Resources\ImportsResource;
 use Lakeview\Sdk\Resources\LiveStreamsResource;
@@ -38,6 +39,7 @@ use Lakeview\Sdk\Resources\WebhookEndpointsResource;
  * @method static ImportsResource imports()
  * @method static FoldersResource folders()
  * @method static SearchResource search()
+ * @method static FieldSchemasResource fieldSchemas()
  * @method static \Saloon\Http\Response capabilities()
  *
  * @see \Lakeview\Sdk\Lakeview

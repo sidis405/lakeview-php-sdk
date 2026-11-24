@@ -47,8 +47,10 @@ class LiveStreamsResource extends BaseResource
      * Only this response carries the ingest credentials (`ingestServerUrl`,
      * `ingestStreamKey`); store them now. A reserve accepts only `normal` for `latency_tier`.
      * Reads can also return `realtime`, which only meeting streams use.
+     * `custom_fields` holds values by field key and must fit the field schema: `field_schema_id`,
+     * or your Team's default schema without it. Send `custom_fields` whenever you send `field_schema_id`.
      *
-     * @param  array{title: string, dvr_mode?: bool, latency_tier?: string}  $payload
+     * @param  array{title: string, dvr_mode?: bool, latency_tier?: string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $payload
      */
     public function reserve(array $payload): LiveStreamData
     {
@@ -77,7 +79,9 @@ class LiveStreamsResource extends BaseResource
      * `in_english`: true gives the meeting a live transcript; false skips it, and
      * captions are made from the recording afterwards.
      *
-     * @param  array{title: string, meeting_url: string, layout: string, start: string, in_english: bool, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'|null}  $payload
+     * `custom_fields` and `field_schema_id` work as they do on `reserve()`.
+     *
+     * @param  array{title: string, meeting_url: string, layout: string, start: string, in_english: bool, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'|null, field_schema_id?: int, custom_fields?: array<string, mixed>}  $payload
      */
     public function meeting(array $payload): LiveStreamData
     {

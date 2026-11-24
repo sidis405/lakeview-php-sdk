@@ -9,6 +9,7 @@ use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
+use Lakeview\Sdk\Data\TagData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
@@ -47,32 +48,53 @@ class VideosResource extends BaseResource
      * `$tags` keeps only the videos that have every one of them; the server cleans each
      * tag the way it saves them, so 'Product Demo' finds 'product-demo'. Up to 20 tags.
      *
+     * `$customFields` keeps only the videos whose custom fields hold these values, by field
+     * key. Every field must match. A list of values is for a field that takes several;
+     * true and false are for a yes or no field.
+     * `$customFieldsMissing` keeps only the videos with no value for every one of these keys.
+     * `$fieldMismatches` keeps only the videos with a value that does not fit their field schema.
+     *
      * @param  list<string>  $tags
+     * @param  array<string, string|int|float|bool|list<string>>  $customFields
+     * @param  list<string>  $customFieldsMissing
      * @return list<VideoData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function list(int|false|null $folderId = false, array $tags = []): array
-    {
-        return $this->sendForAllPages(
-            fn (): ListVideosRequest => new ListVideosRequest,
-            ['filter[folder_id]' => $folderId, 'filter[tags]' => $tags === [] ? false : implode(',', $tags)],
-            VideoData::class,
-        );
+    public function list(
+        int|false|null $folderId = false,
+        array $tags = [],
+        array $customFields = [],
+        array $customFieldsMissing = [],
+        bool $fieldMismatches = false,
+    ): array {
+        $filters = ['filter[folder_id]' => $folderId, 'filter[tags]' => $tags === [] ? false : implode(',', $tags)];
+
+        foreach ($customFields as $key => $value) {
+            $filters["filter[custom_fields.{$key}]"] = match (true) {
+                is_bool($value) => $value ? 'true' : 'false',
+                is_float($value) => (string) $value,
+                default => $value,
+            };
+        }
+
+        $filters['filter[custom_fields_missing]'] = $customFieldsMissing === [] ? false : implode(',', $customFieldsMissing);
+        $filters['filter[field_mismatches]'] = $fieldMismatches ? 'true' : false;
+
+        return $this->sendForAllPages(fn (): ListVideosRequest => new ListVideosRequest, $filters, VideoData::class);
     }
 
     /**
      * Every tag on at least one of your videos, sorted by name, in the cleaned form
      * Lakeview saves: lowercase words joined by hyphens.
      *
-     * @return list<string>
+     * @return list<TagData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
     public function tags(): array
     {
-        /** @var list<string> */
-        return $this->connector->send(new ListTagsRequest)->throw()->dto();
+        return $this->sendForList(new ListTagsRequest, TagData::class);
     }
 
     /**
@@ -103,8 +125,10 @@ class VideosResource extends BaseResource
 
     /**
      * Creates an empty Video. It has no Source yet, so it stays pending until one is uploaded.
+     * `custom_fields` holds values by field key and must fit the field schema: `field_schema_id`,
+     * or your Team's default schema without it. Send `custom_fields` whenever you send `field_schema_id`.
      *
-     * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string}  $attributes
+     * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
@@ -114,7 +138,9 @@ class VideosResource extends BaseResource
     }
 
     /**
-     * @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string}  $attributes
+     * `custom_fields`, when sent, replaces every custom field value the Video has.
+     *
+     * @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */

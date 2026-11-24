@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests\Tags;
 
+use Lakeview\Sdk\Concerns\HydratesDataList;
+use Lakeview\Sdk\Data\TagData;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -14,6 +16,8 @@ use Saloon\Http\Response;
  */
 final class ListTagsRequest extends Request
 {
+    use HydratesDataList;
+
     #[Override]
     protected Method $method = Method::GET;
 
@@ -22,12 +26,9 @@ final class ListTagsRequest extends Request
         return '/tags';
     }
 
-    /** @return list<string> */
+    /** @return list<TagData> */
     public function createDtoFromResponse(Response $response): array
     {
-        /** @var array<array{attributes?: array{name?: string}}> $tags */
-        $tags = (array) $response->json('data', []);
-
-        return array_map(fn (array $tag): string => (string) ($tag['attributes']['name'] ?? ''), array_values($tags));
+        return $this->listFrom($response, TagData::fromJsonApi(...));
     }
 }

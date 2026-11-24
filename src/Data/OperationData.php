@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+/**
+ * `$teamId` and `$createdBy` are set on an export's Operation only; the API leaves
+ * them off every other Operation.
+ */
 final readonly class OperationData
 {
     use SerializesToArray;
@@ -23,6 +27,8 @@ final readonly class OperationData
         public ?string $errorReason,
         public ?int $pollAfterSeconds,
         public ?string $statusReason = null,
+        public ?int $teamId = null,
+        public ?CreatedByData $createdBy = null,
     ) {}
 
     /**
@@ -51,6 +57,8 @@ final readonly class OperationData
             errorReason: $error->nullableString('reason'),
             pollAfterSeconds: $pollAfter !== null ? (int) $pollAfter : null,
             statusReason: $attrs->nullableString('status_reason'),
+            teamId: $attrs->nullableInt('team_id'),
+            createdBy: CreatedByData::fromAttributes($attrs),
         );
     }
 

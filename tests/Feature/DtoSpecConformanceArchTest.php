@@ -16,6 +16,7 @@ use Lakeview\Sdk\Data\DuplicateContentData;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\ExportObjectData;
 use Lakeview\Sdk\Data\ExportVideoData;
+use Lakeview\Sdk\Data\FieldSchemaData;
 use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\ImportData;
@@ -30,6 +31,7 @@ use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Data\StorageStatsData;
+use Lakeview\Sdk\Data\TagData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
@@ -239,6 +241,20 @@ function dtoSchemaMappings(): array
             'path' => [...$componentsBase, 'DailyRowResource'],
             'aliases' => [],
         ],
+        'FieldSchemaData' => [
+            'dto' => FieldSchemaData::class,
+            'label' => 'FieldSchemaResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'FieldSchemaResource'],
+            'aliases' => [],
+        ],
+        'TagData' => [
+            'dto' => TagData::class,
+            'label' => 'TagResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'TagResource'],
+            'aliases' => [],
+        ],
         'RestreamDestinationData' => [
             'dto' => RestreamDestinationData::class,
             'label' => 'RestreamDestinationResource',
@@ -397,6 +413,8 @@ const DTO_DERIVED_PARAMETERS = [
         'videosCount' => 'From the top-level meta.videos_count of the folder show response.',
     ],
     'OperationData' => [
+        'teamId' => 'From `team_id` of ExportOperationResource; the plain OperationResource has no such attribute.',
+        'createdBy' => 'From `created_by` of ExportOperationResource; the plain OperationResource has no such attribute.',
         'progressStages' => 'Flattened from attributes.progress.stages (sibling of the progress->progressPercentage alias).',
         'errorReason' => 'Flattened from attributes.error.reason (sibling of the error->errorClass alias).',
     ],

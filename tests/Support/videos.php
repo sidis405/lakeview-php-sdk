@@ -68,6 +68,9 @@ function videoEnvelope(array $attrOverrides = []): array
                 'tags' => ['onboarding', 'product-demo'],
                 'team_id' => 42,
                 'created_by' => ['type' => 'api_key', 'id' => 7],
+                'custom_fields' => ['partner' => 'Acme', 'score' => 4, 'speakers' => ['Ann', 'Bo']],
+                'field_schema_id' => 12,
+                'field_mismatches' => [],
                 'created_at' => '2025-01-15T10:00:00Z',
                 'updated_at' => '2025-01-15T10:05:00Z',
             ], $attrOverrides),
@@ -242,7 +245,7 @@ function watchLinkResource(string $id = 'wl-1', ?string $url = null): array
 function tagsEnvelope(): array
 {
     return ['data' => [
-        ['id' => 'onboarding', 'type' => 'tags', 'attributes' => ['name' => 'onboarding']],
-        ['id' => 'product-demo', 'type' => 'tags', 'attributes' => ['name' => 'product-demo']],
+        ['id' => 'onboarding', 'type' => 'tags', 'attributes' => ['name' => 'onboarding', 'team_id' => 42, 'created_by' => ['type' => 'api_key', 'id' => 7]]],
+        ['id' => 'product-demo', 'type' => 'tags', 'attributes' => ['name' => 'product-demo', 'team_id' => 42, 'created_by' => null]],
     ]];
 }

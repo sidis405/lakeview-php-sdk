@@ -7,6 +7,8 @@ use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Data\TagData;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WatchLinkData;
@@ -19,6 +21,8 @@ dataset('teamOwnedDtos', [
     'ImportData' => [fn (): ImportData => ImportData::fromJsonApi(importEnvelope('running', ['total' => 1])['data'])],
     'WatchLinkData' => [fn (): WatchLinkData => WatchLinkData::fromJsonApi(watchLinkResource())],
     'FolderShareLinkData' => [fn (): FolderShareLinkData => FolderShareLinkData::fromJsonApi(folderShareLinkResource())],
+    'TagData' => [fn (): TagData => TagData::fromJsonApi(tagsEnvelope()['data'][0])],
+    'OperationData of an export' => [fn (): OperationData => OperationData::fromJsonApi(exportPollEnvelope('running')['data'])],
 ]);
 
 it('hydrates the team and the maker from the response', function (Closure $hydrate): void {

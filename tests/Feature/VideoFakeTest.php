@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\StorageStatsData;
+use Lakeview\Sdk\Data\TagData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
@@ -54,12 +55,18 @@ it('has no tags when the server sends none', function (): void {
     expect(Lakeview::videos()->get('vid-1')->tags)->toBe([]);
 });
 
-it('Lakeview::videos()->tags() lists the account tag names in the order the server sends', function (): void {
+it('Lakeview::videos()->tags() lists the tags in the order the server sends', function (): void {
     Saloon::fake([
         ListTagsRequest::class => MockResponse::make(tagsEnvelope(), 200),
     ]);
 
-    expect(Lakeview::videos()->tags())->toBe(['onboarding', 'product-demo']);
+    $tags = Lakeview::videos()->tags();
+
+    expect($tags)->toHaveCount(2)
+        ->and($tags[0])->toBeInstanceOf(TagData::class)
+        ->and($tags[0]->toArray())->toBe(['id' => 'onboarding', 'name' => 'onboarding', 'teamId' => 42, 'createdBy' => ['type' => 'api_key', 'id' => 7]])
+        ->and($tags[1]->name)->toBe('product-demo')
+        ->and($tags[1]->createdBy)->toBeNull();
 
     Saloon::assertSent(fn (ListTagsRequest $request): bool => $request->resolveEndpoint() === '/tags');
 });
