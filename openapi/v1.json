@@ -3597,6 +3597,139 @@
                 }
             }
         },
+        "/v1/field-schemas": {
+            "get": {
+                "operationId": "v1.field-schemas.index",
+                "description": "Returns your Team's field schemas, sorted by name. A field schema names the custom fields\na Video or a Live Stream can hold and the kind of value each one takes. The list is not\npaginated and field schemas can't be changed through the API.",
+                "summary": "List field schemas",
+                "tags": [
+                    "FieldSchemas"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Your Team's field schemas, sorted by name.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/FieldSchemaResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error (server_error); retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/folders/{folder}/share-links": {
             "get": {
                 "operationId": "v1.folders.share-links.index",
@@ -9784,7 +9917,7 @@
         "/v1/videos": {
             "get": {
                 "operationId": "v1.videos.index",
-                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. The two filters can be used together.",
+                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. Pass `filter[custom_fields.<key>]=<value>` to list only the Videos whose\ncustom field holds that value, `filter[custom_fields_missing]=a,b` for the Videos with no\nvalue for those fields, and `filter[field_mismatches]=true` for the Videos with fields that\ndo not match their field schema. The filters can be used together.",
                 "summary": "List Videos",
                 "tags": [
                     "Videos"
@@ -9808,6 +9941,28 @@
                         "example": "onboarding,product-demo"
                     },
                     {
+                        "name": "filter[custom_fields_missing]",
+                        "in": "query",
+                        "description": "Comma-separated custom field keys. Lists only the Videos that have no value set\nfor any of them.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*(,[a-z][a-z0-9_]*)*$"
+                        },
+                        "example": "partner,score"
+                    },
+                    {
+                        "name": "filter[field_mismatches]",
+                        "in": "query",
+                        "description": "Pass `true` to list only the Videos with custom fields that do not match their\nfield schema, the ones named in a Video's `field_mismatches`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "true"
+                            ]
+                        },
+                        "example": true
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "description": "Which page of results to return, starting at 1.",
@@ -9815,6 +9970,15 @@
                             "type": "integer",
                             "minimum": 1
                         }
+                    },
+                    {
+                        "name": "filter[custom_fields.<key>]",
+                        "in": "query",
+                        "description": "Put a custom field key in place of `<key>`. Lists only the Videos whose field equals the value, or has it among its values for a field that takes several. Send it for several keys, or as `filter[custom_fields.<key>][]` more than once for one key, and a Video must match them all.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Acme"
                     },
                     {
                         "$ref": "#/components/parameters/TraceId"
@@ -15098,6 +15262,28 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "field_schema_id": {
+                        "type": "integer",
+                        "description": "The id of the field schema the Live Stream's custom fields follow, from\n`GET /v1/field-schemas`. Leave it out to use your Team's default schema.",
+                        "examples": [
+                            12
+                        ]
+                    },
+                    "custom_fields": {
+                        "type": "object",
+                        "description": "The Live Stream's custom field values, by field key. Each value must fit its field in\nthe schema: text for a text field, a number for a number field, true or false for a\nyes or no field, one of the choices for a choice field, and a list for a field that\ntakes several values. A value that does not fit returns a 422 that names the field.\nRequired when you send `field_schema_id`.",
+                        "examples": [
+                            {
+                                "partner": "Acme",
+                                "score": 4,
+                                "speakers": [
+                                    "Ann",
+                                    "Bo"
+                                ]
+                            }
+                        ],
+                        "additionalProperties": {}
                     }
                 },
                 "required": [
@@ -15255,6 +15441,28 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "field_schema_id": {
+                        "type": "integer",
+                        "description": "The id of the field schema the Video's custom fields follow, from\n`GET /v1/field-schemas`. Leave it out to use your Team's default schema.",
+                        "examples": [
+                            12
+                        ]
+                    },
+                    "custom_fields": {
+                        "type": "object",
+                        "description": "The Video's custom field values, by field key. Each value must fit its field in the\nschema: text for a text field, a number for a number field, true or false for a yes\nor no field, one of the choices for a choice field, and a list for a field that\ntakes several values. A value that does not fit returns a 422 that names the field.\nRequired when you send `field_schema_id`.",
+                        "examples": [
+                            {
+                                "partner": "Acme",
+                                "score": 4,
+                                "speakers": [
+                                    "Ann",
+                                    "Bo"
+                                ]
+                            }
+                        ],
+                        "additionalProperties": {}
                     }
                 },
                 "required": [
@@ -15605,6 +15813,21 @@
                             },
                             "video_deleted": {
                                 "type": "boolean"
+                            },
+                            "custom_fields": {
+                                "type": "object",
+                                "description": "The Video's current custom field values, by field key, including corrections made\nafter this day. An empty object when it has none.",
+                                "examples": [
+                                    {
+                                        "partner": "Acme",
+                                        "score": 4,
+                                        "speakers": [
+                                            "Ann",
+                                            "Bo"
+                                        ]
+                                    }
+                                ],
+                                "additionalProperties": {}
                             }
                         }
                     }
@@ -15823,6 +16046,99 @@
                     "type"
                 ],
                 "title": "ExportOperationResource"
+            },
+            "FieldSchemaResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "field-schemas"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The id of the Team the field schema belongs to.",
+                                "examples": [
+                                    7
+                                ]
+                            },
+                            "name": {
+                                "type": "string",
+                                "description": "The field schema's name.",
+                                "examples": [
+                                    "Webinars"
+                                ]
+                            },
+                            "is_default": {
+                                "type": "boolean",
+                                "description": "Whether this is your Team's default field schema, the one a new Video or Live\nStream follows when you send no `field_schema_id`.",
+                                "examples": [
+                                    true
+                                ]
+                            },
+                            "fields": {
+                                "type": "array",
+                                "description": "The custom fields, in the order the dashboard shows them. `key` is the name to use\nin `custom_fields`. `type` is `text`, `number`, `boolean`, `choice` or `choices`.\n`multiple` means the field takes a list of values. `choices` lists the allowed\nvalues of a choice field and is empty for any other type.",
+                                "examples": [
+                                    [
+                                        {
+                                            "key": "partner",
+                                            "label": "Partner",
+                                            "type": "text",
+                                            "required": true,
+                                            "multiple": false,
+                                            "choices": []
+                                        }
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "required": {
+                                            "type": "boolean"
+                                        },
+                                        "multiple": {
+                                            "type": "boolean"
+                                        },
+                                        "choices": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "key",
+                                        "label",
+                                        "type",
+                                        "required",
+                                        "multiple",
+                                        "choices"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "FieldSchemaResource"
             },
             "FinalizeAudioTrackUploadData": {
                 "type": "object",
@@ -17001,6 +17317,43 @@
                                     "Quarterly all-hands"
                                 ]
                             },
+                            "custom_fields": {
+                                "type": "object",
+                                "description": "The stream's custom field values, by field key. An empty object when it has none. The\nfields come from its field schema.",
+                                "examples": [
+                                    {
+                                        "partner": "Acme",
+                                        "score": 4,
+                                        "speakers": [
+                                            "Ann",
+                                            "Bo"
+                                        ]
+                                    }
+                                ],
+                                "additionalProperties": {}
+                            },
+                            "field_schema_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "The id of the field schema the custom fields follow, or null when your Team has no\nfield schemas. `GET /v1/field-schemas` lists the schemas.",
+                                "examples": [
+                                    12
+                                ]
+                            },
+                            "field_mismatches": {
+                                "type": "array",
+                                "description": "The keys of the custom fields whose value does not fit the field schema: a required\nfield with no value, or a value kept from before the schema changed. Empty when\nevery field fits.",
+                                "examples": [
+                                    [
+                                        "partner"
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
                             "status": {
                                 "type": "string",
                                 "description": "Where the stream is in its life, always moving forward in this order, though it can\nskip a step: `scheduled` (no feed yet), `prep` (the feed is in and you can check it\non the monitor page, but viewers can't see it), `live` (viewers can watch), `ended`\n(the stream is over and no Video holds the recording yet) and `archived` (the\nrecording is a Video, at `video_id`).",
@@ -17361,6 +17714,43 @@
                                 "examples": [
                                     "Quarterly all-hands"
                                 ]
+                            },
+                            "custom_fields": {
+                                "type": "object",
+                                "description": "The stream's custom field values, by field key. An empty object when it has none. The\nfields come from its field schema.",
+                                "examples": [
+                                    {
+                                        "partner": "Acme",
+                                        "score": 4,
+                                        "speakers": [
+                                            "Ann",
+                                            "Bo"
+                                        ]
+                                    }
+                                ],
+                                "additionalProperties": {}
+                            },
+                            "field_schema_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "The id of the field schema the custom fields follow, or null when your Team has no\nfield schemas. `GET /v1/field-schemas` lists the schemas.",
+                                "examples": [
+                                    12
+                                ]
+                            },
+                            "field_mismatches": {
+                                "type": "array",
+                                "description": "The keys of the custom fields whose value does not fit the field schema: a required\nfield with no value, or a value kept from before the schema changed. Empty when\nevery field fits.",
+                                "examples": [
+                                    [
+                                        "partner"
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
                             },
                             "status": {
                                 "type": "string",
@@ -19064,6 +19454,28 @@
                         "examples": [
                             "normal"
                         ]
+                    },
+                    "field_schema_id": {
+                        "type": "integer",
+                        "description": "The id of the field schema the Live Stream's custom fields follow, from\n`GET /v1/field-schemas`. Leave it out to use your Team's default schema.",
+                        "examples": [
+                            12
+                        ]
+                    },
+                    "custom_fields": {
+                        "type": "object",
+                        "description": "The Live Stream's custom field values, by field key. Each value must fit its field in\nthe schema: text for a text field, a number for a number field, true or false for a\nyes or no field, one of the choices for a choice field, and a list for a field that\ntakes several values. A value that does not fit returns a 422 that names the field.\nRequired when you send `field_schema_id`.",
+                        "examples": [
+                            {
+                                "partner": "Acme",
+                                "score": 4,
+                                "speakers": [
+                                    "Ann",
+                                    "Bo"
+                                ]
+                            }
+                        ],
+                        "additionalProperties": {}
                     }
                 },
                 "required": [
@@ -19522,6 +19934,28 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "field_schema_id": {
+                        "type": "integer",
+                        "description": "The id of the field schema the Video's custom fields follow, from\n`GET /v1/field-schemas`. Leave it out, together with `custom_fields`, to keep the\nschema and the values as they are.",
+                        "examples": [
+                            12
+                        ]
+                    },
+                    "custom_fields": {
+                        "type": "object",
+                        "description": "The Video's custom field values, by field key. They replace all the current values.\nEach value must fit its field in the schema; a value that does not fit returns a\n422 that names the field. A value the Video already holds is accepted unchanged.\nRequired when you send `field_schema_id`.",
+                        "examples": [
+                            {
+                                "partner": "Acme",
+                                "score": 4,
+                                "speakers": [
+                                    "Ann",
+                                    "Bo"
+                                ]
+                            }
+                        ],
+                        "additionalProperties": {}
                     }
                 },
                 "required": [
@@ -19621,6 +20055,43 @@
                                     [
                                         "onboarding",
                                         "product-demo"
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "custom_fields": {
+                                "type": "object",
+                                "description": "The Video's custom field values, by field key. An empty object when it has none. The\nfields come from its field schema.",
+                                "examples": [
+                                    {
+                                        "partner": "Acme",
+                                        "score": 4,
+                                        "speakers": [
+                                            "Ann",
+                                            "Bo"
+                                        ]
+                                    }
+                                ],
+                                "additionalProperties": {}
+                            },
+                            "field_schema_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "The id of the field schema the custom fields follow, or null when your Team has no\nfield schemas. `GET /v1/field-schemas` lists the schemas.",
+                                "examples": [
+                                    12
+                                ]
+                            },
+                            "field_mismatches": {
+                                "type": "array",
+                                "description": "The keys of the custom fields whose value does not fit the field schema: a required\nfield with no value, or a value kept from before the schema changed. Empty when\nevery field fits.",
+                                "examples": [
+                                    [
+                                        "partner"
                                     ]
                                 ],
                                 "items": {

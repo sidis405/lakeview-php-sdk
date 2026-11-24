@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\FieldSchemas;
+
+use Lakeview\Sdk\Concerns\HydratesDataList;
+use Lakeview\Sdk\Data\FieldSchemaData;
+use Override;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+
+/**
+ * The server does not paginate this list.
+ */
+final class ListFieldSchemasRequest extends Request
+{
+    use HydratesDataList;
+
+    #[Override]
+    protected Method $method = Method::GET;
+
+    public function resolveEndpoint(): string
+    {
+        return '/field-schemas';
+    }
+
+    /** @return list<FieldSchemaData> */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return $this->listFrom($response, FieldSchemaData::fromJsonApi(...));
+    }
+}

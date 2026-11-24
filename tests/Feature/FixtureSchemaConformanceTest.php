@@ -39,6 +39,7 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'renditionResource' => [fn (): array => ['data' => renditionResource('rnd-1', 'video', '1080p', 5_000_000)], 'get', '/v1/renditions/{rendition}', 200],
     'playbackEnvelope' => [fn (): array => playbackEnvelope(), 'get', '/v1/videos/{video}/playback', 200],
     'folderResource' => [fn (): array => ['data' => folderResource(), 'meta' => ['subfolders_count' => 2, 'videos_count' => 5]], 'get', '/v1/folders/{folder}', 200],
+    'fieldSchemaResource' => [fn (): array => ['data' => [fieldSchemaResource()]], 'get', '/v1/field-schemas', 200],
     'tagsEnvelope' => [tagsEnvelope(...), 'get', '/v1/tags', 200],
     'videoListPage' => [fn (): array => videoListPage([videoEnvelope()['data']], 1, 2), 'get', '/v1/videos', 200],
     'watchLinkResource' => [fn (): array => ['data' => [watchLinkResource()]], 'get', '/v1/videos/{video}/watch-links', 200],

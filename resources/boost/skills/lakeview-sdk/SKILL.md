@@ -50,6 +50,7 @@ Lakeview::imports()          // ImportsResource
 Lakeview::folders()          // FoldersResource
 Lakeview::search()           // SearchResource
 Lakeview::stats()            // StatsResource
+Lakeview::fieldSchemas()     // FieldSchemasResource
 Lakeview::connector()        // LakeviewConnector (raw Saloon connector)
 ```
 
@@ -60,10 +61,10 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `VideoData` — a single Video resource.
 - `RenditionData` — an encoded Rendition.
 - `AssetData` — a human-authored or derived Asset attached to a Video.
-- `OperationData` — an async Operation handle (`status`, `statusReason`, `progressPercentage`, `progressStages`, `result`, `pollAfterSeconds`).
+- `OperationData` — an async Operation handle (`status`, `statusReason`, `progressPercentage`, `progressStages`, `result`, `pollAfterSeconds`). An export's Operation also carries `teamId` and `createdBy`.
 - `UploadSessionData` — a multipart Upload Session.
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
-- `CreatedByData` — who made a resource: `type` (`user` or `api_key`) and `id`. Videos, folders, upload sessions, live streams, imports, watch links and folder share links carry it as `createdBy`, next to `teamId` (the team they belong to). `createdBy` is null once that person or key has been deleted.
+- `CreatedByData` — who made a resource: `type` (`user` or `api_key`) and `id`. Videos, folders, upload sessions, live streams, imports, tags, watch links and folder share links carry it as `createdBy`, next to `teamId` (the team they belong to). `createdBy` is null once that person or key has been deleted.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
 - `LiveHostPreviewGrantData` — from `liveStreams()->hostPreviewGrant($id)`, for the stream owner's own preview: `grant`, `exp`, `passUrl`. The host's browser page POSTs `{"token": grant}` to `passUrl` for a live pass that takes no realtime seat. A grant works once, for 120 seconds, and only from a page on one of the stream's allowed sites, so get a new one for each swap.
@@ -264,11 +265,17 @@ $videos    = Lakeview::videos()->list();             // list<VideoData>, every v
 $videos    = Lakeview::videos()->list(null);         // videos not in any folder
 $videos    = Lakeview::videos()->list(7);            // videos directly inside folder 7
 $videos    = Lakeview::videos()->list(tags: ['onboarding', 'product-demo']); // only videos with every one of these tags; combines with a folder
+$videos    = Lakeview::videos()->list(customFields: ['partner' => 'Acme', 'speakers' => ['Ann', 'Bo']]); // only videos whose custom fields hold these values; a list is for a field that takes several
+$videos    = Lakeview::videos()->list(customFieldsMissing: ['partner']); // only videos with no value for these field keys
+$videos    = Lakeview::videos()->list(fieldMismatches: true);            // only videos with a value that does not fit their field schema
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
-$tags      = Lakeview::videos()->tags();             // list<string>, every tag in use, sorted by name
+$tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]); // $video->tags is list<string>, cleaned: 'Product Demo' becomes 'product-demo'
 $video     = Lakeview::videos()->update($id, ['title' => 'Updated', 'tags' => []]);
+$video     = Lakeview::videos()->create(['title' => 'Demo', 'field_schema_id' => 12, 'custom_fields' => ['partner' => 'Acme']]); // without field_schema_id, your Team's default schema
+$video     = Lakeview::videos()->update($id, ['title' => 'Demo', 'tags' => [], 'custom_fields' => ['partner' => 'Acme']]); // replaces every custom field value
+$schemas   = Lakeview::fieldSchemas()->list();       // list<FieldSchemaData>: id, teamId, name, isDefault, fields (key, label, type, required, multiple, choices)
             Lakeview::videos()->delete($id);           // void; 204
 $video     = Lakeview::videos()->archive($id);         // VideoData (synchronous)
 $operation = Lakeview::videos()->reprocess($id);       // OperationData
@@ -282,6 +289,8 @@ $link      = Lakeview::videos()->createWatchLink($id, ['expiry' => '7d', 'label'
 $link->url;                                          // shown only on this response; keep $link->id to revoke
             Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
+
+A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `fieldMismatches` (keys of the values that do not fit the schema). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
 
 `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none` (lasts until revoked); the server works out `expiresAt`.
 
@@ -402,7 +411,7 @@ $rows = Lakeview::stats()->daily(from: '2026-11-01', to: '2026-11-20');     // l
 $rows = Lakeview::stats()->daily(changedSince: '2026-11-20T02:00:00Z');     // rows changed since your last read
 ```
 
-A `DailyStatData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt` and `videoDeleted`. Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
+A `DailyStatData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt`, `videoDeleted` and `customFields` (the Video's values as they are now). Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
 
 ## Discovery: confirm against the live contract
 

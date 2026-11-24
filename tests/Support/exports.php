@@ -53,6 +53,8 @@ function exportPollEnvelope(
                 'status' => $status,
                 'rollup' => ['videos' => 1, 'objects' => 1],
                 'error' => $error,
+                'team_id' => 42,
+                'created_by' => ['type' => 'api_key', 'id' => 7],
             ],
         ],
         'meta' => [
@@ -73,6 +75,8 @@ function createExportEnvelope(string $id = 'exp-1'): array
                 'status' => 'queued',
                 'rollup' => ['videos' => 0, 'objects' => 0],
                 'error' => null,
+                'team_id' => 42,
+                'created_by' => ['type' => 'api_key', 'id' => 7],
             ],
         ],
         'meta' => [

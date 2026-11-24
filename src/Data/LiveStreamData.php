@@ -21,6 +21,8 @@ final readonly class LiveStreamData
      * @param  array{status: string, status_label: string, failure_reason: ?string, platform: string, in_english: bool}|null  $bridge  Null for an encoder stream. `in_english` false means the meeting has no live transcript; captions come from the recording.
      * @param  array<string>  $availableActions
      * @param  list<RestreamDestinationData>  $restreamDestinations
+     * @param  array<string, mixed>  $customFields  Values by field key; the keys come from the field schema.
+     * @param  list<string>  $fieldMismatches  Keys of the custom fields whose value does not fit the field schema.
      */
     public function __construct(
         public string $id,
@@ -50,6 +52,9 @@ final readonly class LiveStreamData
         public array $restreamDestinations = [],
         public ?int $teamId = null,
         public ?CreatedByData $createdBy = null,
+        public array $customFields = [],
+        public ?int $fieldSchemaId = null,
+        public array $fieldMismatches = [],
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -92,6 +97,9 @@ final readonly class LiveStreamData
             ),
             teamId: $attrs->nullableInt('team_id'),
             createdBy: CreatedByData::fromAttributes($attrs),
+            customFields: $attrs->array('custom_fields'),
+            fieldSchemaId: $attrs->nullableInt('field_schema_id'),
+            fieldMismatches: $attrs->stringList('field_mismatches'),
         );
     }
 

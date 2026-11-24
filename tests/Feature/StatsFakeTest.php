@@ -28,6 +28,7 @@ function dailyRow(string $id = 'vid-1:2026-11-20', string $videoId = 'vid-1'): a
             'average_percent_watched' => 0.6,
             'changed_at' => '2026-11-21T02:00:00.000000Z',
             'video_deleted' => false,
+            'custom_fields' => ['partner' => 'Acme'],
         ],
     ];
 }
@@ -89,5 +90,6 @@ it('fills a daily stat from the recorded answer', function (): void {
         'averagePercentWatched' => 0.6,
         'changedAt' => '2026-11-21T02:00:00.000000Z',
         'videoDeleted' => false,
+        'customFields' => ['partner' => 'Acme'],
     ]);
 });
