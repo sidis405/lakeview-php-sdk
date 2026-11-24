@@ -74,7 +74,7 @@ class LiveStreamsResource extends BaseResource
      * `overlap`, `beside` (the default) or `hide`. To change it before the meeting, cancel and
      * book again.
      *
-     * `in_english` is required. True gives the meeting a live transcript; false skips it, and
+     * `in_english`: true gives the meeting a live transcript; false skips it, and
      * captions are made from the recording afterwards.
      *
      * @param  array{title: string, meeting_url: string, layout: string, start: string, in_english: bool, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'|null}  $payload
