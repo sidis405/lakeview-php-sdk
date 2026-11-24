@@ -345,7 +345,7 @@ $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream,
 
 With `dvr_mode` on, the stream becomes a Video shortly after it ends, and `videoId` names it.
 
-A meeting stream needs no encoder: a bot joins the meeting and sends the feed. `layout` is `speaker` or `gallery`. `start` is `now`, or `scheduled` with a `scheduled_start_at`.
+A meeting stream needs no encoder: a bot joins the meeting and sends the feed. `layout` is `speaker` or `gallery`. `start` is `now`, or `scheduled` with a `scheduled_start_at`. The optional `screen_share` says where participants' video goes while someone shares their screen: `overlap`, `beside` (the default) or `hide`. It is fixed once booked; to change it, cancel and book again.
 
 ```php
 $stream = Lakeview::liveStreams()->meeting([
