@@ -68,20 +68,10 @@ class VideosResource extends BaseResource
         array $customFieldsMissing = [],
         bool $fieldMismatches = false,
     ): array {
-        $filters = ['filter[folder_id]' => $folderId, 'filter[tags]' => $tags === [] ? false : implode(',', $tags)];
-
-        foreach ($customFields as $key => $value) {
-            $filters["filter[custom_fields.{$key}]"] = match (true) {
-                is_bool($value) => $value ? 'true' : 'false',
-                is_float($value) => (string) $value,
-                default => $value,
-            };
-        }
-
-        $filters['filter[custom_fields_missing]'] = $customFieldsMissing === [] ? false : implode(',', $customFieldsMissing);
-        $filters['filter[field_mismatches]'] = $fieldMismatches ? 'true' : false;
-
-        return $this->sendForAllPages(fn (): ListVideosRequest => new ListVideosRequest, $filters, VideoData::class);
+        return $this->sendForAllPages(
+            fn (): ListVideosRequest => new ListVideosRequest($folderId, $tags, $customFields, $customFieldsMissing, $fieldMismatches),
+            VideoData::class,
+        );
     }
 
     /**

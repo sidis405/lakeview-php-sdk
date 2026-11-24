@@ -38,7 +38,7 @@ class FoldersResource extends BaseResource
      */
     public function list(int|false|null $parentId = false): array
     {
-        return $this->sendForAllPages(fn (): ListFoldersRequest => new ListFoldersRequest, ['filter[parent_id]' => $parentId], FolderData::class);
+        return $this->sendForAllPages(fn (): ListFoldersRequest => new ListFoldersRequest($parentId), FolderData::class);
     }
 
     /**

@@ -28,8 +28,7 @@ class StatsResource extends BaseResource
     public function daily(?string $from = null, ?string $to = null, ?string $changedSince = null): array
     {
         return $this->sendForAllCursorPages(
-            fn (): ListDailyRowsRequest => new ListDailyRowsRequest,
-            ['filter[from]' => $from, 'filter[to]' => $to, 'filter[changed_since]' => $changedSince],
+            fn (): ListDailyRowsRequest => new ListDailyRowsRequest($from, $to, $changedSince),
             DailyRowData::class,
         );
     }

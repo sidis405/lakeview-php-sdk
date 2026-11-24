@@ -12,8 +12,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * One page of folders. The caller adds the `page` and `filter[parent_id]` query
- * parameters, and asks again for each page up to `meta.last_page`.
+ * One page of folders, with its parent filter. The caller adds `page` and asks
+ * again for each page up to `meta.last_page`.
  */
 final class ListFoldersRequest extends Request
 {
@@ -21,6 +21,9 @@ final class ListFoldersRequest extends Request
 
     #[Override]
     protected Method $method = Method::GET;
+
+    /** `$parentId` false asks for every folder, null for the top-level ones. */
+    public function __construct(private readonly int|false|null $parentId = false) {}
 
     public function resolveEndpoint(): string
     {
@@ -31,5 +34,20 @@ final class ListFoldersRequest extends Request
     public function createDtoFromResponse(Response $response): array
     {
         return $this->listFrom($response, FolderData::fromJsonApi(...));
+    }
+
+    /**
+     * The server reads the string 'null' as "no parent".
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function defaultQuery(): array
+    {
+        if ($this->parentId === false) {
+            return [];
+        }
+
+        return ['filter[parent_id]' => $this->parentId === null ? 'null' : (string) $this->parentId];
     }
 }

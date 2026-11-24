@@ -12,8 +12,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * One page of videos, newest first. The caller adds the `page` and `filter[...]`
- * query parameters, and asks again for each page up to `meta.last_page`.
+ * One page of videos, newest first, with its filters. The caller adds `page`
+ * and asks again for each page up to `meta.last_page`.
  */
 final class ListVideosRequest extends Request
 {
@@ -21,6 +21,21 @@ final class ListVideosRequest extends Request
 
     #[Override]
     protected Method $method = Method::GET;
+
+    /**
+     * `$folderId` false asks for every video, null for the ones in no folder.
+     *
+     * @param  list<string>  $tags
+     * @param  array<string, string|int|float|bool|list<string>>  $customFields
+     * @param  list<string>  $customFieldsMissing
+     */
+    public function __construct(
+        private readonly int|false|null $folderId = false,
+        private readonly array $tags = [],
+        private readonly array $customFields = [],
+        private readonly array $customFieldsMissing = [],
+        private readonly bool $fieldMismatches = false,
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -31,5 +46,48 @@ final class ListVideosRequest extends Request
     public function createDtoFromResponse(Response $response): array
     {
         return $this->listFrom($response, VideoData::fromJsonApi(...));
+    }
+
+    /**
+     * The server reads the string 'null' as "in no folder". A list is sent as
+     * one filter with several values.
+     *
+     * @return array<string, string|list<string>>
+     */
+    #[Override]
+    protected function defaultQuery(): array
+    {
+        $query = [];
+
+        if ($this->folderId !== false) {
+            $query['filter[folder_id]'] = $this->folderId === null ? 'null' : (string) $this->folderId;
+        }
+
+        if ($this->tags !== []) {
+            $query['filter[tags]'] = implode(',', $this->tags);
+        }
+
+        foreach ($this->customFields as $key => $value) {
+            $query["filter[custom_fields.{$key}]"] = is_array($value) ? $value : $this->filterValue($value);
+        }
+
+        if ($this->customFieldsMissing !== []) {
+            $query['filter[custom_fields_missing]'] = implode(',', $this->customFieldsMissing);
+        }
+
+        if ($this->fieldMismatches) {
+            $query['filter[field_mismatches]'] = 'true';
+        }
+
+        return $query;
+    }
+
+    private function filterValue(string|int|float|bool $value): string
+    {
+        if (is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+
+        return (string) $value;
     }
 }

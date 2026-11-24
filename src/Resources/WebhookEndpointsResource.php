@@ -94,7 +94,7 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function deadLetters(): array
     {
-        return $this->sendForAllPages(fn (): ListWebhookDeadLettersRequest => new ListWebhookDeadLettersRequest, [], WebhookDeadLetterData::class);
+        return $this->sendForAllPages(fn (): ListWebhookDeadLettersRequest => new ListWebhookDeadLettersRequest, WebhookDeadLetterData::class);
     }
 
     /**
@@ -114,6 +114,6 @@ class WebhookEndpointsResource extends BaseResource
      */
     public function deliveryAttempts(): array
     {
-        return $this->sendForAllPages(fn (): ListWebhookDeliveryAttemptsRequest => new ListWebhookDeliveryAttemptsRequest, [], WebhookDeliveryAttemptData::class);
+        return $this->sendForAllPages(fn (): ListWebhookDeliveryAttemptsRequest => new ListWebhookDeliveryAttemptsRequest, WebhookDeliveryAttemptData::class);
     }
 }

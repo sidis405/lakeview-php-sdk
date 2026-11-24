@@ -12,7 +12,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * One cursor page of Daily Rows. The caller adds the filters and the `cursor`
+ * One cursor page of Daily Rows, with its filters. The caller adds the `cursor`
  * from the page before, and asks again while `meta.next_cursor` is set.
  */
 final class ListDailyRowsRequest extends Request
@@ -21,6 +21,12 @@ final class ListDailyRowsRequest extends Request
 
     #[Override]
     protected Method $method = Method::GET;
+
+    public function __construct(
+        private readonly ?string $from = null,
+        private readonly ?string $to = null,
+        private readonly ?string $changedSince = null,
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -31,5 +37,16 @@ final class ListDailyRowsRequest extends Request
     public function createDtoFromResponse(Response $response): array
     {
         return $this->listFrom($response, DailyRowData::fromJsonApi(...));
+    }
+
+    /** @return array<string, string> */
+    #[Override]
+    protected function defaultQuery(): array
+    {
+        return array_filter([
+            'filter[from]' => $this->from,
+            'filter[to]' => $this->to,
+            'filter[changed_since]' => $this->changedSince,
+        ], static fn (?string $value): bool => $value !== null);
     }
 }
