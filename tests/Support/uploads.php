@@ -131,7 +131,7 @@ function uploadSessionResource(array $attrOverrides = []): array
 function uploadPlanEnvelope(array $presignedPartNumbers, array $completedParts = [], int $partSize = 4, int $totalParts = 3): array
 {
     return [
-        'data' => uploadSessionResource(),
+        'data' => uploadSessionResource(['part_size' => $partSize, 'total_parts' => $totalParts]),
         'meta' => [
             'part_size' => $partSize,
             'total_parts' => $totalParts,

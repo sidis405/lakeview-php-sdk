@@ -103,7 +103,7 @@ it('splits the file into one PUT per part with the correct byte windows', functi
         ->and(storageCalls()[2]['content'])->toBe('89');
 });
 
-it('reads part_size from the server meta rather than hardcoding it', function (): void {
+it('reads part_size from the session rather than hardcoding it', function (): void {
     // part_size 7 over a 10-byte file → 2 parts of 7 / 3.
     Saloon::fake([
         CreateUploadSessionRequest::class => MockResponse::make(
@@ -408,8 +408,6 @@ it('doubles the backoff between part retries', function (): void {
     fakeStorage(['https://storage.test/uploads/u-1/parts/1' => 2]);
 
     $plan = UploadPlan::fromResponse(uploadSessionResource(), [
-        'part_size' => 4,
-        'total_parts' => 3,
         'presigned_urls' => [['part_number' => 1, 'url' => 'https://storage.test/uploads/u-1/parts/1']],
         'completed_parts' => [],
     ]);
@@ -417,6 +415,29 @@ it('doubles the backoff between part retries', function (): void {
     (new MultipartUploader)->uploadParts(tempUploadFile(), $plan);
 
     expect($this->pauses())->toBe([100, 200]);
+});
+
+it('refuses a file that is not the size its session was started for, before any part goes up', function (): void {
+    fakeStorage();
+
+    $plan = UploadPlan::fromResponse(uploadSessionResource(), [
+        'presigned_urls' => [['part_number' => 1, 'url' => 'https://storage.test/uploads/u-1/parts/1']],
+        'completed_parts' => [],
+    ]);
+
+    expect(fn (): ?array => (new MultipartUploader)->uploadParts(tempUploadFile('0123'), $plan))
+        ->toThrow(InvalidArgumentException::class, 'is 4 bytes, but its Upload Session was started for 10');
+
+    expect(storageAttempts())->toBe(0);
+});
+
+it('refuses a file that went missing after the session started', function (): void {
+    fakeStorage();
+
+    $plan = UploadPlan::fromResponse(uploadSessionResource(), ['presigned_urls' => [], 'completed_parts' => []]);
+
+    expect(fn (): ?array => @(new MultipartUploader)->uploadParts('/nonexistent/clip.mp4', $plan))
+        ->toThrow(InvalidArgumentException::class, 'missing, unreadable, or empty');
 });
 
 it('throws when starting an upload for an empty file', function (): void {

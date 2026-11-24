@@ -89,6 +89,16 @@ it('PUTs the body with its length, binary content type, timeouts and no redirect
         && $request->body() === 'abcd');
 });
 
+it('fails a PUT whose response carries no ETag, keeping the status', function (): void {
+    Http::fake(['storage.test/*' => Http::response('', 200)]);
+
+    $caught = catchStorageFailure(static fn (): string => PresignedStorage::put('https://storage.test/p/1', Utils::streamFor('abcd'), 4));
+
+    expect($caught)->toBeInstanceOf(StoragePutException::class)
+        ->and($caught->status())->toBe(200)
+        ->and($caught->getMessage())->toContain('no ETag');
+});
+
 it('classifies a failed PUT by its status', function (?int $status, bool $retryable): void {
     fakeStorageCapturingOptions(static fn (Request $request): mixed => $status === null
         ? connectFault($request)
@@ -223,6 +233,7 @@ it('never leaks the presigned query into exception text or the cause chain', fun
     fakeStorageCapturingOptions(static fn (Request $request): mixed => match ($scenario) {
         'transport fault', 'get transport fault' => connectFault($request),
         'unexpected error', 'get unexpected error' => throw new LogicException('Failed on '.$request->url()),
+        'blank etag' => Http::response('', 200, ['ETag' => '']),
         default => Http::response('denied', 403),
     });
 
@@ -234,7 +245,7 @@ it('never leaks the presigned query into exception text or the cause chain', fun
         ->and($caught->getMessage())->not->toContain('?')
         ->and($caught->getMessage())->not->toContain('X-Amz-Signature')
         ->and($caught->getPrevious())->toBeNull();
-})->with(['transport fault', 'unexpected error', 'denied', 'get transport fault', 'get unexpected error', 'get denied']);
+})->with(['transport fault', 'unexpected error', 'blank etag', 'denied', 'get transport fault', 'get unexpected error', 'get denied']);
 
 /**
  * Records every Http client event and global middleware call, which is where Telescope,

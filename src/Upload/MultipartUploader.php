@@ -9,9 +9,9 @@ use GuzzleHttp\Psr7\LimitStream;
 use GuzzleHttp\Psr7\Utils;
 use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\BacksOffExponentially;
-use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
+use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Http\PresignedStorage;
 use Lakeview\Sdk\Http\StoragePutException;
 use SensitiveParameter;
@@ -19,7 +19,6 @@ use SensitiveParameter;
 final class MultipartUploader
 {
     use BacksOffExponentially;
-    use PausesWithJitter;
 
     /**
      * Rejects a missing or empty file before any upload session exists, because a session
@@ -44,17 +43,22 @@ final class MultipartUploader
      * On a resume, the plan has URLs only for the parts still missing. Its `completedParts`
      * count toward progress and go into the returned part list without being uploaded again.
      * Returns null when `$onProgress` paused the upload: there is no full part list to finalize yet.
+     * The part size and count come from the plan's session.
      *
      * @param  Closure|null  $onProgress  Return false to pause after the current part.
      * @return ($onProgress is null ? list<array{part_number: int, etag: string}> : list<array{part_number: int, etag: string}>|null)
+     *
+     * @throws InvalidArgumentException When the file is missing, empty, or not the size the session was started for.
+     * @throws StoragePutException
      */
     public function uploadParts(
         string $filePath,
         UploadPlan $plan,
         ?Closure $onProgress = null,
     ): ?array {
-        $fileSize = (int) filesize($filePath);
-        $partSize = $plan->partSize;
+        $session = $plan->session;
+        $fileSize = $this->sizeMatching($filePath, $session);
+        $partSize = $session->partSize;
 
         $bytesUploaded = 0;
         foreach ($plan->completedParts as $part) {
@@ -80,7 +84,7 @@ final class MultipartUploader
                     bytesUploaded: $bytesUploaded,
                     totalBytes: $fileSize,
                     partsCompleted: $partsCompleted,
-                    totalParts: $plan->totalParts,
+                    totalParts: $session->totalParts,
                 ));
 
                 if ($continue === false) {
@@ -96,30 +100,32 @@ final class MultipartUploader
         return $parts;
     }
 
+    /**
+     * A file of another size would be cut at the wrong offsets, so it is refused before any part goes up.
+     *
+     * @throws InvalidArgumentException
+     */
+    private function sizeMatching(string $filePath, UploadSessionData $session): int
+    {
+        $fileSize = self::fileSize($filePath);
+
+        if ($fileSize !== $session->fileSize) {
+            throw new InvalidArgumentException(
+                "'{$filePath}' is {$fileSize} bytes, but its Upload Session was started for {$session->fileSize}."
+            );
+        }
+
+        return $fileSize;
+    }
+
     /** Opens a fresh stream for each attempt. A failed attempt may have read part of the body, and reusing it would send the retry short. */
     private function putWithRetry(#[SensitiveParameter] string $url, string $filePath, int $offset, int $length): string
     {
-        $attempt = 0;
-
-        while (true) {
-            $attempt++;
-
-            try {
-                $body = new LimitStream(
-                    Utils::streamFor(Utils::tryFopen($filePath, 'rb')),
-                    $length,
-                    $offset,
-                );
-
-                return PresignedStorage::put($url, $body, $length);
-            } catch (StoragePutException $exception) {
-                if ($attempt >= self::MAX_ATTEMPTS || ! $exception->isRetryable()) {
-                    throw $exception;
-                }
-
-                $this->pause($this->backoffMs($attempt));
-            }
-        }
+        return $this->retryingStorage(static fn (): string => PresignedStorage::put(
+            $url,
+            new LimitStream(Utils::streamFor(Utils::tryFopen($filePath, 'rb')), $length, $offset),
+            $length,
+        ));
     }
 
     private function partOffset(int $partNumber, int $partSize): int
