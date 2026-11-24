@@ -27,7 +27,7 @@ final class ListApiTokensRequest extends Request implements ProducesDto
 
     public function resolveEndpoint(): string
     {
-        return '/account/tokens';
+        return '/team/tokens';
     }
 
     /** @return list<ApiTokenData> */

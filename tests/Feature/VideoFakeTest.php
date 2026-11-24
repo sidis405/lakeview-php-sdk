@@ -198,8 +198,8 @@ dataset('envelopeLeakDtos', [
         'attributes' => [],
     ])],
     'UsageStatsData' => [fn (): UsageStatsData => UsageStatsData::fromJsonApi([
-        'id' => 'account-usage',
-        'type' => 'account-usage',
+        'id' => 'team-usage',
+        'type' => 'team-usage',
         'attributes' => [],
     ])],
 ]);

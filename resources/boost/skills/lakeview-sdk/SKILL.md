@@ -41,7 +41,7 @@ Lakeview::operations()       // OperationsResource
 Lakeview::exports()          // ExportsResource
 Lakeview::liveStreams()       // LiveStreamsResource
 Lakeview::webhookEndpoints() // WebhookEndpointsResource
-Lakeview::account()          // AccountResource
+Lakeview::team()          // TeamResource
 Lakeview::apiTokens()        // ApiTokensResource
 Lakeview::assets()           // AssetsResource
 Lakeview::audioTracks()      // AudioTracksResource
@@ -313,18 +313,18 @@ $link    = Lakeview::folders()->createShareLink($id, ['expiry' => 'none', 'label
            Lakeview::folders()->revokeShareLink($link->id); // void; 204
 ```
 
-## Account, assets, audio tracks and uploads (quick reference)
+## Team, assets, audio tracks and uploads (quick reference)
 
 ```php
-$budget    = Lakeview::account()->overageBudget();              // AccountOverageBudgetData
-$budget    = Lakeview::account()->updateOverageBudget(250.0);   // AccountOverageBudgetData; null clears the budget
-$origins   = Lakeview::account()->embedOrigins();               // AccountEmbedOriginsData; ->origins is list<string>, newest first
+$budget    = Lakeview::team()->overageBudget();              // TeamOverageBudgetData
+$budget    = Lakeview::team()->updateOverageBudget(250.0);   // TeamOverageBudgetData; null clears the budget
+$origins   = Lakeview::team()->embedOrigins();               // TeamEmbedOriginsData; ->origins is list<string>, newest first
 $asset     = Lakeview::assets()->update($assetId, $vtt, 'captions.vtt'); // AssetData; corrects a caption in place
 $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durationSeconds: 142); // AudioTrackData
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
 $check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData
-$storage   = Lakeview::account()->storage();                    // StorageStatsData: levelBytes, ledgerBytes, driftBytes, inSync, syncedAt
-$usage     = Lakeview::account()->usage();                      // UsageStatsData: meters, budget, liveStreaming
+$storage   = Lakeview::team()->storage();                    // StorageStatsData: levelBytes, ledgerBytes, driftBytes, inSync, syncedAt
+$usage     = Lakeview::team()->usage();                      // UsageStatsData: meters, budget, liveStreaming
 $asset     = Lakeview::assets()->attach($videoId, 'en', $vtt, 'captions.vtt'); // AssetData; a WebVTT or SRT caption file
 $asset     = Lakeview::assets()->get($assetId);                 // AssetData
              Lakeview::assets()->delete($assetId);              // void; 204
@@ -417,7 +417,7 @@ A `DailyRowData` is one Video's totals for one finished UTC day: `videoId`, `dat
 
 ## Discovery: confirm against the live contract
 
-Two surfaces keep this skill honest. Read them when a detail here is stale or when you need account-specific facts. **The live spec wins on any disagreement with this document.**
+Two surfaces keep this skill honest. Read them when a detail here is stale or when you need team-specific facts. **The live spec wins on any disagreement with this document.**
 
 - `https://withlakeview.com/docs/llms.txt` — curated index linking the machine-readable OpenAPI spec, the browsable API reference, and the capability endpoint.
-- `GET /api/v1/capabilities` via `Lakeview::connector()->send(new GetCapabilitiesRequest())` — returns what this specific token can do and what each operation costs, filtered by the token's abilities and the account's plan. Read it before driving an unfamiliar account.
+- `GET /api/v1/capabilities` via `Lakeview::connector()->send(new GetCapabilitiesRequest())` — returns what this specific token can do and what each operation costs, filtered by the token's abilities and the team's plan. Read it before driving an unfamiliar team.

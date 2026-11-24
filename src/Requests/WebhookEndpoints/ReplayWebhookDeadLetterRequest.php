@@ -33,7 +33,7 @@ final class ReplayWebhookDeadLetterRequest extends Request implements ProducesDt
 
     public function resolveEndpoint(): string
     {
-        return "/account/webhook/dead-letters/{$this->encodePathParameter($this->deadLetterId)}/replay";
+        return "/team/webhook/dead-letters/{$this->encodePathParameter($this->deadLetterId)}/replay";
     }
 
     public function createDtoFromResponse(Response $response): WebhookDeadLetterData

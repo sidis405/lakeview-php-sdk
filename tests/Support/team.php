@@ -23,8 +23,8 @@ function usageEnvelope(array $attributes = []): array
 {
     return [
         'data' => [
-            'id' => 'account-usage',
-            'type' => 'account-usage',
+            'id' => 'team-usage',
+            'type' => 'team-usage',
             'attributes' => array_merge([
                 'meters' => [
                     ['label' => 'Storage', 'meter' => 'storage', 'used' => 10_737_418_240, 'cap' => 107_374_182_400, 'unlimited' => false, 'projected' => null, 'projected_overage' => false],

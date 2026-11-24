@@ -14,7 +14,7 @@ it('Lakeview::apiTokens()->list() flattens a token list response into a list of 
         ListApiTokensRequest::class => MockResponse::make([
             'data' => [
                 tokenResource('tok-1', 'CI deploy token', ['videos:read', 'uploads:write']),
-                tokenResource('tok-2', 'Read only', ['account:read']),
+                tokenResource('tok-2', 'Read only', ['team:read']),
             ],
         ], 200),
     ]);

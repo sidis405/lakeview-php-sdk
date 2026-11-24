@@ -140,7 +140,7 @@ it('lists webhook dead letters into a list of flat DTOs', function (): void {
             [webhookDeadLetterResource('dl-1'), webhookDeadLetterResource('dl-2')],
             1,
             1,
-            'https://lakeview.test/api/v1/account/webhook/dead-letters',
+            'https://lakeview.test/api/v1/team/webhook/dead-letters',
         ), 200),
     ]);
 
@@ -184,7 +184,7 @@ it('lists delivery attempts and maps nullable fields', function (): void {
                 'response_time_ms' => null,
                 'error_message' => 'Connection refused',
             ]),
-        ], 1, 1, 'https://lakeview.test/api/v1/account/webhook/delivery-attempts'), 200),
+        ], 1, 1, 'https://lakeview.test/api/v1/team/webhook/delivery-attempts'), 200),
     ]);
 
     $list = Lakeview::webhookEndpoints()->deliveryAttempts();
@@ -207,8 +207,8 @@ it('lists delivery attempts and maps nullable fields', function (): void {
 });
 
 it('walks every page of dead letters and delivery attempts', function (): void {
-    $dead = 'https://lakeview.test/api/v1/account/webhook/dead-letters';
-    $attempts = 'https://lakeview.test/api/v1/account/webhook/delivery-attempts';
+    $dead = 'https://lakeview.test/api/v1/team/webhook/dead-letters';
+    $attempts = 'https://lakeview.test/api/v1/team/webhook/delivery-attempts';
 
     Saloon::fake([
         ListWebhookDeadLettersRequest::class => function (PendingRequest $request) use ($dead): MockResponse {

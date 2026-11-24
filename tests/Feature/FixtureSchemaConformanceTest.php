@@ -25,9 +25,9 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'operationEnvelope running' => [fn (): array => operationEnvelope('running', pollAfter: 2, metaPollAfter: 2), 'get', '/v1/operations/{operation}', 200],
     'operationEnvelope failed' => [fn (): array => operationEnvelope('failed', error: ['class' => 'transient', 'reason' => 'worker lost']), 'get', '/v1/operations/{operation}', 200],
     'videoEnvelope' => [fn (): array => videoEnvelope(), 'get', '/v1/videos/{video}', 200],
-    'storageEnvelope' => [fn (): array => storageEnvelope(), 'get', '/v1/account/storage', 200],
-    'usageEnvelope' => [fn (): array => usageEnvelope(), 'get', '/v1/account/usage', 200],
-    'tokenResource' => [fn (): array => ['data' => [tokenResource('tok-1', 'CI', ['videos:read'])]], 'get', '/v1/account/tokens', 200],
+    'storageEnvelope' => [fn (): array => storageEnvelope(), 'get', '/v1/team/storage', 200],
+    'usageEnvelope' => [fn (): array => usageEnvelope(), 'get', '/v1/team/usage', 200],
+    'tokenResource' => [fn (): array => ['data' => [tokenResource('tok-1', 'CI', ['videos:read'])]], 'get', '/v1/team/tokens', 200],
     'audioTrackEnvelope' => [fn (): array => audioTrackEnvelope(), 'patch', '/v1/audio-tracks/{audioTrack}', 200],
     'assetResource' => [fn (): array => ['data' => assetResource('ast-1', 'caption', 'en', 0)], 'get', '/v1/assets/{asset}', 200],
     'exportManifestBody' => [fn (): array => exportManifestBody([['key' => 'vid-1/source.mp4', 'url' => 'https://storage.test/a']]), 'get', '/v1/videos/{video}/export', 200],
@@ -52,8 +52,8 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'folderShareLinkResource created' => [fn (): array => ['data' => folderShareLinkResource('fsl-1', 'https://withlakeview.com/f/abc')], 'post', '/v1/folders/{folder}/share-links', 201],
     'folderListPage' => [fn (): array => folderListPage([folderResource(), folderResource('8', 'reports', 7)], 2, 3), 'get', '/v1/folders', 200],
     'webhookEndpointResource' => [fn (): array => ['data' => webhookEndpointResource()], 'get', '/v1/webhook-endpoints/{webhookEndpoint}', 200],
-    'webhookDeadLetterResource' => [fn (): array => listPage([webhookDeadLetterResource()], 1, 1, 'https://lakeview.test/api/v1/account/webhook/dead-letters'), 'get', '/v1/account/webhook/dead-letters', 200],
-    'webhookDeliveryAttemptResource' => [fn (): array => listPage([webhookDeliveryAttemptResource('att-1')], 1, 1, 'https://lakeview.test/api/v1/account/webhook/delivery-attempts'), 'get', '/v1/account/webhook/delivery-attempts', 200],
+    'webhookDeadLetterResource' => [fn (): array => listPage([webhookDeadLetterResource()], 1, 1, 'https://lakeview.test/api/v1/team/webhook/dead-letters'), 'get', '/v1/team/webhook/dead-letters', 200],
+    'webhookDeliveryAttemptResource' => [fn (): array => listPage([webhookDeliveryAttemptResource('att-1')], 1, 1, 'https://lakeview.test/api/v1/team/webhook/delivery-attempts'), 'get', '/v1/team/webhook/delivery-attempts', 200],
 ]);
 
 it('accepts a canonical (non-JSON:API) search body and hydrates SearchResultData from it', function (): void {
