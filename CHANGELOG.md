@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.9.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.8.1...v0.9.0) (2026-11-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* meeting() bookings must send in_english (bool); Lakeview refuses a booking without it.
+
+### Features
+
+* document restream_from on the meeting booking payload ([#180](https://github.com/sidis405/lakeview-php-sdk/issues/180)) ([22e9b70](https://github.com/sidis405/lakeview-php-sdk/commit/22e9b70b4e1c2be4d83cd5a861c276cf1a20c04d))
+* document screen_share on the meeting booking payload ([#182](https://github.com/sidis405/lakeview-php-sdk/issues/182)) ([68d1042](https://github.com/sidis405/lakeview-php-sdk/commit/68d1042147b215b4801c30e23fd022cd6849c787))
+* require in_english on the meeting booking payload ([#184](https://github.com/sidis405/lakeview-php-sdk/issues/184)) ([2f6e822](https://github.com/sidis405/lakeview-php-sdk/commit/2f6e822ba40902c23dbf9092a08e4bcef1208ed6))
+
+
+### Refactors
+
+* one place for the storage retry rule, void sends, payload bodies and the resource reader ([#176](https://github.com/sidis405/lakeview-php-sdk/issues/176)) ([740f943](https://github.com/sidis405/lakeview-php-sdk/commit/740f943a75fd6b23c07eff0b98c070aadd96a39d)), refs [#172](https://github.com/sidis405/lakeview-php-sdk/issues/172)
+* remove guards for states that cannot happen and share the cursor paging loop ([#177](https://github.com/sidis405/lakeview-php-sdk/issues/177)) ([6dfad13](https://github.com/sidis405/lakeview-php-sdk/commit/6dfad1392407caf03c044e03580dbfde15939824)), refs [#173](https://github.com/sidis405/lakeview-php-sdk/issues/173)
+
+
+### Documentation
+
+* show every public resource method in the Boost skill and point at lakeview's glossary ([#178](https://github.com/sidis405/lakeview-php-sdk/issues/178)) ([f6da6c6](https://github.com/sidis405/lakeview-php-sdk/commit/f6da6c6998c2b0b67049dce41efa097a88f773eb)), refs [#174](https://github.com/sidis405/lakeview-php-sdk/issues/174)
+
 ## [0.8.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.8.0...v0.8.1) (2026-11-21)
 
 
