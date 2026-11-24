@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.12.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.11.0...v0.12.0) (2026-11-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* the SDK says team, not account, and follows three Lakeview changes. `Lakeview::account()` is `Lakeview::team()`. `AccountResource` is `TeamResource`. `AccountOverageBudgetData` is `TeamOverageBudgetData` and `AccountEmbedOriginsData` is `TeamEmbedOriginsData`. The `Requests\Account` namespace is `Requests\Team`, and `GetAccountEmbedOriginsRequest`, `GetAccountOverageBudgetRequest`, `GetAccountStorageRequest`, `GetAccountUsageRequest` and `UpdateAccountOverageBudgetRequest` are `GetTeamEmbedOriginsRequest`, `GetTeamOverageBudgetRequest`, `GetTeamStorageRequest`, `GetTeamUsageRequest` and `UpdateTeamOverageBudgetRequest`. Every request that called an `/account/` path calls the `/team/` path. `Lakeview::stats()->daily()` calls `GET /daily-rows`, not `GET /stats/daily`. `VideoData` has two new required constructor arguments, `$origin` and `$liveStreamId`, after `$status`; code that builds a VideoData by position or without them must pass them.
+
+### Features
+
+* team paths, Live Rows and Video origin ([#195](https://github.com/sidis405/lakeview-php-sdk/issues/195)) ([dc46cb0](https://github.com/sidis405/lakeview-php-sdk/commit/dc46cb0f776a9403d2fa3f306fbbb385b43aea51))
+
 ## [0.11.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.10.0...v0.11.0) (2026-11-24)
 
 
