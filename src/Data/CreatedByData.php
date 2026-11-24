@@ -24,11 +24,13 @@ final readonly class CreatedByData
      */
     public static function fromAttributes(WireAttributes $attrs): ?self
     {
-        if ($attrs->nullableArray('created_by') === null) {
+        $maker = $attrs->nullableArray('created_by');
+
+        if ($maker === null) {
             return null;
         }
 
-        $maker = $attrs->object('created_by');
+        $maker = new WireAttributes($maker);
 
         return new self(
             type: $maker->requiredString('type'),
