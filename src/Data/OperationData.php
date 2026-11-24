@@ -48,11 +48,12 @@ final readonly class OperationData
         // The wire contract falls back to document meta when the attribute is null.
         $pollAfter = $attrs->nullableInt('poll_after_seconds') ?? new WireAttributes($documentMeta)->nullableInt('poll_after_seconds');
 
+        $status = $attrs->string('status');
+
         return new self(
             id: $attrs->id(),
             type: $attrs->string('type'),
-            status: OperationStatus::tryFrom($attrs->string('status'))
-                ?? throw new UnexpectedOperationStatusException($attrs->id(), $attrs->string('status')),
+            status: OperationStatus::tryFrom($status) ?? throw new UnexpectedOperationStatusException($attrs->id(), $status),
             progressPercentage: $progress->nullableInt('percentage'),
             progressStages: $progress->nullableArray('stages'),
             result: $attrs->nullableArray('result'),

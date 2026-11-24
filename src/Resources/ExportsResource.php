@@ -84,7 +84,7 @@ class ExportsResource extends BaseResource
      * @param  positive-int  $maxPolls  How many polls to make before giving up on a server that never finishes.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
-     * @throws OperationFailedException When the export ends `failed` or `cancelled`.
+     * @throws OperationFailedException When the Export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Export does not resolve within `$maxPolls`.
      * @throws ExportManifestMissingException When the Export succeeds without a manifest.
      */
@@ -108,9 +108,9 @@ class ExportsResource extends BaseResource
     /**
      * @param  positive-int  $maxPolls
      *
-     * @throws OperationFailedException When the export ends `failed` or `cancelled`.
-     * @throws OperationTimedOutException When the export does not succeed within `$maxPolls`.
-     * @throws ExportManifestMissingException When the export succeeds without a manifest.
+     * @throws OperationFailedException When the Export ends `failed` or `cancelled`.
+     * @throws OperationTimedOutException When the Export does not succeed within `$maxPolls`.
+     * @throws ExportManifestMissingException When the Export succeeds without a manifest.
      */
     private function waitForExport(string $exportId, int $maxPolls): ExportManifestData
     {

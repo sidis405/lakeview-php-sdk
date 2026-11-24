@@ -9,8 +9,6 @@ use Lakeview\Sdk\Data\OperationData;
 
 /**
  * One answer from `/exports/{id}`: the Export's progress, and its manifest once it has succeeded.
- *
- * @internal
  */
 final readonly class ExportPoll
 {

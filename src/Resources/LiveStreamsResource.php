@@ -97,7 +97,7 @@ class LiveStreamsResource extends BaseResource
         return $this->sendFor(new GetLivePlaybackRequest($liveStreamId, $sessionRef));
     }
 
-    /** A single-use, 120-second grant for the owner's own preview; get a new one for each swap. */
+    /** A single-use, 120-second grant for the host's own preview; get a new one for each swap. */
     public function hostPreviewGrant(string $liveStreamId): LiveHostPreviewGrantData
     {
         return $this->sendFor(new CreateHostPreviewGrantRequest($liveStreamId));
