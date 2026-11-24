@@ -48,6 +48,8 @@ final readonly class LiveStreamData
         #[SensitiveParameter] public ?string $ingestStreamKey,
         public array $availableActions,
         public array $restreamDestinations = [],
+        public ?int $teamId = null,
+        public ?CreatedByData $createdBy = null,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -88,6 +90,8 @@ final readonly class LiveStreamData
                 static fn (array $destination): RestreamDestinationData => RestreamDestinationData::fromAttributes((string) $destination['id'], new WireAttributes($destination)),
                 array_values($attrs->array('restream_destinations')),
             ),
+            teamId: $attrs->nullableInt('team_id'),
+            createdBy: CreatedByData::fromAttributes($attrs),
         );
     }
 

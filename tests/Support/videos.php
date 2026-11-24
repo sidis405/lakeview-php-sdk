@@ -66,6 +66,8 @@ function videoEnvelope(array $attrOverrides = []): array
                 'processing_stages' => null,
                 'folder_id' => null,
                 'tags' => ['onboarding', 'product-demo'],
+                'team_id' => 42,
+                'created_by' => ['type' => 'api_key', 'id' => 7],
                 'created_at' => '2025-01-15T10:00:00Z',
                 'updated_at' => '2025-01-15T10:05:00Z',
             ], $attrOverrides),
@@ -155,6 +157,8 @@ function importEnvelope(string $status, array $rollup): array
                 'type' => 'import',
                 'status' => $status,
                 'rollup' => $rollup,
+                'team_id' => 42,
+                'created_by' => ['type' => 'api_key', 'id' => 7],
             ],
         ],
         'meta' => [
@@ -217,6 +221,8 @@ function watchLinkResource(string $id = 'wl-1', ?string $url = null): array
     $attributes = [
         'label' => 'Client review',
         'viewer_watermark' => 'client@example.com',
+        'team_id' => 42,
+        'created_by' => ['type' => 'api_key', 'id' => 7],
         'status' => 'active',
         'expires_at' => '2026-07-08T09:00:00Z',
         'last_accessed_at' => null,

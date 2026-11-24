@@ -21,6 +21,8 @@ final readonly class ImportData
         public ?int $rollupFailed,
         public ?int $rollupSkipped,
         public ?int $pollAfterSeconds,
+        public ?int $teamId = null,
+        public ?CreatedByData $createdBy = null,
     ) {}
 
     /**
@@ -44,6 +46,8 @@ final readonly class ImportData
             rollupFailed: $rollup->nullableInt('failed'),
             rollupSkipped: $rollup->nullableInt('skipped'),
             pollAfterSeconds: $pollAfter !== null ? (int) $pollAfter : null,
+            teamId: $attrs->nullableInt('team_id'),
+            createdBy: CreatedByData::fromAttributes($attrs),
         );
     }
 }

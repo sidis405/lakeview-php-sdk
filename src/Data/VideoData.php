@@ -48,6 +48,8 @@ final readonly class VideoData
         // These two come last, with defaults, so callers that build VideoData positionally keep working.
         public ?int $folderId = null,
         public array $tags = [],
+        public ?int $teamId = null,
+        public ?CreatedByData $createdBy = null,
     ) {}
 
     /**
@@ -92,6 +94,8 @@ final readonly class VideoData
             availableActions: $meta->array('available_actions'),
             folderId: $attrs->nullableInt('folder_id'),
             tags: $attrs->stringList('tags'),
+            teamId: $attrs->nullableInt('team_id'),
+            createdBy: CreatedByData::fromAttributes($attrs),
         );
     }
 

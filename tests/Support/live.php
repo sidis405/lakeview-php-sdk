@@ -11,6 +11,8 @@ function liveStreamResource(array $attributeOverrides = [], array $overrides = [
             'title' => 'Launch keynote',
             'status' => 'live',
             'feeder_kind' => 'encoder',
+            'team_id' => 42,
+            'created_by' => ['type' => 'api_key', 'id' => 7],
             'video_id' => null,
             'watch_url' => 'https://watch.test/ls-1',
             'video_url' => null,

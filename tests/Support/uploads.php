@@ -115,6 +115,8 @@ function uploadSessionResource(array $attrOverrides = []): array
             'total_parts' => 3,
             'status' => 'uploading',
             'video_id' => null,
+            'team_id' => 42,
+            'created_by' => ['type' => 'api_key', 'id' => 7],
             'created_at' => '2025-01-01T00:00:00Z',
             'updated_at' => '2025-01-01T00:00:00Z',
         ], $attrOverrides),

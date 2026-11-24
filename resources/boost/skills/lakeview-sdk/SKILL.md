@@ -63,6 +63,7 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `OperationData` — an async Operation handle (`status`, `statusReason`, `progressPercentage`, `progressStages`, `result`, `pollAfterSeconds`).
 - `UploadSessionData` — a multipart Upload Session.
 - `UploadResult` — the outcome of `uploads()->start()` or `resume()`: carries the `UploadSessionData` and, when not paused, the finalized `VideoData`.
+- `CreatedByData` — who made a resource: `type` (`user` or `api_key`) and `id`. Videos, folders, upload sessions, live streams, imports, watch links and folder share links carry it as `createdBy`, next to `teamId` (the team they belong to). `createdBy` is null once that person or key has been deleted.
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
 - `LiveHostPreviewGrantData` — from `liveStreams()->hostPreviewGrant($id)`, for the stream owner's own preview: `grant`, `exp`, `passUrl`. The host's browser page POSTs `{"token": grant}` to `passUrl` for a live pass that takes no realtime seat. A grant works once, for 120 seconds, and only from a page on one of the stream's allowed sites, so get a new one for each swap.
