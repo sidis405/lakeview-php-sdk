@@ -68,7 +68,7 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
 - `LiveHostPreviewGrantData` — from `liveStreams()->hostPreviewGrant($id)`, for the host's own preview: `grant`, `exp`, `passUrl`. The host's browser page POSTs `{"token": grant}` to `passUrl` for a live pass that takes no realtime seat. A grant works once, for 120 seconds, and only from a page on one of the stream's allowed sites, so get a new one for each swap.
-- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages the last four, and the SDK fetches every page for you.
+- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages `liveStreams()->list()` and the last four, and the SDK fetches every page for you.
 - `WatchLinkData` and `FolderShareLinkData` — a link that lets anyone watch a video, or every video under a folder, without signing in. `url` is set only on the create response; store it then.
 - `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
 
@@ -211,7 +211,7 @@ Resource methods throw the typed exception.
 
 **Full typed exception list** (one per API error code):
 
-`ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `SpendBudgetExceededException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveDisabledException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServiceUnavailableException`, `ServerErrorException`. An unrecognized code yields `UnknownApiException`.
+`ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `SpendBudgetExceededException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveDisabledException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServiceUnavailableException`, `ServerErrorException`, `ConflictException`, `RequestRejectedException`. A `ConflictException` is a 409 with no more specific code, and a `RequestRejectedException` is a 415 or a 419. An unrecognized code yields `UnknownApiException`.
 
 Non-retryable errors surface immediately. Retryable errors (`$retryable === true`) are retried automatically by the connector up to 3 times with backoff; only the final failure after all attempts raises the exception.
 
@@ -290,7 +290,7 @@ $link->url;                                          // shown only on this respo
             Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
 
-A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). A `VideoData` also carries `origin` (`uploaded`, `imported` or `live`) and `liveStreamId` (set only on the recording of a Live Stream). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does.
+A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). A `VideoData` also carries `origin` (`uploaded`, `imported` or `live`) and `liveStreamId` (set only on the recording of a Live Stream). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does. `liveStreams()->updateCustomFields($id, ['custom_fields' => [...]])` replaces every custom field value of a Live Stream; add `field_schema_id` to move it to another field schema.
 
 `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none` (lasts until revoked); the server works out `expiresAt`.
 
@@ -404,7 +404,7 @@ $dest = Lakeview::liveStreams()->changeRestreamDestination($liveStreamId, $dest-
         Lakeview::liveStreams()->removeRestreamDestination($liveStreamId, $dest->id);
 ```
 
-The stream key is never read back: `keySet` is always true. `state` is `idle`, `pushing` or `failing`, with `failureReason`; `LiveStreamData::$restreamDestinations` lists them too. A change takes effect the next time the feed connects. The `WebhookEvent::LIVESTREAM_RESTREAM_FAILED` and `WebhookEvent::LIVESTREAM_RESTREAM_RECOVERED` webhooks carry the live stream as `data` and the `destination_id` and `reason` in `meta`.
+The stream key is never read back. `state` is `idle`, `pushing` or `failing`, with `failureReason`; `LiveStreamData::$restreamDestinations` lists them too. A change takes effect the next time the feed connects. The `WebhookEvent::LIVESTREAM_RESTREAM_FAILED` and `WebhookEvent::LIVESTREAM_RESTREAM_RECOVERED` webhooks carry the live stream as `data` and the `destination_id` and `reason` in `meta`.
 
 ## Daily Rows (quick reference)
 

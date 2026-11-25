@@ -21,7 +21,6 @@ function expectRestreamDestination(RestreamDestinationData $destination, string 
         'label' => 'LinkedIn company page',
         'platform' => 'linkedin',
         'url' => 'rtmps://live-api.linkedin.com/live',
-        'keySet' => true,
         'state' => 'failing',
         'failureReason' => 'connection refused',
         'stateChangedAt' => '2026-11-21T10:00:00.000000Z',

@@ -7,9 +7,11 @@ use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateMeetingBridgeRequest;
+use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamCustomFieldsRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideosRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
+use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
@@ -117,6 +119,21 @@ it('Lakeview::liveStreams()->reserve() sends the field schema and the custom fie
         ->and($stream->fieldSchemaId)->toBe(12);
 
     Saloon::assertSent(fn (CreateLiveStreamRequest $request): bool => $request->body()->all() === ['title' => 'Launch keynote', 'field_schema_id' => 12, 'custom_fields' => CUSTOM_FIELDS]);
+});
+
+it('Lakeview::liveStreams()->updateCustomFields() sends the custom fields that replace the current ones', function (): void {
+    Saloon::fake([
+        UpdateLiveStreamCustomFieldsRequest::class => MockResponse::make(liveStreamEnvelope(['custom_fields' => ['partner' => 'Globex'], 'field_schema_id' => 14]), 200),
+    ]);
+
+    $stream = Lakeview::liveStreams()->updateCustomFields('ls-1', ['field_schema_id' => 14, 'custom_fields' => ['partner' => 'Globex']]);
+
+    expect($stream->customFields)->toBe(['partner' => 'Globex'])
+        ->and($stream->fieldSchemaId)->toBe(14);
+
+    Saloon::assertSent(fn (UpdateLiveStreamCustomFieldsRequest $request, Response $response): bool => $response->getPendingRequest()->getMethod() === Method::PUT
+        && $response->getPendingRequest()->getUrl() === 'https://withlakeview.com/api/v1/live-streams/ls-1/custom-fields'
+        && $request->body()->all() === ['field_schema_id' => 14, 'custom_fields' => ['partner' => 'Globex']]);
 });
 
 it('Lakeview::liveStreams()->meeting() sends the field schema and the custom fields', function (): void {

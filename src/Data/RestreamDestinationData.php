@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Data;
 
 /**
- * A place a live stream's feed is also pushed to. The stream key is never read back:
- * `$keySet` is always true. `$state` is `idle`, `pushing` or `failing`, and
- * `$failureReason` says why the last push failed.
+ * A place a live stream's feed is also pushed to. The stream key is never read back.
+ * `$state` is `idle`, `pushing` or `failing`, and `$failureReason` says why the last
+ * push failed.
  */
 final readonly class RestreamDestinationData
 {
@@ -18,7 +18,6 @@ final readonly class RestreamDestinationData
         public string $label,
         public string $platform,
         public string $url,
-        public bool $keySet,
         public string $state,
         public ?string $failureReason,
         public string $stateChangedAt,
@@ -51,7 +50,6 @@ final readonly class RestreamDestinationData
             label: $attrs->string('label'),
             platform: $attrs->string('platform'),
             url: $attrs->string('url'),
-            keySet: $attrs->bool('key_set'),
             state: $attrs->string('state'),
             failureReason: $attrs->nullableString('failure_reason'),
             stateChangedAt: $attrs->string('state_changed_at'),
