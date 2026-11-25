@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.13.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.12.0...v0.13.0) (2026-11-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* three changes for callers.
+    - `RestreamDestinationData::$keySet` is removed. It was always true; drop any read of it.
+    - `liveStreams()->list()` now asks the server for every page and returns all live streams, so one call can make several requests. The return type is still `list<LiveStreamData>`.
+    - A 409 with the `conflict` code now raises `ConflictException`, and a 415 or 419 with the `request_rejected` code raises `RequestRejectedException`. Both extend `InvalidRequestException`; neither is a `ValidationFailedException` or an `UnknownApiException` any more.
+
+### Features
+
+* live stream custom fields, a paged live stream list, and two new exceptions ([#197](https://github.com/sidis405/lakeview-php-sdk/issues/197)) ([52b8182](https://github.com/sidis405/lakeview-php-sdk/commit/52b81821c909f9ca24f1225ebc97ecda6af91067))
+
 ## [0.12.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.11.0...v0.12.0) (2026-11-24)
 
 
