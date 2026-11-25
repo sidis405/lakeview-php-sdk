@@ -34,7 +34,7 @@ class LiveStreamsResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * Every live stream, newest first. The server pages this list, and this asks for every page.
+     * Every Live Stream, newest first. The server pages this list, and the SDK asks for every page.
      *
      * @return list<LiveStreamData>
      */
@@ -65,8 +65,7 @@ class LiveStreamsResource extends BaseResource
     /**
      * `custom_fields` replaces every custom field value the Live Stream has. Send
      * `field_schema_id` to move it to another field schema; without it the Live Stream
-     * keeps its schema. The server refuses values with a 422 when the Live Stream has no
-     * field schema to check them against.
+     * keeps its schema. The server refuses values with a 422 when the Team has no field schema.
      *
      * @param  array{custom_fields: array<string, mixed>, field_schema_id?: int}  $payload
      */
