@@ -51,6 +51,8 @@ final class ApiExceptionFactory
         'live_stream_state_conflict' => ['class' => LiveStreamStateConflictException::class, 'retryable' => false],
         'service_unavailable' => ['class' => ServiceUnavailableException::class, 'retryable' => true],
         'server_error' => ['class' => ServerErrorException::class, 'retryable' => true],
+        'conflict' => ['class' => ConflictException::class, 'retryable' => false],
+        'request_rejected' => ['class' => RequestRejectedException::class, 'retryable' => false],
     ];
 
     public static function fromResponse(Response $response, ?Throwable $senderException = null): LakeviewRequestException

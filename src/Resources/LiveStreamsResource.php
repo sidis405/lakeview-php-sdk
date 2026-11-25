@@ -22,6 +22,7 @@ use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListRestreamDestinationsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\RemoveRestreamDestinationRequest;
+use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamCustomFieldsRequest;
 use Saloon\Http\BaseResource;
 use SensitiveParameter;
 
@@ -32,10 +33,14 @@ class LiveStreamsResource extends BaseResource
 {
     use SendsTypedRequests;
 
-    /** @return list<LiveStreamData> */
+    /**
+     * Every live stream, newest first. The server pages this list, and this asks for every page.
+     *
+     * @return list<LiveStreamData>
+     */
     public function list(): array
     {
-        return $this->sendFor(new ListLiveStreamsRequest);
+        return $this->sendForAllPages(fn (): ListLiveStreamsRequest => new ListLiveStreamsRequest);
     }
 
     public function get(string $liveStreamId): LiveStreamData
@@ -55,6 +60,19 @@ class LiveStreamsResource extends BaseResource
     public function reserve(array $payload): LiveStreamData
     {
         return $this->sendFor(new CreateLiveStreamRequest($payload));
+    }
+
+    /**
+     * `custom_fields` replaces every custom field value the Live Stream has. Send
+     * `field_schema_id` to move it to another field schema; without it the Live Stream
+     * keeps its schema. The server refuses values with a 422 when the Live Stream has no
+     * field schema to check them against.
+     *
+     * @param  array{custom_fields: array<string, mixed>, field_schema_id?: int}  $payload
+     */
+    public function updateCustomFields(string $liveStreamId, array $payload): LiveStreamData
+    {
+        return $this->sendFor(new UpdateLiveStreamCustomFieldsRequest($liveStreamId, $payload));
     }
 
     public function goLive(string $liveStreamId): LiveStreamData

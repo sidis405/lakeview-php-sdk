@@ -35,6 +35,8 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'exportPollEnvelope running' => [fn (): array => exportPollEnvelope('running'), 'get', '/v1/exports/{export}', 200],
     'exportPollEnvelope succeeded' => [fn (): array => exportPollEnvelope('succeeded', exportManifestBody([['key' => 'vid-1/source.mp4', 'url' => 'https://storage.test/a']], 'library')), 'get', '/v1/exports/{export}', 200],
     'liveStreamEnvelope' => [fn (): array => liveStreamEnvelope(), 'get', '/v1/live-streams/{liveStream}', 200],
+    'liveStreamEnvelope custom fields' => [fn (): array => liveStreamEnvelope(), 'put', '/v1/live-streams/{liveStream}/custom-fields', 200],
+    'liveStreamResource list' => [fn (): array => listPage([liveStreamResource(), liveStreamResource(overrides: ['id' => 'ls-2'])], 1, 2, 'https://lakeview.test/api/v1/live-streams'), 'get', '/v1/live-streams', 200],
     'importEnvelope' => [fn (): array => importEnvelope('running', ['total' => 10, 'landed' => 4, 'failed' => 1, 'skipped' => 2]), 'post', '/v1/imports', 202],
     'renditionResource' => [fn (): array => ['data' => renditionResource('rnd-1', 'video', '1080p', 5_000_000)], 'get', '/v1/renditions/{rendition}', 200],
     'playbackEnvelope' => [fn (): array => playbackEnvelope(), 'get', '/v1/videos/{video}/playback', 200],

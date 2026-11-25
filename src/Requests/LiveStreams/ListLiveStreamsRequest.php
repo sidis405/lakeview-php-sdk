@@ -13,7 +13,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The server does not paginate this list, so it comes back whole.
+ * One page of live streams, newest first. The caller adds `page` and asks
+ * again for each page up to `meta.last_page`.
  *
  * @implements ProducesDto<list<LiveStreamData>>
  */

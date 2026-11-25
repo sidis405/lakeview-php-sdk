@@ -15,25 +15,27 @@ use Lakeview\Sdk\Requests\LiveStreams\GetLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\PendingRequest;
 use Saloon\Laravel\Facades\Saloon;
 
-it('Lakeview::liveStreams()->list() flattens the live streams index into a list of flat DTOs', function (): void {
+it('Lakeview::liveStreams()->list() walks every page and returns one list', function (): void {
     Saloon::fake([
-        ListLiveStreamsRequest::class => MockResponse::make([
-            'data' => [
-                liveStreamResource(['title' => 'First']),
-                liveStreamResource(['title' => 'Second', 'status' => 'ended'], ['id' => 'ls-2']),
-            ],
-        ], 200),
+        ListLiveStreamsRequest::class => function (PendingRequest $request): MockResponse {
+            $page = (int) $request->query()->get('page');
+            $rows = $page === 1
+                ? [liveStreamResource(['title' => 'First']), liveStreamResource(['title' => 'Second', 'status' => 'ended'], ['id' => 'ls-2'])]
+                : [liveStreamResource(['title' => 'Third'], ['id' => 'ls-3'])];
+
+            return MockResponse::make(listPage($rows, $page, 2, 'https://lakeview.test/api/v1/live-streams'), 200);
+        },
     ]);
 
     $list = Lakeview::liveStreams()->list();
 
-    expect($list)->toHaveCount(2)
-        ->and($list[0])->toBeInstanceOf(LiveStreamData::class)
-        ->and($list[0]->title)->toBe('First');
+    expect(array_map(fn (LiveStreamData $stream): array => [$stream->id, $stream->title], $list))
+        ->toBe([['ls-1', 'First'], ['ls-2', 'Second'], ['ls-3', 'Third']]);
 
-    Saloon::assertSent(ListLiveStreamsRequest::class);
+    Saloon::assertSentCount(2);
 });
 
 it('flattens the JSON:API live stream envelope so consumers read flat fields', function (): void {

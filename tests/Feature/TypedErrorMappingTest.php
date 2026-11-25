@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Exceptions\ConflictException;
 use Lakeview\Sdk\Exceptions\FeatureNotOnPlanException;
 use Lakeview\Sdk\Exceptions\ForbiddenException;
 use Lakeview\Sdk\Exceptions\IdempotencyConflictInFlightException;
@@ -18,6 +19,7 @@ use Lakeview\Sdk\Exceptions\MethodNotAllowedException;
 use Lakeview\Sdk\Exceptions\MissingAbilityException;
 use Lakeview\Sdk\Exceptions\ProviderBudgetExhaustedException;
 use Lakeview\Sdk\Exceptions\RateLimitedException;
+use Lakeview\Sdk\Exceptions\RequestRejectedException;
 use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Exceptions\ServerErrorException;
 use Lakeview\Sdk\Exceptions\ServiceUnavailableException;
@@ -118,6 +120,8 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     'live_stream_state_conflict' => ['live_stream_state_conflict', LiveStreamStateConflictException::class, 409, 'invalid_request', false, null],
     'service_unavailable' => ['service_unavailable', ServiceUnavailableException::class, 503, 'server', true, 30],
     'server_error' => ['server_error', ServerErrorException::class, 500, 'server', true, 5],
+    'conflict' => ['conflict', ConflictException::class, 409, 'invalid_request', false, null],
+    'request_rejected' => ['request_rejected', RequestRejectedException::class, 415, 'invalid_request', false, null],
 ]);
 
 it('exposes the cost estimate from the document meta on a denial', function (string $code, string $expectedClass, int $status): void {
