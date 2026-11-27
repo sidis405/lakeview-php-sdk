@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.13.0...v0.13.1) (2026-11-27)
+
+
+### Features
+
+* manage team embed origins and read Video stats ([#201](https://github.com/sidis405/lakeview-php-sdk/issues/201)) ([a4b0247](https://github.com/sidis405/lakeview-php-sdk/commit/a4b0247b5beddc0ed4c2bbc24c48746f4db0652c))
+
 ## [0.13.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.12.0...v0.13.0) (2026-11-25)
 
 
