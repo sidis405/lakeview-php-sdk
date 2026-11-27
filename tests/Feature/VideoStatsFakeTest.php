@@ -13,32 +13,8 @@ use Saloon\Laravel\Facades\Saloon;
 
 it("reads a Video's Viewer Rows across cursor pages with the same filter", function (): void {
     Saloon::fake([
-        MockResponse::make([
-            'data' => [[
-                'type' => 'viewer-rows',
-                'id' => 'row-1',
-                'attributes' => [
-                    'viewer_ref' => 'member-1',
-                    'live_seconds_watched' => 60,
-                    'on_demand_seconds_watched' => 12,
-                    'changed_at' => '2026-11-21T02:00:00Z',
-                ],
-            ]],
-            'meta' => ['next_cursor' => 'page-2'],
-        ]),
-        MockResponse::make([
-            'data' => [[
-                'type' => 'viewer-rows',
-                'id' => 'row-2',
-                'attributes' => [
-                    'viewer_ref' => 'member-2',
-                    'live_seconds_watched' => 0,
-                    'on_demand_seconds_watched' => 42,
-                    'changed_at' => null,
-                ],
-            ]],
-            'meta' => ['next_cursor' => null],
-        ]),
+        MockResponse::make(viewerRowPage([viewerRow()], 'page-2')),
+        MockResponse::make(viewerRowPage([viewerRow('row-2', 'member-2', 0, 42, null)], null)),
     ]);
 
     $rows = Lakeview::videos()->viewers('vid-1', changedSince: '2026-11-20T00:00:00Z');
@@ -62,10 +38,7 @@ it("reads a Video's Viewer Rows across cursor pages with the same filter", funct
 });
 
 it('filters Viewer Rows by Viewer Ref when given', function (?string $viewerRef, array $query): void {
-    Saloon::fake([ListVideoViewersRequest::class => MockResponse::make([
-        'data' => [],
-        'meta' => ['next_cursor' => null],
-    ])]);
+    Saloon::fake([ListVideoViewersRequest::class => MockResponse::make(viewerRowPage([], null))]);
 
     expect(Lakeview::videos()->viewers('vid-1', viewerRef: $viewerRef))->toBe([]);
 
@@ -76,17 +49,7 @@ it('filters Viewer Rows by Viewer Ref when given', function (?string $viewerRef,
 ]);
 
 it('reads the live, on-demand and whole Video Totals from the response', function (): void {
-    Saloon::fake([GetVideoTotalsRequest::class => MockResponse::make([
-        'data' => [
-            'id' => 'vid-1',
-            'type' => 'video-totals',
-            'attributes' => [
-                'live' => ['viewers' => 4, 'plays' => 5, 'minutes_watched' => 20, 'completion_rate' => null, 'average_percent_watched' => null],
-                'on_demand' => ['viewers' => 7, 'plays' => 9, 'minutes_watched' => 32.5, 'completion_rate' => 0.25, 'average_percent_watched' => 0.5],
-                'whole' => ['viewers' => 9, 'plays' => 14, 'minutes_watched' => 52.5, 'completion_rate' => 0.25, 'average_percent_watched' => 0.5],
-            ],
-        ],
-    ])]);
+    Saloon::fake([GetVideoTotalsRequest::class => MockResponse::make(videoTotalsEnvelope())]);
 
     expect(Lakeview::videos()->totals('vid-1')->toArray())->toBe([
         'id' => 'vid-1',

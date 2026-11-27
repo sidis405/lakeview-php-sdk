@@ -64,3 +64,44 @@ function liveRowPage(array $rows, ?string $nextCursor): array
         'meta' => ['path' => 'https://lakeview.test/api/v1/live-rows', 'per_page' => 100, 'next_cursor' => $nextCursor, 'prev_cursor' => null],
     ];
 }
+
+/** A Viewer Row as `/v1/videos/{video}/viewers` answers it. */
+function viewerRow(string $id = 'row-1', string $viewerRef = 'member-1', int $liveSeconds = 60, int $onDemandSeconds = 12, ?string $changedAt = '2026-11-21T02:00:00Z'): array
+{
+    return [
+        'id' => $id,
+        'type' => 'viewer-rows',
+        'attributes' => [
+            'viewer_ref' => $viewerRef,
+            'live_seconds_watched' => $liveSeconds,
+            'on_demand_seconds_watched' => $onDemandSeconds,
+            'changed_at' => $changedAt,
+        ],
+    ];
+}
+
+/** @param  list<array<string, mixed>>  $rows */
+function viewerRowPage(array $rows, ?string $nextCursor): array
+{
+    return [
+        'data' => $rows,
+        'links' => ['first' => null, 'last' => null, 'prev' => null, 'next' => $nextCursor === null ? null : "https://lakeview.test/api/v1/videos/vid-1/viewers?cursor={$nextCursor}"],
+        'meta' => ['path' => 'https://lakeview.test/api/v1/videos/vid-1/viewers', 'per_page' => 100, 'next_cursor' => $nextCursor, 'prev_cursor' => null],
+    ];
+}
+
+/** Video Totals as `/v1/videos/{video}/totals` answers them. The live part's shares are null until the live has ended. */
+function videoTotalsEnvelope(): array
+{
+    return [
+        'data' => [
+            'id' => 'vid-1',
+            'type' => 'video-totals',
+            'attributes' => [
+                'live' => ['viewers' => 4, 'plays' => 5, 'minutes_watched' => 20, 'completion_rate' => null, 'average_percent_watched' => null],
+                'on_demand' => ['viewers' => 7, 'plays' => 9, 'minutes_watched' => 32.5, 'completion_rate' => 0.25, 'average_percent_watched' => 0.5],
+                'whole' => ['viewers' => 9, 'plays' => 14, 'minutes_watched' => 52.5, 'completion_rate' => 0.25, 'average_percent_watched' => 0.5],
+            ],
+        ],
+    ];
+}

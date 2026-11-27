@@ -184,8 +184,8 @@ it('Lakeview::team()->embedOrigins() fetches the embed-origin allowlist in serve
 ]);
 
 dataset('embed origin writes', [
-    'add' => ['addEmbedOrigin', AddTeamEmbedOriginRequest::class, Method::POST, ['origin' => 'http://localhost:8080'], []],
-    'remove' => ['removeEmbedOrigin', RemoveTeamEmbedOriginRequest::class, Method::DELETE, [], ['origin' => 'http://localhost:8080']],
+    'add' => ['addEmbedOrigin', AddTeamEmbedOriginRequest::class, Method::POST, ['origin' => 'http://localhost:8080'], [], ['http://localhost:8080', 'https://shop.example.com']],
+    'remove' => ['removeEmbedOrigin', RemoveTeamEmbedOriginRequest::class, Method::DELETE, [], ['origin' => 'http://localhost:8080'], ['https://shop.example.com', 'https://watch.example.com']],
 ]);
 
 it('sends the embed origin and returns the Origin Allowlist in server order', function (
@@ -194,10 +194,8 @@ it('sends the embed origin and returns the Origin Allowlist in server order', fu
     Method $method,
     array $body,
     array $query,
+    array $origins,
 ): void {
-    $origins = $method === Method::POST
-        ? ['http://localhost:8080', 'https://shop.example.com']
-        : ['https://shop.example.com', 'https://watch.example.com'];
     $response = [
         'data' => [
             'id' => '42',
@@ -226,7 +224,7 @@ it('sends the embed origin and returns the Origin Allowlist in server order', fu
     });
 })->with('embed origin writes');
 
-it('throws when the API Token lacks the ability to change the Origin Allowlist', function (string $operation, string $requestClass): void {
+it('throws when the API Token lacks the ability to change the Origin Allowlist', function (string $operation, string $requestClass, Method $method, array $body, array $query, array $origins): void {
     Saloon::fake([$requestClass => MockResponse::make([
         'errors' => [[
             'status' => '403',

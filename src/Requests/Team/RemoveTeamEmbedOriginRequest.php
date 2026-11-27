@@ -34,6 +34,8 @@ final class RemoveTeamEmbedOriginRequest extends Request implements ProducesDto
         return $this->oneFrom($response, TeamEmbedOriginsData::fromJsonApi(...));
     }
 
+    /** @return array<string, string> */
+    #[Override]
     protected function defaultQuery(): array
     {
         return ['origin' => $this->origin];
