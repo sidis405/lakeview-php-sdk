@@ -10,10 +10,12 @@ use Lakeview\Sdk\Data\TeamEmbedOriginsData;
 use Lakeview\Sdk\Data\TeamOverageBudgetData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Requests\Team\AddTeamEmbedOriginRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamEmbedOriginsRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamOverageBudgetRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamStorageRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamUsageRequest;
+use Lakeview\Sdk\Requests\Team\RemoveTeamEmbedOriginRequest;
 use Lakeview\Sdk\Requests\Team\UpdateTeamOverageBudgetRequest;
 use Saloon\Http\BaseResource;
 
@@ -65,5 +67,21 @@ class TeamResource extends BaseResource
     public function embedOrigins(): TeamEmbedOriginsData
     {
         return $this->sendFor(new GetTeamEmbedOriginsRequest);
+    }
+
+    /**
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function addEmbedOrigin(string $origin): TeamEmbedOriginsData
+    {
+        return $this->sendFor(new AddTeamEmbedOriginRequest($origin));
+    }
+
+    /**
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function removeEmbedOrigin(string $origin): TeamEmbedOriginsData
+    {
+        return $this->sendFor(new RemoveTeamEmbedOriginRequest($origin));
     }
 }

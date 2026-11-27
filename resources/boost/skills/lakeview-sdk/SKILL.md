@@ -68,7 +68,7 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
 - `LiveHostPreviewGrantData` — from `liveStreams()->hostPreviewGrant($id)`, for the host's own preview: `grant`, `exp`, `passUrl`. The host's browser page POSTs `{"token": grant}` to `passUrl` for a live pass that takes no realtime seat. A grant works once, for 120 seconds, and only from a page on one of the stream's allowed sites, so get a new one for each swap.
-- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages `liveStreams()->list()` and the last four, and the SDK fetches every page for you.
+- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages `liveStreams()->list()` and the last four, and the SDK fetches every page for you. `videos()->viewers()`, `stats()->daily()` and `stats()->liveDaily()` are cursor-paged, and the SDK walks every cursor page too.
 - `WatchLinkData` and `FolderShareLinkData` — a link that lets anyone watch a video, or every video under a folder, without signing in. `url` is set only on the create response; store it then.
 - `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
 
@@ -269,6 +269,8 @@ $videos    = Lakeview::videos()->list(customFields: ['partner' => 'Acme', 'speak
 $videos    = Lakeview::videos()->list(customFieldsMissing: ['partner']); // only videos with no value for these field keys
 $videos    = Lakeview::videos()->list(notMatchingFields: true);            // only videos with a value that does not match its field schema
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
+$viewers   = Lakeview::videos()->viewers($id, viewerRef: $viewerRef, changedSince: $lastRead); // list<ViewerRowData>, all cursor pages
+$totals    = Lakeview::videos()->totals($id);      // VideoTotalsData with live, onDemand and whole
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]); // $video->tags is list<string>, cleaned: 'Product Demo' becomes 'product-demo'
@@ -289,6 +291,8 @@ $link      = Lakeview::videos()->createWatchLink($id, ['expiry' => '7d', 'label'
 $link->url;                                          // shown only on this response; keep $link->id to revoke
             Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
+
+A `ViewerRowData` is one `viewer_ref`'s viewing of a Video: `viewerRef`, `liveSecondsWatched` (of the Live Stream the Video was recorded from, 0 when there was none), `onDemandSecondsWatched` and `changedAt`; rows are ordered by `viewerRef`. `VideoTotalsData` has `live`, `onDemand` and `whole`, each an array of `viewers`, `plays`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1); the two shares in `live` are null until the first nightly count after the live has ended, or always for a Video not recorded from a live. Both are counted each night for finished UTC days, so today's viewing is not in them yet.
 
 A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). A `VideoData` also carries `origin` (`uploaded`, `imported` or `live`) and `liveStreamId` (set only on the recording of a Live Stream). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does. `liveStreams()->updateCustomFields($id, ['custom_fields' => [...]])` replaces every custom field value of a Live Stream; add `field_schema_id` to move it to another field schema.
 
@@ -319,6 +323,8 @@ $link    = Lakeview::folders()->createShareLink($id, ['expiry' => 'none', 'label
 $budget    = Lakeview::team()->overageBudget();              // TeamOverageBudgetData
 $budget    = Lakeview::team()->updateOverageBudget(250.0);   // TeamOverageBudgetData; null clears the budget
 $origins   = Lakeview::team()->embedOrigins();               // TeamEmbedOriginsData; ->origins is list<string>, newest first
+$origins   = Lakeview::team()->addEmbedOrigin('https://shop.example.com');    // TeamEmbedOriginsData, the list after the change
+$origins   = Lakeview::team()->removeEmbedOrigin('https://shop.example.com'); // TeamEmbedOriginsData, the list after the change
 $asset     = Lakeview::assets()->update($assetId, $vtt, 'captions.vtt'); // AssetData; corrects a caption in place
 $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durationSeconds: 142); // AudioTrackData
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
@@ -330,6 +336,8 @@ $asset     = Lakeview::assets()->get($assetId);                 // AssetData
              Lakeview::assets()->delete($assetId);              // void; 204
 $rendition = Lakeview::renditions()->get($renditionId);         // RenditionData
 ```
+
+Adding and removing an Origin Allowlist entry takes an API Token with `origins:write`. Both calls return `TeamEmbedOriginsData` with the full Origin Allowlist, newest first, and are safe to repeat. An entry is `http` or `https` `scheme://host[:port]` with no path or wildcard; a Team lists at most 50.
 
 ## API tokens and search (quick reference)
 
