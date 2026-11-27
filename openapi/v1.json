@@ -8687,6 +8687,311 @@
                         }
                     }
                 }
+            },
+            "post": {
+                "operationId": "v1.team.embed-origins.store",
+                "description": "Allows one more origin (`http` or `https`, `scheme://host[:port]`, with no path and no\nwildcard) to embed the Team's Videos. Adding an origin that is already listed changes\nnothing and still succeeds, so the call is safe to repeat. A Team can list 50 origins; one\nmore gets a 422. Returns the list after the change.",
+                "summary": "Add an origin to the Team's Origin Allowlist",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EmbedOriginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The origins allowed to embed your Videos after the change, newest first.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TeamEmbedOriginsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.team.embed-origins.destroy",
+                "description": "Stops one origin from embedding the Team's Videos. Removing an origin that is not listed\nchanges nothing and still succeeds, so the call is safe to repeat. Returns the list after\nthe change.",
+                "summary": "Remove an origin from the Team's Origin Allowlist",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "name": "origin",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The origins allowed to embed your Videos after the change, newest first.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TeamEmbedOriginsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/v1/team/overage-budget": {
@@ -10020,6 +10325,145 @@
                     },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight). The Upload Session can no longer be cancelled in its current state (conflict).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/videos/{video}/totals": {
+            "get": {
+                "operationId": "v1.videos.totals.show",
+                "description": "Returns the Video's all-time viewing as three parts: `live` is the viewing of the Live\nStream the Video was recorded from, `on_demand` is the viewing of the Video itself, and\n`whole` is both together. Each part has viewers, plays, minutes watched, completion rate\nand average percent watched. A viewer with a `viewer_ref` counts once in a part however\nmany days they came back, and once in `whole` when they watched both live and on demand.\nA viewer without a `viewer_ref` is counted once per Playback Session. The totals are counted\neach night for finished UTC days, so today's viewing is not in them yet. A Video that was\nnot recorded from a live answers in the same shape, with an empty `live` part.",
+                "summary": "Get a Video's Totals",
+                "tags": [
+                    "VideoTotals"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Video's all-time totals.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VideoTotalsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -12638,6 +13082,250 @@
                 }
             }
         },
+        "/v1/videos/{video}/viewers": {
+            "get": {
+                "operationId": "v1.videos.viewers.index",
+                "description": "Returns one row for each `viewer_ref` that played the Video, or the Live Stream it was\nrecorded from, with the seconds that viewer watched live and on demand, ordered by\n`viewer_ref`, in cursor pages. A part of the Video or a minute of the live counts once per\nviewer, however often and on however many devices it was played. Viewing without a\n`viewer_ref` has no row. The rows are counted each night for finished UTC days, so today's\nviewing is not in them yet. Pass `filter[viewer_ref]` for one viewer, or\n`filter[changed_since]` for the rows that changed since your last read. To get a percent,\ndivide the seconds by the Video's `duration`.",
+                "summary": "List a Video's Viewer Rows",
+                "tags": [
+                    "ViewerRows"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[viewer_ref]",
+                        "in": "query",
+                        "description": "Only the row of this viewer: the `viewer_ref` your page passed to the player.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 256
+                        },
+                        "example": "member-48213"
+                    },
+                    {
+                        "name": "filter[changed_since]",
+                        "in": "query",
+                        "description": "Only rows that changed after this time. A row changes when a nightly count adds\nto one of its numbers, so poll with the time of your last read.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "example": "2026-11-20T00:00:00Z"
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "The `next_cursor` of the page before.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of the Video's Viewer Rows.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ViewerRowResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/videos/{video}/watch-links": {
             "get": {
                 "operationId": "v1.videos.watch-links.index",
@@ -15059,6 +15747,7 @@
                                     "playback:read",
                                     "team:read",
                                     "team:write",
+                                    "origins:write",
                                     "webhooks:write"
                                 ],
                                 "examples": [
@@ -16191,6 +16880,19 @@
                     "file"
                 ],
                 "title": "EditCaptionData"
+            },
+            "EmbedOriginRequest": {
+                "type": "object",
+                "properties": {
+                    "origin": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "origin"
+                ],
+                "title": "EmbedOriginRequest"
             },
             "ExportOperationResource": {
                 "type": "object",
@@ -21092,6 +21794,186 @@
                     "type"
                 ],
                 "title": "VideoResource"
+            },
+            "VideoTotalsResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "video-totals"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "whole": {
+                                "type": "object",
+                                "description": "Live and on demand together. `viewers` counts a `viewer_ref` that watched both\nonce. The two percents are over the sessions of both parts; while the live part's\nare null they are the on-demand part's alone.",
+                                "examples": [
+                                    {
+                                        "viewers": 412,
+                                        "plays": 530,
+                                        "minutes_watched": 9870.5,
+                                        "completion_rate": 0.41,
+                                        "average_percent_watched": 0.58
+                                    }
+                                ],
+                                "properties": {
+                                    "viewers": {
+                                        "type": "integer"
+                                    },
+                                    "plays": {
+                                        "type": "integer"
+                                    },
+                                    "minutes_watched": {
+                                        "type": "number"
+                                    },
+                                    "completion_rate": {
+                                        "type": "number"
+                                    },
+                                    "average_percent_watched": {
+                                        "type": "number"
+                                    }
+                                },
+                                "required": [
+                                    "viewers",
+                                    "plays",
+                                    "minutes_watched",
+                                    "completion_rate",
+                                    "average_percent_watched"
+                                ]
+                            },
+                            "live": {
+                                "type": "object",
+                                "description": "The viewing of the Live Stream the Video was recorded from. `completion_rate` and\n`average_percent_watched` are measured against the live's length, so they are null\nuntil the first nightly count after the live has ended. For a Video that was not\nrecorded from a live the counts are 0 and the two percents are null.",
+                                "examples": [
+                                    {
+                                        "viewers": 300,
+                                        "plays": 340,
+                                        "minutes_watched": 7200,
+                                        "completion_rate": 0.5,
+                                        "average_percent_watched": 0.62
+                                    }
+                                ],
+                                "properties": {
+                                    "viewers": {
+                                        "type": "integer"
+                                    },
+                                    "plays": {
+                                        "type": "integer"
+                                    },
+                                    "minutes_watched": {
+                                        "type": "number"
+                                    },
+                                    "completion_rate": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "average_percent_watched": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "viewers",
+                                    "plays",
+                                    "minutes_watched",
+                                    "completion_rate",
+                                    "average_percent_watched"
+                                ]
+                            },
+                            "on_demand": {
+                                "type": "object",
+                                "description": "The viewing of the Video itself. `viewers` is each distinct `viewer_ref` that played\nit, plus one for each Playback Session without a `viewer_ref`. `minutes_watched`\ncounts a part played again each time. `completion_rate` is the share of sessions\nthat watched to the end and `average_percent_watched` the mean share of the Video a\nsession watched, both from 0 to 1.",
+                                "examples": [
+                                    {
+                                        "viewers": 150,
+                                        "plays": 190,
+                                        "minutes_watched": 2670.5,
+                                        "completion_rate": 0.22,
+                                        "average_percent_watched": 0.49
+                                    }
+                                ],
+                                "properties": {
+                                    "viewers": {
+                                        "type": "integer"
+                                    },
+                                    "plays": {
+                                        "type": "integer"
+                                    },
+                                    "minutes_watched": {
+                                        "type": "number"
+                                    },
+                                    "completion_rate": {
+                                        "type": "number"
+                                    },
+                                    "average_percent_watched": {
+                                        "type": "number"
+                                    }
+                                },
+                                "required": [
+                                    "viewers",
+                                    "plays",
+                                    "minutes_watched",
+                                    "completion_rate",
+                                    "average_percent_watched"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "VideoTotalsResource"
+            },
+            "ViewerRowResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "viewer-rows"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "viewer_ref": {
+                                "type": "string",
+                                "description": "The id your page passed to the player for this viewer, as it was sent."
+                            },
+                            "live_seconds_watched": {
+                                "type": "integer",
+                                "description": "The seconds this viewer watched of the Live Stream the Video was recorded from: 60\nfor each minute of the live they watched, a minute counted once. 0 for a Video that\nwas not recorded from a live."
+                            },
+                            "on_demand_seconds_watched": {
+                                "type": "integer",
+                                "description": "The seconds of the Video this viewer has played, in any session or on any device.\nA part played again counts once. Exact to one hundredth of the Video's duration."
+                            },
+                            "changed_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When a number on this row last changed."
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "ViewerRowResource"
             },
             "WatchLinkExpiry": {
                 "type": "string",

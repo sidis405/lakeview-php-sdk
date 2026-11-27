@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Exceptions\MissingAbilityException;
 use Lakeview\Sdk\Facades\Lakeview;
+use Lakeview\Sdk\Requests\Team\AddTeamEmbedOriginRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamEmbedOriginsRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamOverageBudgetRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamStorageRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamUsageRequest;
+use Lakeview\Sdk\Requests\Team\RemoveTeamEmbedOriginRequest;
 use Lakeview\Sdk\Requests\Team\UpdateTeamOverageBudgetRequest;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -178,3 +182,60 @@ it('Lakeview::team()->embedOrigins() fetches the embed-origin allowlist in serve
     'two origins' => [['https://shop.example.com', 'http://localhost:8080']],
     'no origins' => [[]],
 ]);
+
+dataset('embed origin writes', [
+    'add' => ['addEmbedOrigin', AddTeamEmbedOriginRequest::class, Method::POST, ['origin' => 'http://localhost:8080'], []],
+    'remove' => ['removeEmbedOrigin', RemoveTeamEmbedOriginRequest::class, Method::DELETE, [], ['origin' => 'http://localhost:8080']],
+]);
+
+it('sends the embed origin and returns the Origin Allowlist in server order', function (
+    string $operation,
+    string $requestClass,
+    Method $method,
+    array $body,
+    array $query,
+): void {
+    $origins = $method === Method::POST
+        ? ['http://localhost:8080', 'https://shop.example.com']
+        : ['https://shop.example.com', 'https://watch.example.com'];
+    $response = [
+        'data' => [
+            'id' => '42',
+            'type' => 'team-embed-origins',
+            'attributes' => ['origins' => $origins],
+        ],
+    ];
+
+    expect($response)->toMatchResponseSchema(strtolower($method->value), '/v1/team/embed-origins', 200);
+    Saloon::fake([$requestClass => MockResponse::make($response, 200)]);
+
+    $embedOrigins = Lakeview::team()->{$operation}('http://localhost:8080');
+
+    expect($embedOrigins->id)->toBe('42')
+        ->and($embedOrigins->origins)->toBe($origins);
+
+    Saloon::assertSent(function (Request $request, Response $response) use ($requestClass, $method, $body, $query): bool {
+        $sent = $response->getPendingRequest();
+
+        return $request instanceof $requestClass
+            && $sent->getMethod() === $method
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/team/embed-origins'
+            && ($sent->body()?->all() ?? []) === $body
+            && $sent->query()->all() === $query
+            && $sent->headers()->get('Idempotency-Key') !== null;
+    });
+})->with('embed origin writes');
+
+it('throws when the API Token lacks the ability to change the Origin Allowlist', function (string $operation, string $requestClass): void {
+    Saloon::fake([$requestClass => MockResponse::make([
+        'errors' => [[
+            'status' => '403',
+            'code' => 'missing_ability',
+            'title' => 'Missing ability',
+            'detail' => 'The API Token requires origins:write.',
+        ]],
+    ], 403)]);
+
+    expect(fn () => Lakeview::team()->{$operation}('http://localhost:8080'))
+        ->toThrow(MissingAbilityException::class);
+})->with('embed origin writes');

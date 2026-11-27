@@ -319,6 +319,8 @@ $link    = Lakeview::folders()->createShareLink($id, ['expiry' => 'none', 'label
 $budget    = Lakeview::team()->overageBudget();              // TeamOverageBudgetData
 $budget    = Lakeview::team()->updateOverageBudget(250.0);   // TeamOverageBudgetData; null clears the budget
 $origins   = Lakeview::team()->embedOrigins();               // TeamEmbedOriginsData; ->origins is list<string>, newest first
+$origins   = Lakeview::team()->addEmbedOrigin('https://shop.example.com');
+$origins   = Lakeview::team()->removeEmbedOrigin('https://shop.example.com');
 $asset     = Lakeview::assets()->update($assetId, $vtt, 'captions.vtt'); // AssetData; corrects a caption in place
 $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durationSeconds: 142); // AudioTrackData
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
@@ -330,6 +332,8 @@ $asset     = Lakeview::assets()->get($assetId);                 // AssetData
              Lakeview::assets()->delete($assetId);              // void; 204
 $rendition = Lakeview::renditions()->get($renditionId);         // RenditionData
 ```
+
+Adding and removing an embed origin requires an API Token with `origins:write`. Both calls return `TeamEmbedOriginsData` with the full Origin Allowlist in server order and are safe to repeat.
 
 ## API tokens and search (quick reference)
 
