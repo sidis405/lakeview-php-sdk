@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Videos;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesDataList;
+use Lakeview\Sdk\Data\ViewerRowData;
+use Lakeview\Sdk\Http\ProducesDto;
+use Override;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+
+/**
+ * One cursor page of Viewer Rows, with its filters. The caller adds the `cursor`
+ * from the page before, and asks again while `meta.next_cursor` is set.
+ *
+ * @implements ProducesDto<list<ViewerRowData>>
+ */
+final class ListVideoViewersRequest extends Request implements ProducesDto
+{
+    use EncodesPathParameters;
+    use HydratesDataList;
+
+    #[Override]
+    protected Method $method = Method::GET;
+
+    public function __construct(
+        private readonly string $videoId,
+        private readonly ?string $viewerRef = null,
+        private readonly ?string $changedSince = null,
+    ) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/videos/{$this->encodePathParameter($this->videoId)}/viewers";
+    }
+
+    /** @return list<ViewerRowData> */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return $this->listFrom($response, ViewerRowData::fromJsonApi(...));
+    }
+
+    /** @return array<string, string> */
+    #[Override]
+    protected function defaultQuery(): array
+    {
+        return array_filter([
+            'filter[viewer_ref]' => $this->viewerRef,
+            'filter[changed_since]' => $this->changedSince,
+        ], static fn (?string $value): bool => $value !== null);
+    }
+}

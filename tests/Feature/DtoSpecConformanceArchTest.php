@@ -39,6 +39,8 @@ use Lakeview\Sdk\Data\UploadResult;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Data\VideoTotalsData;
+use Lakeview\Sdk\Data\ViewerRowData;
 use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
@@ -244,6 +246,20 @@ function dtoSchemaMappings(): array
             'label' => 'DailyRowResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'DailyRowResource'],
+            'aliases' => [],
+        ],
+        'VideoTotalsData' => [
+            'dto' => VideoTotalsData::class,
+            'label' => 'VideoTotalsResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'VideoTotalsResource'],
+            'aliases' => [],
+        ],
+        'ViewerRowData' => [
+            'dto' => ViewerRowData::class,
+            'label' => 'ViewerRowResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'ViewerRowResource'],
             'aliases' => [],
         ],
         'LiveRowData' => [

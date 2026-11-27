@@ -269,6 +269,8 @@ $videos    = Lakeview::videos()->list(customFields: ['partner' => 'Acme', 'speak
 $videos    = Lakeview::videos()->list(customFieldsMissing: ['partner']); // only videos with no value for these field keys
 $videos    = Lakeview::videos()->list(notMatchingFields: true);            // only videos with a value that does not match its field schema
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
+$viewers   = Lakeview::videos()->viewers($id, viewerRef: $viewerRef, changedSince: $lastRead); // list<ViewerRowData>, all cursor pages
+$totals    = Lakeview::videos()->totals($id);      // VideoTotalsData with live, onDemand and whole
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]); // $video->tags is list<string>, cleaned: 'Product Demo' becomes 'product-demo'

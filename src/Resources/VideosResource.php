@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\ReadsVideoStats;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
@@ -34,6 +35,7 @@ use Saloon\Http\BaseResource;
 
 class VideosResource extends BaseResource
 {
+    use ReadsVideoStats;
     use SendsTypedRequests;
 
     /**
