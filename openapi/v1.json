@@ -15623,6 +15623,7 @@
                                         "unauthenticated",
                                         "forbidden",
                                         "missing_ability",
+                                        "team_blocked",
                                         "resource_not_found",
                                         "method_not_allowed",
                                         "conflict",
