@@ -14,7 +14,7 @@ use Saloon\Http\Request;
 trait SendsTypedRequests
 {
     /**
-     * How many times in all a paged list is read from page 1, first read included,
+     * How many times in all a page-numbered list is read from page 1, first read included,
      * before the SDK gives up on one that keeps getting shorter.
      */
     private const int PAGED_LIST_READS = 3;
