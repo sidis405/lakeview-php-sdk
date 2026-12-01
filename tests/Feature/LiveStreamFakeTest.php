@@ -221,28 +221,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
 
 it('flattens the live playback envelope', function (): void {
     Saloon::fake([
-        GetLivePlaybackRequest::class => MockResponse::make([
-            'data' => [
-                'id' => 'ls-1',
-                'type' => 'live-playback',
-                'attributes' => [
-                    'playable' => true,
-                    'full' => false,
-                    'master_url' => 'https://play.test/live-token/hls/master.m3u8',
-                    'whep_url' => 'https://relay.test/ls-1/whep?token=view',
-                    'transcript' => [
-                        'channel' => 'live.ls-1.transcript',
-                        'event' => 'transcript.utterance',
-                        'connection' => [
-                            'key' => 'reverb-public-key',
-                            'host' => 'reverb.example.test',
-                            'port' => 443,
-                            'scheme' => 'https',
-                        ],
-                    ],
-                ],
-            ],
-        ], 200),
+        GetLivePlaybackRequest::class => MockResponse::make(livePlaybackEnvelope(), 200),
     ]);
 
     $connector = fakeConnector();
@@ -263,19 +242,9 @@ it('flattens the live playback envelope', function (): void {
         ->and($playback->transcript->connection->scheme)->toBe('https');
 });
 
-it('treats an unplayable live playback resource as not playable with a null master url', function (bool $full): void {
+it('treats an unplayable live playback resource as not playable with null urls', function (bool $full): void {
     Saloon::fake([
-        GetLivePlaybackRequest::class => MockResponse::make([
-            'data' => [
-                'id' => 'ls-1',
-                'type' => 'live-playback',
-                'attributes' => [
-                    'playable' => false,
-                    'full' => $full,
-                    'master_url' => null,
-                ],
-            ],
-        ], 200),
+        GetLivePlaybackRequest::class => MockResponse::make(unplayableLivePlaybackEnvelope($full), 200),
     ]);
 
     $connector = fakeConnector();

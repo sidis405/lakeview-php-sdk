@@ -84,7 +84,7 @@ class UploadsResource extends BaseResource
      * Uploads only the parts the server is still missing.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
-     * @param  array<string, mixed>  $sourceMetadata  Sent with the finalize call as `source_metadata`, under the rules given on {@see upload()}.
+     * @param  array<string, mixed>  $sourceMetadata  Sent with the finalize call as `source_metadata`, under the rules given on {@see start()}.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
