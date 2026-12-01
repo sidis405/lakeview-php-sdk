@@ -64,11 +64,17 @@ it('Lakeview::liveStreams()->list() throws rather than walk on past a page with 
         Lakeview::liveStreams()->list();
         $this->fail('Expected ListPagingException.');
     } catch (ListPagingException $exception) {
-        expect($exception->getMessage())->toBe('Page 2 of 1000 came back with no items, so the rest of the list cannot be read. The list may have shrunk while it was read; reading it again may succeed.')
-            ->and($exception->retryable)->toBeTrue();
+        expect($exception->getMessage())->toBe('Page 2 of 1000 came back with no items, so the rest of the list cannot be read.')
+            ->and($exception->retryable)->toBeFalse();
     }
 
     Saloon::assertSentCount(2);
+});
+
+it('Lakeview::liveStreams()->list() returns an empty list when its only page has no items', function (): void {
+    Saloon::fake([ListLiveStreamsRequest::class => MockResponse::make(listPage([], 1, 1, 'https://lakeview.test/api/v1/live-streams'), 200)]);
+
+    expect(Lakeview::liveStreams()->list())->toBe([]);
 });
 
 it('flattens the JSON:API live stream envelope so consumers read flat fields', function (): void {

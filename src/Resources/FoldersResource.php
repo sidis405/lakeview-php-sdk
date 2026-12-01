@@ -34,7 +34,7 @@ class FoldersResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page. Retryable: reading the list again may succeed.
+     * @throws ListPagingException When a page has no items before the last page.
      */
     public function list(): array
     {
@@ -48,7 +48,7 @@ class FoldersResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page. Retryable: reading the list again may succeed.
+     * @throws ListPagingException When a page has no items before the last page.
      */
     public function topLevel(): array
     {
@@ -62,7 +62,7 @@ class FoldersResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page. Retryable: reading the list again may succeed.
+     * @throws ListPagingException When a page has no items before the last page.
      */
     public function inside(int|string $parentId): array
     {
