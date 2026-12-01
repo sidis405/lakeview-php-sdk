@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\Folders\CreateFolderRequest;
 use Lakeview\Sdk\Requests\Folders\CreateFolderShareLinkRequest;
@@ -33,6 +34,7 @@ class FoldersResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     * @throws ListPagingException When a page has no items before the last page.
      */
     public function list(): array
     {
@@ -46,6 +48,7 @@ class FoldersResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     * @throws ListPagingException When a page has no items before the last page.
      */
     public function topLevel(): array
     {
@@ -59,6 +62,7 @@ class FoldersResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     * @throws ListPagingException When a page has no items before the last page.
      */
     public function inside(int|string $parentId): array
     {

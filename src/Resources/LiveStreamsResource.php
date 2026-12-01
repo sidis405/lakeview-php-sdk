@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\LiveStreams\AddRestreamDestinationRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ChangeRestreamDestinationRequest;
@@ -40,6 +41,10 @@ class LiveStreamsResource extends BaseResource
      * Every Live Stream, newest first. The server pages this list, and the SDK asks for every page.
      *
      * @return list<LiveStreamData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     * @throws ListPagingException When a page has no items before the last page.
      */
     public function list(): array
     {

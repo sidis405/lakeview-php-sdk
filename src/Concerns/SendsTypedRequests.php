@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Concerns;
 
 use Closure;
 use Lakeview\Sdk\Data\WireAttributes;
+use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Saloon\Http\Request;
@@ -32,7 +33,9 @@ trait SendsTypedRequests
      * Asks for page 1, 2 and on up to `meta.last_page`, and returns every item as
      * one list. Each request brings its own filters; only `page` is added here. A page
      * without `meta.last_page` throws, and the pages read before it are not returned:
-     * stopping there could drop the pages after it.
+     * stopping there could drop the pages after it. A page with no items before the
+     * last page throws too: a wrong, large `last_page` would otherwise be walked to its
+     * end through empty pages.
      *
      * @template T
      *
@@ -50,9 +53,15 @@ trait SendsTypedRequests
             $request->query()->add('page', $page);
 
             $response = $this->connector->send($request)->throw();
-            $items = [...$items, ...$request->createDtoFromResponse($response)];
+            $pageItems = $request->createDtoFromResponse($response);
             $meta = new WireAttributes((array) $response->json('meta'));
             $lastPage = MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
+
+            if ($pageItems === [] && $page < $lastPage) {
+                throw new ListPagingException($response, "Page {$page} of {$lastPage} came back with no items, so the rest of the list cannot be read.");
+            }
+
+            $items = [...$items, ...$pageItems];
         } while ($page < $lastPage);
 
         return $items;
@@ -62,7 +71,8 @@ trait SendsTypedRequests
      * Asks again with each `meta.next_cursor` until the server sends none, and
      * returns every item as one list. Each request brings its own filters; only
      * `cursor` is added here. A page without the `meta.next_cursor` key throws: only
-     * a null there says no page follows.
+     * a null there says no page follows. An empty cursor, or one already followed,
+     * throws too: following it would ask for the same pages without end.
      *
      * @template T
      *
@@ -73,6 +83,7 @@ trait SendsTypedRequests
     {
         $items = [];
         $cursor = null;
+        $followed = [];
 
         do {
             $request = $newRequest();
@@ -85,6 +96,18 @@ trait SendsTypedRequests
             $items = [...$items, ...$request->createDtoFromResponse($response)];
             $meta = new WireAttributes((array) $response->json('meta'));
             $cursor = MissingFieldException::whileReading($response, fn (): ?string => $meta->sentNullableString('next_cursor'));
+
+            if ($cursor === '') {
+                throw new ListPagingException($response, 'The server sent an empty `meta.next_cursor`, so the rest of the list cannot be read.');
+            }
+
+            if ($cursor !== null) {
+                if (isset($followed[$cursor])) {
+                    throw new ListPagingException($response, 'The server sent a `meta.next_cursor` it had already sent, so reading on would never end.');
+                }
+
+                $followed[$cursor] = true;
+            }
         } while ($cursor !== null);
 
         return $items;
