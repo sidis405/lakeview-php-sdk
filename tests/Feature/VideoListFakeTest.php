@@ -149,6 +149,49 @@ it('Lakeview::videos()->list() does not read a list again because it grew betwee
 
     $videos = Lakeview::videos()->list();
 
-    expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-b', 'vid-c', 'vid-c', 'vid-d']);
+    expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-b', 'vid-c', 'vid-d']);
     Saloon::assertSentCount(2);
+});
+
+it('Lakeview::videos()->list() reads the list again when it grew and then got shorter between pages', function (): void {
+    // vid-a is added before page 2 and vid-b deleted before page 3: the total ends where
+    // page 1 left it, yet vid-e moved back onto page 2 after it was read.
+    $requests = 0;
+    Saloon::fake([
+        ListVideosRequest::class => shiftingVideoList(function () use (&$requests): array {
+            $requests++;
+
+            return match ($requests) {
+                1 => ['vid-b', 'vid-c', 'vid-d', 'vid-e', 'vid-f'],
+                2 => ['vid-a', 'vid-b', 'vid-c', 'vid-d', 'vid-e', 'vid-f'],
+                default => ['vid-a', 'vid-c', 'vid-d', 'vid-e', 'vid-f'],
+            };
+        }),
+    ]);
+
+    $videos = Lakeview::videos()->list();
+
+    expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-a', 'vid-c', 'vid-d', 'vid-e', 'vid-f']);
+    Saloon::assertSentCount(6);
+});
+
+it('Lakeview::videos()->list() gives up, retryable, when the list keeps growing past twice its size', function (): void {
+    $requests = 0;
+    Saloon::fake([
+        ListVideosRequest::class => shiftingVideoList(function () use (&$requests): array {
+            $requests++;
+
+            return array_map(fn (int $n): string => "vid-{$n}", range(1, 4 * $requests));
+        }),
+    ]);
+
+    try {
+        Lakeview::videos()->list();
+        $this->fail('Expected ListPagingException.');
+    } catch (ListPagingException $exception) {
+        expect($exception->getMessage())->toContain('kept growing')
+            ->and($exception->retryable)->toBeTrue();
+    }
+
+    Saloon::assertSentCount(4);
 });

@@ -66,7 +66,7 @@ class VideosResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page, or the list gets shorter on every read (retryable).
+     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
      */
     public function list(
         int|string|false|null $folderId = false,

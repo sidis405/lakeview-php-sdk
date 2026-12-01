@@ -45,12 +45,14 @@ trait SendsTypedRequests
      *
      * Pages are counted by position, so an item deleted between two requests moves a
      * later item onto a page already read, where it is never seen. When `meta.total`
-     * drops below page 1's the list is read again from page 1. An added item only
-     * repeats one already read, so a list that grows is not read again; busy lists
-     * such as delivery attempts grow all the time. An item added and another deleted
-     * between the same two pages keep the total, so that deletion can still hide an item.
+     * drops below the highest seen in this read, the list is read again from page 1.
+     * An added item only repeats one already read, so a list that grows is not read
+     * again (busy lists such as delivery attempts grow all the time); the repeat is
+     * dropped by id. A list that grows past twice page 1's `last_page` while it is read
+     * throws, retryable. An item added and another deleted between the same two pages
+     * keep the total, so that deletion can still hide an item.
      *
-     * @template T
+     * @template T of object{id: string}
      *
      * @param  Closure(): (Request&ProducesDto<list<T>>)  $newRequest
      * @return list<T>
@@ -58,39 +60,66 @@ trait SendsTypedRequests
     private function sendForAllPages(Closure $newRequest): array
     {
         for ($read = 1; ; $read++) {
-            $items = [];
-            $page = 0;
-            $firstTotal = null;
+            $items = $this->readPagesOnce($newRequest, lastRead: $read === self::PAGED_LIST_READS);
 
-            do {
-                $page++;
-                $request = $newRequest();
-                $request->query()->add('page', $page);
-
-                $response = $this->connector->send($request)->throw();
-                $pageItems = $request->createDtoFromResponse($response);
-                $meta = new WireAttributes((array) $response->json('meta'));
-                $lastPage = MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
-                $total = MissingFieldException::whileReading($response, fn (): int => $meta->int('total'));
-                $firstTotal ??= $total;
-
-                if ($total < $firstTotal) {
-                    if ($read === self::PAGED_LIST_READS) {
-                        throw new ListPagingException($response, 'The list kept getting shorter while its pages were read, so it cannot be read whole. Ask for it again later.', retryable: true);
-                    }
-
-                    continue 2;
-                }
-
-                if ($pageItems === [] && $page < $lastPage) {
-                    throw new ListPagingException($response, "Page {$page} of {$lastPage} came back with no items, so the rest of the list cannot be read.");
-                }
-
-                $items = [...$items, ...$pageItems];
-            } while ($page < $lastPage);
-
-            return $items;
+            if ($items !== null) {
+                return $items;
+            }
         }
+    }
+
+    /**
+     * One walk from page 1 for sendForAllPages(). Null when `meta.total` dropped, so
+     * the walk must start over; on the last read that throws instead.
+     *
+     * @template T of object{id: string}
+     *
+     * @param  Closure(): (Request&ProducesDto<list<T>>)  $newRequest
+     * @return ?list<T>
+     */
+    private function readPagesOnce(Closure $newRequest, bool $lastRead): ?array
+    {
+        $items = [];
+        $page = 0;
+        $highestTotal = null;
+        $firstLastPage = null;
+
+        do {
+            $page++;
+            $request = $newRequest();
+            $request->query()->add('page', $page);
+
+            $response = $this->connector->send($request)->throw();
+            $pageItems = $request->createDtoFromResponse($response);
+            $meta = new WireAttributes((array) $response->json('meta'));
+            $lastPage = MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
+            $total = MissingFieldException::whileReading($response, fn (): int => $meta->int('total'));
+            $firstLastPage ??= $lastPage;
+
+            if ($highestTotal !== null && $total < $highestTotal) {
+                if ($lastRead) {
+                    throw new ListPagingException($response, 'The list kept getting shorter while its pages were read, so it cannot be read whole. Ask for it again later.', retryable: true);
+                }
+
+                return null;
+            }
+
+            $highestTotal = $total;
+
+            if ($pageItems === [] && $page < $lastPage) {
+                throw new ListPagingException($response, "Page {$page} of {$lastPage} came back with no items, so the rest of the list cannot be read.");
+            }
+
+            foreach ($pageItems as $item) {
+                $items[$item->id] ??= $item;
+            }
+
+            if ($page < $lastPage && $page >= 2 * $firstLastPage) {
+                throw new ListPagingException($response, 'The list kept growing while its pages were read, so it cannot be read whole. Ask for it again later.', retryable: true);
+            }
+        } while ($page < $lastPage);
+
+        return array_values($items);
     }
 
     /**
