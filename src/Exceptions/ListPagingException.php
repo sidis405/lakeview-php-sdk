@@ -9,8 +9,8 @@ use Saloon\Http\Response;
 /**
  * A list's paging fields point somewhere the walk can never finish: an empty or
  * repeated cursor, or an empty page before the last one. Throwing here stops the SDK
- * from requesting pages without end. The server answered with a 2xx, so it is not
- * retryable: the same read gets the same paging fields.
+ * from requesting pages without end. It is not retryable: a server that sent these
+ * paging fields will most likely send them again.
  */
 final class ListPagingException extends LakeviewRequestException
 {

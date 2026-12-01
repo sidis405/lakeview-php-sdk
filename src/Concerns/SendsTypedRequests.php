@@ -103,7 +103,7 @@ trait SendsTypedRequests
 
             if ($cursor !== null) {
                 if (isset($followed[$cursor])) {
-                    throw new ListPagingException($response, "The server sent the `meta.next_cursor` `{$cursor}` a second time, so reading on would never end.");
+                    throw new ListPagingException($response, 'The server sent a `meta.next_cursor` it had already sent, so reading on would never end.');
                 }
 
                 $followed[$cursor] = true;
