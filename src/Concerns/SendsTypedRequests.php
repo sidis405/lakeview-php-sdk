@@ -31,7 +31,8 @@ trait SendsTypedRequests
     /**
      * Asks for page 1, 2 and on up to `meta.last_page`, and returns every item as
      * one list. Each request brings its own filters; only `page` is added here. A page
-     * without `meta.last_page` throws: stopping there could drop the pages after it.
+     * without `meta.last_page` throws, and the pages read before it are not returned:
+     * stopping there could drop the pages after it.
      *
      * @template T
      *
