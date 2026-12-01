@@ -17843,7 +17843,7 @@
                                             "properties": {
                                                 "key": {
                                                     "type": "string",
-                                                    "description": "The track's position among the audio streams, as a decimal string: `0` for the first,\n`1` for the next. It counts audio streams only, so it is not ffprobe's stream index.\nNo leading zero, at most 9 digits.",
+                                                    "description": "The track's position among the audio streams, as a decimal string: `0` for the first,\n`1` for the next. It counts audio streams only, so it is not ffprobe's stream index.\nNo leading zero, at most 9 digits. Each key appears once in the list.",
                                                     "pattern": "^(0|[1-9][0-9]{0,8})$",
                                                     "examples": [
                                                         "0"
@@ -20758,7 +20758,7 @@
                                             "properties": {
                                                 "key": {
                                                     "type": "string",
-                                                    "description": "The track's position among the audio streams, as a decimal string: `0` for the first,\n`1` for the next. It counts audio streams only, so it is not ffprobe's stream index.\nNo leading zero, at most 9 digits.",
+                                                    "description": "The track's position among the audio streams, as a decimal string: `0` for the first,\n`1` for the next. It counts audio streams only, so it is not ffprobe's stream index.\nNo leading zero, at most 9 digits. Each key appears once in the list.",
                                                     "pattern": "^(0|[1-9][0-9]{0,8})$",
                                                     "examples": [
                                                         "0"
