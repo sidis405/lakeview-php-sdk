@@ -112,17 +112,43 @@ it('Lakeview::videos()->list() reads the list again when a Video is deleted betw
     $videos = Lakeview::videos()->list();
 
     expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-b', 'vid-c', 'vid-d', 'vid-e']);
+    Saloon::assertSentCount(4);
 });
 
-it('Lakeview::videos()->list() gives up when the list changes on every read', function (): void {
+it('Lakeview::videos()->list() gives up, retryable, when the list gets shorter on every read', function (): void {
     $requests = 0;
     Saloon::fake([
         ListVideosRequest::class => shiftingVideoList(function () use (&$requests): array {
             $requests++;
 
-            return array_map(fn (int $n): string => "vid-{$n}", range(1, 4 + $requests));
+            return array_map(fn (int $n): string => "vid-{$n}", range(1, 12 - $requests));
         }),
     ]);
 
-    expect(fn () => Lakeview::videos()->list())->toThrow(ListPagingException::class, 'kept changing');
+    try {
+        Lakeview::videos()->list();
+        $this->fail('Expected ListPagingException.');
+    } catch (ListPagingException $exception) {
+        expect($exception->getMessage())->toContain('kept getting shorter')
+            ->and($exception->retryable)->toBeTrue();
+    }
+
+    Saloon::assertSentCount(6);
+});
+
+it('Lakeview::videos()->list() does not read a list again because it grew between pages', function (): void {
+    // A new Video only pushes the ones already read onto later pages, so none is missed.
+    $requests = 0;
+    Saloon::fake([
+        ListVideosRequest::class => shiftingVideoList(function () use (&$requests): array {
+            $requests++;
+
+            return $requests === 1 ? ['vid-b', 'vid-c', 'vid-d'] : ['vid-a', 'vid-b', 'vid-c', 'vid-d'];
+        }),
+    ]);
+
+    $videos = Lakeview::videos()->list();
+
+    expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-b', 'vid-c', 'vid-c', 'vid-d']);
+    Saloon::assertSentCount(2);
 });

@@ -10,11 +10,13 @@ use Saloon\Http\Response;
  * A list's paging fields point somewhere the walk can never finish: an empty or
  * repeated cursor, or an empty page before the last one. Throwing here stops the SDK
  * from requesting pages without end. It is not retryable: a server that sent these
- * paging fields will most likely send them again.
+ * paging fields will most likely send them again. The one retryable case is a
+ * page-numbered list that kept getting shorter while it was read: rows were being
+ * deleted, and a later read can see the list whole.
  */
 final class ListPagingException extends LakeviewRequestException
 {
-    public function __construct(Response $response, string $detail)
+    public function __construct(Response $response, string $detail, bool $retryable = false)
     {
         parent::__construct(
             response: $response,
@@ -23,7 +25,7 @@ final class ListPagingException extends LakeviewRequestException
             title: null,
             detail: $detail,
             remediation: null,
-            retryable: false,
+            retryable: $retryable,
             retryAfterSeconds: null,
             docsUrl: null,
         );
