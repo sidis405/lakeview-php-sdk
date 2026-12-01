@@ -62,7 +62,14 @@ it('Lakeview::stats()->dailyRows() throws rather than follow a cursor that would
         ),
     ]);
 
-    expect(fn (): array => Lakeview::stats()->dailyRows())->toThrow(ListPagingException::class, $message);
+    try {
+        Lakeview::stats()->dailyRows();
+        $this->fail('Expected ListPagingException.');
+    } catch (ListPagingException $exception) {
+        expect($exception->getMessage())->toBe($message)
+            ->and($exception->retryable)->toBeFalse();
+    }
+
     Saloon::assertSentCount($requests);
 })->with([
     'an empty cursor' => [['first' => ''], 1, 'The server sent an empty `meta.next_cursor`, so the rest of the list cannot be read.'],

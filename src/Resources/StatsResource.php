@@ -33,7 +33,7 @@ class StatsResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When the list's paging fields would never let the walk finish: an empty or repeated cursor, or a page with no items before the last page.
+     * @throws ListPagingException When the server sends an empty `meta.next_cursor`, or one already followed.
      */
     public function dailyRows(?string $from = null, ?string $to = null, ?string $changedSince = null): array
     {
@@ -52,7 +52,7 @@ class StatsResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When the list's paging fields would never let the walk finish: an empty or repeated cursor, or a page with no items before the last page.
+     * @throws ListPagingException When the server sends an empty `meta.next_cursor`, or one already followed.
      */
     public function liveRows(?string $from = null, ?string $to = null, ?string $changedSince = null, ?string $liveStreamId = null): array
     {
@@ -69,7 +69,7 @@ class StatsResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When the list's paging fields would never let the walk finish: an empty or repeated cursor, or a page with no items before the last page.
+     * @throws ListPagingException When the server sends an empty `meta.next_cursor`, or one already followed.
      */
     public function viewers(string $videoId, ?string $viewerRef = null, ?string $changedSince = null): array
     {

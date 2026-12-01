@@ -60,8 +60,14 @@ it('Lakeview::liveStreams()->list() throws rather than walk on past a page with 
         },
     ]);
 
-    expect(fn (): array => Lakeview::liveStreams()->list())
-        ->toThrow(ListPagingException::class, 'Page 2 of 1000 came back with no items, so the rest of the list cannot be read.');
+    try {
+        Lakeview::liveStreams()->list();
+        $this->fail('Expected ListPagingException.');
+    } catch (ListPagingException $exception) {
+        expect($exception->getMessage())->toBe('Page 2 of 1000 came back with no items, so the rest of the list cannot be read. The list may have shrunk while it was read; reading it again may succeed.')
+            ->and($exception->retryable)->toBeTrue();
+    }
+
     Saloon::assertSentCount(2);
 });
 

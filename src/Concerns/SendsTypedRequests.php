@@ -57,7 +57,7 @@ trait SendsTypedRequests
             $lastPage = MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
 
             if ($pageItems === [] && $page < $lastPage) {
-                throw new ListPagingException($response, "Page {$page} of {$lastPage} came back with no items, so the rest of the list cannot be read.");
+                throw new ListPagingException($response, "Page {$page} of {$lastPage} came back with no items, so the rest of the list cannot be read. The list may have shrunk while it was read; reading it again may succeed.", retryable: true);
             }
 
             $items = [...$items, ...$pageItems];
@@ -97,11 +97,11 @@ trait SendsTypedRequests
             $cursor = MissingFieldException::whileReading($response, fn (): ?string => $meta->sentNullableString('next_cursor'));
 
             if ($cursor === '') {
-                throw new ListPagingException($response, 'The server sent an empty `meta.next_cursor`, so the rest of the list cannot be read.');
+                throw new ListPagingException($response, 'The server sent an empty `meta.next_cursor`, so the rest of the list cannot be read.', retryable: false);
             }
 
             if ($cursor !== null && isset($followed[$cursor])) {
-                throw new ListPagingException($response, "The server sent the `meta.next_cursor` `{$cursor}` a second time, so reading on would never end.");
+                throw new ListPagingException($response, "The server sent the `meta.next_cursor` `{$cursor}` a second time, so reading on would never end.", retryable: false);
             }
 
             if ($cursor !== null) {
