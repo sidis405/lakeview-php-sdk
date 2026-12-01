@@ -9,7 +9,6 @@ use Lakeview\Sdk\Data\WireAttributes;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Saloon\Http\Request;
-use Saloon\Http\Response;
 
 trait SendsTypedRequests
 {
@@ -51,7 +50,8 @@ trait SendsTypedRequests
 
             $response = $this->connector->send($request)->throw();
             $items = [...$items, ...$request->createDtoFromResponse($response)];
-            $lastPage = $this->lastPage($response);
+            $meta = new WireAttributes((array) $response->json('meta'));
+            $lastPage = MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
         } while ($page < $lastPage);
 
         return $items;
@@ -82,25 +82,10 @@ trait SendsTypedRequests
 
             $response = $this->connector->send($request)->throw();
             $items = [...$items, ...$request->createDtoFromResponse($response)];
-            $cursor = $this->nextCursor($response);
+            $meta = new WireAttributes((array) $response->json('meta'));
+            $cursor = MissingFieldException::whileReading($response, fn (): ?string => $meta->sentNullableString('next_cursor'));
         } while ($cursor !== null);
 
         return $items;
-    }
-
-    /** @throws MissingFieldException */
-    private function lastPage(Response $response): int
-    {
-        $meta = new WireAttributes((array) $response->json('meta'));
-
-        return MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
-    }
-
-    /** @throws MissingFieldException */
-    private function nextCursor(Response $response): ?string
-    {
-        $meta = new WireAttributes((array) $response->json('meta'));
-
-        return MissingFieldException::whileReading($response, fn (): ?string => $meta->sentNullableString('next_cursor'));
     }
 }
