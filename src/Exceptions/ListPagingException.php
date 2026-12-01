@@ -10,8 +10,8 @@ use Saloon\Http\Response;
  * A list's paging fields point somewhere the walk can never finish: an empty or
  * repeated cursor, or an empty page before the last one. Throwing here stops the SDK
  * from requesting pages without end, and from returning a list with pages missing.
- * An empty page is retryable: rows deleted while the list is read leave one, and
- * reading the list again then succeeds.
+ * An empty page is retryable: a row deleted while the server answers can leave one,
+ * and reading the list again may succeed. The SDK does not read it again itself.
  */
 final class ListPagingException extends LakeviewRequestException
 {

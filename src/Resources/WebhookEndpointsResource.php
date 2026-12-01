@@ -99,7 +99,7 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page. Retryable: rows deleted while the list is read can cause it.
+     * @throws ListPagingException When a page has no items before the last page. Retryable: reading the list again may succeed.
      */
     public function deadLetters(): array
     {
@@ -122,7 +122,7 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page. Retryable: rows deleted while the list is read can cause it.
+     * @throws ListPagingException When a page has no items before the last page. Retryable: reading the list again may succeed.
      */
     public function deliveryAttempts(): array
     {
