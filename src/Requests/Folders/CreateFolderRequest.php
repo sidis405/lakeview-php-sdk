@@ -30,7 +30,7 @@ final class CreateFolderRequest extends Request implements HasBody, ProducesDto
     #[Override]
     protected Method $method = Method::POST;
 
-    /** @param  array{name: string, parent_id?: ?int}  $payload */
+    /** @param  array{name: string, parent_id?: int|string|null}  $payload */
     public function __construct(private readonly array $payload) {}
 
     public function resolveEndpoint(): string

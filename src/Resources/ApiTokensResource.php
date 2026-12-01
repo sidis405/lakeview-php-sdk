@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Resources;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\ApiTokens\DeleteApiTokenRequest;
 use Lakeview\Sdk\Requests\ApiTokens\ListApiTokensRequest;
 use Saloon\Http\BaseResource;
@@ -22,6 +23,7 @@ class ApiTokensResource extends BaseResource
      * @return list<ApiTokenData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function list(): array
     {

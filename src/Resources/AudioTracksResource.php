@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\AudioTrackData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\AudioTracks\UpdateAudioTrackRequest;
 use Lakeview\Sdk\Requests\Videos\CreateAudioTrackUploadRequest;
 use Lakeview\Sdk\Requests\Videos\FinalizeAudioTrackUploadRequest;
@@ -33,6 +34,7 @@ class AudioTracksResource extends BaseResource
      * is too far from the Video's own duration, so no encode is spent on the wrong file.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      * @throws InvalidArgumentException When the file is missing or empty, or its extension is not aac, mp3 or wav.
      */
     public function upload(string $videoId, string $filePath, int $durationSeconds): AudioTrackData
@@ -55,6 +57,7 @@ class AudioTracksResource extends BaseResource
      * @param  array{label?: ?string, language?: ?string}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function update(string $audioTrackId, array $attributes): AudioTrackData
     {

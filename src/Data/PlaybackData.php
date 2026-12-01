@@ -14,8 +14,8 @@ final readonly class PlaybackData
     use SerializesToArray;
 
     /**
-     * @param  array<int, mixed>  $captions
-     * @param  array<int, mixed>  $audioTracks
+     * @param  list<CaptionData>  $captions  One per language.
+     * @param  list<PlaybackAudioTrackData>  $audioTracks
      */
     public function __construct(
         public string $id,
@@ -41,8 +41,8 @@ final readonly class PlaybackData
             storyboardUrl: $attrs->nullableString('storyboard_url'),
             chaptersUrl: $attrs->nullableString('chapters_url'),
             chaptersJsonUrl: $attrs->nullableString('chapters_json_url'),
-            captions: $attrs->array('captions'),
-            audioTracks: $attrs->array('audio_tracks'),
+            captions: array_map(CaptionData::fromArray(...), array_values($attrs->array('captions'))),
+            audioTracks: array_map(PlaybackAudioTrackData::fromArray(...), array_values($attrs->array('audio_tracks'))),
             token: $attrs->string('token'),
         );
     }

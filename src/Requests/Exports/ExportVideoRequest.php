@@ -6,6 +6,7 @@ namespace Lakeview\Sdk\Requests\Exports;
 
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Data\ExportManifestData;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
@@ -44,6 +45,6 @@ final class ExportVideoRequest extends Request implements ProducesDto
 
     public function createDtoFromResponse(Response $response): ExportManifestData
     {
-        return ExportManifestData::fromArray((array) $response->json());
+        return MissingFieldException::whileReading($response, fn (): ExportManifestData => ExportManifestData::fromArray((array) $response->json()));
     }
 }

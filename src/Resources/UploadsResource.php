@@ -15,6 +15,7 @@ use Lakeview\Sdk\Data\UploadResult;
 use Lakeview\Sdk\Data\UploadSessionData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\Uploads\CancelUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\CheckDuplicateUploadRequest;
 use Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest;
@@ -47,6 +48,7 @@ class UploadsResource extends BaseResource
      * @param  array<string, mixed>  $sourceMetadata  What you already know about the file, e.g. `duration_seconds`; sent with the finalize call as `source_metadata`. When it carries `probe_metadata.video`, that needs an integer `rotation` from 0 to 359 and a `color` object with `full_range`.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      * @throws InvalidArgumentException When the file is missing, empty, or its content type cannot be
      *                                  derived and no `$contentType` override was given.
      */
@@ -54,7 +56,7 @@ class UploadsResource extends BaseResource
         string $filePath,
         ?Closure $onProgress = null,
         array $sourceMetadata = [],
-        ?int $folderId = null,
+        int|string|null $folderId = null,
         ?string $contentType = null,
     ): UploadResult {
         $plan = $this->sendFor(
@@ -68,6 +70,7 @@ class UploadsResource extends BaseResource
      * The cost comes back in the same shape that `start()` and a quota denial return.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      * @throws InvalidArgumentException When the file is missing, empty, or its content type
      *                                  cannot be derived and no `$contentType` override was given.
      */
@@ -84,13 +87,14 @@ class UploadsResource extends BaseResource
      * @param  array<string, mixed>  $sourceMetadata  What you already know about the file, e.g. `duration_seconds`; sent with the finalize call as `source_metadata`. When it carries `probe_metadata.video`, that needs an integer `rotation` from 0 to 359 and a `color` object with `full_range`.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function resume(
         string $uploadSessionId,
         string $filePath,
         ?Closure $onProgress = null,
         array $sourceMetadata = [],
-        ?int $folderId = null,
+        int|string|null $folderId = null,
     ): UploadResult {
         $plan = $this->sendFor(new ResumeUploadSessionRequest($uploadSessionId));
 
@@ -99,6 +103,7 @@ class UploadsResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function cancel(string $uploadSessionId): UploadSessionData
     {
@@ -107,6 +112,7 @@ class UploadsResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function get(string $uploadSessionId): UploadSessionData
     {
@@ -118,6 +124,7 @@ class UploadsResource extends BaseResource
      * is only advice: a duplicate can still be uploaded.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function checkDuplicate(string $contentHash): DuplicateContentData
     {
@@ -130,7 +137,7 @@ class UploadsResource extends BaseResource
         string $filePath,
         ?Closure $onProgress,
         array $sourceMetadata,
-        ?int $folderId,
+        int|string|null $folderId,
     ): UploadResult {
         $parts = $this->uploader->uploadParts($filePath, $plan, $onProgress);
 
@@ -147,7 +154,7 @@ class UploadsResource extends BaseResource
      * @param  list<array{part_number: int, etag: string}>  $parts
      * @param  array<string, mixed>  $sourceMetadata
      */
-    private function finalize(string $uploadSessionId, array $parts, array $sourceMetadata, ?int $folderId): VideoData
+    private function finalize(string $uploadSessionId, array $parts, array $sourceMetadata, int|string|null $folderId): VideoData
     {
         $payload = [
             'parts' => $parts,

@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Resources;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\Imports\CreateImportRequest;
 use Lakeview\Sdk\Requests\Imports\GetImportRequest;
 use Lakeview\Sdk\Requests\Imports\RetryImportRequest;
@@ -21,6 +22,7 @@ class ImportsResource extends BaseResource
      * status is `succeeded`, `failed` or `cancelled`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function createFromUrl(string $url): ImportData
     {
@@ -29,6 +31,7 @@ class ImportsResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function get(string $importId): ImportData
     {
@@ -41,6 +44,7 @@ class ImportsResource extends BaseResource
      * until it has finished.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function retry(string $importId): ImportData
     {

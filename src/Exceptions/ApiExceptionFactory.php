@@ -119,7 +119,7 @@ final class ApiExceptionFactory
         // A cost block the SDK can't read must not hide the denial it came with.
         try {
             return CostEnvelopeData::fromArray($cost);
-        } catch (InvalidArgumentException|MissingFieldException|TypeError) {
+        } catch (InvalidArgumentException|MissingWireFieldException|TypeError) {
             return null;
         }
     }

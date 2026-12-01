@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\TeamEmbedOriginsData;
 use Lakeview\Sdk\Data\TeamOverageBudgetData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\Team\AddTeamEmbedOriginRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamEmbedOriginsRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamOverageBudgetRequest;
@@ -25,6 +26,7 @@ class TeamResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function storage(): StorageStatsData
     {
@@ -33,6 +35,7 @@ class TeamResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function usage(): UsageStatsData
     {
@@ -41,6 +44,7 @@ class TeamResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function overageBudget(): TeamOverageBudgetData
     {
@@ -48,11 +52,12 @@ class TeamResource extends BaseResource
     }
 
     /**
-     * The budget is in whole cents; `null` removes it.
+     * The budget is in whole cents, so 25_000 is 250.00; `null` removes it.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
-    public function updateOverageBudget(?int $budgetCents): TeamOverageBudgetData
+    public function updateOverageBudgetCents(?int $budgetCents): TeamOverageBudgetData
     {
         return $this->sendFor(
             new UpdateTeamOverageBudgetRequest(['budget_cents' => $budgetCents]));
@@ -63,6 +68,7 @@ class TeamResource extends BaseResource
      * with its own origin list uses that list instead.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function embedOrigins(): TeamEmbedOriginsData
     {
@@ -71,6 +77,7 @@ class TeamResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function addEmbedOrigin(string $origin): TeamEmbedOriginsData
     {
@@ -79,6 +86,7 @@ class TeamResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function removeEmbedOrigin(string $origin): TeamEmbedOriginsData
     {

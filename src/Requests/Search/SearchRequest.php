@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Requests\Search;
 
 use Lakeview\Sdk\Data\SearchResultData;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
@@ -30,7 +31,7 @@ final class SearchRequest extends Request implements ProducesDto
 
     public function createDtoFromResponse(Response $response): SearchResultData
     {
-        return SearchResultData::fromResponse((array) $response->json());
+        return MissingFieldException::whileReading($response, fn (): SearchResultData => SearchResultData::fromResponse((array) $response->json()));
     }
 
     /** @return array<string, mixed> */

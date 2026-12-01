@@ -12,13 +12,12 @@ final readonly class UsageStatsData
     use SerializesToArray;
 
     /**
-     * @param  array<int, array<string, mixed>>  $meters
-     * @param  array<string, mixed>  $budget
+     * @param  list<UsageMeterData>  $meters  One per Meter.
      */
     public function __construct(
         public string $id,
         public array $meters,
-        public array $budget,
+        public UsageBudgetData $budget,
         public bool $liveStreaming,
     ) {}
 
@@ -31,8 +30,8 @@ final readonly class UsageStatsData
 
         return new self(
             id: $attrs->id(),
-            meters: array_values($attrs->array('meters')),
-            budget: $attrs->array('budget'),
+            meters: array_map(UsageMeterData::fromArray(...), array_values($attrs->array('meters'))),
+            budget: UsageBudgetData::fromArray($attrs->array('budget')),
             liveStreaming: $entitlements->bool('live_streaming'),
         );
     }

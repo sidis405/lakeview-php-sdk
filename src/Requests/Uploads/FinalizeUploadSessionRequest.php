@@ -31,7 +31,7 @@ final class FinalizeUploadSessionRequest extends Request implements HasBody, Pro
     #[Override]
     protected Method $method = Method::POST;
 
-    /** @param  array{parts: list<array{part_number: int, etag: string}>, source_metadata: array<string, mixed>, folder_id?: int}  $payload */
+    /** @param  array{parts: list<array{part_number: int, etag: string}>, source_metadata: array<string, mixed>, folder_id?: int|string}  $payload */
     public function __construct(
         private readonly string $uploadSessionId,
         private readonly array $payload,

@@ -67,7 +67,7 @@ function capabilitiesEnvelope(): array
                     'ability' => 'videos:read',
                     'feature' => null,
                     'cost_model' => ['meters' => []],
-                    'operation' => ['method' => 'GET', 'path' => '/v1/videos/{video}'],
+                    'operation' => ['method' => 'get', 'path' => '/v1/videos/{video}'],
                 ],
             ],
         ],

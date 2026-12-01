@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Concerns;
 
 use Closure;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Saloon\Http\Response;
 
 /**
@@ -23,6 +24,9 @@ trait HydratesDataList
      */
     private function listFrom(Response $response, Closure $item): array
     {
-        return array_map($item, array_values((array) $response->json('data', [])));
+        return MissingFieldException::whileReading(
+            $response,
+            fn (): array => array_map($item, array_values((array) $response->json('data', []))),
+        );
     }
 }

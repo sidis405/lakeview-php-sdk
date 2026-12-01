@@ -197,12 +197,12 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
 
     expect($stream->feederKind)->toBe('meeting-bridge')
         ->and($stream->scheduledStartAt)->toBe('2025-02-01T15:00:00Z')
-        ->and($stream->bridge)->toBe([
+        ->and($stream->bridge?->toArray())->toBe([
             'status' => 'dispatching',
-            'status_label' => 'Connecting bot',
-            'failure_reason' => $failureReason,
+            'statusLabel' => 'Connecting bot',
+            'failureReason' => $failureReason,
             'platform' => 'zoom',
-            'in_english' => true,
+            'inEnglish' => true,
         ]);
 })->with([
     'no failure' => [null],

@@ -18,7 +18,7 @@ final readonly class LiveStreamData
     use SerializesToArray;
 
     /**
-     * @param  array{status: string, status_label: string, failure_reason: ?string, platform: string, in_english: bool}|null  $bridge  Null for an encoder stream. `in_english` false means the meeting has no live transcript; captions come from the recording.
+     * @param  ?LiveBridgeData  $bridge  Null for an encoder stream.
      * @param  array<string>  $availableActions
      * @param  list<RestreamDestinationData>  $restreamDestinations
      * @param  array<string, mixed>  $customFields  Values by field key; the keys come from the field schema.
@@ -45,7 +45,7 @@ final readonly class LiveStreamData
         public ?string $archivedAt,
         public string $createdAt,
         public string $updatedAt,
-        public ?array $bridge,
+        public ?LiveBridgeData $bridge,
         public ?string $ingestServerUrl,
         #[SensitiveParameter] public ?string $ingestStreamKey,
         public array $availableActions,
@@ -87,7 +87,7 @@ final readonly class LiveStreamData
             archivedAt: $attrs->nullableString('archived_at'),
             createdAt: $attrs->string('created_at'),
             updatedAt: $attrs->string('updated_at'),
-            bridge: self::bridge($attrs),
+            bridge: $attrs->nullableInto('bridge', LiveBridgeData::fromArray(...)),
             ingestServerUrl: $ingest->nullableString('server_url'),
             ingestStreamKey: $ingest->nullableString('stream_key'),
             availableActions: $meta->nullableArray('available_actions') ?? [],
@@ -101,23 +101,5 @@ final readonly class LiveStreamData
             fieldSchemaId: $attrs->nullableInt('field_schema_id'),
             notMatchingFields: $attrs->stringList('not_matching_fields'),
         );
-    }
-
-    /** @return array{status: string, status_label: string, failure_reason: ?string, platform: string, in_english: bool}|null */
-    private static function bridge(WireAttributes $attrs): ?array
-    {
-        if ($attrs->nullableArray('bridge') === null) {
-            return null;
-        }
-
-        $wireBridge = $attrs->object('bridge');
-
-        return [
-            'status' => $wireBridge->string('status'),
-            'status_label' => $wireBridge->string('status_label'),
-            'failure_reason' => $wireBridge->nullableString('failure_reason'),
-            'platform' => $wireBridge->string('platform'),
-            'in_english' => $wireBridge->bool('in_english'),
-        ];
     }
 }

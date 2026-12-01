@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
-use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Exceptions\MissingWireFieldException;
 
 /**
  * Reads one JSON object from the wire. A nullable read gives null when the key is
@@ -33,11 +33,11 @@ final readonly class WireAttributes
     /**
      * The id of the resource given to `ofResource()`.
      *
-     * @throws MissingFieldException
+     * @throws MissingWireFieldException
      */
     public function id(): string
     {
-        return (string) ($this->resource['id'] ?? throw new MissingFieldException('id'));
+        return (string) ($this->resource['id'] ?? throw new MissingWireFieldException('id'));
     }
 
     public function has(string $key): bool
@@ -54,26 +54,26 @@ final readonly class WireAttributes
      * The required reads below are for a field the API always sends. An absent or null
      * value throws instead of reading as `''`, `0` or `false`.
      *
-     * @throws MissingFieldException
+     * @throws MissingWireFieldException
      */
     public function string(string $key): string
     {
         return (string) $this->required($key);
     }
 
-    /** @throws MissingFieldException */
+    /** @throws MissingWireFieldException */
     public function int(string $key): int
     {
         return (int) $this->required($key);
     }
 
-    /** @throws MissingFieldException */
+    /** @throws MissingWireFieldException */
     public function float(string $key): float
     {
         return (float) $this->required($key);
     }
 
-    /** @throws MissingFieldException */
+    /** @throws MissingWireFieldException */
     public function bool(string $key): bool
     {
         return (bool) $this->required($key);
@@ -113,7 +113,7 @@ final readonly class WireAttributes
     /**
      * @return array<array-key, mixed>
      *
-     * @throws MissingFieldException
+     * @throws MissingWireFieldException
      */
     public function array(string $key): array
     {
@@ -150,7 +150,7 @@ final readonly class WireAttributes
     /**
      * @return list<string>
      *
-     * @throws MissingFieldException
+     * @throws MissingWireFieldException
      */
     public function stringList(string $key): array
     {
@@ -167,6 +167,6 @@ final readonly class WireAttributes
 
     private function required(string $key): mixed
     {
-        return $this->values[$key] ?? throw new MissingFieldException($key);
+        return $this->values[$key] ?? throw new MissingWireFieldException($key);
     }
 }

@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Requests\Uploads;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Contracts\Body\HasBody;
@@ -42,7 +43,7 @@ final class PreviewUploadSessionRequest extends Request implements HasBody, Prod
 
     public function createDtoFromResponse(Response $response): CostEnvelopeData
     {
-        return CostEnvelopeData::fromArray((array) $response->json('meta.cost', []));
+        return MissingFieldException::whileReading($response, fn (): CostEnvelopeData => CostEnvelopeData::fromArray((array) $response->json('meta.cost', [])));
     }
 
     /** @return array<string, string> */

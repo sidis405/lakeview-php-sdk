@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\PacesOperationPolls;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Requests\Operations\GetOperationRequest;
@@ -38,7 +39,10 @@ final class Operation
         return $this->latest;
     }
 
-    /** @throws LakeviewRequestException */
+    /**
+     * @throws LakeviewRequestException
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
     public function refresh(): OperationData
     {
         return $this->latest = $this->sendFor(new GetOperationRequest($this->id));
@@ -50,6 +54,7 @@ final class Operation
      * @throws OperationFailedException When the Operation ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Operation is still queued or running after `$maxPolls` polls.
      * @throws LakeviewRequestException
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function wait(int $maxPolls = self::DEFAULT_MAX_POLLS): OperationData
     {

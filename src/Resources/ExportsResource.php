@@ -10,6 +10,7 @@ use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
 use Lakeview\Sdk\Export\ExportDownloader;
@@ -49,6 +50,7 @@ class ExportsResource extends BaseResource
      * @param  list<string>  $tiers  Adds `renditions` or `assets` to the Source and uploaded Assets; empty adds neither.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function manifestForVideo(string $videoId, array $tiers = []): ExportManifestData
     {
@@ -62,6 +64,7 @@ class ExportsResource extends BaseResource
      * @param  (Closure(ExportDownloadProgress): mixed)|null  $onProgress  Called after each object; return false to pause.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function video(
         string $videoId,
@@ -84,6 +87,7 @@ class ExportsResource extends BaseResource
      * @param  positive-int  $maxPolls  How many polls to make before giving up on a server that never finishes.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      * @throws OperationFailedException When the Export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Export does not resolve within `$maxPolls`.
      * @throws ExportManifestMissingException When the Export succeeds without a manifest.

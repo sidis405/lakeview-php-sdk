@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Data\WebhookSecretData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\WebhookEndpoints\CreateWebhookEndpointRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\DeleteWebhookEndpointRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\GetWebhookEndpointRequest;
@@ -29,6 +30,7 @@ class WebhookEndpointsResource extends BaseResource
      * @return list<WebhookEndpointData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function list(): array
     {
@@ -41,6 +43,7 @@ class WebhookEndpointsResource extends BaseResource
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function create(array $payload): WebhookEndpointData
     {
@@ -49,6 +52,7 @@ class WebhookEndpointsResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function get(string $webhookEndpointId): WebhookEndpointData
     {
@@ -61,6 +65,7 @@ class WebhookEndpointsResource extends BaseResource
      * @param  array{url: string, subscriptions: array<string>, status?: string}  $payload
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function update(string $webhookEndpointId, array $payload): WebhookEndpointData
     {
@@ -79,6 +84,7 @@ class WebhookEndpointsResource extends BaseResource
      * Only this response carries the new secret in plain text. Store it now: it can't be read again.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function rotateSecret(string $webhookEndpointId): WebhookSecretData
     {
@@ -91,6 +97,7 @@ class WebhookEndpointsResource extends BaseResource
      * @return list<WebhookDeadLetterData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function deadLetters(): array
     {
@@ -101,6 +108,7 @@ class WebhookEndpointsResource extends BaseResource
      * Resends the payload exactly as it was first sent, not the resource's current state.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function replayDeadLetter(string $deadLetterId): WebhookDeadLetterData
     {
@@ -111,6 +119,7 @@ class WebhookEndpointsResource extends BaseResource
      * @return list<WebhookDeliveryAttemptData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function deliveryAttempts(): array
     {

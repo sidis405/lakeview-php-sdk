@@ -23,7 +23,7 @@ it('sends the Trace Id from Context unchanged', function (string $requestClass, 
 
     expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe('caller-trace-1');
 })->with([
-    'capabilities' => [GetCapabilitiesRequest::class, capabilitiesEnvelope(), fn (): mixed => Lakeview::capabilities()],
+    'capabilities' => [GetCapabilitiesRequest::class, capabilitiesEnvelope(), fn (): mixed => Lakeview::capabilities()->list()],
     'team storage' => [GetTeamStorageRequest::class, storageEnvelope(), fn (): mixed => Lakeview::team()->storage()],
     'video' => [GetVideoRequest::class, videoEnvelope(), fn (): mixed => Lakeview::videos()->get('vid-1')],
     'folder list' => [ListFoldersRequest::class, folderListPage([]), fn (): mixed => Lakeview::folders()->list()],
@@ -34,7 +34,7 @@ it('sends a padded Trace Id as it is, without trimming it', function (): void {
     $mock = Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200)]);
     Context::add('trace_id', ' caller-trace-1 ');
 
-    Lakeview::capabilities();
+    Lakeview::capabilities()->list();
 
     expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe(' caller-trace-1 ');
 });
@@ -44,7 +44,7 @@ it('mints a ULID Trace Id when Context has no usable one, and stores it in Conte
 
     $arrangeContext();
 
-    Lakeview::capabilities();
+    Lakeview::capabilities()->list();
 
     $sent = $mock->getLastPendingRequest()->headers()->get('X-Trace-Id');
 

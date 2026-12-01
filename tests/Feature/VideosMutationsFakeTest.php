@@ -167,6 +167,7 @@ it('fetches the playback handle and flattens it into PlaybackData', function ():
         ->and($playback->chaptersUrl)->toBe('https://play.test/signed-token-abc/published/v1/chapters.vtt')
         ->and($playback->chaptersJsonUrl)->toBe('https://play.test/signed-token-abc/published/v1/chapters.json')
         ->and($playback->captions)->toHaveCount(1)
+        ->and($playback->captions[0]->url)->toBe('https://play.test/signed-token-abc/published/v1/captions/en.vtt')
         ->and($playback->token)->toBe('signed-token-abc');
 });
 

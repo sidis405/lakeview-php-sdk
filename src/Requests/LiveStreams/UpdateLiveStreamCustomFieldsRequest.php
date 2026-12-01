@@ -27,7 +27,7 @@ final class UpdateLiveStreamCustomFieldsRequest extends Request implements HasBo
     #[Override]
     protected Method $method = Method::PUT;
 
-    /** @param  array{custom_fields: array<string, mixed>, field_schema_id?: int}  $payload */
+    /** @param  array{custom_fields: array<string, mixed>, field_schema_id?: int|string}  $payload */
     public function __construct(
         private readonly string $liveStreamId,
         private readonly array $payload,
