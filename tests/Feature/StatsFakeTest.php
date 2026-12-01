@@ -45,12 +45,12 @@ it('Lakeview::stats()->dailyRows() walks the cursor pages into one list', functi
 });
 
 it('Lakeview::stats()->dailyRows() throws rather than stop at a page that does not say whether more follow', function (): void {
-    $page = dailyPage([dailyRow()], 'page-2');
+    $page = dailyPage([dailyRow(), dailyRow('vid-2:2026-11-20', 'vid-2')], 'page-2');
     unset($page['meta']['next_cursor']);
     Saloon::fake([ListDailyRowsRequest::class => MockResponse::make($page, 200)]);
 
     expect(fn (): array => Lakeview::stats()->dailyRows())
-        ->toThrow(MissingFieldException::class, 'The response has no value for `meta.next_cursor`, which the API always sends.');
+        ->toThrow(MissingFieldException::class, 'The response has no value for `next_cursor`, which the API always sends.');
 });
 
 it('fills a Daily Row from the recorded answer', function (): void {

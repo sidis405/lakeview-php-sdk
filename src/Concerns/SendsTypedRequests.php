@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Concerns;
 
 use Closure;
+use Lakeview\Sdk\Data\WireAttributes;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
-use Lakeview\Sdk\Exceptions\MissingWireFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 trait SendsTypedRequests
 {
@@ -50,10 +51,7 @@ trait SendsTypedRequests
 
             $response = $this->connector->send($request)->throw();
             $items = [...$items, ...$request->createDtoFromResponse($response)];
-            $lastPage = MissingFieldException::whileReading(
-                $response,
-                fn (): int => (int) ($response->json('meta.last_page') ?? throw new MissingWireFieldException('meta.last_page')),
-            );
+            $lastPage = $this->lastPage($response);
         } while ($page < $lastPage);
 
         return $items;
@@ -84,11 +82,25 @@ trait SendsTypedRequests
 
             $response = $this->connector->send($request)->throw();
             $items = [...$items, ...$request->createDtoFromResponse($response)];
-            $cursor = MissingFieldException::whileReading($response, fn (): mixed => array_key_exists('next_cursor', (array) $response->json('meta'))
-                ? $response->json('meta.next_cursor')
-                : throw new MissingWireFieldException('meta.next_cursor'));
+            $cursor = $this->nextCursor($response);
         } while ($cursor !== null);
 
         return $items;
+    }
+
+    /** @throws MissingFieldException */
+    private function lastPage(Response $response): int
+    {
+        $meta = new WireAttributes((array) $response->json('meta'));
+
+        return MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
+    }
+
+    /** @throws MissingFieldException */
+    private function nextCursor(Response $response): ?string
+    {
+        $meta = new WireAttributes((array) $response->json('meta'));
+
+        return MissingFieldException::whileReading($response, fn (): ?string => $meta->sentNullableString('next_cursor'));
     }
 }

@@ -40,12 +40,12 @@ it('Lakeview::liveStreams()->list() walks every page and returns one list', func
 });
 
 it('Lakeview::liveStreams()->list() throws rather than stop at a page that does not say how many pages there are', function (): void {
-    $page = listPage([liveStreamResource()], 1, 2, 'https://lakeview.test/api/v1/live-streams');
+    $page = listPage([liveStreamResource(), liveStreamResource(['title' => 'Second'], ['id' => 'ls-2'])], 1, 2, 'https://lakeview.test/api/v1/live-streams');
     unset($page['meta']['last_page']);
     Saloon::fake([ListLiveStreamsRequest::class => MockResponse::make($page, 200)]);
 
     expect(fn (): array => Lakeview::liveStreams()->list())
-        ->toThrow(MissingFieldException::class, 'The response has no value for `meta.last_page`, which the API always sends.');
+        ->toThrow(MissingFieldException::class, 'The response has no value for `last_page`, which the API always sends.');
 });
 
 it('flattens the JSON:API live stream envelope so consumers read flat fields', function (): void {
