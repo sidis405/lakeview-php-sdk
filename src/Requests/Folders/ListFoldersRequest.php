@@ -26,7 +26,7 @@ final class ListFoldersRequest extends Request implements ProducesDto
     protected Method $method = Method::GET;
 
     /** `$parentId` false asks for every folder, null for the top-level ones. */
-    public function __construct(private readonly int|false|null $parentId = false) {}
+    public function __construct(private readonly int|string|false|null $parentId) {}
 
     public function resolveEndpoint(): string
     {

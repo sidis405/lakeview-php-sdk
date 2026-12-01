@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
-use Lakeview\Sdk\Concerns\ReadsVideoStats;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
@@ -14,6 +13,7 @@ use Lakeview\Sdk\Data\TagData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\Tags\ListTagsRequest;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
@@ -35,7 +35,6 @@ use Saloon\Http\BaseResource;
 
 class VideosResource extends BaseResource
 {
-    use ReadsVideoStats;
     use SendsTypedRequests;
 
     /**
@@ -45,7 +44,7 @@ class VideosResource extends BaseResource
      * `$folderId` picks which videos come back:
      * - false (the default): every video.
      * - null: only the videos not in any folder.
-     * - an id: only the videos directly inside that folder.
+     * - an id: only the videos directly inside that folder. FolderData's string id works as it is.
      *
      * `$tags` keeps only the videos that have every one of them; the server cleans each
      * tag the way it saves them, so 'Product Demo' finds 'product-demo'. Up to 20 tags.
@@ -62,9 +61,10 @@ class VideosResource extends BaseResource
      * @return list<VideoData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function list(
-        int|false|null $folderId = false,
+        int|string|false|null $folderId = false,
         array $tags = [],
         array $customFields = [],
         array $customFieldsMissing = [],
@@ -81,6 +81,7 @@ class VideosResource extends BaseResource
      * @return list<TagData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function tags(): array
     {
@@ -95,6 +96,7 @@ class VideosResource extends BaseResource
      * @param  array<string>  $include
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function get(string $videoId, array $include = []): VideoData
     {
@@ -107,6 +109,7 @@ class VideosResource extends BaseResource
      * @return list<RenditionData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function renditions(string $videoId): array
     {
@@ -118,9 +121,10 @@ class VideosResource extends BaseResource
      * `custom_fields` holds values by field key and must fit the field schema: `field_schema_id`,
      * or your Team's default schema without it. Send `custom_fields` whenever you send `field_schema_id`.
      *
-     * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $attributes
+     * @param  array{title: string, description?: ?string, tags?: list<string>, orientation?: ?string, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function create(array $attributes): VideoData
     {
@@ -130,9 +134,10 @@ class VideosResource extends BaseResource
     /**
      * `custom_fields`, when sent, replaces every custom field value the Video has.
      *
-     * @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $attributes
+     * @param  array{title: string, tags: list<string>, description?: ?string, orientation?: ?string, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function update(string $videoId, array $attributes): VideoData
     {
@@ -143,8 +148,9 @@ class VideosResource extends BaseResource
      * Puts the video in folder `$folderId`. Null takes it out of any folder.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
-    public function moveToFolder(string $videoId, ?int $folderId): VideoData
+    public function moveToFolder(string $videoId, int|string|null $folderId): VideoData
     {
         return $this->sendFor(new MoveVideoToFolderRequest($videoId, ['folder_id' => $folderId]));
     }
@@ -163,6 +169,7 @@ class VideosResource extends BaseResource
      * @return list<WatchLinkData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function watchLinks(string $videoId): array
     {
@@ -177,6 +184,7 @@ class VideosResource extends BaseResource
      * @param  array{expiry: string, label?: ?string, viewer_watermark?: ?string}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function createWatchLink(string $videoId, array $attributes): WatchLinkData
     {
@@ -197,6 +205,7 @@ class VideosResource extends BaseResource
      * Synchronous: the returned Video already has `archivedAt` and `archivedReason` set.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function archive(string $videoId): VideoData
     {
@@ -208,6 +217,7 @@ class VideosResource extends BaseResource
      * wait for the returned Operation with `operations()->wait()`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function reprocess(string $videoId): OperationData
     {
@@ -219,6 +229,7 @@ class VideosResource extends BaseResource
      * wait for the returned Operation with `operations()->wait()`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function retryFailed(string $videoId): OperationData
     {
@@ -234,6 +245,7 @@ class VideosResource extends BaseResource
      * @param  array<string, mixed>  $sourceMetadata  What you already know about the new file, e.g. `duration_seconds`. Leaving it out clears the Video's old values until Lakeview reads the file. When it carries `probe_metadata.video`, that needs an integer `rotation` from 0 to 359 and a `color` object with `full_range`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function replaceSource(string $videoId, string $uploadSessionId, array $parts, array $sourceMetadata = []): OperationData
     {
@@ -247,6 +259,7 @@ class VideosResource extends BaseResource
      * and drops a malformed or over-long value.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function playback(string $videoId, ?string $viewerRef = null): PlaybackData
     {
@@ -263,6 +276,7 @@ class VideosResource extends BaseResource
      * @return list<CaptionTranslationData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function requestCaptionTranslations(
         string $videoId,

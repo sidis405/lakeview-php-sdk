@@ -8,7 +8,7 @@ PHP SDK for the [Lakeview](https://withlakeview.com) `/api/v1` API, built on [Sa
 composer require lakeview/laravel-sdk
 ```
 
-Requires PHP `^8.5`. The Laravel service provider and `Lakeview` facade are auto-discovered.
+Requires PHP `^8.5` and Laravel 13. The Laravel service provider and `Lakeview` facade are auto-discovered.
 
 ## Configuration
 
@@ -44,7 +44,7 @@ $video = $result->video; // null if the upload was paused
 
 ## Errors and retries
 
-Resource methods throw a typed exception from `Lakeview\Sdk\Exceptions\`, one per API error code (`RateLimitedException`, `ValidationFailedException`, ...), all extending `LakeviewRequestException`. Each exposes `errorCode`, `category`, `title`, `detail`, `remediation`, `retryable`, `retryAfterSeconds` and `docsUrl`; `category` and `retryable` are the server's. A response that leaves out a field the API always sends throws `Lakeview\Sdk\Exceptions\MissingFieldException`.
+Resource methods throw a typed exception from `Lakeview\Sdk\Exceptions\`, one per API error code (`RateLimitedException`, `ValidationFailedException`, ...), all extending `LakeviewRequestException`. Each exposes `errorCode`, `category`, `title`, `detail`, `remediation`, `retryable`, `retryAfterSeconds` and `docsUrl`; `category` and `retryable` are the server's. A successful response that leaves out a field the API always sends throws `Lakeview\Sdk\Exceptions\MissingFieldException`, also a `LakeviewRequestException`, with `field` naming it and `retryable` false: the request may have succeeded on the server, so read the resource again before repeating a write. A DTO you build yourself with `fromJsonApi()` or `fromArray()` throws `Lakeview\Sdk\Exceptions\MissingWireFieldException` instead.
 
 Retryable errors are retried by the connector at the server's requested delay (capped at 300s); only the last failure is thrown. Every mutating request sends one idempotency key for all its attempts, so a retry never applies twice.
 

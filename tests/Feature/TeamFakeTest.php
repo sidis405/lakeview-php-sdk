@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\MissingAbilityException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Team\AddTeamEmbedOriginRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamEmbedOriginsRequest;
@@ -61,7 +63,10 @@ it('Lakeview::team()->usage() flattens the usage envelope into a flat DTO', func
 
     expect($usage->id)->toBe('team-usage')
         ->and($usage->meters)->toHaveCount(2)
-        ->and($usage->meters[0]['meter'])->toBe('storage')
+        ->and($usage->meters[0]->meter)->toBe('storage')
+        ->and($usage->budget->budgetCents)->toBe(5000)
+        ->and($usage->budget->headroomCents)->toBe(3800)
+        ->and($usage->budget->state)->toBe('under')
         ->and($usage->liveStreaming)->toBeTrue();
 
     Saloon::assertSent(GetTeamUsageRequest::class);
@@ -112,7 +117,7 @@ it('Lakeview::team()->overageBudget() fetches the overage budget into a flat DTO
     });
 });
 
-it('Lakeview::team()->updateOverageBudget(null) sends an explicit null to clear the budget', function (): void {
+it('Lakeview::team()->updateOverageBudgetCents(null) sends an explicit null to clear the budget', function (): void {
     $body = [
         'data' => [
             'id' => '42',
@@ -128,7 +133,7 @@ it('Lakeview::team()->updateOverageBudget(null) sends an explicit null to clear 
     expect($body)->toMatchResponseSchema('put', '/v1/team/overage-budget', 200);
     Saloon::fake([UpdateTeamOverageBudgetRequest::class => MockResponse::make($body, 200)]);
 
-    $budget = Lakeview::team()->updateOverageBudget(null);
+    $budget = Lakeview::team()->updateOverageBudgetCents(null);
 
     expect($budget->budgetCents)->toBeNull()
         ->and($budget->headroomCents)->toBeNull()
@@ -224,3 +229,38 @@ it('throws when the API Token lacks the ability to change the Origin Allowlist',
     expect(fn () => Lakeview::team()->{$operation}('http://localhost:8080'))
         ->toThrow(MissingAbilityException::class);
 })->with('embed origin writes');
+
+it('throws a MissingFieldException that callers catch as a LakeviewRequestException', function (): void {
+    $body = storageEnvelope();
+    unset($body['data']['attributes']['ledger_bytes']);
+    Saloon::fake([GetTeamStorageRequest::class => MockResponse::make($body, 200)]);
+
+    try {
+        Lakeview::team()->storage();
+        $this->fail('The storage read did not throw.');
+    } catch (LakeviewRequestException $exception) {
+        expect($exception)->toBeInstanceOf(MissingFieldException::class)
+            ->and($exception->field)->toBe('ledger_bytes')
+            ->and($exception->retryable)->toBeFalse()
+            ->and($exception->getResponse()->status())->toBe(200)
+            ->and($exception->getMessage())->toContain('may have succeeded on the server');
+    }
+});
+
+it('throws MissingFieldException from a response read with dto() as well', function (): void {
+    $body = storageEnvelope();
+    unset($body['data']['attributes']['ledger_bytes']);
+    Saloon::fake([GetTeamStorageRequest::class => MockResponse::make($body, 200)]);
+
+    $response = Lakeview::connector()->send(new GetTeamStorageRequest);
+
+    expect(fn (): mixed => $response->dto())->toThrow(MissingFieldException::class, '`ledger_bytes`');
+});
+
+it('throws the typed API error, not MissingFieldException, when dto() reads an error response', function (): void {
+    Saloon::fake([GetTeamStorageRequest::class => MockResponse::make(['errors' => [['code' => 'resource_not_found', 'title' => 'Not found']]], 404)]);
+
+    $response = Lakeview::connector()->send(new GetTeamStorageRequest);
+
+    expect(fn (): mixed => $response->dto())->toThrow(ResourceNotFoundException::class);
+});

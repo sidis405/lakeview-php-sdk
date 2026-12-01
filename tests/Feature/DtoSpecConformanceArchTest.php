@@ -5,12 +5,15 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\ApiTokenData;
 use Lakeview\Sdk\Data\AssetData;
 use Lakeview\Sdk\Data\AudioTrackData;
+use Lakeview\Sdk\Data\CapabilityData;
+use Lakeview\Sdk\Data\CaptionData;
 use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\CostMeterData;
 use Lakeview\Sdk\Data\CreatedByData;
 use Lakeview\Sdk\Data\DailyRowData;
 use Lakeview\Sdk\Data\DuplicateContentData;
+use Lakeview\Sdk\Data\DuplicateVideoData;
 use Lakeview\Sdk\Data\ExportManifestData;
 use Lakeview\Sdk\Data\ExportObjectData;
 use Lakeview\Sdk\Data\ExportVideoData;
@@ -18,16 +21,20 @@ use Lakeview\Sdk\Data\FieldSchemaData;
 use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\ImportData;
+use Lakeview\Sdk\Data\LiveBridgeData;
 use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveRowData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptConnectionData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
+use Lakeview\Sdk\Data\LiveViewingTotalsData;
 use Lakeview\Sdk\Data\OperationData;
+use Lakeview\Sdk\Data\PlaybackAudioTrackData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\RestreamDestinationData;
+use Lakeview\Sdk\Data\SchemaFieldData;
 use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\TagData;
@@ -37,10 +44,13 @@ use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
 use Lakeview\Sdk\Data\UploadSessionData;
+use Lakeview\Sdk\Data\UsageBudgetData;
+use Lakeview\Sdk\Data\UsageMeterData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\VideoTotalsData;
 use Lakeview\Sdk\Data\ViewerRowData;
+use Lakeview\Sdk\Data\ViewingTotalsData;
 use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Data\WebhookDeadLetterData;
 use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
@@ -312,6 +322,77 @@ function dtoSchemaMappings(): array
             'path' => [...$componentsBase, 'OperationCost', 'properties', 'meters', 'items'],
             'aliases' => [],
         ],
+        'CaptionData' => [
+            'dto' => CaptionData::class,
+            'label' => 'PlaybackResource.captions.items',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'PlaybackResource', 'properties', 'attributes', 'properties', 'captions', 'items'],
+            'aliases' => [],
+        ],
+        'PlaybackAudioTrackData' => [
+            'dto' => PlaybackAudioTrackData::class,
+            'label' => 'PlaybackResource.audio_tracks.items',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'PlaybackResource', 'properties', 'attributes', 'properties', 'audio_tracks', 'items'],
+            'aliases' => [],
+        ],
+        'UsageMeterData' => [
+            'dto' => UsageMeterData::class,
+            'label' => 'TeamUsageResource.meters.items',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'TeamUsageResource', 'properties', 'attributes', 'properties', 'meters', 'items'],
+            'aliases' => [],
+        ],
+        'UsageBudgetData' => [
+            'dto' => UsageBudgetData::class,
+            'label' => 'TeamUsageResource.budget',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'TeamUsageResource', 'properties', 'attributes', 'properties', 'budget'],
+            'aliases' => [],
+        ],
+        'LiveBridgeData' => [
+            'dto' => LiveBridgeData::class,
+            'label' => 'LiveStreamResource.bridge',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'LiveStreamResource', 'properties', 'attributes', 'properties', 'bridge'],
+            'aliases' => [],
+        ],
+        'DuplicateVideoData' => [
+            'dto' => DuplicateVideoData::class,
+            'label' => 'DuplicateContentResource.video',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'DuplicateContentResource', 'properties', 'attributes', 'properties', 'video'],
+            'aliases' => [],
+        ],
+        'SchemaFieldData' => [
+            'dto' => SchemaFieldData::class,
+            'label' => 'FieldSchemaResource.fields.items',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'FieldSchemaResource', 'properties', 'attributes', 'properties', 'fields', 'items'],
+            'aliases' => [],
+        ],
+        'ViewingTotalsData' => [
+            'dto' => ViewingTotalsData::class,
+            'label' => 'VideoTotalsResource.on_demand',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'VideoTotalsResource', 'properties', 'attributes', 'properties', 'on_demand'],
+            'aliases' => [],
+        ],
+        'LiveViewingTotalsData' => [
+            'dto' => LiveViewingTotalsData::class,
+            'label' => 'VideoTotalsResource.live',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'VideoTotalsResource', 'properties', 'attributes', 'properties', 'live'],
+            'aliases' => [],
+        ],
+        'CapabilityData' => [
+            'dto' => CapabilityData::class,
+            'label' => 'CapabilityResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'CapabilityResource'],
+            // `cost_model` holds only its meters; `operation` is spread over its method and path.
+            'aliases' => ['cost_model' => 'costModelMeters', 'operation' => 'operationMethod'],
+        ],
         'SearchResultData' => [
             'dto' => SearchResultData::class,
             // Search answers in plain JSON, not JSON:API. anyOf[0] is the response when the
@@ -427,6 +508,9 @@ function dtoConstructorParameters(string $dto): array
  * @var array<string, array<string, string>>
  */
 const DTO_DERIVED_PARAMETERS = [
+    'CapabilityData' => [
+        'operationPath' => 'Flattened from attributes.operation.path (sibling of the operation->operationMethod alias).',
+    ],
     'VideoData' => [
         'renditionIds' => 'Resource-identifier ids from relationships.renditions.data.',
         'assetIds' => 'Resource-identifier ids from relationships.assets.data.',

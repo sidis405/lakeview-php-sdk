@@ -8,13 +8,11 @@ final readonly class DuplicateContentData
 {
     use SerializesToArray;
 
-    /**
-     * @param  array{id: string, title: string}|null  $video
-     */
+    /** @param  ?DuplicateVideoData  $video  Null when no Video matches. */
     public function __construct(
         public string $id,
         public bool $duplicate,
-        public ?array $video,
+        public ?DuplicateVideoData $video,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -22,19 +20,10 @@ final readonly class DuplicateContentData
     {
         $attrs = WireAttributes::ofResource($data);
 
-        $video = null;
-        if ($attrs->nullableArray('video') !== null) {
-            $wireVideo = $attrs->object('video');
-            $video = [
-                'id' => $wireVideo->string('id'),
-                'title' => $wireVideo->string('title'),
-            ];
-        }
-
         return new self(
             id: $attrs->id(),
             duplicate: $attrs->bool('duplicate'),
-            video: $video,
+            video: $attrs->nullableInto('video', DuplicateVideoData::fromArray(...)),
         );
     }
 }

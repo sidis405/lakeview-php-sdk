@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\CapabilityData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\LakeviewConnector;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
@@ -9,15 +10,30 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-it('Lakeview::capabilities() sends GetCapabilitiesRequest and returns the raw response', function (): void {
-    Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200),
-    ]);
+it('Lakeview::capabilities()->list() reads each capability into a typed result', function (): void {
+    $body = capabilitiesEnvelope();
+    $body['data'][1] = $body['data'][0];
+    $body['data'][1]['id'] = 'reprocess_video';
+    $body['data'][1]['attributes'] = [
+        'ability' => 'videos:write',
+        'feature' => null,
+        'cost_model' => ['meters' => [['meter' => 'processing_seconds', 'unit' => 'seconds']]],
+        'operation' => ['method' => 'post', 'path' => '/v1/videos/{video}/reprocess'],
+    ];
+    expect($body)->toMatchResponseSchema('get', '/v1/capabilities', 200);
+    Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make($body, 200)]);
 
-    $response = Lakeview::capabilities();
+    $capabilities = Lakeview::capabilities()->list();
 
-    expect($response->status())->toBe(200)
-        ->and($response->json('data.0.id'))->toBe('show_video');
+    expect(array_map(fn (CapabilityData $capability): string => $capability->id, $capabilities))->toBe(['show_video', 'reprocess_video'])
+        ->and($capabilities[1]->toArray())->toBe([
+            'id' => 'reprocess_video',
+            'ability' => 'videos:write',
+            'feature' => null,
+            'costModelMeters' => ['processing_seconds' => 'seconds'],
+            'operationMethod' => 'post',
+            'operationPath' => '/v1/videos/{video}/reprocess',
+        ]);
 
     Saloon::assertSent(GetCapabilitiesRequest::class);
 });

@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\LiveStreams\AddRestreamDestinationRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ChangeRestreamDestinationRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateHostPreviewGrantRequest;
@@ -27,7 +28,9 @@ use Saloon\Http\BaseResource;
 use SensitiveParameter;
 
 /**
- * Every method throws {@see LakeviewRequestException} on a 4xx or 5xx response.
+ * Every method throws {@see LakeviewRequestException} on a 4xx or 5xx response. Every
+ * method that returns a value also throws {@see MissingFieldException} when the response
+ * leaves out a field the API always sends; the request may have succeeded on the server.
  */
 class LiveStreamsResource extends BaseResource
 {
@@ -55,7 +58,7 @@ class LiveStreamsResource extends BaseResource
      * `custom_fields` holds values by field key and must fit the field schema: `field_schema_id`,
      * or your Team's default schema without it. Send `custom_fields` whenever you send `field_schema_id`.
      *
-     * @param  array{title: string, dvr_mode?: bool, latency_tier?: string, field_schema_id?: int, custom_fields?: array<string, mixed>}  $payload
+     * @param  array{title: string, dvr_mode?: bool, latency_tier?: string, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
      */
     public function reserve(array $payload): LiveStreamData
     {
@@ -67,7 +70,7 @@ class LiveStreamsResource extends BaseResource
      * `field_schema_id` to move it to another field schema; without it the Live Stream
      * keeps its schema. The server refuses values with a 422 when the Team has no field schema.
      *
-     * @param  array{custom_fields: array<string, mixed>, field_schema_id?: int}  $payload
+     * @param  array{custom_fields: array<string, mixed>, field_schema_id?: int|string}  $payload
      */
     public function updateCustomFields(string $liveStreamId, array $payload): LiveStreamData
     {
@@ -98,7 +101,7 @@ class LiveStreamsResource extends BaseResource
      *
      * `custom_fields` and `field_schema_id` work as they do on `reserve()`.
      *
-     * @param  array{title: string, meeting_url: string, layout: string, start: string, in_english: bool, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'|null, field_schema_id?: int, custom_fields?: array<string, mixed>}  $payload
+     * @param  array{title: string, meeting_url: string, layout: string, start: string, in_english: bool, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'|null, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
      */
     public function meeting(array $payload): LiveStreamData
     {

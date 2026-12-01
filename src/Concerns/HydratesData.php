@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Concerns;
 
 use Closure;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Saloon\Http\Response;
 
 /**
@@ -26,10 +27,10 @@ trait HydratesData
      */
     private function oneFrom(Response $response, Closure $item): object
     {
-        return $item(
+        return MissingFieldException::whileReading($response, fn (): object => $item(
             (array) $response->json('data'),
             (array) $response->json('included', []),
             (array) $response->json('meta', []),
-        );
+        ));
     }
 }

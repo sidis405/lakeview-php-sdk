@@ -18,8 +18,7 @@ final readonly class CostMeterData
     ) {}
 
     /**
-     * Required keys have no defaults, so a missing key raises a PHP warning instead of
-     * quietly becoming zero.
+     * Every key is required: a missing one throws instead of quietly becoming zero.
      *
      * @param  array<string, mixed>  $meter
      */

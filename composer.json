@@ -7,11 +7,11 @@
     "require": {
         "php": "^8.5",
         "guzzlehttp/guzzle": "^7.6",
-        "illuminate/contracts": "^11.0 || ^12.39 || ^13.0",
-        "illuminate/http": "^11.0 || ^12.39 || ^13.0",
-        "illuminate/log": "^11.0 || ^12.39 || ^13.0",
-        "illuminate/routing": "^11.0 || ^12.39 || ^13.0",
-        "illuminate/support": "^11.0 || ^12.39 || ^13.0",
+        "illuminate/contracts": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/log": "^13.0",
+        "illuminate/routing": "^13.0",
+        "illuminate/support": "^13.0",
         "saloonphp/saloon": "^4.0",
         "symfony/uid": "^7.0.3 || ^8.0"
     },

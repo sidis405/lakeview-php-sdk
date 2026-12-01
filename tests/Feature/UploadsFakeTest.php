@@ -27,7 +27,7 @@ it('Lakeview::uploads()->checkDuplicate() sends the content hash and returns the
     $check = Lakeview::uploads()->checkDuplicate($hash);
 
     expect($check->duplicate)->toBeTrue()
-        ->and($check->video)->toBe(['id' => 'vid-1', 'title' => 'Product demo']);
+        ->and($check->video?->toArray())->toBe(['id' => 'vid-1', 'title' => 'Product demo']);
 
     Saloon::assertSent(function (CheckDuplicateUploadRequest $request, Response $response) use ($hash): bool {
         $sent = $response->getPendingRequest();

@@ -32,7 +32,7 @@ final class MoveVideoToFolderRequest extends Request implements HasBody, Produce
     #[Override]
     protected Method $method = Method::PUT;
 
-    /** @param  array{folder_id: ?int}  $payload */
+    /** @param  array{folder_id: int|string|null}  $payload */
     public function __construct(
         private readonly string $videoId,
         private readonly array $payload,

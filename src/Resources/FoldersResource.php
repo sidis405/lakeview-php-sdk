@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\Folders\CreateFolderRequest;
 use Lakeview\Sdk\Requests\Folders\CreateFolderShareLinkRequest;
 use Lakeview\Sdk\Requests\Folders\DeleteFolderRequest;
@@ -24,19 +25,42 @@ class FoldersResource extends BaseResource
     use SendsTypedRequests;
 
     /**
-     * The server pages this list, 25 folders a page. This method asks for every
-     * page and returns them as one list, like the other list methods.
-     *
-     * `$parentId` picks which folders come back:
-     * - false (the default): every folder, at any depth.
-     * - null: only the top-level folders.
-     * - an id: only the folders directly inside that folder.
+     * Every folder, at any depth. The server pages this list, 25 folders a page;
+     * this method asks for every page and returns them as one list, like the other
+     * list methods.
      *
      * @return list<FolderData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
-    public function list(int|false|null $parentId = false): array
+    public function list(): array
+    {
+        return $this->sendForAllPages(fn (): ListFoldersRequest => new ListFoldersRequest(false));
+    }
+
+    /**
+     * Only the folders with no parent, every page as one list.
+     *
+     * @return list<FolderData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function topLevel(): array
+    {
+        return $this->sendForAllPages(fn (): ListFoldersRequest => new ListFoldersRequest(null));
+    }
+
+    /**
+     * Only the folders directly inside folder `$parentId`, every page as one list.
+     *
+     * @return list<FolderData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function inside(int|string $parentId): array
     {
         return $this->sendForAllPages(fn (): ListFoldersRequest => new ListFoldersRequest($parentId));
     }
@@ -48,6 +72,7 @@ class FoldersResource extends BaseResource
      *                                  also takes 'parent', but FolderData keeps only `parentId`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function get(string $folderId, array $include = []): FolderData
     {
@@ -58,9 +83,10 @@ class FoldersResource extends BaseResource
      * Leave out `parent_id` (or pass null) for a top-level folder. If a folder with
      * this name already exists under that parent, you get that folder back.
      *
-     * @param  array{name: string, parent_id?: ?int}  $attributes
+     * @param  array{name: string, parent_id?: int|string|null}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function create(array $attributes): FolderData
     {
@@ -73,6 +99,7 @@ class FoldersResource extends BaseResource
      * @param  array{name: string}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function update(string $folderId, array $attributes): FolderData
     {
@@ -83,8 +110,9 @@ class FoldersResource extends BaseResource
      * Moves the folder, with everything in it, under `$parentId`. Null moves it to the top level.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
-    public function move(string $folderId, ?int $parentId): FolderData
+    public function move(string $folderId, int|string|null $parentId): FolderData
     {
         return $this->sendFor(new MoveFolderRequest($folderId, ['parent_id' => $parentId]));
     }
@@ -103,6 +131,7 @@ class FoldersResource extends BaseResource
      * @return list<FolderShareLinkData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function shareLinks(string $folderId): array
     {
@@ -118,6 +147,7 @@ class FoldersResource extends BaseResource
      * @param  array{expiry: string, label?: ?string}  $attributes
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function createShareLink(string $folderId, array $attributes): FolderShareLinkData
     {

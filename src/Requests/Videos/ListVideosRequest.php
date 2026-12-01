@@ -33,7 +33,7 @@ final class ListVideosRequest extends Request implements ProducesDto
      * @param  list<string>  $customFieldsMissing
      */
     public function __construct(
-        private readonly int|false|null $folderId = false,
+        private readonly int|string|false|null $folderId = false,
         private readonly array $tags = [],
         private readonly array $customFields = [],
         private readonly array $customFieldsMissing = [],

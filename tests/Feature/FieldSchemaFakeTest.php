@@ -27,7 +27,8 @@ it('Lakeview::fieldSchemas()->list() reads the field schemas of the team', funct
                 ['key' => 'partner', 'label' => 'Partner', 'type' => 'text', 'required' => true, 'multiple' => false, 'choices' => []],
                 ['key' => 'region', 'label' => 'Region', 'type' => 'choice', 'required' => false, 'multiple' => false, 'choices' => ['emea', 'apac']],
             ],
-        ]);
+        ])
+        ->and($schemas[0]->fields[1]->choices)->toBe(['emea', 'apac']);
 
     Saloon::assertSent(function (ListFieldSchemasRequest $request, Response $response): bool {
         $sent = $response->getPendingRequest();

@@ -4,17 +4,30 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Requests;
 
+use Lakeview\Sdk\Concerns\HydratesDataList;
+use Lakeview\Sdk\Data\CapabilityData;
+use Lakeview\Sdk\Http\ProducesDto;
 use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
-final class GetCapabilitiesRequest extends Request
+/** @implements ProducesDto<list<CapabilityData>> */
+final class GetCapabilitiesRequest extends Request implements ProducesDto
 {
+    use HydratesDataList;
+
     #[Override]
     protected Method $method = Method::GET;
 
     public function resolveEndpoint(): string
     {
         return '/capabilities';
+    }
+
+    /** @return list<CapabilityData> */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return $this->listFrom($response, CapabilityData::fromJsonApi(...));
     }
 }

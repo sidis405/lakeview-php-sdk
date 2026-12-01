@@ -7,8 +7,8 @@ use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 
 /**
  * Every error code the spec lists needs a row in the SDK's error-code table. A code
- * without one reaches callers as UnknownApiException with retryable false, and
- * nothing else fails when Lakeview adds a code.
+ * without one reaches callers as UnknownApiException, which no caller can catch by
+ * kind, and nothing else fails when Lakeview adds a code.
  */
 it('maps exactly the error codes the spec lists', function (): void {
     $specCodes = OpenApiSpec::node([

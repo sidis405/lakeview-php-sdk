@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
-use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 use Lakeview\Sdk\Resources\ApiTokensResource;
 use Lakeview\Sdk\Resources\AssetsResource;
 use Lakeview\Sdk\Resources\AudioTracksResource;
+use Lakeview\Sdk\Resources\CapabilitiesResource;
 use Lakeview\Sdk\Resources\ExportsResource;
 use Lakeview\Sdk\Resources\FieldSchemasResource;
 use Lakeview\Sdk\Resources\FoldersResource;
@@ -21,7 +21,6 @@ use Lakeview\Sdk\Resources\TeamResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
-use Saloon\Http\Response;
 use SensitiveParameter;
 
 class Lakeview
@@ -124,8 +123,8 @@ class Lakeview
         return new FieldSchemasResource($this->connector());
     }
 
-    public function capabilities(): Response
+    public function capabilities(): CapabilitiesResource
     {
-        return $this->connector()->send(new GetCapabilitiesRequest);
+        return new CapabilitiesResource($this->connector());
     }
 }

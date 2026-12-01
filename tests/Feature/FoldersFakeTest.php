@@ -11,10 +11,12 @@ use Lakeview\Sdk\Requests\Folders\GetFolderRequest;
 use Lakeview\Sdk\Requests\Folders\ListFoldersRequest;
 use Lakeview\Sdk\Requests\Folders\MoveFolderRequest;
 use Lakeview\Sdk\Requests\Folders\UpdateFolderRequest;
+use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\MoveVideoToFolderRequest;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
+use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -92,13 +94,12 @@ it('Lakeview::folders()->list() leaves the counts null, since only the show resp
         ->and($folders[0]->videosCount)->toBeNull();
 });
 
-it('Lakeview::folders()->list() sends the parent filter it is given', function (int|false|null $parentId, array $expectedQuery): void {
-    Saloon::fake([ListFoldersRequest::class => MockResponse::make(folderListPage([folderResource()]), 200)]);
+it('sends the parent filter each folder list asks for', function (Closure $list, array $expectedQuery): void {
+    Saloon::fake([ListFoldersRequest::class => MockResponse::make(folderListPage([folderResource('7', 'drafts'), folderResource('8', 'reports')]), 200)]);
 
-    $folders = $parentId === false ? Lakeview::folders()->list() : Lakeview::folders()->list($parentId);
+    $folders = $list();
 
-    expect($folders)->toHaveCount(1)
-        ->and($folders[0])->toBeInstanceOf(FolderData::class);
+    expect(array_map(fn (FolderData $folder): string => $folder->id, $folders))->toBe(['7', '8']);
 
     Saloon::assertSent(function (ListFoldersRequest $request, Response $response) use ($expectedQuery): bool {
         $sent = $response->getPendingRequest();
@@ -107,9 +108,10 @@ it('Lakeview::folders()->list() sends the parent filter it is given', function (
             && $sent->query()->all() === $expectedQuery;
     });
 })->with([
-    'every folder' => [false, ['page' => 1]],
-    'top level only' => [null, ['filter[parent_id]' => 'null', 'page' => 1]],
-    'children of one folder' => [7, ['filter[parent_id]' => '7', 'page' => 1]],
+    'list(): every folder' => [fn (): array => Lakeview::folders()->list(), ['page' => 1]],
+    'topLevel()' => [fn (): array => Lakeview::folders()->topLevel(), ['filter[parent_id]' => 'null', 'page' => 1]],
+    'inside() an int id' => [fn (): array => Lakeview::folders()->inside(7), ['filter[parent_id]' => '7', 'page' => 1]],
+    'inside() a FolderData id' => [fn (): array => Lakeview::folders()->inside('7'), ['filter[parent_id]' => '7', 'page' => 1]],
 ]);
 
 it('Lakeview::folders()->list() walks every page and returns one list', function (): void {
@@ -210,4 +212,24 @@ it('Lakeview::videos()->moveToFolder() puts the video in a folder, or takes it o
 })->with([
     'into a folder' => [7],
     'out of any folder' => [null],
+]);
+
+it('sends a whole-number string folder or field schema id as the integer Lakeview takes, any other as it is', function (Closure $send, string $request, array $expectedBody): void {
+    Saloon::fake([
+        MoveFolderRequest::class => MockResponse::make(['data' => folderResource('7', 'drafts', 3)], 200),
+        MoveVideoToFolderRequest::class => MockResponse::make(videoEnvelope(['folder_id' => 7]), 200),
+        CreateFolderRequest::class => MockResponse::make(['data' => folderResource('9', 'reports', 7)], 201),
+        CreateVideoRequest::class => MockResponse::make(videoEnvelope(), 201),
+    ]);
+
+    $send();
+
+    Saloon::assertSent(fn (Request $sent): bool => $sent instanceof $request && $sent->body()->all() === $expectedBody);
+})->with([
+    'folders()->move()' => [fn (): mixed => Lakeview::folders()->move('7', '3'), MoveFolderRequest::class, ['parent_id' => 3]],
+    'videos()->moveToFolder()' => [fn (): mixed => Lakeview::videos()->moveToFolder('vid-1', '7'), MoveVideoToFolderRequest::class, ['folder_id' => 7]],
+    'folders()->create()' => [fn (): mixed => Lakeview::folders()->create(['name' => 'reports', 'parent_id' => '7']), CreateFolderRequest::class, ['name' => 'reports', 'parent_id' => 7]],
+    'videos()->create()' => [fn (): mixed => Lakeview::videos()->create(['title' => 'Demo', 'field_schema_id' => '12', 'custom_fields' => []]), CreateVideoRequest::class, ['title' => 'Demo', 'field_schema_id' => 12, 'custom_fields' => []]],
+    'not digits, sent as it is' => [fn (): mixed => Lakeview::videos()->moveToFolder('vid-1', '01jh8q2b3c'), MoveVideoToFolderRequest::class, ['folder_id' => '01jh8q2b3c']],
+    'too large for an integer, sent as it is' => [fn (): mixed => Lakeview::videos()->moveToFolder('vid-1', '99999999999999999999'), MoveVideoToFolderRequest::class, ['folder_id' => '99999999999999999999']],
 ]);

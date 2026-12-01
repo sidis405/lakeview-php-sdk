@@ -13,10 +13,10 @@ use Saloon\Http\PendingRequest;
 use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
-it('Lakeview::stats()->daily() sends the filter it is given', function (array $arguments, array $expectedQuery): void {
+it('Lakeview::stats()->dailyRows() sends the filter it is given', function (array $arguments, array $expectedQuery): void {
     Saloon::fake([ListDailyRowsRequest::class => MockResponse::make(dailyPage([dailyRow()], null), 200)]);
 
-    Lakeview::stats()->daily(...$arguments);
+    Lakeview::stats()->dailyRows(...$arguments);
 
     Saloon::assertSent(function (ListDailyRowsRequest $request, Response $response) use ($expectedQuery): bool {
         $sent = $response->getPendingRequest();
@@ -30,14 +30,14 @@ it('Lakeview::stats()->daily() sends the filter it is given', function (array $a
     'changed since' => [['changedSince' => '2026-11-20T00:00:00Z'], ['filter[changed_since]' => '2026-11-20T00:00:00Z']],
 ]);
 
-it('Lakeview::stats()->daily() walks the cursor pages into one list', function (): void {
+it('Lakeview::stats()->dailyRows() walks the cursor pages into one list', function (): void {
     Saloon::fake([
         ListDailyRowsRequest::class => fn (PendingRequest $request): MockResponse => $request->query()->get('cursor') === 'page-2'
             ? MockResponse::make(dailyPage([dailyRow('vid-2:2026-11-20', 'vid-2')], null), 200)
             : MockResponse::make(dailyPage([dailyRow()], 'page-2'), 200),
     ]);
 
-    $rows = Lakeview::stats()->daily(changedSince: '2026-11-20T00:00:00Z');
+    $rows = Lakeview::stats()->dailyRows(changedSince: '2026-11-20T00:00:00Z');
 
     expect(array_map(fn (DailyRowData $row): string => $row->videoId, $rows))->toBe(['vid-1', 'vid-2']);
     Saloon::assertSent(fn (ListDailyRowsRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === ['filter[changed_since]' => '2026-11-20T00:00:00Z', 'cursor' => 'page-2']);
@@ -46,7 +46,7 @@ it('Lakeview::stats()->daily() walks the cursor pages into one list', function (
 it('fills a Daily Row from the recorded answer', function (): void {
     Saloon::fake([ListDailyRowsRequest::class => MockResponse::make(dailyPage([dailyRow()], null), 200)]);
 
-    [$row] = Lakeview::stats()->daily(from: '2026-11-20', to: '2026-11-20');
+    [$row] = Lakeview::stats()->dailyRows(from: '2026-11-20', to: '2026-11-20');
 
     expect($row->toArray())->toBe([
         'id' => 'vid-1:2026-11-20',
@@ -64,10 +64,10 @@ it('fills a Daily Row from the recorded answer', function (): void {
     ]);
 });
 
-it('Lakeview::stats()->liveDaily() sends the filter it is given', function (array $arguments, array $expectedQuery): void {
+it('Lakeview::stats()->liveRows() sends the filter it is given', function (array $arguments, array $expectedQuery): void {
     Saloon::fake([ListLiveRowsRequest::class => MockResponse::make(liveRowPage([liveRow()], null), 200)]);
 
-    Lakeview::stats()->liveDaily(...$arguments);
+    Lakeview::stats()->liveRows(...$arguments);
 
     Saloon::assertSent(function (ListLiveRowsRequest $request, Response $response) use ($expectedQuery): bool {
         $sent = $response->getPendingRequest();
@@ -82,14 +82,14 @@ it('Lakeview::stats()->liveDaily() sends the filter it is given', function (arra
     'one live stream' => [['liveStreamId' => 'live-1'], ['filter[live_stream_id]' => 'live-1']],
 ]);
 
-it('Lakeview::stats()->liveDaily() walks the cursor pages into one list', function (): void {
+it('Lakeview::stats()->liveRows() walks the cursor pages into one list', function (): void {
     Saloon::fake([
         ListLiveRowsRequest::class => fn (PendingRequest $request): MockResponse => $request->query()->get('cursor') === 'page-2'
             ? MockResponse::make(liveRowPage([liveRow('live-2:2026-11-20', 'live-2')], null), 200)
             : MockResponse::make(liveRowPage([liveRow()], 'page-2'), 200),
     ]);
 
-    $rows = Lakeview::stats()->liveDaily(changedSince: '2026-11-20T00:00:00Z');
+    $rows = Lakeview::stats()->liveRows(changedSince: '2026-11-20T00:00:00Z');
 
     expect(array_map(fn (LiveRowData $row): string => $row->liveStreamId, $rows))->toBe(['live-1', 'live-2']);
     Saloon::assertSent(fn (ListLiveRowsRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === ['filter[changed_since]' => '2026-11-20T00:00:00Z', 'cursor' => 'page-2']);
@@ -98,7 +98,7 @@ it('Lakeview::stats()->liveDaily() walks the cursor pages into one list', functi
 it('fills a Live Row from the recorded answer', function (): void {
     Saloon::fake([ListLiveRowsRequest::class => MockResponse::make(liveRowPage([liveRow()], null), 200)]);
 
-    [$row] = Lakeview::stats()->liveDaily(from: '2026-11-20', to: '2026-11-20');
+    [$row] = Lakeview::stats()->liveRows(from: '2026-11-20', to: '2026-11-20');
 
     expect($row->toArray())->toBe([
         'id' => 'live-1:2026-11-20',
@@ -118,7 +118,7 @@ it('fills a Live Row from the recorded answer', function (): void {
 it('keeps the shares of a live that has not ended as null', function (): void {
     Saloon::fake([ListLiveRowsRequest::class => MockResponse::make(liveRowPage([liveRow(recordingVideoId: null, ended: false)], null), 200)]);
 
-    [$row] = Lakeview::stats()->liveDaily(liveStreamId: 'live-1');
+    [$row] = Lakeview::stats()->liveRows(liveStreamId: 'live-1');
 
     expect($row->recordingVideoId)->toBeNull()
         ->and($row->completionRate)->toBeNull()

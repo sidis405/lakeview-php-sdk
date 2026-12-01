@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\WireAttributes;
-use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Exceptions\MissingWireFieldException;
 
 $wire = new WireAttributes([
     'null' => null,
@@ -61,7 +61,7 @@ it('reads a nested object, and an empty one when the wire sent no array', functi
 });
 
 it('throws on a required read of an absent or null key, naming the key', function (string $method, string $key) use ($wire): void {
-    expect(fn (): mixed => $wire->{$method}($key))->toThrow(MissingFieldException::class, "`{$key}`");
+    expect(fn (): mixed => $wire->{$method}($key))->toThrow(MissingWireFieldException::class, "`{$key}`");
 })->with([
     'absent string' => ['string', 'absent'],
     'null string' => ['string', 'null'],
@@ -73,7 +73,7 @@ it('throws on a required read of an absent or null key, naming the key', functio
 ]);
 
 it('throws when a resource has no id', function (): void {
-    expect(fn (): string => WireAttributes::ofResource(['type' => 'videos'])->id())->toThrow(MissingFieldException::class, '`id`');
+    expect(fn (): string => WireAttributes::ofResource(['type' => 'videos'])->id())->toThrow(MissingWireFieldException::class, '`id`');
 });
 
 it('tells a present value from an absent or null one, and hands it over uncast', function () use ($wire): void {

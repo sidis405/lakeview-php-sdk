@@ -1,6 +1,6 @@
 ---
 name: lakeview-sdk
-description: 'ACTIVATE when working with the Lakeview PHP SDK. Use when a task says to use the Lakeview SDK, upload a video through the SDK, call the Lakeview API from PHP, poll a Lakeview Operation, preview upload cost, verify a Lakeview webhook, or reference the `Lakeview` facade, `LakeviewConnector`, `Lakeview\Sdk\`, or `lakeview-sdk` config. Covers the facade entry points, flat spatie/laravel-data DTOs, the upload orchestrator, Operation::wait() polling, the typed exception hierarchy with agent-grade error members, cost dry-run wrappers, the lakeview.webhook middleware, and idempotency key auto-generation. Do NOT activate for raw /api/v1 HTTP work without the SDK — use the lakeview-api skill for that.'
+description: 'ACTIVATE when working with the Lakeview PHP SDK. Use when a task says to use the Lakeview SDK, upload a video through the SDK, call the Lakeview API from PHP, poll a Lakeview Operation, preview upload cost, verify a Lakeview webhook, or reference the `Lakeview` facade, `LakeviewConnector`, `Lakeview\Sdk\`, or `lakeview-sdk` config. Covers the facade entry points, typed DTOs, the upload orchestrator, Operation::wait() polling, the typed exception hierarchy with agent-grade error members, cost dry-run wrappers, the lakeview.webhook middleware, and idempotency key auto-generation. Do NOT activate for raw /api/v1 HTTP work without the SDK — use the lakeview-api skill for that.'
 license: MIT
 metadata:
   author: sidis405
@@ -51,12 +51,13 @@ Lakeview::folders()          // FoldersResource
 Lakeview::search()           // SearchResource
 Lakeview::stats()            // StatsResource
 Lakeview::fieldSchemas()     // FieldSchemasResource
+Lakeview::capabilities()     // CapabilitiesResource
 Lakeview::connector()        // LakeviewConnector (raw Saloon connector)
 ```
 
-## Flat DTOs (spatie/laravel-data)
+## Typed DTOs
 
-Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes live under `Lakeview\Sdk\Data\`:
+Every response shape is a typed DTO. Most nested objects and list items are DTOs of their own (`LiveBridgeData`, `UsageMeterData`, `CaptionData`, ...); `SearchResultData::$items`, `OperationData::$result` and `$progressStages`, and `WebhookDeadLetterData::$errorHistory` stay arrays. The relevant classes live under `Lakeview\Sdk\Data\`:
 
 - `VideoData` — a single Video resource.
 - `RenditionData` — an encoded Rendition.
@@ -68,9 +69,9 @@ Every response shape is a flat `spatie/laravel-data` DTO. The relevant classes l
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
 - `LiveHostPreviewGrantData` — from `liveStreams()->hostPreviewGrant($id)`, for the host's own preview: `grant`, `exp`, `passUrl`. The host's browser page POSTs `{"token": grant}` to `passUrl` for a live pass that takes no realtime seat. A grant works once, for 120 seconds, and only from a page on one of the stream's allowed sites, so get a new one for each swap.
-- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages `liveStreams()->list()` and the last four, and the SDK fetches every page for you. `videos()->viewers()`, `stats()->daily()` and `stats()->liveDaily()` are cursor-paged, and the SDK walks every cursor page too.
+- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `folders()->topLevel()`, `folders()->inside()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages `liveStreams()->list()` and the last six, and the SDK fetches every page for you. `stats()->viewers()`, `stats()->dailyRows()` and `stats()->liveRows()` are cursor-paged, and the SDK walks every cursor page too.
 - `WatchLinkData` and `FolderShareLinkData` — a link that lets anyone watch a video, or every video under a folder, without signing in. `url` is set only on the create response; store it then.
-- `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same flat DTO pattern.
+- `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same pattern.
 
 DTOs are read-only value objects. All properties are `public readonly`.
 
@@ -165,7 +166,7 @@ $terminal = Lakeview::operations()->wait($operationData->id); // OperationData (
 ### Handle: manual control
 
 ```php
-$handle = Lakeview::operations()->get($operationData->id); // Operation handle
+$handle = Lakeview::operations()->track($operationData->id); // Operation handle; sends nothing until refresh() or wait()
 
 $terminal = $handle->wait(maxPolls: 100); // OperationData
 // or
@@ -214,7 +215,7 @@ Resource methods throw the typed exception.
 
 `ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `OverageBudgetExceededException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveDisabledException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServiceUnavailableException`, `ServerErrorException`, `ConflictException`, `RequestRejectedException`. A `ConflictException` is a 409 with no more specific code, and a `RequestRejectedException` is a 415 or a 419. An unrecognized code yields `UnknownApiException`.
 
-A response that leaves out a field the API always sends throws `MissingFieldException` (it names the field) instead of reading it as `''`, `0` or `false`.
+A successful response that leaves out a field the API always sends throws `MissingFieldException` (a `LakeviewRequestException`; `field` names the field, `retryable` is false) instead of reading it as `''`, `0` or `false`. The request may have succeeded on the server, so read the resource again before repeating a write. A DTO you build yourself with `fromJsonApi()` or `fromArray()` (from a webhook payload, say) throws `MissingWireFieldException` instead, as it has no response.
 
 Non-retryable errors surface immediately. Retryable errors (`$retryable === true`) are retried automatically by the connector up to 3 times with backoff; only the final failure after all attempts raises the exception.
 
@@ -266,27 +267,25 @@ When Context has no `trace_id`, or holds null, an empty string, a string of only
 ```php
 $videos    = Lakeview::videos()->list();             // list<VideoData>, every video, newest first (all pages)
 $videos    = Lakeview::videos()->list(null);         // videos not in any folder
-$videos    = Lakeview::videos()->list(7);            // videos directly inside folder 7
+$videos    = Lakeview::videos()->list(7);            // videos directly inside folder 7 (a FolderData id string works too)
 $videos    = Lakeview::videos()->list(tags: ['onboarding', 'product-demo']); // only videos with every one of these tags; combines with a folder
 $videos    = Lakeview::videos()->list(customFields: ['partner' => 'Acme', 'speakers' => ['Ann', 'Bo']]); // only videos whose custom fields hold these values; a list is for a field that takes several
 $videos    = Lakeview::videos()->list(customFieldsMissing: ['partner']); // only videos with no value for these field keys
 $videos    = Lakeview::videos()->list(notMatchingFields: true);            // only videos with a value that does not match its field schema
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
-$viewers   = Lakeview::videos()->viewers($id, viewerRef: $viewerRef, changedSince: $lastRead); // list<ViewerRowData>, all cursor pages
-$totals    = Lakeview::videos()->totals($id);      // VideoTotalsData with live, onDemand and whole
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]); // $video->tags is list<string>, cleaned: 'Product Demo' becomes 'product-demo'
 $video     = Lakeview::videos()->update($id, ['title' => 'Updated', 'tags' => []]);
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'field_schema_id' => 12, 'custom_fields' => ['partner' => 'Acme']]); // without field_schema_id, your Team's default schema; field_schema_id needs custom_fields with it
 $video     = Lakeview::videos()->update($id, ['title' => 'Demo', 'tags' => [], 'custom_fields' => ['partner' => 'Acme']]); // replaces every custom field value
-$schemas   = Lakeview::fieldSchemas()->list();       // list<FieldSchemaData>: id, teamId, name, isDefault, fields (key, label, type, required, multiple, choices)
+$schemas   = Lakeview::fieldSchemas()->list();       // list<FieldSchemaData>: id, teamId, name, isDefault, fields (list<SchemaFieldData>: key, label, type, required, multiple, choices)
             Lakeview::videos()->delete($id);           // void; 204
 $video     = Lakeview::videos()->archive($id);         // VideoData (synchronous)
 $operation = Lakeview::videos()->reprocess($id);       // OperationData
 $operation = Lakeview::videos()->retryFailed($id);     // OperationData
 $operation = Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts); // OperationData; the new file's upload session and its part ETags
-$playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData
+$playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData; captions is list<CaptionData>, audioTracks list<PlaybackAudioTrackData>
 $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
 $video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder
 $links     = Lakeview::videos()->watchLinks($id);    // list<WatchLinkData>, active links only, url is null
@@ -295,20 +294,18 @@ $link->url;                                          // shown only on this respo
             Lakeview::videos()->revokeWatchLink($link->id); // void; 204, harmless twice
 ```
 
-A `ViewerRowData` is one `viewer_ref`'s viewing of a Video: `viewerRef`, `liveSecondsWatched` (of the Live Stream the Video was recorded from, 0 when there was none), `onDemandSecondsWatched` and `changedAt`; rows are ordered by `viewerRef`. `VideoTotalsData` has `live`, `onDemand` and `whole`, each an array of `viewers`, `plays`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1); the two shares in `live` are null until the first nightly count after the live has ended, or always for a Video not recorded from a live. Both are counted each night for finished UTC days, so today's viewing is not in them yet.
-
 A `VideoData` and a `LiveStreamData` carry `customFields` (values by field key), `fieldSchemaId` and `notMatchingFields` (keys of the values that do not match the field schema). A `VideoData` also carries `origin` (`uploaded`, `imported` or `live`) and `liveStreamId` (set only on the recording of a Live Stream). `liveStreams()->reserve()` and `liveStreams()->meeting()` take `field_schema_id` and `custom_fields` the same way `videos()->create()` does. `liveStreams()->updateCustomFields($id, ['custom_fields' => [...]])` replaces every custom field value of a Live Stream; add `field_schema_id` to move it to another field schema.
 
 `expiry` is one of `1h`, `24h`, `7d`, `30d` or `none` (lasts until revoked); the server works out `expiresAt`.
 
 ## Folders resource (quick reference)
 
-Folder ids are strings, like every resource id. `parentId` and `folderId` are ints.
+Folder ids are strings, like every resource id; `FolderData::$parentId` is an int. A parent, target folder or field schema id (`folders()->inside()` and `move()`, `videos()->list()` and `moveToFolder()`, `uploads()` `folderId`, and the `parent_id`, `folder_id` and `field_schema_id` payload keys) takes either form.
 
 ```php
 $folders = Lakeview::folders()->list();         // list<FolderData>, every folder (all pages)
-$folders = Lakeview::folders()->list(null);     // top-level folders only
-$folders = Lakeview::folders()->list(7);        // folders directly inside folder 7
+$folders = Lakeview::folders()->topLevel();     // top-level folders only
+$folders = Lakeview::folders()->inside($id);    // folders directly inside that folder
 $folder  = Lakeview::folders()->get($id, include: ['subfolders', 'videos']); // FolderData
 $folder->subfoldersCount; $folder->videosCount; // set by get() only; null on list()
 $folder  = Lakeview::folders()->create(['name' => 'Drafts', 'parent_id' => 7]); // returns the existing folder if the name is taken there
@@ -324,16 +321,16 @@ $link    = Lakeview::folders()->createShareLink($id, ['expiry' => 'none', 'label
 
 ```php
 $budget    = Lakeview::team()->overageBudget();              // TeamOverageBudgetData
-$budget    = Lakeview::team()->updateOverageBudget(25_000);  // TeamOverageBudgetData; whole cents, null clears the budget
+$budget    = Lakeview::team()->updateOverageBudgetCents(25_000); // TeamOverageBudgetData; whole cents (250.00), null clears the budget
 $origins   = Lakeview::team()->embedOrigins();               // TeamEmbedOriginsData; ->origins is list<string>, newest first
 $origins   = Lakeview::team()->addEmbedOrigin('https://shop.example.com');    // TeamEmbedOriginsData, the list after the change
 $origins   = Lakeview::team()->removeEmbedOrigin('https://shop.example.com'); // TeamEmbedOriginsData, the list after the change
 $asset     = Lakeview::assets()->update($assetId, $vtt, 'captions.vtt'); // AssetData; corrects a caption in place
 $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durationSeconds: 142); // AudioTrackData
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
-$check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData
+$check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData; ->video is ?DuplicateVideoData (id, title)
 $storage   = Lakeview::team()->storage();                    // StorageStatsData: levelBytes, ledgerBytes, driftBytes, inSync, syncedAt
-$usage     = Lakeview::team()->usage();                      // UsageStatsData: meters, budget, liveStreaming
+$usage     = Lakeview::team()->usage();                      // UsageStatsData: meters (list<UsageMeterData>), budget (UsageBudgetData), liveStreaming
 $asset     = Lakeview::assets()->attach($videoId, 'en', $vtt, 'captions.vtt'); // AssetData; a WebVTT or SRT caption file
 $asset     = Lakeview::assets()->get($assetId);                 // AssetData
              Lakeview::assets()->delete($assetId);              // void; 204
@@ -370,7 +367,7 @@ A meeting stream needs no encoder: a bot joins the meeting and sends the feed. `
 ```php
 $stream = Lakeview::liveStreams()->meeting([
     'title' => 'Board call', 'meeting_url' => $meetingUrl, 'layout' => 'speaker', 'start' => 'now', 'in_english' => true,
-]);                                                       // LiveStreamData; ->bridge has the bot's status
+]);                                                       // LiveStreamData; ->bridge is a LiveBridgeData with the bot's status
 ```
 
 ## Exports (quick reference)
@@ -420,8 +417,8 @@ The stream key is never read back. `state` is `idle`, `pushing` or `failing`, wi
 ## Daily Rows (quick reference)
 
 ```php
-$rows = Lakeview::stats()->daily(from: '2026-11-01', to: '2026-11-20');     // list<DailyRowData>, every cursor page
-$rows = Lakeview::stats()->daily(changedSince: '2026-11-20T02:00:00Z');     // rows changed since your last read
+$rows = Lakeview::stats()->dailyRows(from: '2026-11-01', to: '2026-11-20');     // list<DailyRowData>, every cursor page
+$rows = Lakeview::stats()->dailyRows(changedSince: '2026-11-20T02:00:00Z');     // rows changed since your last read
 ```
 
 A `DailyRowData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt`, `videoDeleted` and `customFields` (the Video's values as they are now). Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
@@ -429,16 +426,25 @@ A `DailyRowData` is one Video's totals for one finished UTC day: `videoId`, `dat
 ## Live Rows (quick reference)
 
 ```php
-$rows = Lakeview::stats()->liveDaily(from: '2026-11-01', to: '2026-11-20');   // list<LiveRowData>, every cursor page
-$rows = Lakeview::stats()->liveDaily(changedSince: '2026-11-20T02:00:00Z');   // rows changed since your last read
-$rows = Lakeview::stats()->liveDaily(liveStreamId: $liveStreamId);            // one Live Stream only
+$rows = Lakeview::stats()->liveRows(from: '2026-11-01', to: '2026-11-20');   // list<LiveRowData>, every cursor page
+$rows = Lakeview::stats()->liveRows(changedSince: '2026-11-20T02:00:00Z');   // rows changed since your last read
+$rows = Lakeview::stats()->liveRows(liveStreamId: $liveStreamId);            // one Live Stream only
 ```
 
 A `LiveRowData` is one Live Stream's totals for one finished UTC day: `liveStreamId`, `recordingVideoId` (null until the live has a recording), `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1, null until the live has ended) and `changedAt`. Today's row never comes back. The replay counts on the recording Video's Daily Rows, not here.
+
+## Viewers and Video Totals (quick reference)
+
+```php
+$viewers = Lakeview::stats()->viewers($videoId, viewerRef: $viewerRef, changedSince: $lastRead); // list<ViewerRowData>, all cursor pages
+$totals  = Lakeview::stats()->totals($videoId);  // VideoTotalsData: live (LiveViewingTotalsData), onDemand and whole (ViewingTotalsData)
+```
+
+A `ViewerRowData` is one `viewer_ref`'s viewing of a Video: `viewerRef`, `liveSecondsWatched` (of the Live Stream the Video was recorded from, 0 when there was none), `onDemandSecondsWatched` and `changedAt`; rows are ordered by `viewerRef`. Each part of `VideoTotalsData` has `viewers`, `plays`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1); the two shares in `live` are null until the first nightly count after the live has ended, or always for a Video not recorded from a live. Both are counted each night for finished UTC days, so today's viewing is not in them yet.
 
 ## Discovery: confirm against the live contract
 
 Two surfaces keep this skill honest. Read them when a detail here is stale or when you need team-specific facts. **The live spec wins on any disagreement with this document.**
 
 - `https://withlakeview.com/docs/llms.txt` — curated index linking the machine-readable OpenAPI spec, the browsable API reference, and the capability endpoint.
-- `GET /api/v1/capabilities` via `Lakeview::connector()->send(new GetCapabilitiesRequest())`: returns what this specific token can do and what each operation costs, filtered by the token's abilities and the team's plan. Read it before driving an unfamiliar team.
+- `Lakeview::capabilities()->list()` (`GET /api/v1/capabilities`): a `list<CapabilityData>` (id, ability, feature, costModelMeters, operationMethod, operationPath) of what this specific token can do and which meters each operation counts against, filtered by the token's abilities and the team's plan. Read it before driving an unfamiliar team.

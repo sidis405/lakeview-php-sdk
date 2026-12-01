@@ -7,6 +7,7 @@ namespace Lakeview\Sdk\Resources;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\AssetData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\Assets\AttachAssetRequest;
 use Lakeview\Sdk\Requests\Assets\DeleteAssetRequest;
 use Lakeview\Sdk\Requests\Assets\GetAssetRequest;
@@ -24,6 +25,7 @@ class AssetsResource extends BaseResource
      * @return list<AssetData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function forVideo(string $videoId): array
     {
@@ -34,6 +36,7 @@ class AssetsResource extends BaseResource
      * `$fileContents` must be a WebVTT or SRT caption file.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function attach(string $videoId, string $language, string $fileContents, string $fileName): AssetData
     {
@@ -42,6 +45,7 @@ class AssetsResource extends BaseResource
 
     /**
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function get(string $assetId): AssetData
     {
@@ -53,6 +57,7 @@ class AssetsResource extends BaseResource
      * those of the existing caption.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
     public function update(string $assetId, string $fileContents, string $fileName): AssetData
     {
