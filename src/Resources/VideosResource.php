@@ -56,7 +56,7 @@ class VideosResource extends BaseResource
      * `$customFieldsMissing` keeps only the videos with no value for every one of these keys.
      * `$notMatchingFields` keeps only the videos with a value that does not match its field schema.
      *
-     * A list that gets shorter between pages is read again, but adds and deletes
+     * A list that gets shorter between pages is read again. Adds and deletes
      * between the same two pages, or a reorder, can still hide or misorder an item.
      *
      * @param  list<string>  $tags

@@ -30,7 +30,7 @@ class FoldersResource extends BaseResource
      * this method asks for every page and returns them as one list, like the other
      * list methods.
      *
-     * A list that gets shorter between pages is read again, but adds and deletes
+     * A list that gets shorter between pages is read again. Adds and deletes
      * between the same two pages, or a reorder, can still hide or misorder an item.
      *
      * @return list<FolderData>
@@ -47,7 +47,7 @@ class FoldersResource extends BaseResource
     /**
      * Only the folders with no parent, every page as one list.
      *
-     * A list that gets shorter between pages is read again, but adds and deletes
+     * A list that gets shorter between pages is read again. Adds and deletes
      * between the same two pages, or a reorder, can still hide or misorder an item.
      *
      * @return list<FolderData>
@@ -64,7 +64,7 @@ class FoldersResource extends BaseResource
     /**
      * Only the folders directly inside folder `$parentId`, every page as one list.
      *
-     * A list that gets shorter between pages is read again, but adds and deletes
+     * A list that gets shorter between pages is read again. Adds and deletes
      * between the same two pages, or a reorder, can still hide or misorder an item.
      *
      * @return list<FolderData>

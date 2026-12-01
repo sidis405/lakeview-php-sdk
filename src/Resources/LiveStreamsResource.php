@@ -40,7 +40,7 @@ class LiveStreamsResource extends BaseResource
     /**
      * Every Live Stream, newest first. The server pages this list, and the SDK asks for every page.
      *
-     * A list that gets shorter between pages is read again, but adds and deletes
+     * A list that gets shorter between pages is read again. Adds and deletes
      * between the same two pages, or a reorder, can still hide or misorder an item.
      *
      * @return list<LiveStreamData>
