@@ -25,6 +25,7 @@ use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Exceptions\ServerErrorException;
 use Lakeview\Sdk\Exceptions\ServiceUnavailableException;
 use Lakeview\Sdk\Exceptions\StorageQuotaExceededException;
+use Lakeview\Sdk\Exceptions\TeamBlockedException;
 use Lakeview\Sdk\Exceptions\UnauthenticatedException;
 use Lakeview\Sdk\Exceptions\UnknownApiException;
 use Lakeview\Sdk\Exceptions\ValidationFailedException;
@@ -102,6 +103,7 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     'unauthenticated' => ['unauthenticated', UnauthenticatedException::class, 401, false, null],
     'forbidden' => ['forbidden', ForbiddenException::class, 403, false, null],
     'missing_ability' => ['missing_ability', MissingAbilityException::class, 403, false, null],
+    'team_blocked' => ['team_blocked', TeamBlockedException::class, 403, false, null],
     'resource_not_found' => ['resource_not_found', ResourceNotFoundException::class, 404, false, null],
     'method_not_allowed' => ['method_not_allowed', MethodNotAllowedException::class, 405, false, null],
     'rate_limited' => ['rate_limited', RateLimitedException::class, 429, true, 30],

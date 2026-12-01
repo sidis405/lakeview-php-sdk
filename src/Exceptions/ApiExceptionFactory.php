@@ -29,6 +29,7 @@ final class ApiExceptionFactory
         'unauthenticated' => UnauthenticatedException::class,
         'forbidden' => ForbiddenException::class,
         'missing_ability' => MissingAbilityException::class,
+        'team_blocked' => TeamBlockedException::class,
         'resource_not_found' => ResourceNotFoundException::class,
         'method_not_allowed' => MethodNotAllowedException::class,
         'rate_limited' => RateLimitedException::class,
