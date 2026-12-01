@@ -11,13 +11,12 @@ use Throwable;
 
 abstract class LakeviewRequestException extends RequestException
 {
-    /** Null when the class has no fixed category; the server's `meta.category` is used instead. */
+    /** The category when the error body carries no `meta.category`; null when the class has none. */
     public const ?string CATEGORY = null;
 
     /**
      * @param  string  $errorCode  Empty when the body carried none.
-     * @param  bool  $retryable  Whether this error code is worth retrying, from the SDK's own table.
-     *                           It ignores the server's `meta.retryable`, and is false for an unknown code.
+     * @param  bool  $retryable  The server's `meta.retryable`; without it, true only for a 429 or a 5xx.
      * @param  ?CostEnvelopeData  $cost  The cost estimate the server sends with a quota or budget denial.
      *                                   Null when the body carries none, or one the SDK can't read.
      */

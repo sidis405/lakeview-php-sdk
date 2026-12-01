@@ -430,7 +430,7 @@ const DTO_DERIVED_PARAMETERS = [
     'VideoData' => [
         'renditionIds' => 'Resource-identifier ids from relationships.renditions.data.',
         'assetIds' => 'Resource-identifier ids from relationships.assets.data.',
-        'latestProcessingJobId' => 'Resource-identifier id from relationships.latestProcessingJob.data.id.',
+        'latestProcessingJobId' => 'Resource-identifier id from relationships.latest_processing_job.data.id.',
         'renditions' => 'Full RenditionData DTOs hydrated from the top-level `included` array.',
         'availableActions' => 'Action slugs from data.meta.available_actions.',
     ],
@@ -468,6 +468,12 @@ const DTO_NULLABILITY_EXCEPTIONS = [
     'OperationData' => [
         'progress' => 'The required `progress` object is spread over scalar parameters; `progress.percentage` inside it is null until the server reports one.',
     ],
+    'WatchLinkData' => [
+        'url' => 'Required only on the created link; a listed link reads through the same DTO and has no `url`.',
+    ],
+    'FolderShareLinkData' => [
+        'url' => 'Required only on the created link; a listed link reads through the same DTO and has no `url`.',
+    ],
     'SearchResultData' => [
         'overage' => 'Required only in the index-available branch the mapping reads; the index-unavailable branch omits it.',
     ],
@@ -491,6 +497,12 @@ function dtoSpecFieldHolder(array $mapping): array
  */
 function dtoSpecDeclaresNull(array $attribute): bool
 {
+    foreach ($attribute['anyOf'] ?? [] as $branch) {
+        if (dtoSpecDeclaresNull($branch)) {
+            return true;
+        }
+    }
+
     return in_array('null', (array) ($attribute['type'] ?? []), true);
 }
 

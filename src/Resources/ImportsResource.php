@@ -9,6 +9,7 @@ use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Requests\Imports\CreateImportRequest;
 use Lakeview\Sdk\Requests\Imports\GetImportRequest;
+use Lakeview\Sdk\Requests\Imports\RetryImportRequest;
 use Saloon\Http\BaseResource;
 
 class ImportsResource extends BaseResource
@@ -32,5 +33,17 @@ class ImportsResource extends BaseResource
     public function get(string $importId): ImportData
     {
         return $this->sendFor(new GetImportRequest($importId));
+    }
+
+    /**
+     * Fetches again the files of a finished Import that failed. A file that already became
+     * a Video is not fetched or billed twice. Poll the returned Import with {@see get()}
+     * until it has finished.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function retry(string $importId): ImportData
+    {
+        return $this->sendFor(new RetryImportRequest($importId));
     }
 }

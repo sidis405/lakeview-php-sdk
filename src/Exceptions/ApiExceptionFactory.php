@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Exceptions;
 
+use InvalidArgumentException;
 use JsonException;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\WireAttributes;
@@ -16,43 +17,37 @@ use TypeError;
  * Turns any error body into a typed exception, even a malformed one. A bad body
  * never makes this class throw.
  *
- * An exception's `retryable` comes from CODE_MAP: is this kind of error worth
- * retrying at all? The connector asks a different question when it decides to
- * retry: retryable() reads the server's `meta.retryable` for this one response.
- * The two can differ, and that is on purpose.
+ * An exception's `retryable` and `category` are the server's `meta.retryable` and
+ * `meta.category`. A body without them (a proxy's error page, say) gets the class's own
+ * category, and is retryable only on a 429 or a 5xx.
  */
 final class ApiExceptionFactory
 {
-    /**
-     * The SDK decides `retryable` here, and a class's CATEGORY beats the body's, so a wrong
-     * or missing value in the error body can't mislead a caller.
-     *
-     * @var array<string, array{class: class-string<LakeviewRequestException>, retryable: bool}>
-     */
+    /** @var array<string, class-string<LakeviewRequestException>> */
     private const array CODE_MAP = [
-        'validation_failed' => ['class' => ValidationFailedException::class, 'retryable' => false],
-        'unauthenticated' => ['class' => UnauthenticatedException::class, 'retryable' => false],
-        'forbidden' => ['class' => ForbiddenException::class, 'retryable' => false],
-        'missing_ability' => ['class' => MissingAbilityException::class, 'retryable' => false],
-        'resource_not_found' => ['class' => ResourceNotFoundException::class, 'retryable' => false],
-        'method_not_allowed' => ['class' => MethodNotAllowedException::class, 'retryable' => false],
-        'rate_limited' => ['class' => RateLimitedException::class, 'retryable' => true],
-        'storage_quota_exceeded' => ['class' => StorageQuotaExceededException::class, 'retryable' => false],
-        'feature_not_on_plan' => ['class' => FeatureNotOnPlanException::class, 'retryable' => false],
-        'spend_budget_exceeded' => ['class' => SpendBudgetExceededException::class, 'retryable' => false],
-        'provider_budget_exhausted' => ['class' => ProviderBudgetExhaustedException::class, 'retryable' => true],
-        'idempotency_key_reused' => ['class' => IdempotencyKeyReusedException::class, 'retryable' => false],
-        'idempotency_conflict_in_flight' => ['class' => IdempotencyConflictInFlightException::class, 'retryable' => true],
-        'live_capacity_unavailable' => ['class' => LiveCapacityUnavailableException::class, 'retryable' => true],
-        'live_allowance_exhausted' => ['class' => LiveAllowanceExhaustedException::class, 'retryable' => false],
-        'live_concurrency_limit_reached' => ['class' => LiveConcurrencyLimitReachedException::class, 'retryable' => false],
-        'live_disabled' => ['class' => LiveDisabledException::class, 'retryable' => false],
-        'live_bridge_dispatch_failed' => ['class' => LiveBridgeDispatchFailedException::class, 'retryable' => true],
-        'live_stream_state_conflict' => ['class' => LiveStreamStateConflictException::class, 'retryable' => false],
-        'service_unavailable' => ['class' => ServiceUnavailableException::class, 'retryable' => true],
-        'server_error' => ['class' => ServerErrorException::class, 'retryable' => true],
-        'conflict' => ['class' => ConflictException::class, 'retryable' => false],
-        'request_rejected' => ['class' => RequestRejectedException::class, 'retryable' => false],
+        'validation_failed' => ValidationFailedException::class,
+        'unauthenticated' => UnauthenticatedException::class,
+        'forbidden' => ForbiddenException::class,
+        'missing_ability' => MissingAbilityException::class,
+        'resource_not_found' => ResourceNotFoundException::class,
+        'method_not_allowed' => MethodNotAllowedException::class,
+        'rate_limited' => RateLimitedException::class,
+        'storage_quota_exceeded' => StorageQuotaExceededException::class,
+        'feature_not_on_plan' => FeatureNotOnPlanException::class,
+        'overage_budget_exceeded' => OverageBudgetExceededException::class,
+        'provider_budget_exhausted' => ProviderBudgetExhaustedException::class,
+        'idempotency_key_reused' => IdempotencyKeyReusedException::class,
+        'idempotency_conflict_in_flight' => IdempotencyConflictInFlightException::class,
+        'live_capacity_unavailable' => LiveCapacityUnavailableException::class,
+        'live_allowance_exhausted' => LiveAllowanceExhaustedException::class,
+        'live_concurrency_limit_reached' => LiveConcurrencyLimitReachedException::class,
+        'live_disabled' => LiveDisabledException::class,
+        'live_bridge_dispatch_failed' => LiveBridgeDispatchFailedException::class,
+        'live_stream_state_conflict' => LiveStreamStateConflictException::class,
+        'service_unavailable' => ServiceUnavailableException::class,
+        'server_error' => ServerErrorException::class,
+        'conflict' => ConflictException::class,
+        'request_rejected' => RequestRejectedException::class,
     ];
 
     public static function fromResponse(Response $response, ?Throwable $senderException = null): LakeviewRequestException
@@ -61,19 +56,16 @@ final class ApiExceptionFactory
         $meta = $error->object('meta');
 
         $code = $error->stringOrNull('code');
-        $mapping = $code !== null ? (self::CODE_MAP[$code] ?? null) : null;
-
-        $class = $mapping['class'] ?? UnknownApiException::class;
-        $retryable = $mapping['retryable'] ?? false;
+        $class = $code !== null ? (self::CODE_MAP[$code] ?? UnknownApiException::class) : UnknownApiException::class;
 
         return new $class(
             response: $response,
             errorCode: $code ?? '',
-            category: $class::CATEGORY ?? $meta->stringOrNull('category'),
+            category: $meta->stringOrNull('category') ?? $class::CATEGORY,
             title: $error->stringOrNull('title'),
             detail: $error->stringOrNull('detail'),
             remediation: $meta->stringOrNull('remediation'),
-            retryable: $retryable,
+            retryable: self::retryable($response),
             retryAfterSeconds: self::retryAfterFor($error, $response),
             docsUrl: $error->object('links')->stringOrNull('about'),
             previous: $senderException,
@@ -82,13 +74,15 @@ final class ApiExceptionFactory
     }
 
     /**
-     * Null when the body has no `meta.retryable`. The connector then retries only a 429 or a 5xx.
+     * The body's `meta.retryable`. A body without it (a proxy's error page, say) counts
+     * as retryable only on a 429 or a 5xx. The connector retries by this answer, and the
+     * exception reports it, so the two always agree.
      */
-    public static function retryable(Response $response): ?bool
+    public static function retryable(Response $response): bool
     {
         $value = new WireAttributes(self::firstError($response))->object('meta')->raw('retryable');
 
-        return is_bool($value) ? $value : null;
+        return is_bool($value) ? $value : ($response->status() === 429 || $response->status() >= 500);
     }
 
     /**
@@ -122,7 +116,12 @@ final class ApiExceptionFactory
             return null;
         }
 
-        return CostEnvelopeData::fromArray($cost);
+        // A cost block the SDK can't read must not hide the denial it came with.
+        try {
+            return CostEnvelopeData::fromArray($cost);
+        } catch (InvalidArgumentException|MissingFieldException|TypeError) {
+            return null;
+        }
     }
 
     /**

@@ -25,7 +25,7 @@ final readonly class FolderShareLinkData
         public string $status,
         public ?string $expiresAt,
         public ?string $lastAccessedAt,
-        public ?string $createdAt,
+        public string $createdAt,
         #[SensitiveParameter] public ?string $url,
         public int $teamId,
         public ?CreatedByData $createdBy,
@@ -42,9 +42,9 @@ final readonly class FolderShareLinkData
             status: $attrs->string('status'),
             expiresAt: $attrs->nullableString('expires_at'),
             lastAccessedAt: $attrs->nullableString('last_accessed_at'),
-            createdAt: $attrs->nullableString('created_at'),
+            createdAt: $attrs->string('created_at'),
             url: $attrs->nullableString('url'),
-            teamId: $attrs->requiredInt('team_id'),
+            teamId: $attrs->int('team_id'),
             createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }

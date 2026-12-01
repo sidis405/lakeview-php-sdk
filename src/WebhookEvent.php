@@ -35,10 +35,6 @@ final class WebhookEvent
 
     public const string PROCESSING_STAGE_FAILED = 'processing.stage.failed';
 
-    public const string MODERATION_APPROVED = 'moderation.approved';
-
-    public const string MODERATION_REJECTED = 'moderation.rejected';
-
     public const string LIVESTREAM_CREATED = 'livestream.created';
 
     public const string LIVESTREAM_FEED_CONNECTED = 'livestream.feed_connected';
@@ -70,10 +66,6 @@ final class WebhookEvent
     public const string LIVESTREAM_RESTREAM_FAILED = 'livestream.restream_failed';
 
     public const string LIVESTREAM_RESTREAM_RECOVERED = 'livestream.restream_recovered';
-
-    public const string SYNC_COMPLETED = 'sync.completed';
-
-    public const string SYNC_FAILED = 'sync.failed';
 
     public const string OPERATION_SUCCEEDED = 'operation.succeeded';
 

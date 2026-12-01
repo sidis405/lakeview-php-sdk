@@ -19,8 +19,8 @@ final readonly class UploadSessionData
         public ?string $videoId,
         public string $purpose,
         public ?string $targetVideoId,
-        public ?string $createdAt,
-        public ?string $updatedAt,
+        public string $createdAt,
+        public string $updatedAt,
         public int $teamId,
         public ?CreatedByData $createdBy,
     ) {}
@@ -37,18 +37,18 @@ final readonly class UploadSessionData
 
         return new self(
             id: $attrs->id(),
-            fileName: $attrs->requiredString('file_name'),
+            fileName: $attrs->string('file_name'),
             contentType: $attrs->string('content_type'),
-            fileSize: $attrs->requiredInt('file_size'),
-            partSize: $attrs->requiredInt('part_size'),
-            totalParts: $attrs->requiredInt('total_parts'),
-            status: $attrs->requiredString('status'),
+            fileSize: $attrs->int('file_size'),
+            partSize: $attrs->int('part_size'),
+            totalParts: $attrs->int('total_parts'),
+            status: $attrs->string('status'),
             videoId: $attrs->nullableString('video_id'),
             purpose: $attrs->string('purpose'),
             targetVideoId: $attrs->nullableString('target_video_id'),
-            createdAt: $attrs->nullableString('created_at'),
-            updatedAt: $attrs->nullableString('updated_at'),
-            teamId: $attrs->requiredInt('team_id'),
+            createdAt: $attrs->string('created_at'),
+            updatedAt: $attrs->string('updated_at'),
+            teamId: $attrs->int('team_id'),
             createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }

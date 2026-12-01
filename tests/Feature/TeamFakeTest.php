@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Exceptions\MissingAbilityException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Team\AddTeamEmbedOriginRequest;
 use Lakeview\Sdk\Requests\Team\GetTeamEmbedOriginsRequest;
@@ -24,7 +25,7 @@ it('Lakeview::team()->storage() flattens the storage sync status envelope into a
 
     $storage = Lakeview::team()->storage();
 
-    expect($storage->id)->toBe('storage-status')
+    expect($storage->id)->toBe('42')
         ->and($storage->levelBytes)->toBe(10_737_418_240)
         ->and($storage->ledgerBytes)->toBe(10_737_418_240)
         ->and($storage->driftBytes)->toBe(0)
@@ -34,22 +35,22 @@ it('Lakeview::team()->storage() flattens the storage sync status envelope into a
     Saloon::assertSent(GetTeamStorageRequest::class);
 });
 
-it('leaves storage attributes null when the server omits them', function (): void {
-    Saloon::fake([
-        GetTeamStorageRequest::class => MockResponse::make([
-            'data' => ['id' => 'storage-status', 'type' => 'storage-status'],
-        ], 200),
-    ]);
-
-    $connector = fakeConnector();
-    $storage = $connector->send(new GetTeamStorageRequest)->dto();
-
-    expect($storage->levelBytes)->toBeNull()
-        ->and($storage->ledgerBytes)->toBeNull()
-        ->and($storage->driftBytes)->toBeNull()
-        ->and($storage->inSync)->toBeNull()
-        ->and($storage->syncedAt)->toBeNull();
-});
+it('throws when the response leaves out a field the spec requires', function (Closure $send, string $field): void {
+    expect($send)->toThrow(MissingFieldException::class, "`{$field}`");
+})->with([
+    'storage' => [function (): void {
+        $body = storageEnvelope();
+        unset($body['data']['attributes']['ledger_bytes']);
+        Saloon::fake([GetTeamStorageRequest::class => MockResponse::make($body, 200)]);
+        Lakeview::team()->storage();
+    }, 'ledger_bytes'],
+    'usage' => [function (): void {
+        $body = usageEnvelope();
+        unset($body['data']['attributes']['entitlements']['live_streaming']);
+        Saloon::fake([GetTeamUsageRequest::class => MockResponse::make($body, 200)]);
+        Lakeview::team()->usage();
+    }, 'live_streaming'],
+]);
 
 it('Lakeview::team()->usage() flattens the usage envelope into a flat DTO', function (): void {
     Saloon::fake([
@@ -79,24 +80,10 @@ it('reads the live_streaming entitlement as false when disabled', function (): v
     expect($usage->liveStreaming)->toBeFalse();
 });
 
-it('leaves usage meters empty and entitlement null when the server omits them', function (): void {
-    Saloon::fake([
-        GetTeamUsageRequest::class => MockResponse::make([
-            'data' => ['id' => 'team-usage', 'type' => 'team-usage'],
-        ], 200),
-    ]);
-
-    $connector = fakeConnector();
-    $usage = $connector->send(new GetTeamUsageRequest)->dto();
-
-    expect($usage->meters)->toBe([])
-        ->and($usage->liveStreaming)->toBeNull();
-});
-
 it('Lakeview::team()->overageBudget() fetches the overage budget into a flat DTO', function (): void {
     $body = [
         'data' => [
-            'id' => 'team-1',
+            'id' => '42',
             'type' => 'team-overage-budget',
             'attributes' => [
                 'budget_cents' => 25_000,
@@ -111,7 +98,7 @@ it('Lakeview::team()->overageBudget() fetches the overage budget into a flat DTO
 
     $budget = Lakeview::team()->overageBudget();
 
-    expect($budget->id)->toBe('team-1')
+    expect($budget->id)->toBe('42')
         ->and($budget->budgetCents)->toBe(25_000)
         ->and($budget->projectedOverageCents)->toBe(21_000)
         ->and($budget->headroomCents)->toBe(4_000)
@@ -128,7 +115,7 @@ it('Lakeview::team()->overageBudget() fetches the overage budget into a flat DTO
 it('Lakeview::team()->updateOverageBudget(null) sends an explicit null to clear the budget', function (): void {
     $body = [
         'data' => [
-            'id' => 'team-1',
+            'id' => '42',
             'type' => 'team-overage-budget',
             'attributes' => [
                 'budget_cents' => null,
@@ -138,7 +125,7 @@ it('Lakeview::team()->updateOverageBudget(null) sends an explicit null to clear 
             ],
         ],
     ];
-    expect($body)->toMatchResponseSchema('post', '/v1/team/overage-budget', 200);
+    expect($body)->toMatchResponseSchema('put', '/v1/team/overage-budget', 200);
     Saloon::fake([UpdateTeamOverageBudgetRequest::class => MockResponse::make($body, 200)]);
 
     $budget = Lakeview::team()->updateOverageBudget(null);
@@ -150,9 +137,9 @@ it('Lakeview::team()->updateOverageBudget(null) sends an explicit null to clear 
     Saloon::assertSent(function (UpdateTeamOverageBudgetRequest $request, Response $response): bool {
         $sent = $response->getPendingRequest();
 
-        return $sent->getMethod() === Method::POST
+        return $sent->getMethod() === Method::PUT
             && $sent->getUrl() === 'https://withlakeview.com/api/v1/team/overage-budget'
-            && $sent->body()->all() === ['budget_dollars' => null];
+            && $sent->body()->all() === ['budget_cents' => null];
     });
 });
 

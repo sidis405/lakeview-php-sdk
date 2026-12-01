@@ -26,7 +26,7 @@ final readonly class PlaybackData
         public ?string $chaptersJsonUrl,
         public array $captions,
         public array $audioTracks,
-        public ?string $token,
+        public string $token,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -43,7 +43,7 @@ final readonly class PlaybackData
             chaptersJsonUrl: $attrs->nullableString('chapters_json_url'),
             captions: $attrs->array('captions'),
             audioTracks: $attrs->array('audio_tracks'),
-            token: $attrs->nullableString('token'),
+            token: $attrs->string('token'),
         );
     }
 }

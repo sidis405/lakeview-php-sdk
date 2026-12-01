@@ -3,7 +3,7 @@
     "info": {
         "title": "Lakeview",
         "version": "0.0.1",
-        "description": "The Lakeview API is a JSON:API service. Every response uses the `application/vnd.api+json`\ncontent type and the standard resource object shape (`type`, `id`, `attributes`,\n`relationships`), with top-level `links` and `meta` where relevant. Errors share one shape,\ndocumented under each operation.\n\n## Authentication\n\nEvery call carries an API token in the `Authorization: Bearer <token>` header. A team\nowner or admin creates tokens in the dashboard under Settings, API tokens. API tokens\ncannot create other tokens through the API.\n\nA token gets its abilities from a preset (`read-only` or `full`) or from a list of\n`resource:verb` abilities. The token value is returned once when it is created. Store it\nthen, because it can't be read again. A call that needs an ability the token lacks returns a\n403 `missing_ability` error.\n\n## Verifying webhook signatures\n\nEvery webhook request Lakeview sends carries a `Signature` header. Its value is the\nHMAC-SHA256 of the raw request body, keyed with the endpoint's signing secret, written as\nlowercase hex. Each webhook endpoint has its own secret. It is returned once, in\n`data.attributes.signing_secret`, when you create the endpoint or rotate its secret with\n`POST /v1/webhook-endpoints/{webhookEndpoint}/secret`.\n\nTo check a request, compute the HMAC over the body exactly as received, before parsing the\nJSON, and compare it with the header using a constant-time comparison. Reject the request\nif they differ. In PHP:\n\n```php\n$expected = hash_hmac('sha256', $rawBody, $signingSecret);\n\nif (! hash_equals($expected, (string) $request->header('Signature'))) {\n    abort(401);\n}\n```\n\nRotating a secret replaces the old one at once, with no overlap, so update your receiver\nwhen you rotate.\n\n## Sparse fieldsets and includes\n\nEvery resource response supports two JSON:API query conventions, so you can ask for exactly\nthe data you need in a single request. They apply uniformly to every endpoint that returns a\nresource, so they are described here once rather than repeated on each operation.\n\n### Sparse fieldsets\n\n`fields[<type>]` limits the attributes returned for a given resource type to a comma separated\nlist. For example, `fields[videos]=title,status` returns only `title` and `status` on `videos`\nresources.\n\n### Compound includes\n\n`include` returns related resources in the same document. A comma separated list includes\nseveral relationships, for example `include=renditions,assets` on a video or\n`include=subject` on an operation. Each endpoint accepts only its own resource's\nrelationships, not nested paths such as `folder.videos`, and answers any other include\nwith a 422 `validation_failed` error on `include`."
+        "description": "The Lakeview API is a JSON:API service. Every response uses the `application/vnd.api+json`\ncontent type and the standard resource object shape (`type`, `id`, `attributes`,\n`relationships`), with top-level `links` and `meta` where relevant. Errors share one shape,\ndocumented under each operation.\n\n## Authentication\n\nEvery call carries an API token in the `Authorization: Bearer <token>` header. A team\nowner or admin creates tokens in the dashboard under Settings, API tokens. API tokens\ncannot create other tokens through the API.\n\nA token gets its abilities from a preset (`read-only` or `full`) or from a list of\n`resource:verb` abilities. The token value is returned once when it is created. Store it\nthen, because it can't be read again. A call that needs an ability the token lacks returns a\n403 `missing_ability` error.\n\n## Verifying webhook signatures\n\nEvery webhook request Lakeview sends carries a `Signature` header. Its value is the\nHMAC-SHA256 of the raw request body, keyed with the endpoint's signing secret, written as\nlowercase hex. Each webhook endpoint has its own secret. It is returned once, in\n`data.attributes.signing_secret`, when you create the endpoint or rotate its secret with\n`POST /v1/webhook-endpoints/{webhookEndpoint}/secret`.\n\nTo check a request, compute the HMAC over the body exactly as received, before parsing the\nJSON, and compare it with the header using a constant-time comparison. Reject the request\nif they differ. In PHP:\n\n```php\n$expected = hash_hmac('sha256', $rawBody, $signingSecret);\n\nif (! hash_equals($expected, (string) $request->header('Signature'))) {\n    abort(401);\n}\n```\n\nRotating a secret replaces the old one at once, with no overlap, so update your receiver\nwhen you rotate.\n\n## Sparse fieldsets and includes\n\nEvery resource response supports two JSON:API query conventions, so you can ask for exactly\nthe data you need in a single request. They apply uniformly to every endpoint that returns a\nresource, so they are described here once rather than repeated on each operation.\n\n### Sparse fieldsets\n\n`fields[<type>]` limits the attributes returned for a given resource type to a comma separated\nlist. For example, `fields[videos]=title,status` returns only `title` and `status` on `videos`\nresources. The resource schemas mark as required every attribute a resource carries when\nyou send no `fields`; `fields[<type>]` leaves out the other attributes of that type only.\n\n### Compound includes\n\n`include` returns related resources in the same document. A comma separated list includes\nseveral relationships, for example `include=renditions,assets` on a video or\n`include=subject` on an operation. Each endpoint accepts only its own resource's\nrelationships, not nested paths such as `folder.videos`, and answers any other include\nwith a 422 `validation_failed` error on `include`."
     },
     "servers": [
         {
@@ -351,6 +351,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -368,21 +383,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -498,6 +498,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -530,21 +545,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -652,6 +652,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -669,21 +684,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -799,6 +799,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -831,21 +846,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -936,6 +936,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -968,21 +983,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1077,6 +1077,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -1109,21 +1124,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1241,7 +1241,7 @@
                         }
                     },
                     "402": {
-                        "description": "The action was denied: caption translation is not on the plan (feature_not_on_plan), or starting it would go over the monthly spend budget the User set (spend_budget_exceeded). The cost estimate is in `meta.cost`.",
+                        "description": "The action was denied: caption translation is not on the plan (feature_not_on_plan), or starting it would go over the monthly overage budget the User set (overage_budget_exceeded). The cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1444,6 +1444,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -1476,21 +1491,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1655,6 +1655,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -1687,21 +1702,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -1818,6 +1818,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -1850,21 +1865,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3108,6 +3108,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -3125,21 +3140,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3255,6 +3255,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -3287,21 +3302,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -3394,6 +3394,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -3426,21 +3441,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4108,6 +4108,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -4125,21 +4140,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4280,6 +4280,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -4312,21 +4327,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4417,6 +4417,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -4449,21 +4464,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4606,6 +4606,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -4638,21 +4653,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -4763,6 +4763,21 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The Team's storage is over its Quota once uploads and imports in progress are counted (storage_quota_exceeded).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -6710,6 +6725,21 @@
                             }
                         }
                     },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
                         "content": {
@@ -6776,7 +6806,7 @@
         "/v1/live-streams/{liveStream}/playback": {
             "get": {
                 "operationId": "v1.live-streams.playback.show",
-                "description": "Creates a short-lived URL for the audience playlist, with a Playback Token in its path, and\nreturns it as a JSON:API resource. The URL is there while the stream is live. A `normal` stream also keeps it for a\nshort time after it ends so viewers can reach the end. At any other time `playable` is false and the URL is null. The\nURL expires after 20 minutes; call this endpoint again for a fresh one.\n\nThe response holds a signed credential, so it is sent `no-store, private`. That stops any\ncache from keeping it and replaying it later.\n\nYou can pass a `session_ref` query parameter, such as your room session id, and it comes\nback unchanged for your own records. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
+                "description": "Creates a short-lived URL for the audience playlist, with a Playback Token in its path, and\nreturns it as a JSON:API resource. The URL is there while the stream is live. A `normal` stream also keeps it for a\nshort time after it ends so viewers can reach the end. At any other time `playable` is false and the URL is null. The\nURL expires after 20 minutes; call this endpoint again for a fresh one.\n\nThe response holds a signed credential, so it is sent `no-store, private`. That stops any\ncache from keeping it and replaying it later.",
                 "summary": "Fetch playback credentials for a Live Stream",
                 "tags": [
                     "LiveStreams"
@@ -6789,16 +6819,6 @@
                         "description": "The live stream ID",
                         "schema": {
                             "type": "string"
-                        }
-                    },
-                    {
-                        "name": "session_ref",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
                         }
                     },
                     {
@@ -6874,21 +6894,6 @@
                             }
                         }
                     },
-                    "422": {
-                        "description": "The request failed validation.",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
                     "402": {
                         "description": "The plan does not include live streaming (feature_not_on_plan).",
                         "content": {
@@ -6921,6 +6926,21 @@
                     },
                     "503": {
                         "description": "The Stream Worker gave no answer to the seat request for a realtime stream, so no counted viewer seat could be taken; retry after the Retry-After delay (service_unavailable).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -7327,6 +7347,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -7344,21 +7379,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -7466,6 +7486,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -7483,21 +7518,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -7625,6 +7645,21 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -7772,6 +7807,21 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -7957,6 +8007,21 @@
                             }
                         }
                     },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
                         "content": {
@@ -8103,6 +8168,21 @@
                             }
                         }
                     },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
                         "content": {
@@ -8120,6 +8200,174 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/imports/{import}/retry": {
+            "post": {
+                "operationId": "v1.imports.retry",
+                "description": "Fetches again the files of a finished Import that failed. Files that already became a\nVideo are not fetched or billed twice. An Import that is still running is returned as it\nis. Poll `GET /imports/{import}` until it has succeeded or failed.",
+                "summary": "Retry an Import",
+                "tags": [
+                    "RetryImports"
+                ],
+                "parameters": [
+                    {
+                        "name": "import",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "The Import, with its failed files queued again. Poll it until it has finished.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ImportOperationResource"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "poll_after_seconds": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "poll_after_seconds"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -9123,9 +9371,9 @@
                     }
                 }
             },
-            "post": {
+            "put": {
                 "operationId": "v1.team.overage-budget.update",
-                "description": "Sets the monthly overage limit from a dollar amount, stored as whole cents. Send null, or\nleave the amount out, to remove the limit. Only paid plans can set one; a free plan gets a\n422. The smallest amount is $0.01, so a limit can't round down to zero. Returns the updated\nbudget, including the projected overage for this period.",
+                "description": "Sets the monthly overage limit in whole cents. Send null, or\nleave the amount out, to remove the limit. Only paid plans can set one; a free plan gets a\n422. The smallest amount is one cent. Returns the updated budget and projected overage.",
                 "summary": "Set or clear the overage budget",
                 "tags": [
                     "Teams"
@@ -9141,17 +9389,17 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "budget_dollars": {
+                                    "budget_cents": {
                                         "type": [
-                                            "number",
+                                            "integer",
                                             "null"
                                         ],
-                                        "description": "The monthly overage limit in dollars, from 0.01 to 100000, rounded to whole cents.\nSend null, or leave it out, to remove the limit.",
+                                        "description": "The monthly overage limit in whole cents, from 1 to 10000000.\nSend null, or leave it out, to remove the limit.",
                                         "examples": [
-                                            50
+                                            5000
                                         ],
-                                        "minimum": 0.01,
-                                        "maximum": 100000
+                                        "minimum": 1,
+                                        "maximum": 10000000
                                     }
                                 }
                             }
@@ -9490,6 +9738,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -9507,21 +9770,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -9683,6 +9931,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -9715,21 +9978,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10154,6 +10402,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -10186,21 +10449,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10308,6 +10556,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -10340,21 +10603,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10462,6 +10710,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -10479,21 +10742,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -10825,7 +11073,7 @@
                         }
                     },
                     "402": {
-                        "description": "Semantic search is not on the plan (feature_not_on_plan). The search would exceed the monthly spend budget the User set (spend_budget_exceeded).",
+                        "description": "Semantic search is not on the plan (feature_not_on_plan). The search would exceed the monthly overage budget the User set (overage_budget_exceeded).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11514,6 +11762,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -11531,21 +11794,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11686,6 +11934,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -11718,21 +11981,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11823,6 +12071,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -11855,21 +12118,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11988,6 +12236,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -12020,21 +12283,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -12152,6 +12400,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -12184,21 +12447,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -12341,6 +12589,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -12373,21 +12636,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -12472,6 +12720,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -12504,21 +12767,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -12709,6 +12957,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -12741,21 +13004,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -12918,6 +13166,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -12950,21 +13213,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -13248,6 +13496,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -13280,21 +13543,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -13390,6 +13638,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -13407,21 +13670,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -13537,6 +13785,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -13569,21 +13832,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -13676,6 +13924,21 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Authentication is required or failed.",
                         "content": {
@@ -13708,21 +13971,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The principal may not perform this action.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -15381,7 +15629,7 @@
                                         "storage_quota_exceeded",
                                         "feature_not_on_plan",
                                         "provider_budget_exhausted",
-                                        "spend_budget_exceeded",
+                                        "overage_budget_exceeded",
                                         "idempotency_key_reused",
                                         "idempotency_conflict_in_flight",
                                         "live_capacity_unavailable",
@@ -15513,17 +15761,23 @@
                                 ],
                                 "description": "When the token was last used, or null if it never has been.",
                                 "examples": [
-                                    "2026-01-20T14:05:00+00:00"
+                                    "2026-01-20T14:05:00.000000Z"
                                 ]
                             },
                             "created_at": {
                                 "type": "string",
                                 "description": "When the token was created.",
                                 "examples": [
-                                    "2026-01-15T10:30:00+00:00"
+                                    "2026-01-15T10:30:00.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "name",
+                            "abilities",
+                            "last_used_at",
+                            "created_at"
+                        ]
                     }
                 },
                 "required": [
@@ -15613,7 +15867,14 @@
                                     "auto"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "type",
+                            "language",
+                            "ordinal",
+                            "status",
+                            "origin"
+                        ]
                     }
                 },
                 "required": [
@@ -15621,6 +15882,17 @@
                     "type"
                 ],
                 "title": "AssetResource"
+            },
+            "AudioTrackMimeType": {
+                "type": "string",
+                "description": "The MIME types an Audio Track upload may declare: the audio types the encoder accepts.\n",
+                "enum": [
+                    "audio/aac",
+                    "audio/mpeg",
+                    "audio/wav",
+                    "audio/x-wav"
+                ],
+                "title": "AudioTrackMimeType"
             },
             "AudioTrackRelabelData": {
                 "type": "object",
@@ -15705,7 +15977,14 @@
                                     true
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "key",
+                            "label",
+                            "language",
+                            "is_primary",
+                            "is_playable"
+                        ]
                     }
                 },
                 "required": [
@@ -15866,8 +16145,7 @@
                 },
                 "required": [
                     "id",
-                    "type",
-                    "attributes"
+                    "type"
                 ],
                 "title": "CapabilityResource"
             },
@@ -15925,8 +16203,7 @@
                 },
                 "required": [
                     "id",
-                    "type",
-                    "attributes"
+                    "type"
                 ],
                 "title": "CaptionTranslationResource"
             },
@@ -15964,7 +16241,7 @@
             },
             "CreateAudioTrackUploadData": {
                 "type": "object",
-                "description": "Starts an upload of an extra audio file for an existing Video, such as a dub in another\nlanguage or a cleaner mix. Once uploaded, it is encoded as an HLS audio Rendition that\nviewers can switch to while the Video plays.\n\n`content_type` must be one of the audio types the encoder accepts: AAC, MP3 or WAV.\n`content_hash` is the file's SHA-256, as on a Source upload, and is optional. You send the\naudio's duration when you finalize the upload, not here.",
+                "description": "Starts an upload of an extra audio file for an existing Video, such as a dub in another\nlanguage or a cleaner mix. Once uploaded, it is encoded as an HLS audio Rendition that\nviewers can switch to while the Video plays.\n\n`content_type` must be one of the audio types the encoder accepts.\n`content_hash` is the file's SHA-256, as on a Source upload, and is optional. You send the\naudio's duration when you finalize the upload, not here.",
                 "properties": {
                     "file_name": {
                         "type": "string",
@@ -15984,17 +16261,11 @@
                         "maximum": 107374182400
                     },
                     "content_type": {
-                        "type": "string",
-                        "description": "The file's MIME type: `audio/aac`, `audio/mpeg`, `audio/wav` or `audio/x-wav`.",
-                        "enum": [
-                            "audio/aac",
-                            "audio/mpeg",
-                            "audio/wav",
-                            "audio/x-wav"
-                        ],
+                        "description": "The file's MIME type.",
                         "examples": [
                             "audio/mpeg"
-                        ]
+                        ],
+                        "$ref": "#/components/schemas/AudioTrackMimeType"
                     },
                     "content_hash": {
                         "type": [
@@ -16288,17 +16559,11 @@
                         "maximum": 107374182400
                     },
                     "content_type": {
-                        "type": "string",
-                        "description": "The file's MIME type: `video/mp4`, `video/webm`, `video/quicktime` or\n`video/x-matroska`.",
-                        "enum": [
-                            "video/mp4",
-                            "video/webm",
-                            "video/quicktime",
-                            "video/x-matroska"
-                        ],
+                        "description": "The file's MIME type.",
                         "examples": [
                             "video/mp4"
-                        ]
+                        ],
+                        "$ref": "#/components/schemas/VideoMimeType"
                     },
                     "declared_frame_rate": {
                         "type": [
@@ -16584,7 +16849,17 @@
                                     "https://play.withlakeview.com/shared/9fKx2mQ7pLr4Tz8vNc3bYh6Wd1sGa5Je0uXo7Rk2Vq4MnB8t"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "label",
+                            "status",
+                            "expires_at",
+                            "last_accessed_at",
+                            "created_at",
+                            "url"
+                        ]
                     }
                 },
                 "required": [
@@ -16716,7 +16991,18 @@
                                     "https://play.withlakeview.com/watch/9fKx2mQ7pLr4Tz8vNc3bYh6Wd1sGa5Je0uXo7Rk2Vq4MnB8t"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "label",
+                            "viewer_watermark",
+                            "status",
+                            "expires_at",
+                            "last_accessed_at",
+                            "created_at",
+                            "url"
+                        ]
                     }
                 },
                 "required": [
@@ -16791,7 +17077,20 @@
                                 ],
                                 "additionalProperties": {}
                             }
-                        }
+                        },
+                        "required": [
+                            "video_id",
+                            "date",
+                            "plays",
+                            "loads",
+                            "viewers",
+                            "minutes_watched",
+                            "completion_rate",
+                            "average_percent_watched",
+                            "changed_at",
+                            "video_deleted",
+                            "custom_fields"
+                        ]
                     }
                 },
                 "required": [
@@ -16853,7 +17152,11 @@
                                     "title"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "duplicate",
+                            "video"
+                        ]
                     }
                 },
                 "required": [
@@ -17005,15 +17308,60 @@
                             },
                             "error": {
                                 "type": [
-                                    "string",
+                                    "object",
                                     "null"
                                 ],
-                                "description": "Why the export failed, such as going over the object limit. Null while it has not\nfailed, and also when it failed for an unexpected reason.",
+                                "description": "Why the export failed, in the same shape as an Operation's `error`. Null unless it\nhas failed.",
                                 "examples": [
-                                    "This export exceeds the maximum of 50000 objects for a single manifest. Export per Video, or in smaller batches."
+                                    {
+                                        "class": "rejected",
+                                        "reason": "too_many_objects"
+                                    }
+                                ],
+                                "properties": {
+                                    "class": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "`rejected` when Lakeview turned the export down. Null when it failed for an\nunexpected reason.",
+                                        "enum": [
+                                            "rejected",
+                                            null
+                                        ],
+                                        "examples": [
+                                            "rejected"
+                                        ]
+                                    },
+                                    "reason": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Why it was turned down: `too_many_objects` when the library holds more files\nthan one export may list. Export per Video, or in smaller batches. Null when it\nfailed for an unexpected reason.",
+                                        "enum": [
+                                            "too_many_objects",
+                                            null
+                                        ],
+                                        "examples": [
+                                            "too_many_objects"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "class",
+                                    "reason"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "type",
+                            "status",
+                            "rollup",
+                            "error"
+                        ]
                     }
                 },
                 "required": [
@@ -17106,7 +17454,13 @@
                                     ]
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "name",
+                            "is_default",
+                            "fields"
+                        ]
                     }
                 },
                 "required": [
@@ -17407,10 +17761,7 @@
                                                 ]
                                             },
                                             "rotation": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ],
+                                                "type": "integer",
                                                 "description": "The clockwise rotation in degrees that shows the video upright, from 0 to 359, usually\n0, 90, 180 or 270. Send 270, not -90.",
                                                 "examples": [
                                                     0
@@ -17419,11 +17770,8 @@
                                                 "maximum": 359
                                             },
                                             "color": {
-                                                "type": [
-                                                    "object",
-                                                    "null"
-                                                ],
-                                                "description": "The colour properties of the video stream. When you send it, `full_range` is required.",
+                                                "type": "object",
+                                                "description": "The colour properties of the video stream. `full_range` is required.",
                                                 "examples": [
                                                     {
                                                         "space": "bt709",
@@ -17686,7 +18034,15 @@
                                     "2026-01-16T08:00:00.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "name",
+                            "parent_id",
+                            "created_at",
+                            "updated_at"
+                        ]
                     },
                     "relationships": {
                         "type": "object",
@@ -17889,7 +18245,16 @@
                                     "2026-01-15T10:30:00.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "label",
+                            "status",
+                            "expires_at",
+                            "last_accessed_at",
+                            "created_at"
+                        ]
                     }
                 },
                 "required": [
@@ -18029,7 +18394,14 @@
                                     "skipped"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "type",
+                            "status",
+                            "rollup"
+                        ]
                     }
                 },
                 "required": [
@@ -18046,7 +18418,7 @@
                     },
                     "type": {
                         "type": "string",
-                        "const": "live-host-preview-grant"
+                        "const": "live-host-preview-grants"
                     },
                     "attributes": {
                         "type": "object",
@@ -18072,7 +18444,12 @@
                                     "https://play.withlakeview.com/pass"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "grant",
+                            "exp",
+                            "pass_url"
+                        ]
                     }
                 },
                 "required": [
@@ -18096,7 +18473,7 @@
                         "properties": {
                             "playable": {
                                 "type": "boolean",
-                                "description": "Whether the stream can be played now. When false, both URLs are null. A\n`realtime` stream with no viewer seat left is not playable.",
+                                "description": "Whether the stream can be played now. When false, both URLs are null. A\n`realtime` stream takes 200 new viewers per clock hour and is not playable once\nthey have arrived. A viewer who leaves still counts until the hour turns.",
                                 "examples": [
                                     true
                                 ]
@@ -18119,16 +18496,6 @@
                                 "description": "The WebRTC (WHEP) playback URL for a live `realtime` stream. Play this first and\nfall back to `master_url`. Always null for a `normal` stream.",
                                 "examples": [
                                     "https://relay.withlakeview.com:8443/relay/01jh8r7s9t0v1w2x3y4z5a6b7c/whep?token=4f2a9c&expires=1768473600"
-                                ]
-                            },
-                            "session_ref": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "description": "The `session_ref` query parameter you sent, handed back unchanged for your own\nrecords, or null if you sent none. Lakeview never reads it or puts it in a URL.",
-                                "examples": [
-                                    "room_8241"
                                 ]
                             },
                             "transcript": {
@@ -18219,7 +18586,13 @@
                                     "connection"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "playable",
+                            "master_url",
+                            "whep_url",
+                            "transcript"
+                        ]
                     }
                 },
                 "required": [
@@ -18289,7 +18662,19 @@
                                 ],
                                 "description": "When a value on this row last changed."
                             }
-                        }
+                        },
+                        "required": [
+                            "live_stream_id",
+                            "recording_video_id",
+                            "date",
+                            "plays",
+                            "loads",
+                            "viewers",
+                            "minutes_watched",
+                            "completion_rate",
+                            "average_percent_watched",
+                            "changed_at"
+                        ]
                     }
                 },
                 "required": [
@@ -18677,7 +19062,36 @@
                                     "stream_key"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "title",
+                            "custom_fields",
+                            "field_schema_id",
+                            "not_matching_fields",
+                            "status",
+                            "feeder_kind",
+                            "video_id",
+                            "watch_url",
+                            "video_url",
+                            "dvr_mode",
+                            "recording_pending",
+                            "latency_tier",
+                            "feed_connected",
+                            "scheduled_start_at",
+                            "feed_last_seen_at",
+                            "reserved_at",
+                            "feed_connected_at",
+                            "went_live_at",
+                            "ended_at",
+                            "archived_at",
+                            "created_at",
+                            "updated_at",
+                            "bridge",
+                            "restream_destinations",
+                            "ingest"
+                        ]
                     }
                 },
                 "required": [
@@ -19044,7 +19458,35 @@
                                     "additionalProperties": {}
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "title",
+                            "custom_fields",
+                            "field_schema_id",
+                            "not_matching_fields",
+                            "status",
+                            "feeder_kind",
+                            "video_id",
+                            "watch_url",
+                            "video_url",
+                            "dvr_mode",
+                            "recording_pending",
+                            "latency_tier",
+                            "feed_connected",
+                            "scheduled_start_at",
+                            "feed_last_seen_at",
+                            "reserved_at",
+                            "feed_connected_at",
+                            "went_live_at",
+                            "ended_at",
+                            "archived_at",
+                            "created_at",
+                            "updated_at",
+                            "bridge",
+                            "restream_destinations"
+                        ]
                     }
                 },
                 "required": [
@@ -19169,14 +19611,14 @@
                     },
                     "would_incur_overage": {
                         "type": "boolean",
-                        "description": "Whether the work goes past what the Plan includes and is billed as overage. Also true when the spend budget refuses it, because going over that budget means going into overage.",
+                        "description": "Whether the work goes past what the Plan includes and is billed as overage. Also true when the overage budget refuses it, because going over that budget means going into overage.",
                         "examples": [
                             false
                         ]
                     },
                     "would_cross_budget": {
                         "type": "boolean",
-                        "description": "Whether the work is refused because it would go over your spend budget.",
+                        "description": "Whether the work is refused because it would go over your overage budget.",
                         "examples": [
                             false
                         ]
@@ -19198,9 +19640,9 @@
                             "string",
                             "null"
                         ],
-                        "description": "Why the work was denied: `storage_quota_exceeded`, `feature_not_on_plan`, `provider_budget_exhausted` or `spend_budget_exceeded`. Null unless `verdict` is `denied`.",
+                        "description": "Why the work was denied: `storage_quota_exceeded`, `feature_not_on_plan`, `provider_budget_exhausted` or `overage_budget_exceeded`. Null unless `verdict` is `denied`.",
                         "examples": [
-                            "spend_budget_exceeded"
+                            "overage_budget_exceeded"
                         ]
                     },
                     "estimated_cost": {
@@ -19212,16 +19654,6 @@
                         "examples": [
                             120
                         ]
-                    },
-                    "actual_cost": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "The same priced amount as `estimated_cost`, in whole cents, or null when none of the meters has a price yet. It always matches `estimated_cost`.",
-                        "examples": [
-                            120
-                        ]
                     }
                 },
                 "required": [
@@ -19230,8 +19662,7 @@
                     "would_cross_budget",
                     "verdict",
                     "reason",
-                    "estimated_cost",
-                    "actual_cost"
+                    "estimated_cost"
                 ],
                 "title": "OperationCost"
             },
@@ -19270,8 +19701,7 @@
                                 "would_cross_budget": false,
                                 "verdict": "allowed",
                                 "reason": null,
-                                "estimated_cost": null,
-                                "actual_cost": null
+                                "estimated_cost": null
                             }
                         ],
                         "$ref": "#/components/schemas/OperationCost"
@@ -19578,8 +20008,7 @@
                 },
                 "required": [
                     "id",
-                    "type",
-                    "attributes"
+                    "type"
                 ],
                 "title": "OperationResource"
             },
@@ -19591,7 +20020,7 @@
                     },
                     "type": {
                         "type": "string",
-                        "const": "playback"
+                        "const": "playbacks"
                     },
                     "attributes": {
                         "type": "object",
@@ -19762,7 +20191,17 @@
                                     "eyJhbGciOi..."
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "playable",
+                            "playlist_url",
+                            "storyboard_url",
+                            "chapters_url",
+                            "chapters_json_url",
+                            "captions",
+                            "audio_tracks",
+                            "token"
+                        ]
                     }
                 },
                 "required": [
@@ -19779,7 +20218,7 @@
                     },
                     "type": {
                         "type": "string",
-                        "const": "processing_jobs"
+                        "const": "processing-jobs"
                     },
                     "attributes": {
                         "type": "object",
@@ -19838,7 +20277,12 @@
                                     }
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "kind",
+                            "status",
+                            "stages"
+                        ]
                     }
                 },
                 "required": [
@@ -19921,7 +20365,13 @@
                                     "ready"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "kind",
+                            "resolution_label",
+                            "bitrate",
+                            "status"
+                        ]
                     }
                 },
                 "required": [
@@ -19965,8 +20415,7 @@
                                 "would_cross_budget": false,
                                 "verdict": "allowed",
                                 "reason": null,
-                                "estimated_cost": null,
-                                "actual_cost": null
+                                "estimated_cost": null
                             }
                         ],
                         "$ref": "#/components/schemas/OperationCost"
@@ -20219,10 +20668,7 @@
                                                 ]
                                             },
                                             "rotation": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ],
+                                                "type": "integer",
                                                 "description": "The clockwise rotation in degrees that shows the video upright, from 0 to 359, usually\n0, 90, 180 or 270. Send 270, not -90.",
                                                 "examples": [
                                                     0
@@ -20231,11 +20677,8 @@
                                                 "maximum": 359
                                             },
                                             "color": {
-                                                "type": [
-                                                    "object",
-                                                    "null"
-                                                ],
-                                                "description": "The colour properties of the video stream. When you send it, `full_range` is required.",
+                                                "type": "object",
+                                                "description": "The colour properties of the video stream. `full_range` is required.",
                                                 "examples": [
                                                     {
                                                         "space": "bt709",
@@ -20595,7 +21038,15 @@
                                     "2026-01-20T17:00:05.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "label",
+                            "platform",
+                            "url",
+                            "state",
+                            "failure_reason",
+                            "state_changed_at"
+                        ]
                     }
                 },
                 "required": [
@@ -20662,10 +21113,17 @@
                                 ],
                                 "description": "When the counter was last updated, as an ISO 8601 date, or null when you have\nno storage counter yet.",
                                 "examples": [
-                                    "2026-01-15T10:30:02+00:00"
+                                    "2026-01-15T10:30:02.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "level_bytes",
+                            "ledger_bytes",
+                            "drift_bytes",
+                            "in_sync",
+                            "synced_at"
+                        ]
                     }
                 },
                 "required": [
@@ -20738,7 +21196,12 @@
                                     "product-demo"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "name"
+                        ]
                     }
                 },
                 "required": [
@@ -20773,7 +21236,10 @@
                                     "type": "string"
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "origins"
+                        ]
                     }
                 },
                 "required": [
@@ -20800,7 +21266,7 @@
                                     "integer",
                                     "null"
                                 ],
-                                "description": "The monthly spend budget for Overage, in whole cents, or null if none is set.",
+                                "description": "The monthly overage budget, in whole cents, or null if none is set.",
                                 "examples": [
                                     5000
                                 ]
@@ -20836,7 +21302,13 @@
                                     "under"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "budget_cents",
+                            "projected_overage_cents",
+                            "headroom_cents",
+                            "state"
+                        ]
                     }
                 },
                 "required": [
@@ -20967,7 +21439,7 @@
                             },
                             "budget": {
                                 "type": "object",
-                                "description": "The monthly spend budget for Overage, in whole cents. `budget_cents` is the budget,\nor null if none is set. `projected_overage_cents` is the Overage expected by the\nend of the period and `headroom_cents` what is left of the budget after it. `state`\nis `off` with no budget. Otherwise it moves from `under` to `warn`, `critical` and\n`paused` as the projected Overage reaches 75%, 90% and 100% of the budget. While\n`paused`, work that would add more Overage is not started.",
+                                "description": "The monthly overage budget, in whole cents. `budget_cents` is the budget,\nor null if none is set. `projected_overage_cents` is the Overage expected by the\nend of the period and `headroom_cents` what is left of the budget after it. `state`\nis `off` with no budget. Otherwise it moves from `under` to `warn`, `critical` and\n`paused` as the projected Overage reaches 75%, 90% and 100% of the budget. While\n`paused`, work that would add more Overage is not started.",
                                 "examples": [
                                     {
                                         "budget_cents": 5000,
@@ -20982,7 +21454,7 @@
                                             "integer",
                                             "null"
                                         ],
-                                        "description": "The monthly spend budget for Overage, in whole cents, or null if none is set.",
+                                        "description": "The monthly overage budget, in whole cents, or null if none is set.",
                                         "examples": [
                                             5000
                                         ]
@@ -21026,7 +21498,12 @@
                                     "state"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "meters",
+                            "entitlements",
+                            "budget"
+                        ]
                     }
                 },
                 "required": [
@@ -21218,7 +21695,22 @@
                                     "2026-01-15T10:31:00.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "file_name",
+                            "content_type",
+                            "file_size",
+                            "part_size",
+                            "total_parts",
+                            "status",
+                            "video_id",
+                            "purpose",
+                            "target_video_id",
+                            "created_at",
+                            "updated_at"
+                        ]
                     }
                 },
                 "required": [
@@ -21318,6 +21810,17 @@
                     "tags"
                 ],
                 "title": "VideoMetadataData"
+            },
+            "VideoMimeType": {
+                "type": "string",
+                "description": "The MIME types a video upload may declare. The browser checks a file against the same list before it starts an upload.\n",
+                "enum": [
+                    "video/mp4",
+                    "video/webm",
+                    "video/quicktime",
+                    "video/x-matroska"
+                ],
+                "title": "VideoMimeType"
             },
             "VideoOrientation": {
                 "type": "string",
@@ -21644,7 +22147,34 @@
                                     "2026-01-15T10:42:00.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "title",
+                            "description",
+                            "tags",
+                            "custom_fields",
+                            "field_schema_id",
+                            "not_matching_fields",
+                            "status",
+                            "origin",
+                            "live_stream_id",
+                            "archived_at",
+                            "archived_reason",
+                            "replaced_at",
+                            "orientation",
+                            "duration",
+                            "resolution_width",
+                            "resolution_height",
+                            "file_size",
+                            "mime_type",
+                            "folder_id",
+                            "processing_status",
+                            "processing_stages",
+                            "created_at",
+                            "updated_at"
+                        ]
                     },
                     "relationships": {
                         "type": "object",
@@ -21731,7 +22261,7 @@
                                     "data"
                                 ]
                             },
-                            "latestProcessingJob": {
+                            "latest_processing_job": {
                                 "type": "object",
                                 "properties": {
                                     "data": {
@@ -21745,7 +22275,7 @@
                                             },
                                             "type": {
                                                 "type": "string",
-                                                "const": "processing_jobs"
+                                                "const": "processing-jobs"
                                             }
                                         },
                                         "required": [
@@ -21925,7 +22455,12 @@
                                     "average_percent_watched"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "whole",
+                            "live",
+                            "on_demand"
+                        ]
                     }
                 },
                 "required": [
@@ -21964,9 +22499,15 @@
                                     "string",
                                     "null"
                                 ],
-                                "description": "When a number on this row last changed."
+                                "description": "When the nightly count last changed this row's viewing."
                             }
-                        }
+                        },
+                        "required": [
+                            "viewer_ref",
+                            "live_seconds_watched",
+                            "on_demand_seconds_watched",
+                            "changed_at"
+                        ]
                     }
                 },
                 "required": [
@@ -22103,7 +22644,17 @@
                                     "2026-01-15T10:30:00.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "label",
+                            "viewer_watermark",
+                            "status",
+                            "expires_at",
+                            "last_accessed_at",
+                            "created_at"
+                        ]
                     }
                 },
                 "required": [
@@ -22155,7 +22706,7 @@
                                             "attempt": 1,
                                             "status_code": 500,
                                             "error_message": "Server error: `POST https://example.com/webhooks/lakeview` resulted in a `500 Internal Server Error` response",
-                                            "occurred_at": "2026-01-15T10:30:02+00:00"
+                                            "occurred_at": "2026-01-15T10:30:02.000000Z"
                                         }
                                     ]
                                 ],
@@ -22196,7 +22747,7 @@
                                             ],
                                             "description": "When the attempt was made.",
                                             "examples": [
-                                                "2026-01-15T10:30:02+00:00"
+                                                "2026-01-15T10:30:02.000000Z"
                                             ]
                                         }
                                     },
@@ -22234,10 +22785,18 @@
                                 "type": "string",
                                 "description": "When the event became a Dead Letter, after its last attempt failed.",
                                 "examples": [
-                                    "2026-01-15T18:42:10+00:00"
+                                    "2026-01-15T18:42:10.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "event_id",
+                            "event_type",
+                            "attempt_count",
+                            "error_history",
+                            "payload",
+                            "created_at"
+                        ]
                     }
                 },
                 "required": [
@@ -22307,10 +22866,18 @@
                                 "type": "string",
                                 "description": "When the attempt was made.",
                                 "examples": [
-                                    "2026-01-15T10:30:02+00:00"
+                                    "2026-01-15T10:30:02.000000Z"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "event_id",
+                            "attempt_number",
+                            "http_status_code",
+                            "response_time_ms",
+                            "error_message",
+                            "created_at"
+                        ]
                     }
                 },
                 "required": [
@@ -22357,8 +22924,6 @@
                                 "video.*",
                                 "upload.*",
                                 "processing.*",
-                                "moderation.*",
-                                "sync.*",
                                 "livestream.*",
                                 "video.created",
                                 "video.updated",
@@ -22372,8 +22937,6 @@
                                 "processing.failed",
                                 "processing.stage.completed",
                                 "processing.stage.failed",
-                                "moderation.approved",
-                                "moderation.rejected",
                                 "livestream.created",
                                 "livestream.feed_connected",
                                 "livestream.went_live",
@@ -22390,8 +22953,6 @@
                                 "livestream.scheduling_failed",
                                 "livestream.restream_failed",
                                 "livestream.restream_recovered",
-                                "sync.completed",
-                                "sync.failed",
                                 "operation.succeeded",
                                 "operation.failed"
                             ]
@@ -22467,14 +23028,14 @@
                                 "type": "string",
                                 "description": "When the endpoint was created.",
                                 "examples": [
-                                    "2026-01-15T10:30:00+00:00"
+                                    "2026-01-15T10:30:00.000000Z"
                                 ]
                             },
                             "updated_at": {
                                 "type": "string",
                                 "description": "When the endpoint was last changed.",
                                 "examples": [
-                                    "2026-01-16T09:12:00+00:00"
+                                    "2026-01-16T09:12:00.000000Z"
                                 ]
                             },
                             "signing_secret": {
@@ -22484,7 +23045,15 @@
                                     "7Hq2mXv9LpR4tZ8bNc3kWd6sJf1gYa5eUo0iVr2Q"
                                 ]
                             }
-                        }
+                        },
+                        "required": [
+                            "url",
+                            "subscriptions",
+                            "status",
+                            "is_default",
+                            "created_at",
+                            "updated_at"
+                        ]
                     }
                 },
                 "required": [
@@ -22615,7 +23184,7 @@
         "video": {
             "post": {
                 "summary": "Video lifecycle event",
-                "description": "Delivered when a Video transitions: created, updated, deleted, archived, its Source replaced, or a moderation verdict reached. The `data` is the JSON:API `videos` resource object, identical to a `GET /v1/videos/{video}` read.",
+                "description": "Delivered when a Video transitions: created, updated, deleted, archived, or its Source replaced. The `data` is the JSON:API `videos` resource object, identical to a `GET /v1/videos/{video}` read.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -22645,8 +23214,6 @@
                                             "processing.failed",
                                             "processing.stage.completed",
                                             "processing.stage.failed",
-                                            "moderation.approved",
-                                            "moderation.rejected",
                                             "livestream.created",
                                             "livestream.feed_connected",
                                             "livestream.went_live",
@@ -22662,9 +23229,7 @@
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "livestream.restream_failed",
-                                            "livestream.restream_recovered",
-                                            "sync.completed",
-                                            "sync.failed"
+                                            "livestream.restream_recovered"
                                         ]
                                     },
                                     "api_version": {
@@ -22755,8 +23320,6 @@
                                             "processing.failed",
                                             "processing.stage.completed",
                                             "processing.stage.failed",
-                                            "moderation.approved",
-                                            "moderation.rejected",
                                             "livestream.created",
                                             "livestream.feed_connected",
                                             "livestream.went_live",
@@ -22772,9 +23335,7 @@
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "livestream.restream_failed",
-                                            "livestream.restream_recovered",
-                                            "sync.completed",
-                                            "sync.failed"
+                                            "livestream.restream_recovered"
                                         ]
                                     },
                                     "api_version": {
@@ -22835,7 +23396,7 @@
         "processing-job": {
             "post": {
                 "summary": "Processing Job lifecycle event",
-                "description": "Delivered when a Processing Job finishes (`processing.completed`, `processing.partial`, `processing.failed`) or one of its stages finishes (`processing.stage.completed`, `processing.stage.failed`). The `data` is the JSON:API `processing_jobs` resource object. When the whole job finishes, the matching `operation.*` event is delivered too.",
+                "description": "Delivered when a Processing Job finishes (`processing.completed`, `processing.partial`, `processing.failed`) or one of its stages finishes (`processing.stage.completed`, `processing.stage.failed`). The `data` is the JSON:API `processing-jobs` resource object. When the whole job finishes, the matching `operation.*` event is delivered too.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -22865,8 +23426,6 @@
                                             "processing.failed",
                                             "processing.stage.completed",
                                             "processing.stage.failed",
-                                            "moderation.approved",
-                                            "moderation.rejected",
                                             "livestream.created",
                                             "livestream.feed_connected",
                                             "livestream.went_live",
@@ -22882,9 +23441,7 @@
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "livestream.restream_failed",
-                                            "livestream.restream_recovered",
-                                            "sync.completed",
-                                            "sync.failed"
+                                            "livestream.restream_recovered"
                                         ]
                                     },
                                     "api_version": {
@@ -22902,7 +23459,7 @@
                                         "properties": {
                                             "type": {
                                                 "type": "string",
-                                                "const": "processing_jobs"
+                                                "const": "processing-jobs"
                                             },
                                             "id": {
                                                 "type": "string"

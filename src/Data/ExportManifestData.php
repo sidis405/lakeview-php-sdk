@@ -52,7 +52,7 @@ final readonly class ExportManifestData
 
         return new self(
             scope: $export->string('scope'),
-            tiers: $export->nullableArray('tiers') !== null ? $export->stringList('tiers') : [],
+            tiers: $export->stringList('tiers'),
             expiresInSeconds: $export->int('expires_in_seconds'),
             videoCount: $counts->int('videos'),
             objectCount: $counts->int('objects'),

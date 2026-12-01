@@ -13,10 +13,10 @@ final readonly class ApiTokenData
      */
     public function __construct(
         public string $id,
-        public ?string $name,
+        public string $name,
         public array $abilities,
         public ?string $lastUsedAt,
-        public ?string $createdAt,
+        public string $createdAt,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -26,10 +26,10 @@ final readonly class ApiTokenData
 
         return new self(
             id: $attrs->id(),
-            name: $attrs->nullableString('name'),
+            name: $attrs->string('name'),
             abilities: array_values($attrs->array('abilities')),
             lastUsedAt: $attrs->nullableString('last_used_at'),
-            createdAt: $attrs->nullableString('created_at'),
+            createdAt: $attrs->string('created_at'),
         );
     }
 }

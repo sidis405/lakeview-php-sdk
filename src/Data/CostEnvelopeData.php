@@ -7,7 +7,7 @@ namespace Lakeview\Sdk\Data;
 use InvalidArgumentException;
 
 /**
- * `$estimatedCost` and `$actualCost` are null until the server has prices to attach.
+ * `$estimatedCost` is null until the server has prices to attach.
  */
 final readonly class CostEnvelopeData
 {
@@ -23,7 +23,6 @@ final readonly class CostEnvelopeData
         public string $verdict,
         public ?string $reason,
         public int|float|null $estimatedCost,
-        public int|float|null $actualCost,
     ) {}
 
     /**
@@ -51,10 +50,9 @@ final readonly class CostEnvelopeData
             meters: array_values($meters),
             wouldIncurOverage: $wire->bool('would_incur_overage'),
             wouldCrossBudget: $wire->bool('would_cross_budget'),
-            verdict: $wire->requiredString('verdict'),
+            verdict: $wire->string('verdict'),
             reason: $wire->nullableString('reason'),
             estimatedCost: $wire->raw('estimated_cost'),
-            actualCost: $wire->raw('actual_cost'),
         );
     }
 }

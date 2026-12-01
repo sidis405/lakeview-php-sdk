@@ -33,8 +33,8 @@ it('flattens a webhook endpoint envelope into a flat DTO', function (): void {
         ->and($endpoint->subscriptions)->toBe(['video.*', 'upload.completed'])
         ->and($endpoint->status)->toBe('active')
         ->and($endpoint->isDefault)->toBeFalse()
-        ->and($endpoint->createdAt)->toBe('2025-01-15T10:00:00+00:00')
-        ->and($endpoint->updatedAt)->toBe('2025-01-15T10:05:00+00:00')
+        ->and($endpoint->createdAt)->toBe('2025-01-15T10:00:00.000000Z')
+        ->and($endpoint->updatedAt)->toBe('2025-01-15T10:05:00.000000Z')
         ->and($endpoint->signingSecret)->toBeNull();
 });
 
@@ -156,7 +156,7 @@ it('lists webhook dead letters into a list of flat DTOs', function (): void {
         ->and($first->attemptCount)->toBe(5)
         ->and($first->errorHistory)->toHaveCount(2)
         ->and($first->payload)->toBe(['data' => ['type' => 'video', 'id' => 'vid-1']])
-        ->and($first->createdAt)->toBe('2025-02-01T08:00:00+00:00');
+        ->and($first->createdAt)->toBe('2025-02-01T08:00:00.000000Z');
 });
 
 it('replays a dead letter and returns the flat DTO', function (): void {

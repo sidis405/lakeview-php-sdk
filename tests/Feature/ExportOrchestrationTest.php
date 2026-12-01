@@ -178,10 +178,9 @@ it('library() throws a named exception when a succeeded export has no manifest',
 });
 
 it('library() throws OperationFailedException when the export fails', function (): void {
-    // The server sends attributes.error as a plain string on /exports/{id}.
     Saloon::fake([
         MockResponse::make(createExportEnvelope(), 202),
-        MockResponse::make(exportPollEnvelope('failed', null, pollAfter: null, error: 'no objects to export'), 200),
+        MockResponse::make(exportPollEnvelope('failed', null, pollAfter: null, error: ['class' => 'rejected', 'reason' => 'too_many_objects']), 200),
     ]);
 
     try {
@@ -189,7 +188,8 @@ it('library() throws OperationFailedException when the export fails', function (
         expect(false)->toBeTrue('Expected OperationFailedException.');
     } catch (OperationFailedException $exception) {
         expect($exception->status)->toBe(OperationStatus::Failed)
-            ->and($exception->errorReason)->toBe('no objects to export');
+            ->and($exception->errorClass)->toBe('rejected')
+            ->and($exception->errorReason)->toBe('too_many_objects');
     }
 
     // The failure stops the export before any download starts.
@@ -507,21 +507,6 @@ it('ExportDownloader rejects a key whose non-terminal component is a symlink esc
 
     @rmdir($outside.'/sub');
     @rmdir($outside);
-});
-
-it('GetExportRequest normalises a plain-string error so errorReason is populated', function (): void {
-    Saloon::fake([
-        MockResponse::make(createExportEnvelope(), 202),
-        MockResponse::make(exportPollEnvelope('failed', error: 'quota exhausted'), 200),
-    ]);
-
-    try {
-        exportsResource()->library(tempDestDir());
-        expect(false)->toBeTrue('Expected OperationFailedException');
-    } catch (OperationFailedException $exception) {
-        expect($exception->errorReason)->toBe('quota exhausted')
-            ->and($exception->errorClass)->toBeNull();
-    }
 });
 
 it('ExportDownloader retries on a 503 and eventually succeeds, doubling the backoff', function (): void {

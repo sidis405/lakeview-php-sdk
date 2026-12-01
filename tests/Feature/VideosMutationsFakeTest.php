@@ -224,7 +224,6 @@ it('requests caption translations and flattens each language into CaptionTransla
                 'verdict' => 'allowed',
                 'reason' => null,
                 'estimated_cost' => null,
-                'actual_cost' => null,
             ],
         ],
     ];

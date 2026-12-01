@@ -44,8 +44,8 @@ final readonly class VideoData
         public ?string $mimeType,
         public ?string $processingStatus,
         public ?array $processingStages,
-        public ?string $createdAt,
-        public ?string $updatedAt,
+        public string $createdAt,
+        public string $updatedAt,
         public array $renditionIds,
         public array $assetIds,
         public ?string $latestProcessingJobId,
@@ -71,10 +71,10 @@ final readonly class VideoData
         $relationships = new WireAttributes((array) ($data['relationships'] ?? []));
         $meta = new WireAttributes((array) ($data['meta'] ?? []));
 
-        $renditionIds = array_column($relationships->object('renditions')->array('data'), 'id');
-        $assetIds = array_column($relationships->object('assets')->array('data'), 'id');
+        $renditionIds = array_column($relationships->object('renditions')->nullableArray('data') ?? [], 'id');
+        $assetIds = array_column($relationships->object('assets')->nullableArray('data') ?? [], 'id');
 
-        $latestJob = $relationships->object('latestProcessingJob');
+        $latestJob = $relationships->object('latest_processing_job');
         $latestProcessingJobId = $latestJob->nullableArray('data') !== null ? $latestJob->object('data')->string('id') : null;
 
         return new self(
@@ -95,16 +95,16 @@ final readonly class VideoData
             mimeType: $attrs->nullableString('mime_type'),
             processingStatus: $attrs->nullableString('processing_status'),
             processingStages: $attrs->nullableArray('processing_stages'),
-            createdAt: $attrs->nullableString('created_at'),
-            updatedAt: $attrs->nullableString('updated_at'),
+            createdAt: $attrs->string('created_at'),
+            updatedAt: $attrs->string('updated_at'),
             renditionIds: $renditionIds,
             assetIds: $assetIds,
             latestProcessingJobId: $latestProcessingJobId,
             renditions: self::includedRenditions($renditionIds, $included),
-            availableActions: $meta->array('available_actions'),
+            availableActions: $meta->nullableArray('available_actions') ?? [],
             folderId: $attrs->nullableInt('folder_id'),
             tags: $attrs->stringList('tags'),
-            teamId: $attrs->requiredInt('team_id'),
+            teamId: $attrs->int('team_id'),
             createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
             customFields: $attrs->array('custom_fields'),
             fieldSchemaId: $attrs->nullableInt('field_schema_id'),

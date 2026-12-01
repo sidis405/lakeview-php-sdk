@@ -13,13 +13,13 @@ final readonly class UsageStatsData
 
     /**
      * @param  array<int, array<string, mixed>>  $meters
-     * @param  array<string, mixed>|null  $budget
+     * @param  array<string, mixed>  $budget
      */
     public function __construct(
         public string $id,
         public array $meters,
-        public ?array $budget,
-        public ?bool $liveStreaming,
+        public array $budget,
+        public bool $liveStreaming,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -32,8 +32,8 @@ final readonly class UsageStatsData
         return new self(
             id: $attrs->id(),
             meters: array_values($attrs->array('meters')),
-            budget: $attrs->nullableArray('budget'),
-            liveStreaming: $entitlements->nullableBool('live_streaming'),
+            budget: $attrs->array('budget'),
+            liveStreaming: $entitlements->bool('live_streaming'),
         );
     }
 }

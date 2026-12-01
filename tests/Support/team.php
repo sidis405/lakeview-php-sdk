@@ -6,7 +6,7 @@ function storageEnvelope(array $attributes = []): array
 {
     return [
         'data' => [
-            'id' => 'storage-status',
+            'id' => '42',
             'type' => 'storage-status',
             'attributes' => array_merge([
                 'level_bytes' => 10_737_418_240,
@@ -33,6 +33,7 @@ function usageEnvelope(array $attributes = []): array
                 'entitlements' => [
                     'live_streaming' => true,
                 ],
+                'budget' => ['budget_cents' => 5000, 'projected_overage_cents' => 1200, 'headroom_cents' => 3800, 'state' => 'under'],
             ], $attributes),
         ],
     ];

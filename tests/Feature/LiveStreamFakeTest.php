@@ -219,7 +219,6 @@ it('flattens the live playback envelope', function (): void {
                     'playable' => true,
                     'master_url' => 'https://play.test/live-token/hls/master.m3u8',
                     'whep_url' => 'https://relay.test/ls-1/whep?token=view',
-                    'session_ref' => 'sess-abc',
                     'transcript' => [
                         'channel' => 'live.ls-1.transcript',
                         'event' => 'transcript.utterance',
@@ -243,7 +242,6 @@ it('flattens the live playback envelope', function (): void {
         ->and($playback->playable)->toBeTrue()
         ->and($playback->masterUrl)->toBe('https://play.test/live-token/hls/master.m3u8')
         ->and($playback->whepUrl)->toBe('https://relay.test/ls-1/whep?token=view')
-        ->and($playback->sessionRef)->toBe('sess-abc')
         ->and($playback->transcript)->toBeInstanceOf(LiveTranscriptData::class)
         ->and($playback->transcript->channel)->toBe('live.ls-1.transcript')
         ->and($playback->transcript->event)->toBe('transcript.utterance')
@@ -262,7 +260,6 @@ it('treats an unplayable live playback resource as not playable with a null mast
                 'attributes' => [
                     'playable' => false,
                     'master_url' => null,
-                    'session_ref' => null,
                 ],
             ],
         ], 200),
@@ -274,7 +271,6 @@ it('treats an unplayable live playback resource as not playable with a null mast
     expect($playback->playable)->toBeFalse()
         ->and($playback->masterUrl)->toBeNull()
         ->and($playback->whepUrl)->toBeNull()
-        ->and($playback->sessionRef)->toBeNull()
         ->and($playback->transcript)->toBeNull();
 });
 
@@ -294,32 +290,12 @@ it('reads recording_pending while a relay stream is waiting for its VOD', functi
         ->and($stream->recordingPending)->toBeTrue();
 });
 
-it('leaves recording_pending null when the attribute is absent', function (): void {
-    $stream = LiveStreamData::fromJsonApi(liveStreamResource());
-
-    expect($stream->recordingPending)->toBeNull();
-});
-
-it('Lakeview::liveStreams()->playback() forwards the session_ref query parameter', function (): void {
-    $mock = Saloon::fake([
-        GetLivePlaybackRequest::class => MockResponse::make([
-            'data' => ['id' => 'ls-1', 'type' => 'live-playback', 'attributes' => ['playable' => true, 'master_url' => null, 'session_ref' => 'sess-abc']],
-        ], 200),
-    ]);
-
-    Lakeview::liveStreams()->playback('ls-1', 'sess-abc');
-
-    expect($mock->getLastPendingRequest()->query()->get('session_ref'))->toBe('sess-abc');
-
-    Saloon::assertSent(GetLivePlaybackRequest::class);
-});
-
 it('Lakeview::liveStreams()->hostPreviewGrant() posts for a grant and flattens it', function (): void {
     Saloon::fake([
         CreateHostPreviewGrantRequest::class => MockResponse::make([
             'data' => [
                 'id' => 'ls-1',
-                'type' => 'live-host-preview-grant',
+                'type' => 'live-host-preview-grants',
                 'attributes' => [
                     'grant' => 'header.claims.signature',
                     'exp' => 1768473720,

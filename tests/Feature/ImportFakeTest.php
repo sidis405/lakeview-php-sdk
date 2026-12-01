@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Imports\CreateImportRequest;
 use Lakeview\Sdk\Requests\Imports\GetImportRequest;
+use Lakeview\Sdk\Requests\Imports\RetryImportRequest;
+use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
@@ -62,4 +64,19 @@ it('Lakeview::imports()->get() fetches a single import and flattens its rollup c
         ->and($import->pollAfterSeconds)->toBe(3);
 
     Saloon::assertSent(GetImportRequest::class);
+});
+
+it('Lakeview::imports()->retry() posts to the Import retry endpoint and reads the Import it returns', function (): void {
+    $body = importEnvelope('running', ['total' => 3, 'landed' => 2, 'failed' => 0, 'skipped' => 0]);
+    expect($body)->toMatchResponseSchema('post', '/v1/imports/{import}/retry', 202);
+    $mock = Saloon::fake([RetryImportRequest::class => MockResponse::make($body, 202)]);
+
+    $import = Lakeview::imports()->retry('op-import-1');
+
+    $sent = $mock->getLastPendingRequest();
+    expect($sent->getMethod())->toBe(Method::POST)
+        ->and($sent->getUrl())->toBe('https://withlakeview.com/api/v1/imports/op-import-1/retry')
+        ->and($import->id)->toBe('op-import-1')
+        ->and($import->status)->toBe('running')
+        ->and($import->rollupLanded)->toBe(2);
 });

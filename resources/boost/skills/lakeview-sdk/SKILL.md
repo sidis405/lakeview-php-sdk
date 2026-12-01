@@ -187,6 +187,7 @@ $cancelled = Lakeview::operations()->cancel($operationId); // OperationData
 | `Lakeview::videos()->retryFailed($id)` | `OperationData` |
 | `Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts)` | `OperationData` |
 | `Lakeview::imports()->createFromUrl($url)` | `ImportData` (poll via `imports()->get($importId)`, not `operations()->wait()`) |
+| `Lakeview::imports()->retry($importId)` | `ImportData`: fetches the failed files of a finished Import again; poll it the same way |
 | `Lakeview::exports()->library(...)` | export outcome after polling |
 
 ## Typed exception hierarchy
@@ -200,18 +201,20 @@ Resource methods throw the typed exception.
 | Property | Type | Description |
 |----------|------|-------------|
 | `$errorCode` | `string` | Stable machine key, e.g. `rate_limited`. |
-| `$category` | `?string` | Coarse classifier: `invalid_request`, `authentication`, `authorization`, `rate_limit`, `quota`, `provider`, `server`. |
+| `$category` | `?string` | The server's `meta.category` (today `invalid_request`, `authentication`, `authorization`, `rate_limit`, `quota`, `provider` or `server`); the class's own category when the body has none. |
 | `$title` | `?string` | Stable human title for the code. |
 | `$detail` | `?string` | Instance-specific detail the server supplied. |
 | `$remediation` | `?string` | Actionable next step in plain words. |
-| `$retryable` | `bool` | Whether the error code is intrinsically retryable per the API taxonomy. |
+| `$retryable` | `bool` | The server's `meta.retryable`: whether the same request can succeed later. Without it, true only for a 429 or a 5xx. |
 | `$retryAfterSeconds` | `?int` | Minimum wait the server requests before the next attempt. |
 | `$docsUrl` | `?string` | Documentation URL for the code. |
-| `$cost` | `?CostEnvelopeData` | The cost estimate the server sends with a denial, e.g. `SpendBudgetExceededException`, `FeatureNotOnPlanException` or `ProviderBudgetExhaustedException`: `$cost->estimatedCost`, `$cost->meters`, `$cost->wouldCrossBudget`. Null when the response carries none. |
+| `$cost` | `?CostEnvelopeData` | The cost estimate the server sends with a denial, e.g. `OverageBudgetExceededException`, `FeatureNotOnPlanException` or `ProviderBudgetExhaustedException`: `$cost->estimatedCost`, `$cost->meters`, `$cost->wouldCrossBudget`. Null when the response carries none. |
 
 **Full typed exception list** (one per API error code):
 
-`ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `SpendBudgetExceededException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveDisabledException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServiceUnavailableException`, `ServerErrorException`, `ConflictException`, `RequestRejectedException`. A `ConflictException` is a 409 with no more specific code, and a `RequestRejectedException` is a 415 or a 419. An unrecognized code yields `UnknownApiException`.
+`ValidationFailedException`, `UnauthenticatedException`, `ForbiddenException`, `MissingAbilityException`, `ResourceNotFoundException`, `MethodNotAllowedException`, `RateLimitedException`, `StorageQuotaExceededException`, `FeatureNotOnPlanException`, `OverageBudgetExceededException`, `ProviderBudgetExhaustedException`, `IdempotencyKeyReusedException`, `IdempotencyConflictInFlightException`, `LiveCapacityUnavailableException`, `LiveAllowanceExhaustedException`, `LiveConcurrencyLimitReachedException`, `LiveDisabledException`, `LiveBridgeDispatchFailedException`, `LiveStreamStateConflictException`, `ServiceUnavailableException`, `ServerErrorException`, `ConflictException`, `RequestRejectedException`. A `ConflictException` is a 409 with no more specific code, and a `RequestRejectedException` is a 415 or a 419. An unrecognized code yields `UnknownApiException`.
+
+A response that leaves out a field the API always sends throws `MissingFieldException` (it names the field) instead of reading it as `''`, `0` or `false`.
 
 Non-retryable errors surface immediately. Retryable errors (`$retryable === true`) are retried automatically by the connector up to 3 times with backoff; only the final failure after all attempts raises the exception.
 
@@ -321,7 +324,7 @@ $link    = Lakeview::folders()->createShareLink($id, ['expiry' => 'none', 'label
 
 ```php
 $budget    = Lakeview::team()->overageBudget();              // TeamOverageBudgetData
-$budget    = Lakeview::team()->updateOverageBudget(250.0);   // TeamOverageBudgetData; null clears the budget
+$budget    = Lakeview::team()->updateOverageBudget(25_000);  // TeamOverageBudgetData; whole cents, null clears the budget
 $origins   = Lakeview::team()->embedOrigins();               // TeamEmbedOriginsData; ->origins is list<string>, newest first
 $origins   = Lakeview::team()->addEmbedOrigin('https://shop.example.com');    // TeamEmbedOriginsData, the list after the change
 $origins   = Lakeview::team()->removeEmbedOrigin('https://shop.example.com'); // TeamEmbedOriginsData, the list after the change
@@ -356,7 +359,7 @@ $stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' =
 $stream->ingestServerUrl; $stream->ingestStreamKey;       // shown only on this response; store them now
 $stream = Lakeview::liveStreams()->get($stream->id);      // LiveStreamData; feedConnected is true once the encoder sends
 $stream = Lakeview::liveStreams()->goLive($stream->id);   // prep to live; a stream that is not in prep is a 409
-$watch  = Lakeview::liveStreams()->playback($stream->id, sessionRef: 'room-42'); // LivePlaybackData: playable, masterUrl, whepUrl
+$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, masterUrl, whepUrl
 $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
 ```
 
