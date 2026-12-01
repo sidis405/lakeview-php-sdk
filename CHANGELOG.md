@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.14.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.13.1...v0.14.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* LivePlaybackData has a required `full` constructor parameter after `playable`, and `fromJsonApi()` throws MissingWireFieldException when the response has no `full`. A paged or cursor list throws MissingFieldException when a page has no `meta.last_page` or `meta.next_cursor`, instead of returning the items read so far.
+* Typed results and renamed reads:
+    - `videos()->viewers()` and `videos()->totals()` move to `stats()->viewers()` and `stats()->totals()`.
+    - `stats()->daily()` is `stats()->dailyRows()` and `stats()->liveDaily()` is `stats()->liveRows()`.
+    - `operations()->get()` is `operations()->track()` (it still sends nothing).
+    - `folders()->list()` takes no argument and returns every folder; `folders()->topLevel()` and `folders()->inside($parentId)` replace `list(null)` and `list($id)`.
+    - `team()->updateOverageBudget()` is `team()->updateOverageBudgetCents()`.
+    - `Lakeview::capabilities()` returns a `CapabilitiesResource`; `capabilities()->list()` returns `list<CapabilityData>` instead of the raw response.
+    - Typed results instead of arrays: `PlaybackData::$captions` (`CaptionData`), `PlaybackData::$audioTracks` (`PlaybackAudioTrackData`), `UsageStatsData::$meters` (`UsageMeterData`), `UsageStatsData::$budget` (`UsageBudgetData`), `LiveStreamData::$bridge` (`LiveBridgeData`), `DuplicateContentData::$video` (`DuplicateVideoData`), `FieldSchemaData::$fields` (`SchemaFieldData`), `VideoTotalsData::$live` (`LiveViewingTotalsData`), `$onDemand` and `$whole` (`ViewingTotalsData`). Their properties are camelCase.
+    - `MissingFieldException` extends `LakeviewRequestException`, is built from the response and has `retryable` false; `->dto()` on an error response now throws that response's typed exception. A DTO built by hand with `fromJsonApi()` or `fromArray()` throws `MissingWireFieldException` instead, as it has no response.
+    - The SDK requires Laravel 13 (`illuminate/*` `^13.0`).
+    - `ReadsVideoStats` is gone.
+* The SDK follows the wire of Lakeview's cleanup:
+    - `team()->updateOverageBudget()` takes whole cents (`?int $budgetCents`), no longer dollars, and sends `PUT /team/overage-budget` with `budget_cents`; null still clears the budget. An integer meant as dollars now sets a budget 100 times smaller: a $500 budget is `50_000`.
+    - `SpendBudgetExceededException` is now `OverageBudgetExceededException`, for the error code `overage_budget_exceeded`.
+    - `CostEnvelopeData::$actualCost` is removed; the API no longer sends `actual_cost`.
+    - `liveStreams()->playback()` no longer takes `$sessionRef`, and `LivePlaybackData::$sessionRef` is removed.
+    - `WebhookEvent::MODERATION_APPROVED`, `MODERATION_REJECTED`, `SYNC_COMPLETED` and `SYNC_FAILED` are removed; the API no longer accepts them.
+    - An exception's `retryable` and `category` are the server's `meta.retryable` and `meta.category`, no longer the SDK's own table. A body without `meta.retryable` is retryable only on a 429 or a 5xx, the same rule the connector retries by. `ApiExceptionFactory::retryable()` returns `bool`, not `?bool`.
+    - A response that leaves out, or sends as null, a field the spec always sends throws `MissingFieldException` instead of reading as `''`, `0`, `false` or null. These DTO properties are no longer nullable: `ApiTokenData` `name`, `createdAt`; `FolderData`, `UploadSessionData` `createdAt`, `updatedAt`; `FolderShareLinkData`, `WatchLinkData`, `WebhookDeadLetterData`, `WebhookDeliveryAttemptData` `createdAt`; `WebhookEndpointData` `createdAt`, `updatedAt`; `ImportData` `rollupTotal`, `rollupLanded`, `rollupFailed`, `rollupSkipped`; `LiveStreamData` `createdAt`, `updatedAt`, `dvrMode`, `feedConnected`, `feederKind`, `latencyTier`, `recordingPending`, `watchUrl`; `PlaybackData` `token`; `StorageStatsData` `levelBytes`, `ledgerBytes`, `driftBytes`, `inSync`; `UsageStatsData` `budget`, `liveStreaming`; `VideoData` `createdAt`, `updatedAt`.
+    - `LivePlaybackData`'s constructor requires `transcript` (no default).
+    - An Export's failure is read as the `{class, reason}` the API sends; the SDK no longer rewrites a plain-string error.
+
+### Features
+
+* live playback says when a realtime stream is full, and a paged list throws on a page without its paging field ([#205](https://github.com/sidis405/lakeview-php-sdk/issues/205)) ([3033ff2](https://github.com/sidis405/lakeview-php-sdk/commit/3033ff2b63a8839db89d5fc09adaf1576a3fe7cd))
+* sync the spec with Lakeview's cleanup wire and require what it always sends ([#203](https://github.com/sidis405/lakeview-php-sdk/issues/203)) ([9036846](https://github.com/sidis405/lakeview-php-sdk/commit/903684674b482ab63753e29d252c7fa24c28ccfc))
+* typed results, stats reads on stats(), and MissingFieldException as a request exception ([#204](https://github.com/sidis405/lakeview-php-sdk/issues/204)) ([8b1cfb4](https://github.com/sidis405/lakeview-php-sdk/commit/8b1cfb487d856c3d0f4c4ac4063cbc315c30683b))
+
+
+### Bug Fixes
+
+* a list throws rather than page without end on an empty or repeated cursor or an empty page ([#206](https://github.com/sidis405/lakeview-php-sdk/issues/206)) ([fc3e993](https://github.com/sidis405/lakeview-php-sdk/commit/fc3e9937100902437f02c5c806f450223ce3c5be))
+
 ## [0.13.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.13.0...v0.13.1) (2026-11-27)
 
 
