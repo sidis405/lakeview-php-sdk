@@ -49,10 +49,10 @@ trait SendsTypedRequests
      * An added item only repeats one already read, so a list that grows is not read
      * again. Busy lists such as delivery attempts grow all the time. A repeated item
      * is kept once, where and as it was last read. A list that grows past twice page
-     * 1's `last_page` while it is read throws, retryable. When items are both added
-     * and deleted while the list is read, the total can rise or hold. An item can then
-     * still be hidden, or come back out of the server's order. A reorder between pages
-     * (a renamed Folder) keeps the total too, and can hide an item as well.
+     * 1's `last_page` while it is read throws, retryable. Items added and deleted
+     * between the same two pages, where the total does not drop, are not detected. They
+     * can still hide an item or put one out of the server's order. A reorder between
+     * pages (a renamed Folder) leaves the total unchanged, and can hide an item as well.
      *
      * @template T of object{id: string}
      *

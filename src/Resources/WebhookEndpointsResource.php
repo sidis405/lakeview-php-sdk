@@ -95,8 +95,8 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * A dead letter is a webhook delivery that failed on every retry.
      *
-     * A list that gets shorter between pages is read again, but an item added and
-     * another deleted between two pages can still hide an item.
+     * A list that gets shorter between pages is read again, but adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
      *
      * @return list<WebhookDeadLetterData>
      *
@@ -121,8 +121,8 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
-     * A list that gets shorter between pages is read again, but an item added and
-     * another deleted between two pages can still hide an item.
+     * A list that gets shorter between pages is read again, but adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
      *
      * @return list<WebhookDeliveryAttemptData>
      *
