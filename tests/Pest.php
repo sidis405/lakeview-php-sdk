@@ -38,9 +38,10 @@ function fakeConnector(?int $tries = null, ?int $retryInterval = null): Lakeview
 
 /**
  * @param  list<array<string, mixed>>  $items
+ * @param  ?int  $total  The size of the whole list; without it, the items on this page.
  * @return array<string, mixed>
  */
-function listPage(array $items, int $page, int $lastPage, string $path): array
+function listPage(array $items, int $page, int $lastPage, string $path, ?int $total = null): array
 {
     return [
         'data' => $items,
@@ -53,7 +54,7 @@ function listPage(array $items, int $page, int $lastPage, string $path): array
             'path' => $path,
             'per_page' => 25,
             'to' => $items === [] ? null : count($items),
-            'total' => count($items),
+            'total' => $total ?? count($items),
         ],
     ];
 }

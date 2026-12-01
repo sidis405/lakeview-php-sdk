@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Videos\ListVideosRequest;
 use Saloon\Enums\Method;
@@ -72,4 +73,56 @@ it('Lakeview::videos()->list() walks every page and returns one list', function 
     expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-1', 'vid-2', 'vid-3']);
 
     Saloon::assertSentCount(3);
+});
+
+/**
+ * A fake Video list of two per page, read from `$ids` at the moment each page is asked for.
+ *
+ * @param  Closure(): list<string>  $ids
+ */
+function shiftingVideoList(Closure $ids): Closure
+{
+    return function (PendingRequest $request) use ($ids): MockResponse {
+        $all = $ids();
+        $page = (int) $request->query()->get('page');
+        $videos = array_map(function (string $id): array {
+            $video = videoEnvelope()['data'];
+            $video['id'] = $id;
+
+            return $video;
+        }, array_slice($all, ($page - 1) * 2, 2));
+        $lastPage = max(1, (int) ceil(count($all) / 2));
+
+        return MockResponse::make(listPage($videos, $page, $lastPage, 'https://lakeview.test/api/v1/videos', count($all)), 200);
+    };
+}
+
+it('Lakeview::videos()->list() reads the list again when a Video is deleted between pages, so none is skipped', function (): void {
+    // Page 1 is read before vid-a is deleted. Without a second read, vid-c moves
+    // onto page 1 after it was read and never comes back.
+    $requests = 0;
+    Saloon::fake([
+        ListVideosRequest::class => shiftingVideoList(function () use (&$requests): array {
+            $requests++;
+
+            return $requests === 1 ? ['vid-a', 'vid-b', 'vid-c', 'vid-d', 'vid-e'] : ['vid-b', 'vid-c', 'vid-d', 'vid-e'];
+        }),
+    ]);
+
+    $videos = Lakeview::videos()->list();
+
+    expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-b', 'vid-c', 'vid-d', 'vid-e']);
+});
+
+it('Lakeview::videos()->list() gives up when the list changes on every read', function (): void {
+    $requests = 0;
+    Saloon::fake([
+        ListVideosRequest::class => shiftingVideoList(function () use (&$requests): array {
+            $requests++;
+
+            return array_map(fn (int $n): string => "vid-{$n}", range(1, 4 + $requests));
+        }),
+    ]);
+
+    expect(fn () => Lakeview::videos()->list())->toThrow(ListPagingException::class, 'kept changing');
 });

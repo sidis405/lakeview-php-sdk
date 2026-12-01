@@ -28,7 +28,7 @@ it('Lakeview::liveStreams()->list() walks every page and returns one list', func
                 ? [liveStreamResource(['title' => 'First']), liveStreamResource(['title' => 'Second', 'status' => 'ended'], ['id' => 'ls-2'])]
                 : [liveStreamResource(['title' => 'Third'], ['id' => 'ls-3'])];
 
-            return MockResponse::make(listPage($rows, $page, 2, 'https://lakeview.test/api/v1/live-streams'), 200);
+            return MockResponse::make(listPage($rows, $page, 2, 'https://lakeview.test/api/v1/live-streams', 3), 200);
         },
     ]);
 
@@ -56,7 +56,7 @@ it('Lakeview::liveStreams()->list() throws rather than walk on past a page with 
                 ? [liveStreamResource(), liveStreamResource(['title' => 'Second'], ['id' => 'ls-2'])]
                 : [];
 
-            return MockResponse::make(listPage($rows, (int) $request->query()->get('page'), 1000, 'https://lakeview.test/api/v1/live-streams'), 200);
+            return MockResponse::make(listPage($rows, (int) $request->query()->get('page'), 1000, 'https://lakeview.test/api/v1/live-streams', 2000), 200);
         },
     ]);
 

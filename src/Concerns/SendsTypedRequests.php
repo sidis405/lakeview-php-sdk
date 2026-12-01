@@ -10,9 +10,16 @@ use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 trait SendsTypedRequests
 {
+    /**
+     * The number of times a paged list is read from page 1 when its `meta.total`
+     * changes between pages, before the SDK gives up on a list that keeps changing.
+     */
+    private const int PAGED_LIST_READS = 3;
+
     /**
      * @template T
      *
@@ -32,10 +39,16 @@ trait SendsTypedRequests
     /**
      * Asks for page 1, 2 and on up to `meta.last_page`, and returns every item as
      * one list. Each request brings its own filters; only `page` is added here. A page
-     * without `meta.last_page` throws, and the pages read before it are not returned:
-     * stopping there could drop the pages after it. A page with no items before the
-     * last page throws too: a wrong, large `last_page` would otherwise be walked to its
-     * end through empty pages.
+     * without `meta.last_page` or `meta.total` throws, and the pages read before it are
+     * not returned: stopping there could drop the pages after it. A page with no items
+     * before the last page throws too: a wrong, large `last_page` would otherwise be
+     * walked to its end through empty pages.
+     *
+     * Pages are counted by position, so an item deleted between two requests moves a
+     * later item onto a page already read, and an added one repeats an item. When
+     * `meta.total` changes from one page to the next the list is read again from page
+     * 1. A change that keeps the total (one item added and one deleted between the same
+     * two pages) cannot be seen this way, so the list can still miss or repeat an item.
      *
      * @template T
      *
@@ -44,8 +57,33 @@ trait SendsTypedRequests
      */
     private function sendForAllPages(Closure $newRequest): array
     {
+        for ($read = 1; ; $read++) {
+            [$items, $changedAt] = $this->readAllPages($newRequest);
+
+            if (! $changedAt instanceof Response) {
+                return $items;
+            }
+
+            if ($read === self::PAGED_LIST_READS) {
+                throw new ListPagingException($changedAt, 'The list kept changing while its pages were read, so it cannot be read whole. Ask for it again later.');
+            }
+        }
+    }
+
+    /**
+     * One walk from page 1 to `meta.last_page`. It stops at the first page whose
+     * `meta.total` differs from page 1's and returns that page's response with no items.
+     *
+     * @template T
+     *
+     * @param  Closure(): (Request&ProducesDto<list<T>>)  $newRequest
+     * @return array{list<T>, ?Response}
+     */
+    private function readAllPages(Closure $newRequest): array
+    {
         $items = [];
         $page = 0;
+        $firstTotal = null;
 
         do {
             $page++;
@@ -56,6 +94,12 @@ trait SendsTypedRequests
             $pageItems = $request->createDtoFromResponse($response);
             $meta = new WireAttributes((array) $response->json('meta'));
             $lastPage = MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
+            $total = MissingFieldException::whileReading($response, fn (): int => $meta->int('total'));
+            $firstTotal ??= $total;
+
+            if ($total !== $firstTotal) {
+                return [[], $response];
+            }
 
             if ($pageItems === [] && $page < $lastPage) {
                 throw new ListPagingException($response, "Page {$page} of {$lastPage} came back with no items, so the rest of the list cannot be read.");
@@ -64,7 +108,7 @@ trait SendsTypedRequests
             $items = [...$items, ...$pageItems];
         } while ($page < $lastPage);
 
-        return $items;
+        return [$items, null];
     }
 
     /**
