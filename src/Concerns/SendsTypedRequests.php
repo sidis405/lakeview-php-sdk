@@ -34,7 +34,7 @@ trait SendsTypedRequests
      * one list. Each request brings its own filters; only `page` is added here. A page
      * without `meta.last_page` throws, and the pages read before it are not returned:
      * stopping there could drop the pages after it. A page with no items before the
-     * last page throws too: a wrong, large `last_page` would otherwise be walked to its end.
+     * last page throws too: a wrong, large `last_page` would otherwise be walked to its end through empty pages.
      *
      * @template T
      *

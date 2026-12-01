@@ -11,7 +11,7 @@ use Saloon\Http\Response;
  * repeated cursor, or an empty page before the last one. Throwing here stops the SDK
  * from requesting pages without end, and from returning a list with pages missing.
  * An empty page is retryable: a row deleted while the server answers can leave one,
- * and reading the list again may succeed. The SDK does not read it again itself.
+ * and reading the list again may succeed. Reading it again is the caller's choice.
  */
 final class ListPagingException extends LakeviewRequestException
 {
