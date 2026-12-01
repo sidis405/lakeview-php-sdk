@@ -48,10 +48,11 @@ trait SendsTypedRequests
      * drops below the highest seen in this read, the list is read again from page 1.
      * An added item only repeats one already read, so a list that grows is not read
      * again (busy lists such as delivery attempts grow all the time); the repeat is
-     * dropped by id, keeping the later copy. A list that grows past twice page 1's
-     * `last_page` while it is read throws, retryable. An item added and another deleted
-     * between the same two pages keep the total, and an item that moves earlier in the
-     * order (a renamed Folder) leaves it unchanged too, so either can still hide an item.
+     * dropped by id, and the later copy is kept where it was last seen. A list that
+     * grows past twice page 1's `last_page` while it is read throws, retryable. An item
+     * added and another deleted between the same two pages keep the total, so the
+     * deletion can still hide an item. An item that moves earlier in the order (a
+     * renamed Folder) keeps the total too, so it can be missed.
      *
      * @template T of object{id: string}
      *
@@ -112,6 +113,7 @@ trait SendsTypedRequests
             }
 
             foreach ($pageItems as $item) {
+                unset($items[$item->id]);
                 $items[$item->id] = $item;
             }
 

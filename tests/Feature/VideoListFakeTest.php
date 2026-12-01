@@ -82,12 +82,16 @@ it('Lakeview::videos()->list() walks every page and returns one list', function 
  */
 function shiftingVideoList(Closure $ids): Closure
 {
-    return function (PendingRequest $request) use ($ids): MockResponse {
+    $sent = 0;
+
+    return function (PendingRequest $request) use ($ids, &$sent): MockResponse {
+        $sent++;
         $all = $ids();
         $page = (int) $request->query()->get('page');
-        $videos = array_map(function (string $id): array {
+        $videos = array_map(function (string $id) use ($sent): array {
             $video = videoEnvelope()['data'];
             $video['id'] = $id;
+            $video['attributes']['title'] = "{$id} as sent in response {$sent}";
 
             return $video;
         }, array_slice($all, ($page - 1) * 2, 2));
@@ -149,7 +153,8 @@ it('Lakeview::videos()->list() does not read a list again because it grew betwee
 
     $videos = Lakeview::videos()->list();
 
-    expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-b', 'vid-c', 'vid-d']);
+    expect(array_map(fn (VideoData $video): string => $video->id, $videos))->toBe(['vid-b', 'vid-c', 'vid-d'])
+        ->and($videos[1]->title)->toBe('vid-c as sent in response 2');
     Saloon::assertSentCount(2);
 });
 
