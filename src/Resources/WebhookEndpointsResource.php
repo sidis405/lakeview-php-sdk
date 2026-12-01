@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\WebhookDeliveryAttemptData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Data\WebhookSecretData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\WebhookEndpoints\CreateWebhookEndpointRequest;
 use Lakeview\Sdk\Requests\WebhookEndpoints\DeleteWebhookEndpointRequest;
@@ -98,6 +99,7 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     * @throws ListPagingException When the list's paging fields would never let the walk finish: an empty or repeated cursor, or a page with no items before the last page.
      */
     public function deadLetters(): array
     {
@@ -120,6 +122,7 @@ class WebhookEndpointsResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     * @throws ListPagingException When the list's paging fields would never let the walk finish: an empty or repeated cursor, or a page with no items before the last page.
      */
     public function deliveryAttempts(): array
     {

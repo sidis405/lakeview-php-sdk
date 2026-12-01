@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\DailyRowData;
 use Lakeview\Sdk\Data\LiveRowData;
+use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Stats\ListDailyRowsRequest;
@@ -52,6 +53,21 @@ it('Lakeview::stats()->dailyRows() throws rather than stop at a page that does n
     expect(fn (): array => Lakeview::stats()->dailyRows())
         ->toThrow(MissingFieldException::class, 'The response has no value for `next_cursor`, which the API always sends.');
 });
+
+it('Lakeview::stats()->dailyRows() throws rather than follow a cursor that would never end the walk', function (array $cursors, int $requests, string $message): void {
+    Saloon::fake([
+        ListDailyRowsRequest::class => fn (PendingRequest $request): MockResponse => MockResponse::make(
+            dailyPage([dailyRow()], $cursors[$request->query()->get('cursor') ?? 'first']),
+            200,
+        ),
+    ]);
+
+    expect(fn (): array => Lakeview::stats()->dailyRows())->toThrow(ListPagingException::class, $message);
+    Saloon::assertSentCount($requests);
+})->with([
+    'an empty cursor' => [['first' => ''], 1, 'The server sent an empty `meta.next_cursor`, so the rest of the list cannot be read.'],
+    'a cursor already followed' => [['first' => 'page-2', 'page-2' => 'page-3', 'page-3' => 'page-2'], 3, 'The server sent the `meta.next_cursor` `page-2` a second time, so reading on would never end.'],
+]);
 
 it('fills a Daily Row from the recorded answer', function (): void {
     Saloon::fake([ListDailyRowsRequest::class => MockResponse::make(dailyPage([dailyRow()], null), 200)]);

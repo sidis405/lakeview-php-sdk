@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
+use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\LiveStreams\CreateHostPreviewGrantRequest;
@@ -46,6 +47,22 @@ it('Lakeview::liveStreams()->list() throws rather than stop at a page that does 
 
     expect(fn (): array => Lakeview::liveStreams()->list())
         ->toThrow(MissingFieldException::class, 'The response has no value for `last_page`, which the API always sends.');
+});
+
+it('Lakeview::liveStreams()->list() throws rather than walk on past a page with no items before the last page', function (): void {
+    Saloon::fake([
+        ListLiveStreamsRequest::class => function (PendingRequest $request): MockResponse {
+            $rows = $request->query()->get('page') === 1
+                ? [liveStreamResource(), liveStreamResource(['title' => 'Second'], ['id' => 'ls-2'])]
+                : [];
+
+            return MockResponse::make(listPage($rows, (int) $request->query()->get('page'), 1000, 'https://lakeview.test/api/v1/live-streams'), 200);
+        },
+    ]);
+
+    expect(fn (): array => Lakeview::liveStreams()->list())
+        ->toThrow(ListPagingException::class, 'Page 2 of 1000 came back with no items, so the rest of the list cannot be read.');
+    Saloon::assertSentCount(2);
 });
 
 it('flattens the JSON:API live stream envelope so consumers read flat fields', function (): void {
