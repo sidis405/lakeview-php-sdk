@@ -47,12 +47,12 @@ trait SendsTypedRequests
      * later item onto a page already read, where it is never seen. When `meta.total`
      * drops below the highest seen in this read, the list is read again from page 1.
      * An added item only repeats one already read, so a list that grows is not read
-     * again (busy lists such as delivery attempts grow all the time); the repeat is
-     * kept once, where and as it was last read, so the server's order holds. A list that
-     * grows past twice page 1's `last_page` while it is read throws, retryable. An item
-     * added and another deleted between the same two pages keep the total, so the
-     * deletion can still hide an item. A reorder between pages (a renamed Folder) keeps
-     * the total too, so it can hide an item as well.
+     * again. Busy lists such as delivery attempts grow all the time. A repeated item
+     * is kept once, where and as it was last read. A list that grows past twice page
+     * 1's `last_page` while it is read throws, retryable. An item added and another
+     * deleted between the same two pages keep the total. That deletion can still hide
+     * an item or leave one out of the server's order. A reorder between pages (a
+     * renamed Folder) keeps the total too, and can hide an item as well.
      *
      * @template T of object{id: string}
      *
