@@ -84,6 +84,21 @@ final readonly class WireAttributes
         return isset($this->values[$key]) ? (string) $this->values[$key] : null;
     }
 
+    /**
+     * A field the API always sends but may send as null, where null has a meaning of
+     * its own (a `next_cursor` of null says no page follows). Only an absent key throws.
+     *
+     * @throws MissingWireFieldException
+     */
+    public function sentNullableString(string $key): ?string
+    {
+        if (! array_key_exists($key, $this->values)) {
+            throw new MissingWireFieldException($key);
+        }
+
+        return $this->nullableString($key);
+    }
+
     public function nullableInt(string $key): ?int
     {
         return isset($this->values[$key]) ? (int) $this->values[$key] : null;

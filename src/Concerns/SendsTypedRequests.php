@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Concerns;
 
 use Closure;
+use Lakeview\Sdk\Data\WireAttributes;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Saloon\Http\Request;
 
@@ -28,7 +30,9 @@ trait SendsTypedRequests
 
     /**
      * Asks for page 1, 2 and on up to `meta.last_page`, and returns every item as
-     * one list. Each request brings its own filters; only `page` is added here.
+     * one list. Each request brings its own filters; only `page` is added here. A page
+     * without `meta.last_page` throws, and the pages read before it are not returned:
+     * stopping there could drop the pages after it.
      *
      * @template T
      *
@@ -47,7 +51,8 @@ trait SendsTypedRequests
 
             $response = $this->connector->send($request)->throw();
             $items = [...$items, ...$request->createDtoFromResponse($response)];
-            $lastPage = (int) $response->json('meta.last_page', 1);
+            $meta = new WireAttributes((array) $response->json('meta'));
+            $lastPage = MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
         } while ($page < $lastPage);
 
         return $items;
@@ -56,7 +61,8 @@ trait SendsTypedRequests
     /**
      * Asks again with each `meta.next_cursor` until the server sends none, and
      * returns every item as one list. Each request brings its own filters; only
-     * `cursor` is added here.
+     * `cursor` is added here. A page without the `meta.next_cursor` key throws: only
+     * a null there says no page follows.
      *
      * @template T
      *
@@ -77,7 +83,8 @@ trait SendsTypedRequests
 
             $response = $this->connector->send($request)->throw();
             $items = [...$items, ...$request->createDtoFromResponse($response)];
-            $cursor = $response->json('meta.next_cursor');
+            $meta = new WireAttributes((array) $response->json('meta'));
+            $cursor = MissingFieldException::whileReading($response, fn (): ?string => $meta->sentNullableString('next_cursor'));
         } while ($cursor !== null);
 
         return $items;

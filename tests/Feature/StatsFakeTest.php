@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\DailyRowData;
 use Lakeview\Sdk\Data\LiveRowData;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Stats\ListDailyRowsRequest;
 use Lakeview\Sdk\Requests\Stats\ListLiveRowsRequest;
@@ -41,6 +42,15 @@ it('Lakeview::stats()->dailyRows() walks the cursor pages into one list', functi
 
     expect(array_map(fn (DailyRowData $row): string => $row->videoId, $rows))->toBe(['vid-1', 'vid-2']);
     Saloon::assertSent(fn (ListDailyRowsRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === ['filter[changed_since]' => '2026-11-20T00:00:00Z', 'cursor' => 'page-2']);
+});
+
+it('Lakeview::stats()->dailyRows() throws rather than stop at a page that does not say whether more follow', function (): void {
+    $page = dailyPage([dailyRow(), dailyRow('vid-2:2026-11-20', 'vid-2')], 'page-2');
+    unset($page['meta']['next_cursor']);
+    Saloon::fake([ListDailyRowsRequest::class => MockResponse::make($page, 200)]);
+
+    expect(fn (): array => Lakeview::stats()->dailyRows())
+        ->toThrow(MissingFieldException::class, 'The response has no value for `next_cursor`, which the API always sends.');
 });
 
 it('fills a Daily Row from the recorded answer', function (): void {

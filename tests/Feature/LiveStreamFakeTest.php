@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Lakeview\Sdk\Data\LivePlaybackData;
 use Lakeview\Sdk\Data\LiveStreamData;
 use Lakeview\Sdk\Data\LiveTranscriptData;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\LiveStreams\CreateHostPreviewGrantRequest;
 use Lakeview\Sdk\Requests\LiveStreams\CreateLiveStreamRequest;
@@ -36,6 +37,15 @@ it('Lakeview::liveStreams()->list() walks every page and returns one list', func
         ->toBe([['ls-1', 'First'], ['ls-2', 'Second'], ['ls-3', 'Third']]);
 
     Saloon::assertSentCount(2);
+});
+
+it('Lakeview::liveStreams()->list() throws rather than stop at a page that does not say how many pages there are', function (): void {
+    $page = listPage([liveStreamResource(), liveStreamResource(['title' => 'Second'], ['id' => 'ls-2'])], 1, 2, 'https://lakeview.test/api/v1/live-streams');
+    unset($page['meta']['last_page']);
+    Saloon::fake([ListLiveStreamsRequest::class => MockResponse::make($page, 200)]);
+
+    expect(fn (): array => Lakeview::liveStreams()->list())
+        ->toThrow(MissingFieldException::class, 'The response has no value for `last_page`, which the API always sends.');
 });
 
 it('flattens the JSON:API live stream envelope so consumers read flat fields', function (): void {
@@ -211,27 +221,7 @@ it('projects the bridge sub-object on a meeting bridge response', function (?str
 
 it('flattens the live playback envelope', function (): void {
     Saloon::fake([
-        GetLivePlaybackRequest::class => MockResponse::make([
-            'data' => [
-                'id' => 'ls-1',
-                'type' => 'live-playback',
-                'attributes' => [
-                    'playable' => true,
-                    'master_url' => 'https://play.test/live-token/hls/master.m3u8',
-                    'whep_url' => 'https://relay.test/ls-1/whep?token=view',
-                    'transcript' => [
-                        'channel' => 'live.ls-1.transcript',
-                        'event' => 'transcript.utterance',
-                        'connection' => [
-                            'key' => 'reverb-public-key',
-                            'host' => 'reverb.example.test',
-                            'port' => 443,
-                            'scheme' => 'https',
-                        ],
-                    ],
-                ],
-            ],
-        ], 200),
+        GetLivePlaybackRequest::class => MockResponse::make(livePlaybackEnvelope(), 200),
     ]);
 
     $connector = fakeConnector();
@@ -240,6 +230,7 @@ it('flattens the live playback envelope', function (): void {
     expect($playback)->toBeInstanceOf(LivePlaybackData::class)
         ->and($playback->id)->toBe('ls-1')
         ->and($playback->playable)->toBeTrue()
+        ->and($playback->full)->toBeFalse()
         ->and($playback->masterUrl)->toBe('https://play.test/live-token/hls/master.m3u8')
         ->and($playback->whepUrl)->toBe('https://relay.test/ls-1/whep?token=view')
         ->and($playback->transcript)->toBeInstanceOf(LiveTranscriptData::class)
@@ -251,28 +242,23 @@ it('flattens the live playback envelope', function (): void {
         ->and($playback->transcript->connection->scheme)->toBe('https');
 });
 
-it('treats an unplayable live playback resource as not playable with a null master url', function (): void {
+it('treats an unplayable live playback resource as not playable with null urls', function (bool $full): void {
     Saloon::fake([
-        GetLivePlaybackRequest::class => MockResponse::make([
-            'data' => [
-                'id' => 'ls-1',
-                'type' => 'live-playback',
-                'attributes' => [
-                    'playable' => false,
-                    'master_url' => null,
-                ],
-            ],
-        ], 200),
+        GetLivePlaybackRequest::class => MockResponse::make(unplayableLivePlaybackEnvelope($full), 200),
     ]);
 
     $connector = fakeConnector();
     $playback = $connector->send(new GetLivePlaybackRequest('ls-1'))->dto();
 
     expect($playback->playable)->toBeFalse()
+        ->and($playback->full)->toBe($full)
         ->and($playback->masterUrl)->toBeNull()
         ->and($playback->whepUrl)->toBeNull()
         ->and($playback->transcript)->toBeNull();
-});
+})->with([
+    'not live' => [false],
+    'a realtime stream full for this hour' => [true],
+]);
 
 it('reads recording_pending while a relay stream is waiting for its VOD', function (): void {
     Saloon::fake([

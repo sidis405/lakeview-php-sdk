@@ -42,3 +42,36 @@ function liveStreamEnvelope(array $attributeOverrides = []): array
 {
     return ['data' => liveStreamResource($attributeOverrides)];
 }
+
+/** Live playback for a meeting-bridged realtime stream that is live and has room. */
+function livePlaybackEnvelope(array $attributeOverrides = []): array
+{
+    return [
+        'data' => [
+            'id' => 'ls-1',
+            'type' => 'live-playback',
+            'attributes' => array_merge([
+                'playable' => true,
+                'full' => false,
+                'master_url' => 'https://play.test/live-token/hls/master.m3u8',
+                'whep_url' => 'https://relay.test/ls-1/whep?token=view',
+                'transcript' => [
+                    'channel' => 'live.ls-1.transcript',
+                    'event' => 'transcript.utterance',
+                    'connection' => [
+                        'key' => 'reverb-public-key',
+                        'host' => 'reverb.example.test',
+                        'port' => 443,
+                        'scheme' => 'https',
+                    ],
+                ],
+            ], $attributeOverrides),
+        ],
+    ];
+}
+
+/** Live playback that cannot be played: not live yet, ended, or a realtime stream that is full. */
+function unplayableLivePlaybackEnvelope(bool $full = false): array
+{
+    return livePlaybackEnvelope(['playable' => false, 'full' => $full, 'master_url' => null, 'whep_url' => null, 'transcript' => null]);
+}

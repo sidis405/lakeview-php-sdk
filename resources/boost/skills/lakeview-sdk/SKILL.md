@@ -69,7 +69,7 @@ Every response shape is a typed DTO. Most nested objects and list items are DTOs
 - `CostEnvelopeData` — the cost/quota verdict from a dry-run preview.
 - `PlaybackData` — the playback handle (playlist URL, token, caption tracks).
 - `LiveHostPreviewGrantData` — from `liveStreams()->hostPreviewGrant($id)`, for the host's own preview: `grant`, `exp`, `passUrl`. The host's browser page POSTs `{"token": grant}` to `passUrl` for a live pass that takes no realtime seat. A grant works once, for 120 seconds, and only from a page on one of the stream's allowed sites, so get a new one for each swap.
-- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `folders()->topLevel()`, `folders()->inside()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages `liveStreams()->list()` and the last six, and the SDK fetches every page for you. `stats()->viewers()`, `stats()->dailyRows()` and `stats()->liveRows()` are cursor-paged, and the SDK walks every cursor page too.
+- List methods (`videos()->renditions()`, `assets()->forVideo()`, `liveStreams()->list()`, `apiTokens()->list()`, `webhookEndpoints()->list()`, `folders()->list()`, `folders()->topLevel()`, `folders()->inside()`, `videos()->list()`, `deadLetters()`, `deliveryAttempts()`) return a plain `list<T>` of these DTOs. The server pages `liveStreams()->list()` and the last six, and the SDK fetches every page for you. `stats()->viewers()`, `stats()->dailyRows()` and `stats()->liveRows()` are cursor-paged, and the SDK walks every cursor page too. A page that leaves out `meta.last_page` or `meta.next_cursor` throws `MissingFieldException`, and the call returns nothing, rather than a list that may be cut short.
 - `WatchLinkData` and `FolderShareLinkData` — a link that lets anyone watch a video, or every video under a folder, without signing in. `url` is set only on the create response; store it then.
 - `LiveStreamData`, `ImportData`, `SearchResultData`, `WebhookEndpointData`, and others follow the same pattern.
 
@@ -356,7 +356,7 @@ $stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' =
 $stream->ingestServerUrl; $stream->ingestStreamKey;       // shown only on this response; store them now
 $stream = Lakeview::liveStreams()->get($stream->id);      // LiveStreamData; feedConnected is true once the encoder sends
 $stream = Lakeview::liveStreams()->goLive($stream->id);   // prep to live; a stream that is not in prep is a 409
-$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, masterUrl, whepUrl
+$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, full (a realtime stream's 200 new viewers this hour have arrived), masterUrl, whepUrl
 $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
 ```
 

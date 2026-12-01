@@ -45,7 +45,7 @@ class UploadsResource extends BaseResource
      * Continue it later with {@see resume()}.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
-     * @param  array<string, mixed>  $sourceMetadata  What you already know about the file, e.g. `duration_seconds`; sent with the finalize call as `source_metadata`. When it carries `probe_metadata.video`, that needs an integer `rotation` from 0 to 359 and a `color` object with `full_range`.
+     * @param  array<string, mixed>  $sourceMetadata  What you already know about the file, e.g. `duration_seconds`; sent with the finalize call as `source_metadata`. When it carries `probe_metadata.video`, that needs an integer `rotation` from 0 to 359 and a `color` object with `full_range`. Each `probe_metadata.audio_tracks` entry's `key` is a decimal string with no leading zero, at most 9 digits.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
@@ -84,7 +84,7 @@ class UploadsResource extends BaseResource
      * Uploads only the parts the server is still missing.
      *
      * @param  Closure|null  $onProgress  Called with an {@see UploadProgress} after each part; return false to pause.
-     * @param  array<string, mixed>  $sourceMetadata  What you already know about the file, e.g. `duration_seconds`; sent with the finalize call as `source_metadata`. When it carries `probe_metadata.video`, that needs an integer `rotation` from 0 to 359 and a `color` object with `full_range`.
+     * @param  array<string, mixed>  $sourceMetadata  Sent with the finalize call as `source_metadata`, under the rules given on {@see start()}.
      *
      * @throws LakeviewRequestException When any `/api/v1` call returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.

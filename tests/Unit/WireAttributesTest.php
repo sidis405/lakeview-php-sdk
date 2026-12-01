@@ -83,3 +83,9 @@ it('tells a present value from an absent or null one, and hands it over uncast',
         ->and($wire->raw('numeric'))->toBe('12')
         ->and($wire->raw('absent'))->toBeNull();
 });
+
+it('reads a field the API always sends but may send as null, and throws only when the key is absent', function () use ($wire): void {
+    expect($wire->sentNullableString('numeric'))->toBe('12')
+        ->and($wire->sentNullableString('null'))->toBeNull()
+        ->and(fn (): ?string => $wire->sentNullableString('absent'))->toThrow(MissingWireFieldException::class, '`absent`');
+});

@@ -242,7 +242,7 @@ class VideosResource extends BaseResource
      * The work runs in the background: wait for the returned Operation with `operations()->wait()`.
      *
      * @param  list<array{part_number: int, etag: string}>  $parts
-     * @param  array<string, mixed>  $sourceMetadata  What you already know about the new file, e.g. `duration_seconds`. Leaving it out clears the Video's old values until Lakeview reads the file. When it carries `probe_metadata.video`, that needs an integer `rotation` from 0 to 359 and a `color` object with `full_range`.
+     * @param  array<string, mixed>  $sourceMetadata  What you already know about the new file, e.g. `duration_seconds`. Leaving it out clears the Video's old values until Lakeview reads the file. It follows the rules given on {@see UploadsResource::start()}.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
@@ -256,7 +256,7 @@ class VideosResource extends BaseResource
      * The Playback Token lasts 20 minutes; fetch playback again when it expires.
      * `$viewerRef` is your own id for the viewer.
      * Lakeview stores it in the token so your analytics can match plays to viewers,
-     * and drops a malformed or over-long value.
+     * and drops a value that is not 1 to 200 printable ASCII characters other than `"` and `\`.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
