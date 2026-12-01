@@ -12185,13 +12185,15 @@
                     {
                         "name": "viewer_ref",
                         "in": "query",
+                        "description": "Your own id for the viewer, carried in the Playback Token: 1 to 200 printable ASCII\ncharacters other than `\"` and `\\`. A value that breaks these rules is dropped, and\nthe token then carries no ref.",
                         "schema": {
                             "type": [
                                 "string",
                                 "null"
                             ],
-                            "maxLength": 256
-                        }
+                            "maxLength": 200
+                        },
+                        "example": "attendee:5"
                     },
                     {
                         "$ref": "#/components/parameters/TraceId"
@@ -17841,11 +17843,11 @@
                                             "properties": {
                                                 "key": {
                                                     "type": "string",
-                                                    "description": "The track's position among the audio streams, as a decimal string: `0` for the first,\n`1` for the next. It counts audio streams only, so it is not ffprobe's stream index.",
+                                                    "description": "The track's position among the audio streams, as a decimal string: `0` for the first,\n`1` for the next. It counts audio streams only, so it is not ffprobe's stream index.\nNo leading zero, at most 9 digits.",
+                                                    "pattern": "^(0|[1-9][0-9]{0,8})$",
                                                     "examples": [
                                                         "0"
-                                                    ],
-                                                    "minLength": 1
+                                                    ]
                                                 },
                                                 "codec": {
                                                     "type": [
@@ -18473,9 +18475,16 @@
                         "properties": {
                             "playable": {
                                 "type": "boolean",
-                                "description": "Whether the stream can be played now. When false, both URLs are null. A\n`realtime` stream takes 200 new viewers per clock hour and is not playable once\nthey have arrived. A viewer who leaves still counts until the hour turns.",
+                                "description": "Whether the stream can be played now. When false, both URLs are null, and\n`full` says whether that is because a `realtime` stream is full.",
                                 "examples": [
                                     true
+                                ]
+                            },
+                            "full": {
+                                "type": "boolean",
+                                "description": "True when a live `realtime` stream is full for this clock hour, so it is not\nplayable. It takes 200 new viewers per clock hour. The limit counts arrivals, not\npeople watching: a viewer who leaves still counts until the hour turns. Always\nfalse for a `normal` stream.",
+                                "examples": [
+                                    false
                                 ]
                             },
                             "master_url": {
@@ -18589,6 +18598,7 @@
                         },
                         "required": [
                             "playable",
+                            "full",
                             "master_url",
                             "whep_url",
                             "transcript"
@@ -20748,11 +20758,11 @@
                                             "properties": {
                                                 "key": {
                                                     "type": "string",
-                                                    "description": "The track's position among the audio streams, as a decimal string: `0` for the first,\n`1` for the next. It counts audio streams only, so it is not ffprobe's stream index.",
+                                                    "description": "The track's position among the audio streams, as a decimal string: `0` for the first,\n`1` for the next. It counts audio streams only, so it is not ffprobe's stream index.\nNo leading zero, at most 9 digits.",
+                                                    "pattern": "^(0|[1-9][0-9]{0,8})$",
                                                     "examples": [
                                                         "0"
-                                                    ],
-                                                    "minLength": 1
+                                                    ]
                                                 },
                                                 "codec": {
                                                     "type": [

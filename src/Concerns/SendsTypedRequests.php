@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Concerns;
 
 use Closure;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Exceptions\MissingWireFieldException;
 use Lakeview\Sdk\Http\ProducesDto;
 use Saloon\Http\Request;
 
@@ -28,7 +30,8 @@ trait SendsTypedRequests
 
     /**
      * Asks for page 1, 2 and on up to `meta.last_page`, and returns every item as
-     * one list. Each request brings its own filters; only `page` is added here.
+     * one list. Each request brings its own filters; only `page` is added here. A page
+     * without `meta.last_page` throws: stopping there could drop the pages after it.
      *
      * @template T
      *
@@ -47,7 +50,10 @@ trait SendsTypedRequests
 
             $response = $this->connector->send($request)->throw();
             $items = [...$items, ...$request->createDtoFromResponse($response)];
-            $lastPage = (int) $response->json('meta.last_page', 1);
+            $lastPage = MissingFieldException::whileReading(
+                $response,
+                fn (): int => (int) ($response->json('meta.last_page') ?? throw new MissingWireFieldException('meta.last_page')),
+            );
         } while ($page < $lastPage);
 
         return $items;
@@ -56,7 +62,8 @@ trait SendsTypedRequests
     /**
      * Asks again with each `meta.next_cursor` until the server sends none, and
      * returns every item as one list. Each request brings its own filters; only
-     * `cursor` is added here.
+     * `cursor` is added here. A page without the `meta.next_cursor` key throws: only
+     * a null there says no page follows.
      *
      * @template T
      *
@@ -77,7 +84,9 @@ trait SendsTypedRequests
 
             $response = $this->connector->send($request)->throw();
             $items = [...$items, ...$request->createDtoFromResponse($response)];
-            $cursor = $response->json('meta.next_cursor');
+            $cursor = MissingFieldException::whileReading($response, fn (): mixed => array_key_exists('next_cursor', (array) $response->json('meta'))
+                ? $response->json('meta.next_cursor')
+                : throw new MissingWireFieldException('meta.next_cursor'));
         } while ($cursor !== null);
 
         return $items;

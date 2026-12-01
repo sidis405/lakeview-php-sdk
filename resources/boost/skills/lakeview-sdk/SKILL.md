@@ -356,7 +356,7 @@ $stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' =
 $stream->ingestServerUrl; $stream->ingestStreamKey;       // shown only on this response; store them now
 $stream = Lakeview::liveStreams()->get($stream->id);      // LiveStreamData; feedConnected is true once the encoder sends
 $stream = Lakeview::liveStreams()->goLive($stream->id);   // prep to live; a stream that is not in prep is a 409
-$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, masterUrl, whepUrl
+$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, full (a realtime stream's 200 new viewers this hour have arrived), masterUrl, whepUrl
 $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
 ```
 
