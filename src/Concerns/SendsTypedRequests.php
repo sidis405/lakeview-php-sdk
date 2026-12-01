@@ -48,7 +48,7 @@ trait SendsTypedRequests
      * drops below the highest seen in this read, the list is read again from page 1.
      * An added item only repeats one already read, so a list that grows is not read
      * again (busy lists such as delivery attempts grow all the time); the repeat is
-     * dropped by id, and its later copy replaces the earlier one in place. A list that
+     * kept once, where and as it was last read, so the server's order holds. A list that
      * grows past twice page 1's `last_page` while it is read throws, retryable. An item
      * added and another deleted between the same two pages keep the total, so the
      * deletion can still hide an item. A reorder between pages (a renamed Folder) keeps
@@ -113,6 +113,7 @@ trait SendsTypedRequests
             }
 
             foreach ($pageItems as $item) {
+                unset($items[$item->id]);
                 $items[$item->id] = $item;
             }
 
