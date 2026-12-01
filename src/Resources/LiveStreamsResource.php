@@ -40,11 +40,14 @@ class LiveStreamsResource extends BaseResource
     /**
      * Every Live Stream, newest first. The server pages this list, and the SDK asks for every page.
      *
+     * A list that gets shorter between pages is read again. Adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
+     *
      * @return list<LiveStreamData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page.
+     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
      */
     public function list(): array
     {

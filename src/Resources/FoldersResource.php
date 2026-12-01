@@ -30,11 +30,14 @@ class FoldersResource extends BaseResource
      * this method asks for every page and returns them as one list, like the other
      * list methods.
      *
+     * A list that gets shorter between pages is read again. Adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
+     *
      * @return list<FolderData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page.
+     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
      */
     public function list(): array
     {
@@ -44,11 +47,14 @@ class FoldersResource extends BaseResource
     /**
      * Only the folders with no parent, every page as one list.
      *
+     * A list that gets shorter between pages is read again. Adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
+     *
      * @return list<FolderData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page.
+     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
      */
     public function topLevel(): array
     {
@@ -58,11 +64,14 @@ class FoldersResource extends BaseResource
     /**
      * Only the folders directly inside folder `$parentId`, every page as one list.
      *
+     * A list that gets shorter between pages is read again. Adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
+     *
      * @return list<FolderData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page.
+     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
      */
     public function inside(int|string $parentId): array
     {

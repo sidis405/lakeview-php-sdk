@@ -56,6 +56,9 @@ class VideosResource extends BaseResource
      * `$customFieldsMissing` keeps only the videos with no value for every one of these keys.
      * `$notMatchingFields` keeps only the videos with a value that does not match its field schema.
      *
+     * A list that gets shorter between pages is read again. Adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
+     *
      * @param  list<string>  $tags
      * @param  array<string, string|int|float|bool|list<string>>  $customFields
      * @param  list<string>  $customFieldsMissing
@@ -63,7 +66,7 @@ class VideosResource extends BaseResource
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page.
+     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
      */
     public function list(
         int|string|false|null $folderId = false,

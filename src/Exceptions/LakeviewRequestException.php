@@ -17,6 +17,7 @@ abstract class LakeviewRequestException extends RequestException
     /**
      * @param  string  $errorCode  Empty when the body carried none.
      * @param  bool  $retryable  The server's `meta.retryable`; without it, true only for a 429 or a 5xx.
+     *                           An exception the SDK raises on a successful response decides it itself.
      * @param  ?CostEnvelopeData  $cost  The cost estimate the server sends with a quota or budget denial.
      *                                   Null when the body carries none, or one the SDK can't read.
      */

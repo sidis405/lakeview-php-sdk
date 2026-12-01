@@ -14,6 +14,12 @@ use Saloon\Http\Request;
 trait SendsTypedRequests
 {
     /**
+     * How many times in all a page-numbered list is read from page 1, first read included,
+     * before the SDK gives up on one that keeps getting shorter.
+     */
+    private const int PAGED_LIST_READS = 3;
+
+    /**
      * @template T
      *
      * @param  Request&ProducesDto<T>  $request
@@ -32,20 +38,54 @@ trait SendsTypedRequests
     /**
      * Asks for page 1, 2 and on up to `meta.last_page`, and returns every item as
      * one list. Each request brings its own filters; only `page` is added here. A page
-     * without `meta.last_page` throws, and the pages read before it are not returned:
-     * stopping there could drop the pages after it. A page with no items before the
-     * last page throws too: a wrong, large `last_page` would otherwise be walked to its
-     * end through empty pages.
+     * without `meta.last_page` or `meta.total` throws, and the pages read before it are
+     * not returned: stopping there could drop the pages after it. A page with no items
+     * before the last page throws too: a wrong, large `last_page` would otherwise be
+     * walked to its end through empty pages.
      *
-     * @template T
+     * Pages are counted by position, so an item deleted between two requests moves a
+     * later item onto a page already read, where it is never seen. When `meta.total`
+     * drops below the highest seen in this read, the list is read again from page 1.
+     * An added item only repeats one already read, so a list that grows is not read
+     * again. Busy lists such as delivery attempts grow all the time. A repeated item
+     * is kept once, where and as it was last read. A list that grows past twice page
+     * 1's `last_page` while it is read throws, retryable. The list is read again only
+     * when the total drops. Items added and deleted between the same two pages can
+     * leave it level or higher, and can then hide an item or put one out of the
+     * server's order. A reorder between pages (a renamed Folder) leaves the total
+     * level, and can hide or misorder an item as well.
+     *
+     * @template T of object{id: string}
      *
      * @param  Closure(): (Request&ProducesDto<list<T>>)  $newRequest
      * @return list<T>
      */
     private function sendForAllPages(Closure $newRequest): array
     {
+        for ($read = 1; ; $read++) {
+            $items = $this->readPagesOnce($newRequest, lastRead: $read === self::PAGED_LIST_READS);
+
+            if ($items !== null) {
+                return $items;
+            }
+        }
+    }
+
+    /**
+     * One walk from page 1 for sendForAllPages(). Null when `meta.total` dropped, so
+     * the walk must start over; on the last read that throws instead.
+     *
+     * @template T of object{id: string}
+     *
+     * @param  Closure(): (Request&ProducesDto<list<T>>)  $newRequest
+     * @return ?list<T>
+     */
+    private function readPagesOnce(Closure $newRequest, bool $lastRead): ?array
+    {
         $items = [];
         $page = 0;
+        $highestTotal = null;
+        $firstLastPage = null;
 
         do {
             $page++;
@@ -56,15 +96,34 @@ trait SendsTypedRequests
             $pageItems = $request->createDtoFromResponse($response);
             $meta = new WireAttributes((array) $response->json('meta'));
             $lastPage = MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page'));
+            $total = MissingFieldException::whileReading($response, fn (): int => $meta->int('total'));
+            $firstLastPage ??= $lastPage;
+
+            if ($highestTotal !== null && $total < $highestTotal) {
+                if ($lastRead) {
+                    throw new ListPagingException($response, 'The list kept getting shorter while its pages were read, so it cannot be read whole. Ask for it again later.', retryable: true);
+                }
+
+                return null;
+            }
+
+            $highestTotal = $total;
 
             if ($pageItems === [] && $page < $lastPage) {
                 throw new ListPagingException($response, "Page {$page} of {$lastPage} came back with no items, so the rest of the list cannot be read.");
             }
 
-            $items = [...$items, ...$pageItems];
+            foreach ($pageItems as $item) {
+                unset($items[$item->id]);
+                $items[$item->id] = $item;
+            }
+
+            if ($page < $lastPage && $page >= 2 * $firstLastPage) {
+                throw new ListPagingException($response, 'The list kept growing while its pages were read, so it cannot be read whole. Ask for it again later.', retryable: true);
+            }
         } while ($page < $lastPage);
 
-        return $items;
+        return array_values($items);
     }
 
     /**

@@ -95,11 +95,14 @@ class WebhookEndpointsResource extends BaseResource
     /**
      * A dead letter is a webhook delivery that failed on every retry.
      *
+     * A list that gets shorter between pages is read again. Adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
+     *
      * @return list<WebhookDeadLetterData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page.
+     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
      */
     public function deadLetters(): array
     {
@@ -118,11 +121,14 @@ class WebhookEndpointsResource extends BaseResource
     }
 
     /**
+     * A list that gets shorter between pages is read again. Adds and deletes
+     * between the same two pages, or a reorder, can still hide or misorder an item.
+     *
      * @return list<WebhookDeliveryAttemptData>
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page.
+     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
      */
     public function deliveryAttempts(): array
     {
