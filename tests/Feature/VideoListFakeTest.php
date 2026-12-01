@@ -181,7 +181,8 @@ it('Lakeview::videos()->list() gives up, retryable, when the list keeps growing 
         ListVideosRequest::class => shiftingVideoList(function () use (&$requests): array {
             $requests++;
 
-            return array_map(fn (int $n): string => "vid-{$n}", range(1, 4 * $requests));
+            // Stops growing after 10 requests, so a walk without the cap ends and fails here.
+            return array_map(fn (int $n): string => "vid-{$n}", range(1, 4 * min($requests, 10)));
         }),
     ]);
 

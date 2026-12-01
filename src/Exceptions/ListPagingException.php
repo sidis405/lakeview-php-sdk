@@ -10,7 +10,7 @@ use Saloon\Http\Response;
  * A list's paging fields point somewhere the walk can never finish: an empty or
  * repeated cursor, or an empty page before the last one. Throwing here stops the SDK
  * from requesting pages without end. It is not retryable: a server that sent these
- * paging fields will most likely send them again. The one retryable case is a
+ * paging fields will most likely send them again. The retryable cases are a
  * page-numbered list that kept getting shorter, or grew past twice its size, while it
  * was read: a later read can see the list whole.
  */
