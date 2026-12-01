@@ -40,17 +40,9 @@ final class GetExportRequest extends Request implements ProducesDto
 
     public function createDtoFromResponse(Response $response): ExportPoll
     {
-        return $this->oneFrom($response, static function (array $data, array $included, array $meta): ExportPoll {
-            // /exports/{id} sends attributes.error as a plain string, while
-            // /operations/{id} sends {class, reason}. Wrap it so errorReason is set.
-            if (is_string($data['attributes']['error'] ?? null)) {
-                $data['attributes']['error'] = ['reason' => $data['attributes']['error']];
-            }
-
-            return new ExportPoll(
-                export: OperationData::fromJsonApi($data, documentMeta: $meta),
-                manifest: new WireAttributes($meta)->nullableInto('manifest', ExportManifestData::fromArray(...)),
-            );
-        });
+        return $this->oneFrom($response, static fn (array $data, array $included, array $meta): ExportPoll => new ExportPoll(
+            export: OperationData::fromJsonApi($data, documentMeta: $meta),
+            manifest: new WireAttributes($meta)->nullableInto('manifest', ExportManifestData::fromArray(...)),
+        ));
     }
 }

@@ -48,14 +48,14 @@ class TeamResource extends BaseResource
     }
 
     /**
-     * The budget is in dollars; `null` removes it.
+     * The budget is in whole cents; `null` removes it.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      */
-    public function updateOverageBudget(?float $budgetDollars): TeamOverageBudgetData
+    public function updateOverageBudget(?int $budgetCents): TeamOverageBudgetData
     {
         return $this->sendFor(
-            new UpdateTeamOverageBudgetRequest(['budget_dollars' => $budgetDollars]));
+            new UpdateTeamOverageBudgetRequest(['budget_cents' => $budgetCents]));
     }
 
     /**

@@ -12,8 +12,8 @@ function webhookEndpointResource(array $attributeOverrides = []): array
             'subscriptions' => ['video.*', 'upload.completed'],
             'status' => 'active',
             'is_default' => false,
-            'created_at' => '2025-01-15T10:00:00+00:00',
-            'updated_at' => '2025-01-15T10:05:00+00:00',
+            'created_at' => '2025-01-15T10:00:00.000000Z',
+            'updated_at' => '2025-01-15T10:05:00.000000Z',
         ], $attributeOverrides),
     ];
 }
@@ -28,11 +28,11 @@ function webhookDeadLetterResource(string $id = 'dl-1'): array
             'event_type' => 'video.created',
             'attempt_count' => 5,
             'error_history' => [
-                ['attempt' => 1, 'status_code' => null, 'error_message' => 'timeout', 'occurred_at' => '2025-02-01T07:00:00+00:00'],
-                ['attempt' => 2, 'status_code' => 503, 'error_message' => null, 'occurred_at' => '2025-02-01T07:30:00+00:00'],
+                ['attempt' => 1, 'status_code' => null, 'error_message' => 'timeout', 'occurred_at' => '2025-02-01T07:00:00.000000Z'],
+                ['attempt' => 2, 'status_code' => 503, 'error_message' => null, 'occurred_at' => '2025-02-01T07:30:00.000000Z'],
             ],
             'payload' => ['data' => ['type' => 'video', 'id' => 'vid-1']],
-            'created_at' => '2025-02-01T08:00:00+00:00',
+            'created_at' => '2025-02-01T08:00:00.000000Z',
         ],
     ];
 }
@@ -48,7 +48,7 @@ function webhookDeliveryAttemptResource(string $id, array $attributeOverrides = 
             'http_status_code' => 200,
             'response_time_ms' => 142,
             'error_message' => null,
-            'created_at' => '2025-02-01T08:00:00+00:00',
+            'created_at' => '2025-02-01T08:00:00.000000Z',
         ], $attributeOverrides),
     ];
 }

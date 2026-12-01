@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Imports;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
+use Lakeview\Sdk\Data\ImportData;
+use Lakeview\Sdk\Http\ProducesDto;
+use Override;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+
+/** @implements ProducesDto<ImportData> */
+final class RetryImportRequest extends Request implements ProducesDto
+{
+    use EncodesPathParameters;
+    use HasIdempotencyKey;
+    use HydratesData;
+
+    #[Override]
+    protected Method $method = Method::POST;
+
+    public function __construct(private readonly string $importId) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/imports/{$this->encodePathParameter($this->importId)}/retry";
+    }
+
+    public function createDtoFromResponse(Response $response): ImportData
+    {
+        return $this->oneFrom($response, fn (array $data, array $included, array $meta): ImportData => ImportData::fromJsonApi($data, documentMeta: $meta));
+    }
+}

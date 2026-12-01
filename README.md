@@ -44,7 +44,7 @@ $video = $result->video; // null if the upload was paused
 
 ## Errors and retries
 
-Resource methods throw a typed exception from `Lakeview\Sdk\Exceptions\`, one per API error code (`RateLimitedException`, `ValidationFailedException`, ...), all extending `LakeviewRequestException`. Each exposes `errorCode`, `category`, `title`, `detail`, `remediation`, `retryable`, `retryAfterSeconds` and `docsUrl`.
+Resource methods throw a typed exception from `Lakeview\Sdk\Exceptions\`, one per API error code (`RateLimitedException`, `ValidationFailedException`, ...), all extending `LakeviewRequestException`. Each exposes `errorCode`, `category`, `title`, `detail`, `remediation`, `retryable`, `retryAfterSeconds` and `docsUrl`; `category` and `retryable` are the server's. A response that leaves out a field the API always sends throws `Lakeview\Sdk\Exceptions\MissingFieldException`.
 
 Retryable errors are retried by the connector at the server's requested delay (capped at 300s); only the last failure is thrown. Every mutating request sends one idempotency key for all its attempts, so a retry never applies twice.
 

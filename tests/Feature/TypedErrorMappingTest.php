@@ -17,13 +17,13 @@ use Lakeview\Sdk\Exceptions\LiveDisabledException;
 use Lakeview\Sdk\Exceptions\LiveStreamStateConflictException;
 use Lakeview\Sdk\Exceptions\MethodNotAllowedException;
 use Lakeview\Sdk\Exceptions\MissingAbilityException;
+use Lakeview\Sdk\Exceptions\OverageBudgetExceededException;
 use Lakeview\Sdk\Exceptions\ProviderBudgetExhaustedException;
 use Lakeview\Sdk\Exceptions\RateLimitedException;
 use Lakeview\Sdk\Exceptions\RequestRejectedException;
 use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Exceptions\ServerErrorException;
 use Lakeview\Sdk\Exceptions\ServiceUnavailableException;
-use Lakeview\Sdk\Exceptions\SpendBudgetExceededException;
 use Lakeview\Sdk\Exceptions\StorageQuotaExceededException;
 use Lakeview\Sdk\Exceptions\UnauthenticatedException;
 use Lakeview\Sdk\Exceptions\UnknownApiException;
@@ -33,8 +33,8 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
 /**
- * Sets `meta.category` to a value no SDK class has, so a test can show that a class's
- * own CATEGORY wins over the body.
+ * Sets `meta.category` to a value no SDK class has, so a test can show that the
+ * exception carries the server's category, not its class's own.
  *
  * @return array<string, mixed>
  */
@@ -80,7 +80,6 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     string $code,
     string $expectedClass,
     int $status,
-    string $category,
     bool $retryable,
     ?int $retryAfter,
 ): void {
@@ -89,7 +88,7 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     expect($exception)->toBeInstanceOf($expectedClass)
         ->and($exception)->toBeInstanceOf(LakeviewRequestException::class)
         ->and($exception->errorCode)->toBe($code)
-        ->and($exception->category)->toBe($category)
+        ->and($exception->category)->toBe('claimed_by_server')
         ->and($exception->title)->toBe("Title for {$code}.")
         ->and($exception->detail)->toBe("Detail for {$code}.")
         ->and($exception->remediation)->toBe("Recover from {$code}.")
@@ -99,29 +98,29 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
         ->and($exception->cost)->toBeNull()
         ->and($exception->getResponse()->status())->toBe($status);
 })->with([
-    'validation_failed' => ['validation_failed', ValidationFailedException::class, 422, 'invalid_request', false, null],
-    'unauthenticated' => ['unauthenticated', UnauthenticatedException::class, 401, 'authentication', false, null],
-    'forbidden' => ['forbidden', ForbiddenException::class, 403, 'authorization', false, null],
-    'missing_ability' => ['missing_ability', MissingAbilityException::class, 403, 'authorization', false, null],
-    'resource_not_found' => ['resource_not_found', ResourceNotFoundException::class, 404, 'invalid_request', false, null],
-    'method_not_allowed' => ['method_not_allowed', MethodNotAllowedException::class, 405, 'invalid_request', false, null],
-    'rate_limited' => ['rate_limited', RateLimitedException::class, 429, 'rate_limit', true, 30],
-    'storage_quota_exceeded' => ['storage_quota_exceeded', StorageQuotaExceededException::class, 402, 'quota', false, null],
-    'feature_not_on_plan' => ['feature_not_on_plan', FeatureNotOnPlanException::class, 402, 'quota', false, null],
-    'spend_budget_exceeded' => ['spend_budget_exceeded', SpendBudgetExceededException::class, 402, 'quota', false, null],
-    'provider_budget_exhausted' => ['provider_budget_exhausted', ProviderBudgetExhaustedException::class, 503, 'provider', true, 60],
-    'idempotency_key_reused' => ['idempotency_key_reused', IdempotencyKeyReusedException::class, 422, 'invalid_request', false, null],
-    'idempotency_conflict_in_flight' => ['idempotency_conflict_in_flight', IdempotencyConflictInFlightException::class, 409, 'invalid_request', true, 2],
-    'live_capacity_unavailable' => ['live_capacity_unavailable', LiveCapacityUnavailableException::class, 503, 'provider', true, 15],
-    'live_allowance_exhausted' => ['live_allowance_exhausted', LiveAllowanceExhaustedException::class, 402, 'quota', false, null],
-    'live_concurrency_limit_reached' => ['live_concurrency_limit_reached', LiveConcurrencyLimitReachedException::class, 409, 'quota', false, null],
-    'live_disabled' => ['live_disabled', LiveDisabledException::class, 503, 'provider', false, null],
-    'live_bridge_dispatch_failed' => ['live_bridge_dispatch_failed', LiveBridgeDispatchFailedException::class, 502, 'provider', true, 15],
-    'live_stream_state_conflict' => ['live_stream_state_conflict', LiveStreamStateConflictException::class, 409, 'invalid_request', false, null],
-    'service_unavailable' => ['service_unavailable', ServiceUnavailableException::class, 503, 'server', true, 30],
-    'server_error' => ['server_error', ServerErrorException::class, 500, 'server', true, 5],
-    'conflict' => ['conflict', ConflictException::class, 409, 'invalid_request', false, null],
-    'request_rejected' => ['request_rejected', RequestRejectedException::class, 415, 'invalid_request', false, null],
+    'validation_failed' => ['validation_failed', ValidationFailedException::class, 422, false, null],
+    'unauthenticated' => ['unauthenticated', UnauthenticatedException::class, 401, false, null],
+    'forbidden' => ['forbidden', ForbiddenException::class, 403, false, null],
+    'missing_ability' => ['missing_ability', MissingAbilityException::class, 403, false, null],
+    'resource_not_found' => ['resource_not_found', ResourceNotFoundException::class, 404, false, null],
+    'method_not_allowed' => ['method_not_allowed', MethodNotAllowedException::class, 405, false, null],
+    'rate_limited' => ['rate_limited', RateLimitedException::class, 429, true, 30],
+    'storage_quota_exceeded' => ['storage_quota_exceeded', StorageQuotaExceededException::class, 402, false, null],
+    'feature_not_on_plan' => ['feature_not_on_plan', FeatureNotOnPlanException::class, 402, false, null],
+    'overage_budget_exceeded' => ['overage_budget_exceeded', OverageBudgetExceededException::class, 402, false, null],
+    'provider_budget_exhausted' => ['provider_budget_exhausted', ProviderBudgetExhaustedException::class, 503, true, 60],
+    'idempotency_key_reused' => ['idempotency_key_reused', IdempotencyKeyReusedException::class, 422, false, null],
+    'idempotency_conflict_in_flight' => ['idempotency_conflict_in_flight', IdempotencyConflictInFlightException::class, 409, true, 2],
+    'live_capacity_unavailable' => ['live_capacity_unavailable', LiveCapacityUnavailableException::class, 503, true, 15],
+    'live_allowance_exhausted' => ['live_allowance_exhausted', LiveAllowanceExhaustedException::class, 402, false, null],
+    'live_concurrency_limit_reached' => ['live_concurrency_limit_reached', LiveConcurrencyLimitReachedException::class, 409, false, null],
+    'live_disabled' => ['live_disabled', LiveDisabledException::class, 503, false, null],
+    'live_bridge_dispatch_failed' => ['live_bridge_dispatch_failed', LiveBridgeDispatchFailedException::class, 502, true, 15],
+    'live_stream_state_conflict' => ['live_stream_state_conflict', LiveStreamStateConflictException::class, 409, false, null],
+    'service_unavailable' => ['service_unavailable', ServiceUnavailableException::class, 503, true, 30],
+    'server_error' => ['server_error', ServerErrorException::class, 500, true, 5],
+    'conflict' => ['conflict', ConflictException::class, 409, false, null],
+    'request_rejected' => ['request_rejected', RequestRejectedException::class, 415, false, null],
 ]);
 
 it('exposes the cost estimate from the document meta on a denial', function (string $code, string $expectedClass, int $status): void {
@@ -133,7 +132,6 @@ it('exposes the cost estimate from the document meta on a denial', function (str
         'verdict' => 'denied',
         'reason' => $code,
         'estimated_cost' => 340,
-        'actual_cost' => null,
     ]];
 
     $exception = exceptionForEnvelope($body, $status);
@@ -147,7 +145,7 @@ it('exposes the cost estimate from the document meta on a denial', function (str
         ->and($exception->cost?->meters[0]->meter)->toBe('translation.characters')
         ->and($exception->cost?->meters[0]->estimatedQuantity)->toBe(1200);
 })->with([
-    'spend_budget_exceeded' => ['spend_budget_exceeded', SpendBudgetExceededException::class, 402],
+    'overage_budget_exceeded' => ['overage_budget_exceeded', OverageBudgetExceededException::class, 402],
     'feature_not_on_plan' => ['feature_not_on_plan', FeatureNotOnPlanException::class, 402],
     'provider_budget_exhausted' => ['provider_budget_exhausted', ProviderBudgetExhaustedException::class, 503],
 ]);

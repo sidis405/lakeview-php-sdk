@@ -61,6 +61,7 @@ function videoEnvelope(array $attrOverrides = []): array
                 'live_stream_id' => null,
                 'archived_at' => null,
                 'archived_reason' => null,
+                'replaced_at' => null,
                 'orientation' => 'landscape',
                 'duration' => 142,
                 'resolution_width' => 1920,
@@ -91,8 +92,8 @@ function videoEnvelope(array $attrOverrides = []): array
                         ['id' => 'ast-1', 'type' => 'assets'],
                     ],
                 ],
-                'latestProcessingJob' => [
-                    'data' => ['id' => 'job-99', 'type' => 'processing_jobs'],
+                'latest_processing_job' => [
+                    'data' => ['id' => 'job-99', 'type' => 'processing-jobs'],
                 ],
             ],
             'meta' => [
@@ -194,7 +195,7 @@ function playbackEnvelope(array $attrOverrides = []): array
     return [
         'data' => [
             'id' => 'vid-1',
-            'type' => 'playback',
+            'type' => 'playbacks',
             'attributes' => array_merge([
                 'playable' => true,
                 'playlist_url' => 'https://play.test/signed-token-abc/published/v1/master.m3u8',
@@ -202,6 +203,7 @@ function playbackEnvelope(array $attrOverrides = []): array
                 'chapters_url' => 'https://play.test/signed-token-abc/published/v1/chapters.vtt',
                 'chapters_json_url' => 'https://play.test/signed-token-abc/published/v1/chapters.json',
                 'captions' => [['language' => 'en', 'label' => 'English', 'url' => 'https://play.test/signed-token-abc/published/v1/captions/en.vtt']],
+                'audio_tracks' => [],
                 'token' => 'signed-token-abc',
             ], $attrOverrides),
         ],

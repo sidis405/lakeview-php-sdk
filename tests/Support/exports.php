@@ -42,7 +42,7 @@ function exportPollEnvelope(
     ?array $manifest = null,
     ?int $pollAfter = 3,
     string $id = 'exp-1',
-    ?string $error = null,
+    ?array $error = null,
 ): array {
     return [
         'data' => [

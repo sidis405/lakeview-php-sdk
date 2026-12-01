@@ -28,9 +28,9 @@ final readonly class CostMeterData
         $wire = new WireAttributes($meter);
 
         return new self(
-            meter: $wire->requiredString('meter'),
-            estimatedQuantity: $wire->requiredInt('estimated_quantity'),
-            unit: $wire->requiredString('unit'),
+            meter: $wire->string('meter'),
+            estimatedQuantity: $wire->int('estimated_quantity'),
+            unit: $wire->string('unit'),
         );
     }
 }

@@ -78,8 +78,7 @@ final class LakeviewConnector extends Connector
 
         $response = $exception->getResponse();
 
-        $shouldRetry = ApiExceptionFactory::retryable($response)
-            ?? ($response->status() === 429 || $response->status() >= 500);
+        $shouldRetry = ApiExceptionFactory::retryable($response);
 
         if ($shouldRetry) {
             $retryAfterSeconds = ApiExceptionFactory::retryAfterSeconds($response);

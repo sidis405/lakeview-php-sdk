@@ -19,7 +19,7 @@ final readonly class WebhookDeliveryAttemptData
         public ?int $httpStatusCode,
         public ?int $responseTimeMs,
         public ?string $errorMessage,
-        public ?string $createdAt,
+        public string $createdAt,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -34,7 +34,7 @@ final readonly class WebhookDeliveryAttemptData
             httpStatusCode: $attrs->nullableInt('http_status_code'),
             responseTimeMs: $attrs->nullableInt('response_time_ms'),
             errorMessage: $attrs->nullableString('error_message'),
-            createdAt: $attrs->nullableString('created_at'),
+            createdAt: $attrs->string('created_at'),
         );
     }
 }

@@ -24,7 +24,7 @@ final readonly class ExportVideoData
 
         return new self(
             id: $wire->string('id'),
-            title: $wire->requiredString('title'),
+            title: $wire->string('title'),
             description: $wire->nullableString('description'),
         );
     }

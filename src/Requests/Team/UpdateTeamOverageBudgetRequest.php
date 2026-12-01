@@ -23,9 +23,9 @@ final class UpdateTeamOverageBudgetRequest extends Request implements HasBody, P
     use SendsPayload;
 
     #[Override]
-    protected Method $method = Method::POST;
+    protected Method $method = Method::PUT;
 
-    /** @param  array{budget_dollars?: int|float|null}  $payload  A null `budget_dollars` clears the budget. */
+    /** @param  array{budget_cents?: int|null}  $payload  A null `budget_cents` clears the budget. */
     public function __construct(private readonly array $payload = []) {}
 
     public function resolveEndpoint(): string

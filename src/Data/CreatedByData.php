@@ -27,8 +27,8 @@ final readonly class CreatedByData
         $maker = new WireAttributes($data);
 
         return new self(
-            type: $maker->requiredString('type'),
-            id: $maker->requiredInt('id'),
+            type: $maker->string('type'),
+            id: $maker->int('id'),
         );
     }
 }

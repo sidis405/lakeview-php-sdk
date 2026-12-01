@@ -25,10 +25,10 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
                         ['meter' => 'storage.bytes', 'estimated_quantity' => 10, 'unit' => 'byte'],
                     ],
                     'would_incur_overage' => false,
+                    'would_cross_budget' => false,
                     'verdict' => 'allow',
                     'reason' => null,
                     'estimated_cost' => null,
-                    'actual_cost' => null,
                 ],
             ],
         ], 200),
@@ -44,7 +44,6 @@ it('previews the storage cost of an upload as a dry-run, parsing meta.cost witho
         ->and($cost->wouldIncurOverage)->toBeFalse()
         ->and($cost->reason)->toBeNull()
         ->and($cost->estimatedCost)->toBeNull()
-        ->and($cost->actualCost)->toBeNull()
         ->and($cost->meters)->toHaveCount(1)
         ->and($cost->meters[0])->toBeInstanceOf(CostMeterData::class)
         ->and($cost->meters[0]->meter)->toBe('storage.bytes')
@@ -79,10 +78,10 @@ it('projects a deny verdict with an overage and a reason, the case the preview e
                         ['meter' => 'storage.bytes', 'estimated_quantity' => 10, 'unit' => 'byte'],
                     ],
                     'would_incur_overage' => true,
+                    'would_cross_budget' => false,
                     'verdict' => 'deny',
                     'reason' => 'storage_quota_exceeded',
                     'estimated_cost' => 1234,
-                    'actual_cost' => null,
                 ],
             ],
         ], 200),
@@ -97,8 +96,7 @@ it('projects a deny verdict with an overage and a reason, the case the preview e
     expect($cost->verdict)->toBe('deny')
         ->and($cost->wouldIncurOverage)->toBeTrue()
         ->and($cost->reason)->toBe('storage_quota_exceeded')
-        ->and($cost->estimatedCost)->toBe(1234)
-        ->and($cost->actualCost)->toBeNull();
+        ->and($cost->estimatedCost)->toBe(1234);
 
     Saloon::assertNotSent(CreateUploadSessionRequest::class);
 });

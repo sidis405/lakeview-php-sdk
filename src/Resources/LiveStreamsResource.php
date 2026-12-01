@@ -105,13 +105,9 @@ class LiveStreamsResource extends BaseResource
         return $this->sendFor(new CreateMeetingBridgeRequest($payload));
     }
 
-    /**
-     * `$sessionRef` is your own id for the room session. The server echoes it back for
-     * your bookkeeping and drops a malformed or over-long value. It does not restrict playback.
-     */
-    public function playback(string $liveStreamId, ?string $sessionRef = null): LivePlaybackData
+    public function playback(string $liveStreamId): LivePlaybackData
     {
-        return $this->sendFor(new GetLivePlaybackRequest($liveStreamId, $sessionRef));
+        return $this->sendFor(new GetLivePlaybackRequest($liveStreamId));
     }
 
     /** A single-use, 120-second grant for the host's own preview; get a new one for each swap. */

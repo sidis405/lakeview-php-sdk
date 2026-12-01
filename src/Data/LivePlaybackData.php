@@ -21,8 +21,7 @@ final readonly class LivePlaybackData
         public bool $playable,
         public ?string $masterUrl,
         public ?string $whepUrl,
-        public ?string $sessionRef,
-        public ?LiveTranscriptData $transcript = null,
+        public ?LiveTranscriptData $transcript,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -37,7 +36,6 @@ final readonly class LivePlaybackData
             playable: $attrs->bool('playable'),
             masterUrl: $attrs->nullableString('master_url'),
             whepUrl: $attrs->nullableString('whep_url'),
-            sessionRef: $attrs->nullableString('session_ref'),
             transcript: $transcript !== null ? LiveTranscriptData::fromArray($transcript) : null,
         );
     }

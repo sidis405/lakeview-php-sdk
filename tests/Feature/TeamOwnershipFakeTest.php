@@ -18,7 +18,7 @@ dataset('teamOwnedDtos', [
     'FolderData' => [fn (): FolderData => FolderData::fromJsonApi(folderResource())],
     'UploadSessionData' => [fn (): UploadSessionData => UploadSessionData::fromJsonApi(uploadSessionResource())],
     'LiveStreamData' => [fn (): LiveStreamData => LiveStreamData::fromJsonApi(liveStreamResource())],
-    'ImportData' => [fn (): ImportData => ImportData::fromJsonApi(importEnvelope('running', ['total' => 1])['data'])],
+    'ImportData' => [fn (): ImportData => ImportData::fromJsonApi(importEnvelope('running', ['total' => 1, 'landed' => 0, 'failed' => 0, 'skipped' => 0])['data'])],
     'WatchLinkData' => [fn (): WatchLinkData => WatchLinkData::fromJsonApi(watchLinkResource())],
     'FolderShareLinkData' => [fn (): FolderShareLinkData => FolderShareLinkData::fromJsonApi(folderShareLinkResource())],
     'TagData' => [fn (): TagData => TagData::fromJsonApi(tagsEnvelope()['data'][0])],

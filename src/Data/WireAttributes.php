@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Data;
 
+use Lakeview\Sdk\Exceptions\MissingFieldException;
+
 /**
  * Reads one JSON object from the wire. A nullable read gives null when the key is
- * absent or null, and casts any other value. A read with a default gives the
- * default only for an absent or null key.
+ * absent or null, and casts any other value. A required read throws when it is.
  *
  * @internal
  */
@@ -30,12 +31,13 @@ final readonly class WireAttributes
     }
 
     /**
-     * The id of the resource given to `ofResource()`. An absent id raises PHP's
-     * undefined-key warning, the same as a direct array read.
+     * The id of the resource given to `ofResource()`.
+     *
+     * @throws MissingFieldException
      */
     public function id(): string
     {
-        return (string) $this->resource['id'];
+        return (string) ($this->resource['id'] ?? throw new MissingFieldException('id'));
     }
 
     public function has(string $key): bool
@@ -48,47 +50,33 @@ final readonly class WireAttributes
         return $this->values[$key] ?? null;
     }
 
-    public function string(string $key, string $default = ''): string
-    {
-        return (string) ($this->values[$key] ?? $default);
-    }
-
-    public function int(string $key, int $default = 0): int
-    {
-        return (int) ($this->values[$key] ?? $default);
-    }
-
-    public function float(string $key, float $default = 0.0): float
-    {
-        return (float) ($this->values[$key] ?? $default);
-    }
-
-    public function bool(string $key, bool $default = false): bool
-    {
-        return (bool) ($this->values[$key] ?? $default);
-    }
-
     /**
-     * For a field the wire always sends. An absent key raises PHP's undefined-key
-     * warning, the same as a direct array read.
+     * The required reads below are for a field the API always sends. An absent or null
+     * value throws instead of reading as `''`, `0` or `false`.
+     *
+     * @throws MissingFieldException
      */
-    public function requiredString(string $key): string
+    public function string(string $key): string
     {
-        return (string) $this->values[$key];
+        return (string) $this->required($key);
     }
 
-    /**
-     * For a field the wire always sends. An absent key raises PHP's undefined-key
-     * warning, the same as a direct array read.
-     */
-    public function requiredInt(string $key): int
+    /** @throws MissingFieldException */
+    public function int(string $key): int
     {
-        return (int) $this->values[$key];
+        return (int) $this->required($key);
     }
 
-    public function requiredFloat(string $key): float
+    /** @throws MissingFieldException */
+    public function float(string $key): float
     {
-        return (float) $this->values[$key];
+        return (float) $this->required($key);
+    }
+
+    /** @throws MissingFieldException */
+    public function bool(string $key): bool
+    {
+        return (bool) $this->required($key);
     }
 
     public function nullableString(string $key): ?string
@@ -124,10 +112,12 @@ final readonly class WireAttributes
 
     /**
      * @return array<array-key, mixed>
+     *
+     * @throws MissingFieldException
      */
     public function array(string $key): array
     {
-        return (array) ($this->values[$key] ?? []);
+        return (array) $this->required($key);
     }
 
     /**
@@ -159,6 +149,8 @@ final readonly class WireAttributes
 
     /**
      * @return list<string>
+     *
+     * @throws MissingFieldException
      */
     public function stringList(string $key): array
     {
@@ -171,5 +163,10 @@ final readonly class WireAttributes
     public function object(string $key): self
     {
         return new self($this->nullableArray($key) ?? []);
+    }
+
+    private function required(string $key): mixed
+    {
+        return $this->values[$key] ?? throw new MissingFieldException($key);
     }
 }

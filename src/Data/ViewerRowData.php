@@ -23,9 +23,9 @@ final readonly class ViewerRowData
 
         return new self(
             id: $attrs->id(),
-            viewerRef: $attrs->requiredString('viewer_ref'),
-            liveSecondsWatched: $attrs->requiredInt('live_seconds_watched'),
-            onDemandSecondsWatched: $attrs->requiredInt('on_demand_seconds_watched'),
+            viewerRef: $attrs->string('viewer_ref'),
+            liveSecondsWatched: $attrs->int('live_seconds_watched'),
+            onDemandSecondsWatched: $attrs->int('on_demand_seconds_watched'),
             changedAt: $attrs->nullableString('changed_at'),
         );
     }

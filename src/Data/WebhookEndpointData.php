@@ -23,8 +23,8 @@ final readonly class WebhookEndpointData
         public array $subscriptions,
         public string $status,
         public bool $isDefault,
-        public ?string $createdAt,
-        public ?string $updatedAt,
+        public string $createdAt,
+        public string $updatedAt,
         #[SensitiveParameter] public ?string $signingSecret = null,
     ) {}
 
@@ -39,8 +39,8 @@ final readonly class WebhookEndpointData
             subscriptions: array_values($attrs->array('subscriptions')),
             status: $attrs->string('status'),
             isDefault: $attrs->bool('is_default'),
-            createdAt: $attrs->nullableString('created_at'),
-            updatedAt: $attrs->nullableString('updated_at'),
+            createdAt: $attrs->string('created_at'),
+            updatedAt: $attrs->string('updated_at'),
             signingSecret: $attrs->nullableString('signing_secret'),
         );
     }

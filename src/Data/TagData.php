@@ -27,7 +27,7 @@ final readonly class TagData
         return new self(
             id: $attrs->id(),
             name: $attrs->string('name'),
-            teamId: $attrs->requiredInt('team_id'),
+            teamId: $attrs->int('team_id'),
             createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
         );
     }

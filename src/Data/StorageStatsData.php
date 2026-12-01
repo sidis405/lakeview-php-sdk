@@ -14,10 +14,10 @@ final readonly class StorageStatsData
 
     public function __construct(
         public string $id,
-        public ?int $levelBytes,
-        public ?int $ledgerBytes,
-        public ?int $driftBytes,
-        public ?bool $inSync,
+        public int $levelBytes,
+        public int $ledgerBytes,
+        public int $driftBytes,
+        public bool $inSync,
         public ?string $syncedAt,
     ) {}
 
@@ -28,10 +28,10 @@ final readonly class StorageStatsData
 
         return new self(
             id: $attrs->id(),
-            levelBytes: $attrs->nullableInt('level_bytes'),
-            ledgerBytes: $attrs->nullableInt('ledger_bytes'),
-            driftBytes: $attrs->nullableInt('drift_bytes'),
-            inSync: $attrs->nullableBool('in_sync'),
+            levelBytes: $attrs->int('level_bytes'),
+            ledgerBytes: $attrs->int('ledger_bytes'),
+            driftBytes: $attrs->int('drift_bytes'),
+            inSync: $attrs->bool('in_sync'),
             syncedAt: $attrs->nullableString('synced_at'),
         );
     }

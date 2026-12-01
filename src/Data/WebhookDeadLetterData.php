@@ -23,7 +23,7 @@ final readonly class WebhookDeadLetterData
         public int $attemptCount,
         public array $errorHistory,
         public array $payload,
-        public ?string $createdAt,
+        public string $createdAt,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -38,7 +38,7 @@ final readonly class WebhookDeadLetterData
             attemptCount: $attrs->int('attempt_count'),
             errorHistory: $attrs->array('error_history'),
             payload: $attrs->array('payload'),
-            createdAt: $attrs->nullableString('created_at'),
+            createdAt: $attrs->string('created_at'),
         );
     }
 }

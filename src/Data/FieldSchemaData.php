@@ -33,7 +33,7 @@ final readonly class FieldSchemaData
 
         return new self(
             id: $attrs->id(),
-            teamId: $attrs->requiredInt('team_id'),
+            teamId: $attrs->int('team_id'),
             name: $attrs->string('name'),
             isDefault: $attrs->bool('is_default'),
             fields: $fields,

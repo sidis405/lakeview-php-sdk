@@ -104,32 +104,10 @@ it('sets renditions to an empty array when included is absent', function (): voi
 
 // The server omits 'relationships' entirely on a GET without ?include=.
 it('has empty relationship fields when the server omits relationships (default response shape)', function (): void {
+    $data = videoEnvelope()['data'];
+    unset($data['relationships']);
     Saloon::fake([
-        GetVideoRequest::class => MockResponse::make([
-            'data' => [
-                'id' => 'vid-1',
-                'type' => 'videos',
-                'attributes' => [
-                    'team_id' => 42,
-                    'title' => 'Product demo',
-                    'description' => null,
-                    'status' => 'ready',
-                    'archived_at' => null,
-                    'archived_reason' => null,
-                    'orientation' => null,
-                    'duration' => null,
-                    'resolution_width' => null,
-                    'resolution_height' => null,
-                    'file_size' => null,
-                    'mime_type' => null,
-                    'processing_status' => null,
-                    'processing_stages' => null,
-                    'created_at' => '2025-01-15T10:00:00Z',
-                    'updated_at' => '2025-01-15T10:05:00Z',
-                ],
-                'meta' => ['available_actions' => ['reprocess_video']],
-            ],
-        ], 200),
+        GetVideoRequest::class => MockResponse::make(['data' => $data], 200),
     ]);
 
     $connector = fakeConnector();
@@ -191,37 +169,11 @@ it('only hydrates included resources that are referenced in the relationships', 
 });
 
 dataset('envelopeLeakDtos', [
-    'VideoData' => [fn (): VideoData => VideoData::fromJsonApi([
-        'id' => 'vid-x',
-        'type' => 'videos',
-        'attributes' => [
-            'team_id' => 42,
-            'title' => 'Test',
-            'status' => 'ready',
-            'created_at' => '2025-01-01T00:00:00Z',
-            'updated_at' => '2025-01-01T00:00:00Z',
-        ],
-    ])],
-    'LiveStreamData' => [fn (): LiveStreamData => LiveStreamData::fromJsonApi([
-        'id' => 'ls-1',
-        'type' => 'live-streams',
-        'attributes' => ['team_id' => 42, 'title' => 'Launch keynote', 'status' => 'live'],
-    ])],
-    'WebhookEndpointData' => [fn (): WebhookEndpointData => WebhookEndpointData::fromJsonApi([
-        'id' => 'whe-1',
-        'type' => 'webhook-endpoints',
-        'attributes' => ['url' => 'https://example.com/hook', 'subscriptions' => ['video.*'], 'status' => 'active'],
-    ])],
-    'StorageStatsData' => [fn (): StorageStatsData => StorageStatsData::fromJsonApi([
-        'id' => 'storage-status',
-        'type' => 'storage-status',
-        'attributes' => [],
-    ])],
-    'UsageStatsData' => [fn (): UsageStatsData => UsageStatsData::fromJsonApi([
-        'id' => 'team-usage',
-        'type' => 'team-usage',
-        'attributes' => [],
-    ])],
+    'VideoData' => [fn (): VideoData => VideoData::fromJsonApi(videoEnvelope()['data'])],
+    'LiveStreamData' => [fn (): LiveStreamData => LiveStreamData::fromJsonApi(liveStreamResource())],
+    'WebhookEndpointData' => [fn (): WebhookEndpointData => WebhookEndpointData::fromJsonApi(webhookEndpointResource())],
+    'StorageStatsData' => [fn (): StorageStatsData => StorageStatsData::fromJsonApi(storageEnvelope()['data'])],
+    'UsageStatsData' => [fn (): UsageStatsData => UsageStatsData::fromJsonApi(usageEnvelope()['data'])],
 ]);
 
 it('does not expose raw JSON:API envelope fields through toArray() on any resource DTO', function (Closure $hydrate): void {

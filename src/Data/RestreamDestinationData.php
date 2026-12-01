@@ -40,7 +40,7 @@ final readonly class RestreamDestinationData
     {
         $attrs = new WireAttributes($destination);
 
-        return self::fromWire($attrs->requiredString('id'), $attrs);
+        return self::fromWire($attrs->string('id'), $attrs);
     }
 
     private static function fromWire(string $id, WireAttributes $attrs): self

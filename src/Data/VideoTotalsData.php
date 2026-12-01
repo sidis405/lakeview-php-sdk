@@ -47,8 +47,8 @@ final readonly class VideoTotalsData
     {
         return [
             ...self::counts($attrs),
-            'completionRate' => $attrs->requiredFloat('completion_rate'),
-            'averagePercentWatched' => $attrs->requiredFloat('average_percent_watched'),
+            'completionRate' => $attrs->float('completion_rate'),
+            'averagePercentWatched' => $attrs->float('average_percent_watched'),
         ];
     }
 
@@ -56,9 +56,9 @@ final readonly class VideoTotalsData
     private static function counts(WireAttributes $attrs): array
     {
         return [
-            'viewers' => $attrs->requiredInt('viewers'),
-            'plays' => $attrs->requiredInt('plays'),
-            'minutesWatched' => $attrs->requiredFloat('minutes_watched'),
+            'viewers' => $attrs->int('viewers'),
+            'plays' => $attrs->int('plays'),
+            'minutesWatched' => $attrs->float('minutes_watched'),
         ];
     }
 }
