@@ -98,9 +98,7 @@ class ExportsResource extends BaseResource
         ?Closure $onProgress = null,
         int $maxPolls = self::DEFAULT_MAX_POLLS,
     ): ExportDownloadOutcome {
-        $initial = $this->sendFor(new CreateExportRequest($tiers));
-
-        $exportId = $initial->id;
+        $exportId = $this->sendFor(new CreateExportRequest($tiers))->id;
 
         $manifest = $this->waitForExport($exportId, $maxPolls);
 
