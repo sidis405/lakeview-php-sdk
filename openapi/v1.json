@@ -3,7 +3,7 @@
     "info": {
         "title": "Lakeview",
         "version": "0.0.1",
-        "description": "The Lakeview API is a JSON:API service. Every response uses the `application/vnd.api+json`\ncontent type and the standard resource object shape (`type`, `id`, `attributes`,\n`relationships`), with top-level `links` and `meta` where relevant. Errors share one shape,\ndocumented under each operation.\n\n## Authentication\n\nEvery call carries an API token in the `Authorization: Bearer <token>` header. A team\nowner or admin creates tokens in the dashboard under Settings, API tokens. API tokens\ncannot create other tokens through the API.\n\nA token gets its abilities from a preset (`read-only` or `full`) or from a list of\n`resource:verb` abilities. The token value is returned once when it is created. Store it\nthen, because it can't be read again. A call that needs an ability the token lacks returns a\n403 `missing_ability` error.\n\n## Verifying webhook signatures\n\nEvery webhook request Lakeview sends carries a `Signature` header. Its value is the\nHMAC-SHA256 of the raw request body, keyed with the endpoint's signing secret, written as\nlowercase hex. Each webhook endpoint has its own secret. It is returned once, in\n`data.attributes.signing_secret`, when you create the endpoint or rotate its secret with\n`POST /v1/webhook-endpoints/{webhookEndpoint}/secret`.\n\nTo check a request, compute the HMAC over the body exactly as received, before parsing the\nJSON, and compare it with the header using a constant-time comparison. Reject the request\nif they differ. In PHP:\n\n```php\n$expected = hash_hmac('sha256', $rawBody, $signingSecret);\n\nif (! hash_equals($expected, (string) $request->header('Signature'))) {\n    abort(401);\n}\n```\n\nRotating a secret replaces the old one at once, with no overlap, so update your receiver\nwhen you rotate.\n\n## Sparse fieldsets and includes\n\nEvery resource response supports two JSON:API query conventions, so you can ask for exactly\nthe data you need in a single request. They apply uniformly to every endpoint that returns a\nresource, so they are described here once rather than repeated on each operation.\n\n### Sparse fieldsets\n\n`fields[<type>]` limits the attributes returned for a given resource type to a comma separated\nlist. For example, `fields[videos]=title,status` returns only `title` and `status` on `videos`\nresources. The resource schemas mark as required every attribute a resource carries when\nyou send no `fields`; `fields[<type>]` leaves out the other attributes of that type only.\n\n### Compound includes\n\n`include` returns related resources in the same document. A comma separated list includes\nseveral relationships, for example `include=renditions,assets` on a video or\n`include=subject` on an operation. Each endpoint accepts only its own resource's\nrelationships, not nested paths such as `folder.videos`, and answers any other include\nwith a 422 `validation_failed` error on `include`."
+        "description": "The Lakeview API is a JSON:API service. Every response uses the `application/vnd.api+json`\ncontent type and the standard resource object shape (`type`, `id`, `attributes`,\n`relationships`), with top-level `links` and `meta` where relevant. Errors share one shape,\ndocumented under each operation.\n\n## Authentication\n\nEvery call carries an API token in the `Authorization: Bearer <token>` header. A team\nowner or admin creates tokens in the dashboard under Settings, API tokens. API tokens\ncannot create other tokens through the API.\n\nA token gets its abilities from a preset (`read-only`, `full` or `mcp`) or from a list of\n`resource:verb` abilities. The token value is returned once when it is created. Store it\nthen, because it can't be read again. A call that needs an ability the token lacks returns a\n403 `missing_ability` error.\n\n## Verifying webhook signatures\n\nEvery webhook request Lakeview sends carries a `Signature` header. Its value is the\nHMAC-SHA256 of the raw request body, keyed with the endpoint's signing secret, written as\nlowercase hex. Each webhook endpoint has its own secret. It is returned once, in\n`data.attributes.signing_secret`, when you create the endpoint or rotate its secret with\n`POST /v1/webhook-endpoints/{webhookEndpoint}/secret`.\n\nTo check a request, compute the HMAC over the body exactly as received, before parsing the\nJSON, and compare it with the header using a constant-time comparison. Reject the request\nif they differ. In PHP:\n\n```php\n$expected = hash_hmac('sha256', $rawBody, $signingSecret);\n\nif (! hash_equals($expected, (string) $request->header('Signature'))) {\n    abort(401);\n}\n```\n\nRotating a secret replaces the old one at once, with no overlap, so update your receiver\nwhen you rotate.\n\n## Sparse fieldsets and includes\n\nEvery resource response supports two JSON:API query conventions, so you can ask for exactly\nthe data you need in a single request. They apply uniformly to every endpoint that returns a\nresource, so they are described here once rather than repeated on each operation.\n\n### Sparse fieldsets\n\n`fields[<type>]` limits the attributes returned for a given resource type to a comma separated\nlist. For example, `fields[videos]=title,status` returns only `title` and `status` on `videos`\nresources. The resource schemas mark as required every attribute a resource carries when\nyou send no `fields`; `fields[<type>]` leaves out the other attributes of that type only.\n\n### Compound includes\n\n`include` returns related resources in the same document. A comma separated list includes\nseveral relationships, for example `include=renditions,assets` on a video or\n`include=subject` on an operation. Each endpoint accepts only its own resource's\nrelationships, not nested paths such as `folder.videos`, and answers any other include\nwith a 422 `validation_failed` error on `include`."
     },
     "servers": [
         {
@@ -2292,7 +2292,7 @@
         "/v1/videos/{video}/export": {
             "get": {
                 "operationId": "v1.videos.export",
-                "description": "Answers straight away with a presigned download URL for each of the Video's files. The\nSource and any Assets a person uploaded are always included. Renditions and generated\nAssets can be rebuilt from the Source, so they are included only when you ask with\n`?tiers=renditions,assets`. A Video you don't own returns the same 404 as one that\ndoesn't exist.",
+                "description": "Answers straight away with a presigned download URL for each of the Video's files. The\nSource and any Assets a person uploaded are always included. Renditions and generated\nAssets can be rebuilt from the Source, so they are included only when you ask with\n`?tiers=renditions,assets`. A Video you don't own returns the same 404 as one that\ndoesn't exist. A Video staff have taken down returns 409 until they lift the takedown.",
                 "summary": "Export a single Video as a list of presigned download URLs",
                 "tags": [
                     "Exports"
@@ -2424,6 +2424,21 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Staff took the Video down, so its files are not handed out until they lift the takedown (conflict).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
                         "content": {
@@ -2505,7 +2520,7 @@
         "/v1/exports": {
             "post": {
                 "operationId": "v1.exports.store",
-                "description": "Starts an Export of every Video in your Team in the background and returns the Export. Poll\n`GET /exports/{export}` until it has succeeded or failed; the Operations endpoint doesn't\nserve exports. The Source and any Assets a person uploaded are always included. Pass\n`tiers` to add Renditions and generated Assets, which can be rebuilt from the Source.",
+                "description": "Starts an Export of every Video in your Team in the background and returns the Export. A\nVideo staff have taken down is left out. Poll\n`GET /exports/{export}` until it has succeeded or failed; the Operations endpoint doesn't\nserve exports. The Source and any Assets a person uploaded are always included. Pass\n`tiers` to add Renditions and generated Assets, which can be rebuilt from the Source.",
                 "summary": "Start a whole-library export",
                 "tags": [
                     "Exports"
@@ -2678,7 +2693,7 @@
         "/v1/exports/{export}": {
             "get": {
                 "operationId": "v1.exports.show",
-                "description": "Returns the Export's status and counts. The counts are as built: the files of a Video\ndeleted since are left out of the lists but still counted. Its statuses have the same names as an\nOperation's. Once the Export has succeeded, the document `meta` holds the list of download\nURLs. They are signed again on every poll, so poll again to replace an expired URL. An\nExport you don't own returns the same 404 as one that doesn't exist.",
+                "description": "Returns the Export's status and counts. The counts are as built: the files of a Video\ndeleted or taken down since are left out of the lists but still counted. Its statuses have the same names as an\nOperation's. Once the Export has succeeded, the document `meta` holds the list of download\nURLs. They are signed again on every poll, so poll again to replace an expired URL. An\nExport you don't own returns the same 404 as one that doesn't exist.",
                 "summary": "Poll a whole-library Export",
                 "tags": [
                     "Exports"
@@ -16386,7 +16401,7 @@
                         "maxLength": 255
                     },
                     "expiry": {
-                        "description": "How long the link keeps opening, counted from now: `1h`, `24h`, `7d` or `30d`, or\n`none` for a link that never expires. It is a preset choice, not a date.",
+                        "description": "How long the link keeps opening, counted from now: `1h`, `24h`, `7d` or `30d`, or\n`none` for a link that never expires. It is a preset choice, not a date. On the Free\nplan only `1h` and `24h` are accepted.",
                         "examples": [
                             "7d"
                         ],
@@ -16727,7 +16742,7 @@
                         "maxLength": 255
                     },
                     "expiry": {
-                        "description": "How long the link keeps opening, counted from now: `1h`, `24h`, `7d` or `30d`, or\n`none` for a link that never expires. It is a preset choice, not a date.",
+                        "description": "How long the link keeps opening, counted from now: `1h`, `24h`, `7d` or `30d`, or\n`none` for a link that never expires. It is a preset choice, not a date. On the Free\nplan only `1h` and `24h` are accepted.",
                         "examples": [
                             "7d"
                         ],
