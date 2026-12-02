@@ -203,8 +203,7 @@ it('flattens a renditions list response into a list of flat DTOs', function (): 
     expect(array_map(fn (RenditionData $rendition): string => $rendition->id, $list))->toBe(['rnd-1', 'rnd-2']);
 
     $item = $list[0];
-    expect($item)
-        ->and($item->id)->toBe('rnd-1')
+    expect($item->id)->toBe('rnd-1')
         ->and($item->kind)->toBe('video')
         ->and($item->resolutionLabel)->toBe('1080p')
         ->and($item->bitrate)->toBe(5_000_000)
