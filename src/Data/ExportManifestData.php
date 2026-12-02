@@ -45,10 +45,10 @@ final readonly class ExportManifestData
         $counts = $wire->object('counts');
 
         /** @var list<array<string, mixed>> $rawVideos */
-        $rawVideos = is_array($manifest['videos'] ?? null) ? array_values($manifest['videos']) : [];
+        $rawVideos = array_values($wire->nullableArray('videos') ?? []);
 
         /** @var list<array<string, mixed>> $rawObjects */
-        $rawObjects = is_array($manifest['objects'] ?? null) ? array_values($manifest['objects']) : [];
+        $rawObjects = array_values($wire->nullableArray('objects') ?? []);
 
         return new self(
             scope: $export->string('scope'),

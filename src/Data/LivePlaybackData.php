@@ -32,15 +32,13 @@ final readonly class LivePlaybackData
     {
         $attrs = WireAttributes::ofResource($data);
 
-        $transcript = $attrs->nullableArray('transcript');
-
         return new self(
             id: $attrs->id(),
             playable: $attrs->bool('playable'),
             full: $attrs->bool('full'),
             masterUrl: $attrs->nullableString('master_url'),
             whepUrl: $attrs->nullableString('whep_url'),
-            transcript: $transcript !== null ? LiveTranscriptData::fromArray($transcript) : null,
+            transcript: $attrs->nullableInto('transcript', LiveTranscriptData::fromArray(...)),
         );
     }
 }

@@ -141,8 +141,8 @@ final class ApiExceptionFactory
 
     /**
      * Saloon's `json()` throws TypeError when the body decodes to a scalar or null,
-     * because it caches the result in an `array` property. We catch that and treat
-     * the body as empty.
+     * because it caches the result in an `array` property. Such a body, like one that
+     * is not JSON, reads as empty.
      *
      * @return array<mixed>
      */

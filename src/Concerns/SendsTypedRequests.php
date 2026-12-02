@@ -44,16 +44,20 @@ trait SendsTypedRequests
      * walked to its end through empty pages.
      *
      * Pages are counted by position, so an item deleted between two requests moves a
-     * later item onto a page already read, where it is never seen. When `meta.total`
-     * drops below the highest seen in this read, the list is read again from page 1.
-     * An added item only repeats one already read, so a list that grows is not read
-     * again. Busy lists such as delivery attempts grow all the time. A repeated item
-     * is kept once, where and as it was last read. A list that grows past twice page
-     * 1's `last_page` while it is read throws, retryable. The list is read again only
-     * when the total drops. Items added and deleted between the same two pages can
-     * leave it level or higher, and can then hide an item or put one out of the
-     * server's order. A reorder between pages (a renamed Folder) leaves the total
-     * level, and can hide or misorder an item as well.
+     * later item onto a page already read, where it is never seen. So when `meta.total`
+     * drops below the highest total seen in this read, the list is read again from
+     * page 1, up to PAGED_LIST_READS reads in all, and then throws a retryable
+     * ListPagingException.
+     *
+     * A list that grows is not read again, because busy lists such as delivery
+     * attempts grow all the time. An added item only pushes an item already read onto
+     * the next page. That item is kept once, where and as it was last read. A list
+     * that grows past twice page 1's `last_page` while it is read throws a retryable
+     * ListPagingException.
+     *
+     * Two changes go unseen. Items added and deleted between the same two pages can
+     * leave the total level or higher. A reorder between pages (a renamed Folder)
+     * leaves it level. Either can hide an item or put one out of the server's order.
      *
      * @template T of object{id: string}
      *
