@@ -191,25 +191,18 @@ it('returns null URLs when a Video is not yet playable', function (): void {
         ->and($playback->captions)->toBe([]);
 });
 
-it('appends viewer_ref to the playback query when provided', function (): void {
+it('sends viewer_ref in the playback query only when one is given', function (?string $viewerRef): void {
     Saloon::fake([
         GetVideoPlaybackRequest::class => MockResponse::make(playbackEnvelope(), 200),
     ]);
 
-    Lakeview::videos()->playback('vid-1', 'viewer-42');
+    Lakeview::videos()->playback('vid-1', $viewerRef);
 
-    Saloon::assertSent(fn (GetVideoPlaybackRequest $request): bool => $request->query()->get('viewer_ref') === 'viewer-42');
-});
-
-it('omits viewer_ref from the playback query when not provided', function (): void {
-    Saloon::fake([
-        GetVideoPlaybackRequest::class => MockResponse::make(playbackEnvelope(), 200),
-    ]);
-
-    Lakeview::videos()->playback('vid-1');
-
-    Saloon::assertSent(fn (GetVideoPlaybackRequest $request): bool => $request->query()->get('viewer_ref') === null);
-});
+    Saloon::assertSent(fn (GetVideoPlaybackRequest $request): bool => $request->query()->get('viewer_ref') === $viewerRef);
+})->with([
+    'given' => ['viewer-42'],
+    'not given' => [null],
+]);
 
 it('requests caption translations and flattens each language into CaptionTranslationData', function (): void {
     $body = [

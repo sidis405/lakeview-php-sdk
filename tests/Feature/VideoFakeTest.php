@@ -200,10 +200,10 @@ it('flattens a renditions list response into a list of flat DTOs', function (): 
     $connector = fakeConnector();
     $list = $connector->send(new ListVideoRenditionsRequest('vid-1'))->dto();
 
-    expect($list)->toHaveCount(2);
+    expect(array_map(fn (RenditionData $rendition): string => $rendition->id, $list))->toBe(['rnd-1', 'rnd-2']);
 
     $item = $list[0];
-    expect($item)->toBeInstanceOf(RenditionData::class)
+    expect($item)
         ->and($item->id)->toBe('rnd-1')
         ->and($item->kind)->toBe('video')
         ->and($item->resolutionLabel)->toBe('1080p')
@@ -250,19 +250,22 @@ it('Lakeview::videos() returns a VideosResource that sends GetVideoRequest', fun
     expect($video->id)->toBe('vid-1')
         ->and($video->title)->toBe('Product demo');
 
-    Saloon::assertSent(GetVideoRequest::class);
+    Saloon::assertSent(fn (GetVideoRequest $request): bool => $request->resolveEndpoint() === '/videos/vid-1');
 });
 
 it('Lakeview::videos()->renditions() sends ListVideoRenditionsRequest and returns a list of RenditionData', function (): void {
     Saloon::fake([
         ListVideoRenditionsRequest::class => MockResponse::make([
-            'data' => [renditionResource('rnd-1', 'video', '1080p', 5_000_000)],
+            'data' => [
+                renditionResource('rnd-1', 'video', '1080p', 5_000_000),
+                renditionResource('rnd-2', 'video', '720p', 2_500_000),
+            ],
         ], 200),
     ]);
 
     $list = Lakeview::videos()->renditions('vid-1');
 
-    expect($list)->toHaveCount(1);
+    expect(array_map(fn (RenditionData $rendition): string => $rendition->id, $list))->toBe(['rnd-1', 'rnd-2']);
 
-    Saloon::assertSent(ListVideoRenditionsRequest::class);
+    Saloon::assertSent(fn (ListVideoRenditionsRequest $request): bool => $request->resolveEndpoint() === '/videos/vid-1/renditions');
 });

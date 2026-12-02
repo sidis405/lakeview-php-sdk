@@ -50,9 +50,8 @@ it('lists webhook endpoints into a list of flat DTOs', function (): void {
 
     $list = Lakeview::webhookEndpoints()->list();
 
-    expect($list)->toHaveCount(2)
-        ->and($list[0])->toBeInstanceOf(WebhookEndpointData::class)
-        ->and($list[0]->id)->toBe('whe-1');
+    expect(array_map(fn (WebhookEndpointData $endpoint): string => $endpoint->id, $list))->toBe(['whe-1', 'whe-2'])
+        ->and($list[1]->url)->toBe('https://other.test/hook');
 
     Saloon::assertSent(ListWebhookEndpointsRequest::class);
 });
@@ -146,12 +145,10 @@ it('lists webhook dead letters into a list of flat DTOs', function (): void {
 
     $list = Lakeview::webhookEndpoints()->deadLetters();
 
-    expect($list)->toHaveCount(2);
+    expect(array_map(fn (WebhookDeadLetterData $deadLetter): string => $deadLetter->id, $list))->toBe(['dl-1', 'dl-2']);
 
     $first = $list[0];
-    expect($first)->toBeInstanceOf(WebhookDeadLetterData::class)
-        ->and($first->id)->toBe('dl-1')
-        ->and($first->eventId)->toBe('evt-7')
+    expect($first->eventId)->toBe('evt-7')
         ->and($first->eventType)->toBe('video.created')
         ->and($first->attemptCount)->toBe(5)
         ->and($first->errorHistory)->toHaveCount(2)
