@@ -21384,7 +21384,7 @@
                                         },
                                         "meter": {
                                             "type": "string",
-                                            "description": "The Meter: `storage_bytes`, `processing_seconds`, `semantic_queries`, or `live_transcode_minutes` when your Plan includes live streaming.",
+                                            "description": "The Meter: `storage_bytes`, `processing_seconds`, `semantic_queries`, `live_transcode_minutes` when your Plan includes live streaming, or `delivery_bytes`, the video sent to your viewers this billing period, which no Plan limits.",
                                             "examples": [
                                                 "processing_seconds"
                                             ]
