@@ -17,11 +17,7 @@ final readonly class CostMeterData
         public string $unit,
     ) {}
 
-    /**
-     * Every key is required: a missing one throws instead of quietly becoming zero.
-     *
-     * @param  array<string, mixed>  $meter
-     */
+    /** @param  array<string, mixed>  $meter */
     public static function fromArray(array $meter): self
     {
         $wire = new WireAttributes($meter);

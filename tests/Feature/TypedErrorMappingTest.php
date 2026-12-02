@@ -66,10 +66,10 @@ function envelopeFor(string $code, int $status, bool $retryable, ?int $retryAfte
 /**
  * With tries=1 the request is sent once and never retried, so the error response comes straight back.
  */
-function exceptionForEnvelope(array $body, int $status): LakeviewRequestException
+function exceptionForEnvelope(array $body, int $status, array $headers = []): LakeviewRequestException
 {
     Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make($body, $status),
+        GetCapabilitiesRequest::class => MockResponse::make($body, $status, $headers),
     ]);
 
     $connector = fakeConnector(tries: 1);
@@ -209,61 +209,21 @@ it('retries a retryable code up to tries, honoring the server delay between atte
 });
 
 it('honors meta.retry_after_seconds as the minimum backoff', function (): void {
-    Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make(
-            envelopeFor('rate_limited', 429, true, retryAfter: 30),
-            429,
-        ),
-    ]);
-
-    $exception = fakeConnector(tries: 1)
-        ->send(new GetCapabilitiesRequest)
-        ->toException();
+    $exception = exceptionForEnvelope(envelopeFor('rate_limited', 429, true, retryAfter: 30), 429);
 
     expect(fakeConnector()->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
         ->and($this->pauses())->toBe([30000]);
 });
 
 it('honors the Retry-After header when the meta carries no delay', function (): void {
-    Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make(
-            ['errors' => [[
-                'status' => '503',
-                'code' => 'server_error',
-                'title' => 'An unexpected error occurred.',
-                'meta' => ['retryable' => true, 'remediation' => 'Retry.', 'category' => 'server'],
-            ]]],
-            503,
-            ['Retry-After' => '45'],
-        ),
-    ]);
-
-    $exception = fakeConnector(tries: 1)
-        ->send(new GetCapabilitiesRequest)
-        ->toException();
+    $exception = exceptionForEnvelope(envelopeFor('server_error', 503, true), 503, ['Retry-After' => '45']);
 
     expect(fakeConnector()->handleRetry($exception, new GetCapabilitiesRequest))->toBeTrue()
         ->and($this->pauses())->toBe([45000]);
 });
 
 it('respects an explicit meta.retryable false even when the status looks retryable', function (): void {
-    Saloon::fake([
-        GetCapabilitiesRequest::class => MockResponse::make(
-            ['errors' => [[
-                'status' => '503',
-                'code' => 'server_error',
-                'title' => 'An unexpected error occurred.',
-                'meta' => ['retryable' => false, 'remediation' => 'Stop.', 'category' => 'server'],
-            ]]],
-            503,
-        ),
-    ]);
+    $exception = exceptionForEnvelope(envelopeFor('server_error', 503, false), 503);
 
-    $exception = fakeConnector(tries: 1)
-        ->send(new GetCapabilitiesRequest)
-        ->toException();
-
-    $connector = fakeConnector();
-
-    expect($connector->handleRetry($exception, new GetCapabilitiesRequest))->toBeFalse();
+    expect(fakeConnector()->handleRetry($exception, new GetCapabilitiesRequest))->toBeFalse();
 });

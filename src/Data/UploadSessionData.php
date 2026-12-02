@@ -25,12 +25,7 @@ final readonly class UploadSessionData
         public ?CreatedByData $createdBy,
     ) {}
 
-    /**
-     * Required fields have no defaults, so a missing field raises a PHP warning instead of
-     * quietly becoming zero.
-     *
-     * @param  array<string, mixed>  $data
-     */
+    /** @param  array<string, mixed>  $data */
     public static function fromJsonApi(array $data): self
     {
         $attrs = WireAttributes::ofResource($data);

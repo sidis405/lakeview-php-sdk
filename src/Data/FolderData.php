@@ -47,21 +47,21 @@ final readonly class FolderData
         /** @var array<string, mixed> $relationships */
         $relationships = $data['relationships'] ?? [];
 
-        // `included` can also hold the parent folder, so only the resources named
-        // in each relationship are hydrated, not every folder or video in it.
+        // `included` can also hold the parent folder. Only the folders and videos
+        // each relationship names are hydrated, so the parent never shows up as a subfolder.
         $includedIndex = self::indexIncluded($included);
 
         $subfolders = [];
-        foreach (array_column((array) ($relationships['subfolders']['data'] ?? []), 'id') as $rid) {
-            if (isset($includedIndex['folders'][(string) $rid])) {
-                $subfolders[] = self::fromJsonApi($includedIndex['folders'][(string) $rid]);
+        foreach (array_column((array) ($relationships['subfolders']['data'] ?? []), 'id') as $subfolderId) {
+            if (isset($includedIndex['folders'][(string) $subfolderId])) {
+                $subfolders[] = self::fromJsonApi($includedIndex['folders'][(string) $subfolderId]);
             }
         }
 
         $videos = [];
-        foreach (array_column((array) ($relationships['videos']['data'] ?? []), 'id') as $rid) {
-            if (isset($includedIndex['videos'][(string) $rid])) {
-                $videos[] = VideoData::fromJsonApi($includedIndex['videos'][(string) $rid]);
+        foreach (array_column((array) ($relationships['videos']['data'] ?? []), 'id') as $videoId) {
+            if (isset($includedIndex['videos'][(string) $videoId])) {
+                $videos[] = VideoData::fromJsonApi($includedIndex['videos'][(string) $videoId]);
             }
         }
 

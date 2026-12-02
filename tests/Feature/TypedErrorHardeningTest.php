@@ -100,17 +100,14 @@ it('records no sleep when neither meta nor header carries a delay', function ():
     expect(recordedSleepsFor($body, 503))->toBe([]);
 });
 
-it('rounds a fractional retry_after_seconds up to whole seconds', function (): void {
-    $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 1.4]);
+it('waits whole seconds, at most the cap, for a server retry_after_seconds', function (int|float $retryAfter, int $expectedSleep): void {
+    $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => $retryAfter]);
 
-    expect(recordedSleepsFor($body, 429))->toBe([2000]);
-});
-
-it('clamps a retry_after_seconds above the cap to the maximum', function (): void {
-    $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 1000]);
-
-    expect(recordedSleepsFor($body, 429))->toBe([300000]);
-});
+    expect(recordedSleepsFor($body, 429))->toBe([$expectedSleep]);
+})->with([
+    'a fraction, rounded up' => [1.4, 2000],
+    'above the cap, clamped' => [1000, 300000],
+]);
 
 it('clamps a hostile numeric retry_after_seconds on the exception member so a caller cannot hang', function (): void {
     $body = envelopeWithMeta('rate_limited', ['retryable' => true, 'retry_after_seconds' => 9_000_000_000]);

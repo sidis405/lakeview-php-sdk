@@ -124,9 +124,9 @@ final readonly class VideoData
         $includedIndex = self::indexIncluded($included);
 
         $renditions = [];
-        foreach ($renditionIds as $rid) {
-            if (isset($includedIndex['renditions'][$rid])) {
-                $renditions[] = RenditionData::fromJsonApi($includedIndex['renditions'][$rid]);
+        foreach ($renditionIds as $renditionId) {
+            if (isset($includedIndex['renditions'][$renditionId])) {
+                $renditions[] = RenditionData::fromJsonApi($includedIndex['renditions'][$renditionId]);
             }
         }
 
