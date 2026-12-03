@@ -42,6 +42,11 @@ final class ExportDownloader
         $bytesDownloaded = 0;
         $totalObjects = count($manifest->objects);
 
+        // The safety check compares real paths, so the folder has to exist before the first key is checked.
+        if (! is_dir($destinationDir) && ! mkdir($destinationDir, 0755, recursive: true) && ! is_dir($destinationDir)) {
+            throw new RuntimeException("Could not create the destination folder '{$destinationDir}'.");
+        }
+
         foreach ($manifest->objects as $object) {
             $localPath = $this->resolveLocalPath($destinationDir, $object->key);
 
