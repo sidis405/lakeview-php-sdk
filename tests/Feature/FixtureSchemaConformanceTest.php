@@ -51,6 +51,8 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'liveRowPage' => [fn (): array => liveRowPage([liveRow(), liveRow('live-2:2026-11-20', 'live-2', null, ended: false)], 'page-2'), 'get', '/v1/live-rows', 200],
     'viewerRowPage' => [fn (): array => viewerRowPage([viewerRow(), viewerRow('row-2', 'member-2', 0, 42, null)], 'page-2'), 'get', '/v1/videos/{video}/viewers', 200],
     'videoTotalsEnvelope' => [videoTotalsEnvelope(...), 'get', '/v1/videos/{video}/totals', 200],
+    'chaptersEnvelope' => [fn (): array => chaptersEnvelope(), 'put', '/v1/videos/{video}/chapters', 200],
+    'videoEnvelope transcribe anyway' => [fn (): array => videoEnvelope(), 'post', '/v1/videos/{video}/transcribe-anyway', 202],
     'tagsEnvelope' => [tagsEnvelope(...), 'get', '/v1/tags', 200],
     'videoListPage' => [fn (): array => videoListPage([videoEnvelope()['data']], 1, 2), 'get', '/v1/videos', 200],
     'watchLinkResource' => [fn (): array => ['data' => [watchLinkResource()]], 'get', '/v1/videos/{video}/watch-links', 200],

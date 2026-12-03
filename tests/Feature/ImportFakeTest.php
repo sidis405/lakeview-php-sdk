@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\ImportFailureData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Imports\CreateImportRequest;
 use Lakeview\Sdk\Requests\Imports\GetImportRequest;
@@ -27,6 +28,8 @@ it('Lakeview::imports()->createFromUrl() creates an import from a URL and flatte
         ->and($import->rollupLanded)->toBe(0)
         ->and($import->rollupFailed)->toBe(0)
         ->and($import->rollupSkipped)->toBe(0)
+        ->and($import->videoIds)->toBe(['vid-1', 'vid-2'])
+        ->and($import->failures)->toBe([])
         ->and($import->pollAfterSeconds)->toBe(3);
 
     Saloon::assertSent(CreateImportRequest::class);
@@ -49,7 +52,10 @@ it('sends the url in the JSON body', function (): void {
 it('Lakeview::imports()->get() fetches a single import and flattens its rollup counts', function (): void {
     Saloon::fake([
         GetImportRequest::class => MockResponse::make(
-            importEnvelope('succeeded', ['total' => 3, 'landed' => 2, 'failed' => 1, 'skipped' => 0]),
+            importEnvelope('succeeded', ['total' => 6, 'landed' => 3, 'failed' => 3, 'skipped' => 0], [
+                ['reason' => 'unreadable', 'count' => 1],
+                ['reason' => 'too_large', 'count' => 2],
+            ]),
             200
         ),
     ]);
@@ -57,10 +63,14 @@ it('Lakeview::imports()->get() fetches a single import and flattens its rollup c
     $import = Lakeview::imports()->get('op-import-1');
 
     expect($import->status)->toBe('succeeded')
-        ->and($import->rollupTotal)->toBe(3)
-        ->and($import->rollupLanded)->toBe(2)
-        ->and($import->rollupFailed)->toBe(1)
+        ->and($import->rollupTotal)->toBe(6)
+        ->and($import->rollupLanded)->toBe(3)
+        ->and($import->rollupFailed)->toBe(3)
         ->and($import->rollupSkipped)->toBe(0)
+        ->and(array_map(fn (ImportFailureData $failure): array => $failure->toArray(), $import->failures))->toBe([
+            ['reason' => 'unreadable', 'count' => 1],
+            ['reason' => 'too_large', 'count' => 2],
+        ])
         ->and($import->pollAfterSeconds)->toBe(3);
 
     Saloon::assertSent(GetImportRequest::class);
