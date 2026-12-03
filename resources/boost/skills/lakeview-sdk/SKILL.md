@@ -275,6 +275,8 @@ $videos    = Lakeview::videos()->list(notMatchingFields: true);            // on
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
+$tag       = Lakeview::videos()->renameTag($tagId, 'Product demo'); // TagData with the saved name
+Lakeview::videos()->deleteTag($tagId);               // removes it from all Videos
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'tags' => ['marketing']]); // $video->tags is list<string>, cleaned: 'Product Demo' becomes 'product-demo'
 $video     = Lakeview::videos()->update($id, ['title' => 'Updated', 'tags' => []]);
 $video     = Lakeview::videos()->create(['title' => 'Demo', 'field_schema_id' => 12, 'custom_fields' => ['partner' => 'Acme']]); // without field_schema_id, your Team's default schema; field_schema_id needs custom_fields with it
@@ -288,6 +290,9 @@ $operation = Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts); /
 $playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData; captions is list<CaptionData>, audioTracks list<PlaybackAudioTrackData>
 $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
 $chapters  = Lakeview::videos()->replaceChapters($id, [['start' => 0, 'title' => 'Welcome'], ['start' => 90, 'title' => 'Demo', 'description' => 'Optional']]); // ChaptersData; chapters is list<ChapterData> (start, end, title, description). Send the whole list in time order, first at 0. A later processing run never replaces saved chapters; [] removes them, and a later run may then add generated ones
+$transcript = Lakeview::videos()->transcript($id);   // TranscriptData with version and timed segments
+$updated   = Lakeview::videos()->correctTranscript($id, $transcript->version, [['id' => $segmentId, 'text' => 'Welcome back.']]); // send only changed segments
+$file      = Lakeview::videos()->exportTranscript($id, 'vtt'); // TranscriptExportData with filename and content; txt, srt, vtt or json
 $cost      = Lakeview::videos()->previewTranscribeAnyway($id); // CostEnvelopeData; starts nothing
 $video     = Lakeview::videos()->transcribeAnyway($id); // VideoData, with the run only queued: the transcript and captions appear in its assets later. For a Video Lakeview heard no speech in; 422 unless that check skipped it, or an earlier forced run failed or was refused by spending limits. A 503 `provider_budget_exhausted` is retryable after its delay
 $video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder

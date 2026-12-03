@@ -43,6 +43,9 @@ use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\TagData;
 use Lakeview\Sdk\Data\TeamEmbedOriginsData;
 use Lakeview\Sdk\Data\TeamOverageBudgetData;
+use Lakeview\Sdk\Data\TranscriptData;
+use Lakeview\Sdk\Data\TranscriptExportData;
+use Lakeview\Sdk\Data\TranscriptSegmentData;
 use Lakeview\Sdk\Data\UploadPlan;
 use Lakeview\Sdk\Data\UploadProgress;
 use Lakeview\Sdk\Data\UploadResult;
@@ -252,6 +255,27 @@ function dtoSchemaMappings(): array
             'label' => 'ImportOperationResource.failures.items',
             'mode' => 'flat',
             'path' => [...$componentsBase, 'ImportOperationResource', 'properties', 'attributes', 'properties', 'failures', 'items'],
+            'aliases' => [],
+        ],
+        'TranscriptData' => [
+            'dto' => TranscriptData::class,
+            'label' => 'TranscriptResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'TranscriptResource'],
+            'aliases' => [],
+        ],
+        'TranscriptExportData' => [
+            'dto' => TranscriptExportData::class,
+            'label' => 'TranscriptExportResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'TranscriptExportResource'],
+            'aliases' => [],
+        ],
+        'TranscriptSegmentData' => [
+            'dto' => TranscriptSegmentData::class,
+            'label' => 'TranscriptResource.segments.items',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'TranscriptResource', 'properties', 'attributes', 'properties', 'segments', 'items'],
             'aliases' => [],
         ],
         'ChaptersData' => [
