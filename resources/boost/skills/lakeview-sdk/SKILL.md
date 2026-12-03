@@ -187,7 +187,7 @@ $cancelled = Lakeview::operations()->cancel($operationId); // OperationData
 | `Lakeview::videos()->reprocess($id)` | `OperationData` |
 | `Lakeview::videos()->retryFailed($id)` | `OperationData` |
 | `Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts)` | `OperationData` |
-| `Lakeview::imports()->createFromUrl($url)` | `ImportData` (poll via `imports()->get($importId)`, not `operations()->wait()`) |
+| `Lakeview::imports()->createFromUrl($url)` | `ImportData` (poll via `imports()->get($importId)`, not `operations()->wait()`); `videoIds` lists the Videos it has put in your library, `failures` is `list<ImportFailureData>` (`reason`, `count`) |
 | `Lakeview::imports()->retry($importId)` | `ImportData`: fetches the failed files of a finished Import again; poll it the same way |
 | `Lakeview::exports()->library(...)` | export outcome after polling |
 
@@ -287,6 +287,9 @@ $operation = Lakeview::videos()->retryFailed($id);     // OperationData
 $operation = Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts); // OperationData; the new file's upload session and its part ETags
 $playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData; captions is list<CaptionData>, audioTracks list<PlaybackAudioTrackData>
 $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
+$chapters  = Lakeview::videos()->replaceChapters($id, [['start' => 0, 'title' => 'Welcome'], ['start' => 90, 'title' => 'Demo', 'description' => 'Optional']]); // ChaptersData; chapters is list<ChapterData> (start, end, title, description). Send the whole list in time order, first at 0; [] removes them. A later processing run never replaces saved chapters
+$cost      = Lakeview::videos()->previewTranscribeAnyway($id); // CostEnvelopeData; starts nothing
+$video     = Lakeview::videos()->transcribeAnyway($id); // VideoData; transcribes a Video Lakeview heard no speech in. 422 unless that check skipped it or an earlier forced run failed
 $video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder
 $links     = Lakeview::videos()->watchLinks($id);    // list<WatchLinkData>, active links only, url is null
 $link      = Lakeview::videos()->createWatchLink($id, ['expiry' => '7d', 'label' => 'Client', 'viewer_watermark' => 'client@example.com']);
@@ -397,7 +400,7 @@ $secret   = Lakeview::webhookEndpoints()->rotateSecret($endpoint->id); // Webhoo
             Lakeview::webhookEndpoints()->delete($endpoint->id);       // void; 204
 $dead     = Lakeview::webhookEndpoints()->deadLetters();   // list<WebhookDeadLetterData>: deliveries that failed on every retry (all pages)
 $replayed = Lakeview::webhookEndpoints()->replayDeadLetter($dead[0]->id); // resends the payload as it was first sent
-$attempts = Lakeview::webhookEndpoints()->deliveryAttempts(); // list<WebhookDeliveryAttemptData> (all pages)
+$attempts = Lakeview::webhookEndpoints()->deliveryAttempts(); // list<WebhookDeliveryAttemptData> (all pages); `event` names the event each attempt delivered
 ```
 
 `Lakeview\Sdk\WebhookEvent` has one constant for every event an endpoint can subscribe to (`WebhookEvent::VIDEO_CREATED` is `video.created`, `WebhookEvent::LIVESTREAM_WENT_LIVE` is `livestream.went_live`). Use them in `subscriptions` and when matching the `event` of a delivery; the wildcards (`*`, `video.*`) stay plain strings.

@@ -8,10 +8,13 @@ use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\DeleteVideoRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoPlaybackRequest;
+use Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest;
+use Lakeview\Sdk\Requests\Videos\ReplaceVideoChaptersRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
 use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
 use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
 use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
+use Lakeview\Sdk\Requests\Videos\TranscribeVideoAnywayRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
 use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use Saloon\Enums\Method;
@@ -271,5 +274,83 @@ it('sends probe_metadata audio track labels and languages in a body the spec acc
             ->toBeTrue(OpenApiSpec::explain(OpenApiSpec::validateComponent($body, 'ReplaceVideoSourceData')));
 
         return $body['source_metadata']['probe_metadata'] === $probe;
+    });
+});
+
+it('replaces a Video\'s chapters and reads the stored list into ChaptersData', function (): void {
+    $body = chaptersEnvelope();
+    Saloon::fake([ReplaceVideoChaptersRequest::class => MockResponse::make($body, 200)]);
+
+    $chapters = Lakeview::videos()->replaceChapters('vid/1', [
+        ['start' => 0, 'title' => 'Welcome'],
+        ['start' => 90.5, 'title' => 'Product demo', 'description' => 'Maya shows the new dashboard.'],
+    ]);
+
+    expect($chapters->id)->toBe('vid-1')
+        ->and($chapters->chapters[0]->toArray())->toBe(['start' => 0.0, 'end' => 90.5, 'title' => 'Welcome', 'description' => null])
+        ->and($chapters->chapters[1]->toArray())->toBe(['start' => 90.5, 'end' => 600.0, 'title' => 'Product demo', 'description' => 'Maya shows the new dashboard.']);
+
+    Saloon::assertSent(function (ReplaceVideoChaptersRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::PUT
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid%2F1/chapters'
+            && $sent->headers()->get('Idempotency-Key') === $request->idempotencyKey()
+            && $sent->body()->all() === ['chapters' => [
+                ['start' => 0, 'title' => 'Welcome'],
+                ['start' => 90.5, 'title' => 'Product demo', 'description' => 'Maya shows the new dashboard.'],
+            ]];
+    });
+});
+
+it('sends an empty chapter list to remove a Video\'s chapters', function (): void {
+    Saloon::fake([ReplaceVideoChaptersRequest::class => MockResponse::make(chaptersEnvelope([]), 200)]);
+
+    $chapters = Lakeview::videos()->replaceChapters('vid-1', []);
+
+    expect($chapters->chapters)->toBe([]);
+    Saloon::assertSent(fn (ReplaceVideoChaptersRequest $request): bool => $request->body()->all() === ['chapters' => []]);
+});
+
+it('sends a Video for transcription anyway and returns the Video', function (): void {
+    Saloon::fake([TranscribeVideoAnywayRequest::class => MockResponse::make(videoEnvelope(), 202)]);
+
+    $video = Lakeview::videos()->transcribeAnyway('vid/1');
+
+    expect($video->id)->toBe('vid-1');
+
+    Saloon::assertSent(function (TranscribeVideoAnywayRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::POST
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid%2F1/transcribe-anyway'
+            && $sent->headers()->get('Idempotency-Key') === $request->idempotencyKey()
+            && $sent->headers()->get('Prefer') === null;
+    });
+});
+
+it('previews the cost of transcribing anyway as a dry run that starts nothing', function (): void {
+    $body = ['meta' => ['dry_run' => true, 'cost' => [
+        'meters' => [],
+        'would_incur_overage' => false,
+        'would_cross_budget' => false,
+        'verdict' => 'allowed',
+        'reason' => null,
+        'estimated_cost' => null,
+    ]]];
+    expect($body)->toMatchResponseSchema('post', '/v1/videos/{video}/transcribe-anyway', 200);
+    Saloon::fake([PreviewTranscribeVideoAnywayRequest::class => MockResponse::make($body, 200)]);
+
+    $cost = Lakeview::videos()->previewTranscribeAnyway('vid-1');
+
+    expect($cost->verdict)->toBe('allowed')
+        ->and($cost->meters)->toBe([]);
+
+    Saloon::assertSent(function (PreviewTranscribeVideoAnywayRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::POST
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid-1/transcribe-anyway'
+            && $sent->headers()->get('Prefer') === 'dry-run';
     });
 });

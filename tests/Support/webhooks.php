@@ -44,6 +44,7 @@ function webhookDeliveryAttemptResource(string $id, array $attributeOverrides = 
         'type' => 'webhook-delivery-attempts',
         'attributes' => array_merge([
             'event_id' => 'evt-7',
+            'event' => 'video.updated',
             'attempt_number' => 1,
             'http_status_code' => 200,
             'response_time_ms' => 142,

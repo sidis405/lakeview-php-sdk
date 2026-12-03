@@ -27,6 +27,8 @@ it('Lakeview::imports()->createFromUrl() creates an import from a URL and flatte
         ->and($import->rollupLanded)->toBe(0)
         ->and($import->rollupFailed)->toBe(0)
         ->and($import->rollupSkipped)->toBe(0)
+        ->and($import->videoIds)->toBe(['vid-1', 'vid-2'])
+        ->and($import->failures)->toBe([])
         ->and($import->pollAfterSeconds)->toBe(3);
 
     Saloon::assertSent(CreateImportRequest::class);

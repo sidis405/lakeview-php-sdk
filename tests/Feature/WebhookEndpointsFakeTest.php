@@ -191,6 +191,7 @@ it('lists delivery attempts and maps nullable fields', function (): void {
     $ok = $list[0];
     expect($ok)->toBeInstanceOf(WebhookDeliveryAttemptData::class)
         ->and($ok->id)->toBe('da-1')
+        ->and($ok->event)->toBe('video.updated')
         ->and($ok->attemptNumber)->toBe(1)
         ->and($ok->httpStatusCode)->toBe(200)
         ->and($ok->responseTimeMs)->toBe(142)

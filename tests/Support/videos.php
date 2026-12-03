@@ -166,6 +166,8 @@ function importEnvelope(string $status, array $rollup): array
                 'type' => 'import',
                 'status' => $status,
                 'rollup' => $rollup,
+                'video_ids' => ['vid-1', 'vid-2'],
+                'failures' => [],
                 'team_id' => 42,
                 'created_by' => ['type' => 'api_key', 'id' => 7],
             ],
@@ -255,4 +257,21 @@ function tagsEnvelope(): array
         ['id' => 'onboarding', 'type' => 'tags', 'attributes' => ['name' => 'onboarding', 'team_id' => 42, 'created_by' => ['type' => 'api_key', 'id' => 7]]],
         ['id' => 'product-demo', 'type' => 'tags', 'attributes' => ['name' => 'product-demo', 'team_id' => 42, 'created_by' => null]],
     ]];
+}
+
+/** @param  list<array{start: int|float, end: int|float, title: string, description: ?string}>|null  $chapters */
+function chaptersEnvelope(?array $chapters = null): array
+{
+    return [
+        'data' => [
+            'id' => 'vid-1',
+            'type' => 'chapters',
+            'attributes' => [
+                'chapters' => $chapters ?? [
+                    ['start' => 0, 'end' => 90.5, 'title' => 'Welcome', 'description' => null],
+                    ['start' => 90.5, 'end' => 600, 'title' => 'Product demo', 'description' => 'Maya shows the new dashboard.'],
+                ],
+            ],
+        ],
+    ];
 }

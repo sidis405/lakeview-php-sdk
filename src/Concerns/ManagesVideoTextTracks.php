@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Concerns;
+
+use Lakeview\Sdk\Data\CaptionTranslationData;
+use Lakeview\Sdk\Data\ChaptersData;
+use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest;
+use Lakeview\Sdk\Requests\Videos\ReplaceVideoChaptersRequest;
+use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
+use Lakeview\Sdk\Requests\Videos\TranscribeVideoAnywayRequest;
+use Lakeview\Sdk\Resources\VideosResource;
+
+/**
+ * The chapter, transcription and caption translation methods of {@see VideosResource}, kept here so that file
+ * stays readable.
+ *
+ * @internal
+ */
+trait ManagesVideoTextTracks
+{
+    use SendsTypedRequests;
+
+    /**
+     * Translates the captions of the primary audio track, or of `$audioTrackId` when given.
+     * A language that already has a caption comes back `skipped`; pass `$retranslate` to
+     * translate it again. A caption a human edited comes back `requires_confirmation`;
+     * pass `$force` as well to overwrite it.
+     *
+     * @param  list<string>  $targetLanguages  BCP-47 language tags, e.g. `['fr', 'pt-BR']`.
+     * @return list<CaptionTranslationData>
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function requestCaptionTranslations(
+        string $videoId,
+        array $targetLanguages,
+        ?string $audioTrackId = null,
+        bool $retranslate = false,
+        bool $force = false,
+    ): array {
+        return $this->sendFor(new RequestCaptionTranslationRequest($videoId, [
+            'target_languages' => $targetLanguages,
+            'audio_track_id' => $audioTrackId,
+            'retranslate' => $retranslate,
+            'force' => $force,
+        ]));
+    }
+
+    /**
+     * Stores `$chapters` as the Video's whole chapter list, in place of the ones it has.
+     * Send every chapter in time order: the first starts at 0, and each one ends where the
+     * next starts. An empty list removes the chapters. A later processing run never replaces
+     * chapters saved here. The Video must have finished processing.
+     *
+     * @param  list<array{start: int|float, title: string, description?: ?string}>  $chapters  `start` is in seconds.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function replaceChapters(string $videoId, array $chapters): ChaptersData
+    {
+        return $this->sendFor(new ReplaceVideoChaptersRequest($videoId, ['chapters' => $chapters]));
+    }
+
+    /**
+     * Lakeview does not transcribe a Video it heard no speech in. This sends the primary
+     * audio track for transcription anyway, and records transcription cost. The server
+     * refuses with a 422 unless that check skipped the track, or an earlier forced run
+     * failed or was refused by spending limits. The transcript and captions appear in the
+     * Video's assets when the run finishes.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function transcribeAnyway(string $videoId): VideoData
+    {
+        return $this->sendFor(new TranscribeVideoAnywayRequest($videoId));
+    }
+
+    /**
+     * What `transcribeAnyway()` would cost, without starting anything. `verdict` says
+     * whether the run may start.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function previewTranscribeAnyway(string $videoId): CostEnvelopeData
+    {
+        return $this->sendFor(new PreviewTranscribeVideoAnywayRequest($videoId));
+    }
+}

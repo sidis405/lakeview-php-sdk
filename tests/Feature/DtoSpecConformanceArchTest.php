@@ -8,6 +8,8 @@ use Lakeview\Sdk\Data\AudioTrackData;
 use Lakeview\Sdk\Data\CapabilityData;
 use Lakeview\Sdk\Data\CaptionData;
 use Lakeview\Sdk\Data\CaptionTranslationData;
+use Lakeview\Sdk\Data\ChapterData;
+use Lakeview\Sdk\Data\ChaptersData;
 use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\CostMeterData;
 use Lakeview\Sdk\Data\CreatedByData;
@@ -21,6 +23,7 @@ use Lakeview\Sdk\Data\FieldSchemaData;
 use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\ImportData;
+use Lakeview\Sdk\Data\ImportFailureData;
 use Lakeview\Sdk\Data\LiveBridgeData;
 use Lakeview\Sdk\Data\LiveHostPreviewGrantData;
 use Lakeview\Sdk\Data\LivePlaybackData;
@@ -242,6 +245,27 @@ function dtoSchemaMappings(): array
             'label' => 'CaptionTranslationResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'CaptionTranslationResource'],
+            'aliases' => [],
+        ],
+        'ImportFailureData' => [
+            'dto' => ImportFailureData::class,
+            'label' => 'ImportOperationResource.failures.items',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'ImportOperationResource', 'properties', 'attributes', 'properties', 'failures', 'items'],
+            'aliases' => [],
+        ],
+        'ChaptersData' => [
+            'dto' => ChaptersData::class,
+            'label' => 'ChaptersResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'ChaptersResource'],
+            'aliases' => [],
+        ],
+        'ChapterData' => [
+            'dto' => ChapterData::class,
+            'label' => 'ChaptersResource.chapters.items',
+            'mode' => 'flat',
+            'path' => [...$componentsBase, 'ChaptersResource', 'properties', 'attributes', 'properties', 'chapters', 'items'],
             'aliases' => [],
         ],
         'StorageStatsData' => [

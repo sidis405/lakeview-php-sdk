@@ -169,7 +169,7 @@ dataset('specOperations', array_map(
 ));
 
 /**
- * The upload create and its dry-run cost preview both send POST /uploads. Any other
+ * A write and its dry-run cost preview send the same method and path. Any other
  * two requests with the same method and path fail as a likely wrong route.
  *
  * @var array<string, list<string>>
@@ -178,6 +178,10 @@ const MODULE_K_EXPECTED_SHARED_SIGNATURES = [
     'POST /uploads' => [
         Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest::class,
         Lakeview\Sdk\Requests\Uploads\PreviewUploadSessionRequest::class,
+    ],
+    'POST /videos/{}/transcribe-anyway' => [
+        Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest::class,
+        Lakeview\Sdk\Requests\Videos\TranscribeVideoAnywayRequest::class,
     ],
 ];
 

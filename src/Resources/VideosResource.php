@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\ManagesVideoTextTracks;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
-use Lakeview\Sdk\Data\CaptionTranslationData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
@@ -29,13 +29,13 @@ use Lakeview\Sdk\Requests\Videos\ListWatchLinksRequest;
 use Lakeview\Sdk\Requests\Videos\MoveVideoToFolderRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
 use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
-use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
 use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
 use Saloon\Http\BaseResource;
 
 class VideosResource extends BaseResource
 {
+    use ManagesVideoTextTracks;
     use SendsTypedRequests;
 
     /**
@@ -269,32 +269,5 @@ class VideosResource extends BaseResource
     public function playback(string $videoId, ?string $viewerRef = null): PlaybackData
     {
         return $this->sendFor(new GetVideoPlaybackRequest($videoId, $viewerRef));
-    }
-
-    /**
-     * Translates the captions of the primary audio track, or of `$audioTrackId` when given.
-     * A language that already has a caption comes back `skipped`; pass `$retranslate` to
-     * translate it again. A caption a human edited comes back `requires_confirmation`;
-     * pass `$force` as well to overwrite it.
-     *
-     * @param  list<string>  $targetLanguages  BCP-47 language tags, e.g. `['fr', 'pt-BR']`.
-     * @return list<CaptionTranslationData>
-     *
-     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
-     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     */
-    public function requestCaptionTranslations(
-        string $videoId,
-        array $targetLanguages,
-        ?string $audioTrackId = null,
-        bool $retranslate = false,
-        bool $force = false,
-    ): array {
-        return $this->sendFor(new RequestCaptionTranslationRequest($videoId, [
-            'target_languages' => $targetLanguages,
-            'audio_track_id' => $audioTrackId,
-            'retranslate' => $retranslate,
-            'force' => $force,
-        ]));
     }
 }
