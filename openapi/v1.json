@@ -16474,7 +16474,7 @@
                         "properties": {
                             "ability": {
                                 "type": "string",
-                                "description": "The ability an API token needs to perform the action.",
+                                "description": "An ability that lets an API token perform the action. Where the action accepts any one of several abilities, this is the first one your token holds.",
                                 "enum": [
                                     "videos:read",
                                     "videos:write",
@@ -19458,7 +19458,7 @@
                             },
                             "dvr_mode": {
                                 "type": "boolean",
-                                "description": "Whether the stream is kept as a Video when it ends. A `normal` stream keeps every\nsegment as it runs and archives them into the Video; a `realtime` stream gets its\nVideo from the meeting recording instead. With it off, no Video is made.",
+                                "description": "Whether the stream is kept as a Video when it ends. A `normal` stream keeps every\nsegment as it runs and archives them into the Video; a `realtime` meeting stream\ngets its Video from the meeting recording instead. With it off, no Video is made.\nIt is always off for a Shorelive Studio stream, whose replay Shorelive uploads from\nthe Studio's own recording, so `video_url` stays null.",
                                 "examples": [
                                     true
                                 ]
@@ -19893,7 +19893,7 @@
                             },
                             "dvr_mode": {
                                 "type": "boolean",
-                                "description": "Whether the stream is kept as a Video when it ends. A `normal` stream keeps every\nsegment as it runs and archives them into the Video; a `realtime` stream gets its\nVideo from the meeting recording instead. With it off, no Video is made.",
+                                "description": "Whether the stream is kept as a Video when it ends. A `normal` stream keeps every\nsegment as it runs and archives them into the Video; a `realtime` meeting stream\ngets its Video from the meeting recording instead. With it off, no Video is made.\nIt is always off for a Shorelive Studio stream, whose replay Shorelive uploads from\nthe Studio's own recording, so `video_url` stays null.",
                                 "examples": [
                                     true
                                 ]
