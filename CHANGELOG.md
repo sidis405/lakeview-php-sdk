@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.2...v0.14.3) (2026-12-03)
+
+
+### Features
+
+* usage meters carry their unit, and live playback names the viewer past the realtime limit ([#221](https://github.com/sidis405/lakeview-php-sdk/issues/221)) ([5b1373f](https://github.com/sidis405/lakeview-php-sdk/commit/5b1373f0bf43568fbe8d6bab222f0a202426d856))
+
+
+### Documentation
+
+* a full realtime stream means people watching now, so ask again after a minute ([#220](https://github.com/sidis405/lakeview-php-sdk/issues/220)) ([50e7a82](https://github.com/sidis405/lakeview-php-sdk/commit/50e7a82c06a83c5d9f5999ba4672662b9fac88bc))
+
 ## [0.14.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.1...v0.14.2) (2026-12-03)
 
 
