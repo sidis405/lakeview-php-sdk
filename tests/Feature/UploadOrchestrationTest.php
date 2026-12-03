@@ -15,6 +15,7 @@ use Lakeview\Sdk\Requests\Uploads\FinalizeUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\GetUploadSessionRequest;
 use Lakeview\Sdk\Requests\Uploads\ResumeUploadSessionRequest;
 use Lakeview\Sdk\Resources\UploadsResource;
+use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 use Lakeview\Sdk\Upload\MultipartUploader;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
@@ -55,16 +56,18 @@ it('runs the full multipart flow from a file path and returns the created Video'
     Saloon::assertSent(FinalizeUploadSessionRequest::class);
 });
 
-it('derives the create payload (file_name, file_size, content_type) from the file path', function (): void {
+it('derives the create payload (file_name, file_size, content_type) from the file path', function (string $ending, string $contentType): void {
     Saloon::fake([
         CreateUploadSessionRequest::class => MockResponse::make(uploadPlanEnvelope([1, 2, 3]), 201),
         FinalizeUploadSessionRequest::class => MockResponse::make(finalizedVideoEnvelope(), 201),
     ]);
 
-    $file = tempUploadFile('0123456789', '.mp4');
+    $file = tempUploadFile('0123456789', $ending);
     uploadsResource()->start($file);
 
-    Saloon::assertSent(function ($request) use ($file): bool {
+    expect(OpenApiSpec::node(['components', 'schemas', 'VideoMimeType', 'enum']))->toContain($contentType);
+
+    Saloon::assertSent(function ($request) use ($file, $contentType): bool {
         if (! $request instanceof CreateUploadSessionRequest) {
             return false;
         }
@@ -73,11 +76,19 @@ it('derives the create payload (file_name, file_size, content_type) from the fil
 
         expect($body['file_name'])->toBe(basename($file))
             ->and($body['file_size'])->toBe(10)
-            ->and($body['content_type'])->toBe('video/mp4');
+            ->and($body['content_type'])->toBe($contentType);
 
         return true;
     });
-});
+})->with([
+    'mp4' => ['.mp4', 'video/mp4'],
+    'webm' => ['.webm', 'video/webm'],
+    'mov' => ['.mov', 'video/quicktime'],
+    'qt' => ['.qt', 'video/quicktime'],
+    'mkv' => ['.mkv', 'video/x-matroska'],
+    'ts' => ['.ts', 'video/mp2t'],
+    'an upper-case ending' => ['.TS', 'video/mp2t'],
+]);
 
 it('throws when the content type cannot be derived and no override is given', function (): void {
     $resource = uploadsResource();
