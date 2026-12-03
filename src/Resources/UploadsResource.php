@@ -200,6 +200,7 @@ class UploadsResource extends BaseResource
             'webm' => 'video/webm',
             'mov', 'qt' => 'video/quicktime',
             'mkv' => 'video/x-matroska',
+            'ts' => 'video/mp2t',
             default => throw new InvalidArgumentException(
                 "Cannot determine content type for file extension '{$extension}'. Pass an explicit \$contentType to uploads()->start()."
             ),

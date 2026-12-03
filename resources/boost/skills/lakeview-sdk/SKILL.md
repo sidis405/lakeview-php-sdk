@@ -100,7 +100,7 @@ $result = Lakeview::uploads()->start(
 $video = $result->video; // $result->isComplete() is false when paused
 ```
 
-Supported content types auto-detected from extension: `video/mp4`, `video/webm`, `video/quicktime` (`.mov`/`.qt`), `video/x-matroska` (`.mkv`). Pass an explicit `$contentType` for any other extension.
+Supported content types auto-detected from extension: `video/mp4`, `video/webm`, `video/quicktime` (`.mov`/`.qt`), `video/x-matroska` (`.mkv`), `video/mp2t` (`.ts`). Pass an explicit `$contentType` for any other extension.
 
 ### Resume an interrupted upload
 
