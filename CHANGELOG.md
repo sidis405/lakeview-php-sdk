@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.0...v0.14.1) (2026-12-03)
+
+
+### Features
+
+* reserve() takes source studio for a Shorelive Studio stream on the realtime tier ([#215](https://github.com/sidis405/lakeview-php-sdk/issues/215)) ([b34e052](https://github.com/sidis405/lakeview-php-sdk/commit/b34e0527de159558230358651bdd4d089b74540c))
+
+
+### Bug Fixes
+
+* create a missing destination folder before downloading an export ([#214](https://github.com/sidis405/lakeview-php-sdk/issues/214)) ([dbd2860](https://github.com/sidis405/lakeview-php-sdk/commit/dbd28602fb1f882d9ca8013fc0754a4581bda950))
+* read a page-numbered list again when rows are deleted between pages ([#208](https://github.com/sidis405/lakeview-php-sdk/issues/208)) ([eb761c1](https://github.com/sidis405/lakeview-php-sdk/commit/eb761c13cf1c861f64720aaa7f3ae2e78c17d801))
+
 ## [0.14.0](https://github.com/sidis405/lakeview-php-sdk/compare/v0.13.1...v0.14.0) (2026-12-01)
 
 
