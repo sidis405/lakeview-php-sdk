@@ -18521,14 +18521,14 @@
                         "properties": {
                             "playable": {
                                 "type": "boolean",
-                                "description": "Whether the stream can be played now. When false, both URLs are null, and\n`full` says whether that is because a `realtime` stream is full.",
+                                "description": "Whether the stream can be played now. When false, both URLs are null, and\n`full` says whether that is because a `realtime` stream is full. A `realtime`\nviewer past the limit still gets true, with the normal-latency HLS.",
                                 "examples": [
                                     true
                                 ]
                             },
                             "full": {
                                 "type": "boolean",
-                                "description": "True when a live `realtime` stream or its box is full right now, so it is not\nplayable. By default a stream takes 200 people watching at once, and its box 300\nacross its realtime streams. A viewer who leaves frees the place within about a\nminute, so ask again after a minute. Always false for a `normal` stream.",
+                                "description": "True when a live `realtime` stream or its box is full right now, so it is not\nplayable. By default a stream takes 200 people watching at once, and its box 300\nacross its realtime streams. Past that, a viewer normally gets the stream's\nnormal-latency HLS in `master_url` instead, and `full` stays false; `full` is true\nonly when that copy is not available. A viewer who leaves frees the place within\nabout a minute, so ask again after a minute. Always false for a `normal` stream.",
                                 "examples": [
                                     false
                                 ]
@@ -18538,7 +18538,7 @@
                                     "string",
                                     "null"
                                 ],
-                                "description": "The short-lived HLS playback URL. For a `normal` stream it is set while the\nstream is live and for a short time after it ends, so players can finish the last\nsegments. For a `realtime` stream it is a low-latency HLS URL, set only while the\nstream is live.",
+                                "description": "The short-lived HLS playback URL. For a `normal` stream it is set while the\nstream is live and for a short time after it ends, so players can finish the last\nsegments. For a `realtime` stream it is a low-latency HLS URL, set only while the\nstream is live. When a `realtime` stream is at its limit of people watching, it is\nthe stream's normal-latency HLS instead (about 15 seconds behind), with `whep_url`\nnull. Ask again at the next renewal: a viewer gets low latency once a place frees.",
                                 "examples": [
                                     "https://play.withlakeview.com/eyJhbGciOiJFZERTQSJ9.eyJsaWQiOiIwMWpoOHI3czl0MHYxdzJ4M3k0ejVhNmI3YyJ9.4f2a9c/hls/master.m3u8"
                                 ]
@@ -18548,7 +18548,7 @@
                                     "string",
                                     "null"
                                 ],
-                                "description": "The WebRTC (WHEP) playback URL for a live `realtime` stream. Play this first and\nfall back to `master_url`. Always null for a `normal` stream.",
+                                "description": "The WebRTC (WHEP) playback URL for a live `realtime` stream. Play this first and\nfall back to `master_url`. Null for a `realtime` viewer past the limit, who plays\nthe normal-latency HLS in `master_url`. Always null for a `normal` stream.",
                                 "examples": [
                                     "https://relay.withlakeview.com:8443/relay/01jh8r7s9t0v1w2x3y4z5a6b7c/whep?token=4f2a9c&expires=1768473600"
                                 ]
@@ -21404,12 +21404,13 @@
                         "properties": {
                             "meters": {
                                 "type": "array",
-                                "description": "Usage so far this billing period, one entry per Meter. `used` and `cap` are in the\nMeter's own unit (bytes for storage, seconds for processing); a null `cap` means\nunlimited. `projected` estimates `used` at the end of the period, and is null for\nstorage and while nothing has been used. `projected_overage` is true when that\nestimate goes past `cap`.",
+                                "description": "Usage so far this billing period, one entry per Meter. `used` and `cap` are in the\nMeter's own `unit`: `bytes` for storage, `seconds` for processing, and\n`centi-weighted-minutes` for live streaming, which is hundredths of a minute times the\nstream's weight (1 for a normal stream), so 1000 is 10 minutes of normal live. A null\n`cap` means unlimited. `projected` estimates `used` at the end of the period, and is null for\nstorage and while nothing has been used. `projected_overage` is true when that\nestimate goes past `cap`.",
                                 "examples": [
                                     [
                                         {
                                             "label": "Processing",
                                             "meter": "processing_seconds",
+                                            "unit": "seconds",
                                             "used": 5400,
                                             "cap": 36000,
                                             "unlimited": false,
@@ -21433,6 +21434,13 @@
                                             "description": "The Meter: `storage_bytes`, `processing_seconds`, `semantic_queries`, `live_transcode_minutes` when your Plan includes live streaming, or `delivery_bytes`, the video sent to your viewers this billing period, which no Plan limits.",
                                             "examples": [
                                                 "processing_seconds"
+                                            ]
+                                        },
+                                        "unit": {
+                                            "type": "string",
+                                            "description": "The unit of `used` and `cap`: `bytes`, `seconds`, `count`, or `centi-weighted-minutes` for live streaming, which is hundredths of a minute times the stream's weight (1 for a normal stream), so 1000 is 10 minutes of normal live.",
+                                            "examples": [
+                                                "seconds"
                                             ]
                                         },
                                         "used": {
@@ -21480,6 +21488,7 @@
                                     "required": [
                                         "label",
                                         "meter",
+                                        "unit",
                                         "used",
                                         "cap",
                                         "unlimited",
@@ -22031,7 +22040,7 @@
                             },
                             "status": {
                                 "type": "string",
-                                "description": "Where the Video is in its life: `pending`, `uploading`, `processing`, `ready` to\nplay, `failed` in processing, `rejected` for breaking a plan or platform limit,\n`cancelled`, or `archived`.",
+                                "description": "Where the Video is in its life: `pending`, `uploading`, `processing`, `ready` to\nplay, `failed` in processing, `rejected` for breaking a plan or platform limit,\n`cancelled`, or `archived`. A Video stays `processing` until its playlists are\npublished, a few seconds after its last processing step, while `processing_status`\nmay already say `completed`.",
                                 "enum": [
                                     "pending",
                                     "uploading",
