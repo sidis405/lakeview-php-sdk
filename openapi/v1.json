@@ -10667,7 +10667,7 @@
         "/v1/videos/{video}/totals": {
             "get": {
                 "operationId": "v1.videos.totals.show",
-                "description": "Returns the Video's all-time viewing as three parts: `live` is the viewing of the Live\nStream the Video was recorded from, `on_demand` is the viewing of the Video itself, and\n`whole` is both together. Each part has viewers, plays, minutes watched, completion rate\nand average percent watched. A viewer with a `viewer_ref` counts once in a part however\nmany days they came back, and once in `whole` when they watched both live and on demand.\nA viewer without a `viewer_ref` is counted once per Playback Session. The totals are counted\neach night for finished UTC days, so today's viewing is not in them yet. A Video that was\nnot recorded from a live answers in the same shape, with an empty `live` part.",
+                "description": "Returns the Video's all-time viewing as three parts: `live` is the viewing of the Live\nStream the Video was recorded from, `on_demand` is the viewing of the Video itself, and\n`whole` is both together. Each part has viewers, plays, minutes watched, completion rate\nand average percent watched. A viewer with a `viewer_ref` counts once in a part however\nmany days they came back, and once in `whole` when they watched both live and on demand.\nA viewer without a `viewer_ref` counts once per day by the edge's daily hash of their IP\naddress and User-Agent, made with a key deleted at the end of the day, so one who came back\non another day counts again. A Play without that hash counts as one viewer. The totals are\ncounted each night for finished UTC days, so today's viewing is not in them yet. A Video that was\nnot recorded from a live answers in the same shape, with an empty `live` part.",
                 "summary": "Get a Video's Totals",
                 "tags": [
                     "VideoTotals"
@@ -12797,6 +12797,21 @@
                             }
                         }
                     },
+                    "503": {
+                        "description": "A background re-encode of this Video could not be told to stop; retry shortly (service_unavailable).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "422": {
                         "description": "The request failed validation.",
                         "content": {
@@ -13230,6 +13245,21 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A background re-encode of this Video could not be told to stop; retry shortly (service_unavailable).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -17057,7 +17087,7 @@
                             },
                             "viewers": {
                                 "type": "integer",
-                                "description": "Distinct viewers. A Play without a `viewer_ref` counts as one viewer."
+                                "description": "Distinct viewers. Plays without a `viewer_ref` that share the edge's daily hash of the viewer's IP address and User-Agent, made with a key deleted at the end of the day, count as one viewer. A Play without that hash counts as one viewer."
                             },
                             "minutes_watched": {
                                 "type": "number"
@@ -18662,7 +18692,7 @@
                             },
                             "viewers": {
                                 "type": "integer",
-                                "description": "Distinct live viewers. A Play without a `viewer_ref` counts as one viewer."
+                                "description": "Distinct live viewers. Plays without a `viewer_ref` that share the edge's daily hash of the viewer's IP address and User-Agent, made with a key deleted at the end of the day, count as one viewer. A Play without that hash counts as one viewer."
                             },
                             "minutes_watched": {
                                 "type": "number"
@@ -22446,7 +22476,7 @@
                             },
                             "on_demand": {
                                 "type": "object",
-                                "description": "The viewing of the Video itself. `viewers` is each distinct `viewer_ref` that played\nit, plus one for each Playback Session without a `viewer_ref`. `minutes_watched`\ncounts a part played again each time. `completion_rate` is the share of sessions\nthat watched to the end and `average_percent_watched` the mean share of the Video a\nsession watched, both from 0 to 1.",
+                                "description": "The viewing of the Video itself. `viewers` is each distinct `viewer_ref` that played\nit, plus the anonymous viewers of each day, counted by the edge's daily Viewer\nHash, or one for each Play that has neither. `minutes_watched`\ncounts a part played again each time. `completion_rate` is the share of sessions\nthat watched to the end and `average_percent_watched` the mean share of the Video a\nsession watched, both from 0 to 1.",
                                 "examples": [
                                     {
                                         "viewers": 150,
