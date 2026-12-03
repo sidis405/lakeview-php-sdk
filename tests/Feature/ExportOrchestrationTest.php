@@ -91,6 +91,21 @@ it('video() downloads all objects to their correct local paths', function (): vo
     expect(storageCalls())->toHaveCount(2);
 });
 
+it('video() creates a destination folder that does not exist yet', function (): void {
+    $destDir = tempDestDir().'/backups/lakeview';
+
+    $manifest = exportManifestBody([
+        ['key' => 'users/u1/videos/v1/source.mp4', 'url' => 'https://storage.test/source.mp4'],
+    ]);
+
+    Saloon::fake([MockResponse::make($manifest, 200)]);
+
+    $outcome = exportsResource()->video('vid-1', $destDir);
+
+    expect($outcome->downloadedKeys)->toBe(['users/u1/videos/v1/source.mp4'])
+        ->and(file_exists($destDir.'/users/u1/videos/v1/source.mp4'))->toBeTrue();
+});
+
 it('video() pauses after the current object when the progress callback returns false', function (): void {
     $destDir = tempDestDir();
 
