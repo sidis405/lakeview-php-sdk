@@ -242,7 +242,7 @@ The verification algorithm: `hash_hmac('sha256', rawBody, secret)` compared to t
 
 ## Idempotency
 
-Every mutating request the SDK sends carries an auto-generated `Idempotency-Key` header. The caller does not supply a key. When the connector retries a transient failure, it resends the original request instance — which carries the same key that was minted on the first attempt — so the server deduplicates the retry against the original within the 24-hour replay window instead of performing the mutation twice.
+Every mutating request the SDK sends carries an auto-generated `Idempotency-Key` header. The caller does not need to supply one; `liveStreams()->reserve($payload, idempotencyKey: $key)` takes a stable key of your own, for a retry that comes from a new call rather than from the connector. When the connector retries a transient failure, it resends the original request instance — which carries the same key that was minted on the first attempt — so the server deduplicates the retry against the original within the 24-hour replay window instead of performing the mutation twice.
 
 The three outcomes when the server receives a key (section 2 of the API contract apply here, but the SDK handles them automatically):
 
