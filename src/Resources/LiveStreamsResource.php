@@ -63,7 +63,8 @@ class LiveStreamsResource extends BaseResource
      * Only this response carries the ingest credentials (`ingestServerUrl`,
      * `ingestStreamKey`); store them now. A reserve accepts only `normal` for `latency_tier`,
      * except for a Shorelive Studio stream: `source: studio` with `latency_tier: realtime`, which
-     * only a Team's Shorelive key may send. Reads also return `realtime` for meeting streams.
+     * only a Team's Shorelive key may send. A Studio reserve must send `dvr_mode: false`, or it
+     * gets a 422. Reads also return `realtime` for meeting streams.
      * `custom_fields` holds values by field key and must fit the field schema: `field_schema_id`,
      * or your Team's default schema without it. Send `custom_fields` whenever you send `field_schema_id`.
      *
