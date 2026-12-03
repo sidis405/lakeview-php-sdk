@@ -351,6 +351,8 @@ $found = Lakeview::search()->query('pricing', ['folder_id' => 7, 'language' => '
 
 An encoder stream goes `reserve()`, then the encoder connects with the ingest credentials, then `goLive()`, then `end()`.
 
+A reserve is on the `normal` tier (HLS). Only a Shorelive Studio stream may be `realtime`: `source: 'studio'` with `latency_tier: 'realtime'`, sent with a Team's Shorelive key; any other key gets a 422.
+
 ```php
 $stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' => true]); // LiveStreamData
 $stream->ingestServerUrl; $stream->ingestStreamKey;       // shown only on this response; store them now
