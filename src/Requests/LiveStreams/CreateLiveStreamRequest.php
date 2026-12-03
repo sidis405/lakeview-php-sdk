@@ -19,8 +19,8 @@ use Saloon\Http\Response;
  * This response is the only one that includes the stream key the encoder sends with.
  * The Idempotency-Key stops a retried create from making a second stream.
  * `latency_tier` can be `realtime` here only with `source: studio`, a Shorelive Studio
- * stream, which only a Team's Shorelive key may reserve. Meeting-bridged streams are
- * `realtime` too.
+ * stream, which only a Team's Shorelive key may reserve. A Studio reserve must send
+ * `dvr_mode: false`, or it gets a 422. Meeting-bridged streams are `realtime` too.
  *
  * @implements ProducesDto<LiveStreamData>
  */
