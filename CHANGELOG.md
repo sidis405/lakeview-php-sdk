@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.6](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.5...v0.14.6) (2026-12-03)
+
+
+### Features
+
+* set your own Idempotency-Key on a live stream reserve ([#227](https://github.com/sidis405/lakeview-php-sdk/issues/227)) ([c1ca97c](https://github.com/sidis405/lakeview-php-sdk/commit/c1ca97ca8a80c7afbaa1559f2291e5f49cc2a409))
+
 ## [0.14.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.4...v0.14.5) (2026-12-03)
 
 
