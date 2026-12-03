@@ -18,8 +18,9 @@ use Saloon\Http\Response;
 /**
  * This response is the only one that includes the stream key the encoder sends with.
  * The Idempotency-Key stops a retried create from making a second stream.
- * `latency_tier` can't be `realtime` here: only meeting-bridged streams use it.
- * A read of a meeting-bridged stream can still return `realtime`.
+ * `latency_tier` can be `realtime` here only with `source: studio`, a Shorelive Studio
+ * stream, which only a Team's Shorelive key may reserve. Meeting-bridged streams are
+ * `realtime` too.
  *
  * @implements ProducesDto<LiveStreamData>
  */
@@ -32,7 +33,7 @@ final class CreateLiveStreamRequest extends Request implements HasBody, Produces
     #[Override]
     protected Method $method = Method::POST;
 
-    /** @param  array{title: string, dvr_mode?: bool, latency_tier?: string, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload */
+    /** @param  array{title: string, dvr_mode?: bool, source?: 'encoder'|'studio', latency_tier?: 'normal'|'realtime', field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload */
     public function __construct(private readonly array $payload) {}
 
     public function resolveEndpoint(): string

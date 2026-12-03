@@ -18907,7 +18907,7 @@
                                 ]
                             },
                             "latency_tier": {
-                                "description": "How far behind the source viewers are. `normal` plays over HLS, about 15 to 20\nseconds behind. `realtime` plays over WebRTC, about 2 to 4 seconds behind, and is\nonly available on meeting streams.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
+                                "description": "How far behind the source viewers are. `normal` plays over HLS, about 15 to 20\nseconds behind. `realtime` plays over WebRTC, about 2 to 4 seconds behind, and is\nonly available on meeting streams and Shorelive Studio streams.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting and Studio streams only. |",
                                 "examples": [
                                     "normal"
                                 ],
@@ -19158,12 +19158,21 @@
             },
             "LiveStreamLatencyTier": {
                 "type": "string",
-                "description": "How quickly a Live Stream reaches viewers. `normal` is played over HLS. `realtime` is sent straight on to viewers over WebRTC (WHEP), with low-latency HLS as a fallback; it has a single quality level and stores no segments. Meeting streams always use `realtime`. A stream from your own encoder always uses `normal`. The tier also changes how much capacity a stream reserves.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
+                "description": "How quickly a Live Stream reaches viewers. `normal` is played over HLS. `realtime` is sent straight on to viewers over WebRTC (WHEP), with low-latency HLS as a fallback; it has a single quality level and stores no segments. Meeting streams always use `realtime`, and Shorelive Studio streams may. Any other stream from an encoder uses `normal`. The tier also changes how much capacity a stream reserves.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting and Studio streams only. |",
                 "enum": [
                     "normal",
                     "realtime"
                 ],
                 "title": "LiveStreamLatencyTier"
+            },
+            "LiveStreamReserveSource": {
+                "type": "string",
+                "description": "What sends the feed of an encoder Live Stream, given when it is reserved. Only Shorelive may say `studio`, and only a Studio stream may use the `realtime` tier: customers' own encoders stay on HLS.\n\n| |\n|---|\n| `encoder` <br/> Your own encoder, such as OBS. The default. |\n| `studio` <br/> Shorelive Studio's server-side picture, which Shorelive sends in. |",
+                "enum": [
+                    "encoder",
+                    "studio"
+                ],
+                "title": "LiveStreamReserveSource"
             },
             "LiveStreamResource": {
                 "type": "object",
@@ -19333,7 +19342,7 @@
                                 ]
                             },
                             "latency_tier": {
-                                "description": "How far behind the source viewers are. `normal` plays over HLS, about 15 to 20\nseconds behind. `realtime` plays over WebRTC, about 2 to 4 seconds behind, and is\nonly available on meeting streams.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting streams only. |",
+                                "description": "How far behind the source viewers are. `normal` plays over HLS, about 15 to 20\nseconds behind. `realtime` plays over WebRTC, about 2 to 4 seconds behind, and is\nonly available on meeting streams and Shorelive Studio streams.\n\n| |\n|---|\n| `normal` <br/> HLS in 6-second segments, about 15 to 20 seconds behind the source. The default. |\n| `realtime` <br/> WebRTC (WHEP), with low-latency HLS as a fallback, about 2 to 4 seconds behind the source. Meeting and Studio streams only. |",
                                 "examples": [
                                     "normal"
                                 ],
@@ -20972,7 +20981,7 @@
             },
             "ReserveLiveStreamData": {
                 "type": "object",
-                "description": "Reserves a live stream that you send from your own encoder. The stream belongs to the\nUser making the call. `latency_tier` can only be `normal` here, because `realtime` is\navailable for meeting streams only.",
+                "description": "Reserves a live stream that you send from your own encoder. The stream belongs to the\nUser making the call. `latency_tier` can only be `normal` here, unless Shorelive reserves the\nstream for its Studio: `realtime` is for meeting streams and Studio streams only.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -20989,9 +20998,16 @@
                             true
                         ]
                     },
+                    "source": {
+                        "description": "What sends the feed. `encoder`, the default, is your own encoder. `studio` is\nShorelive Studio, and only Shorelive may send it.\n\n| |\n|---|\n| `encoder` <br/> Your own encoder, such as OBS. The default. |\n| `studio` <br/> Shorelive Studio's server-side picture, which Shorelive sends in. |",
+                        "examples": [
+                            "encoder"
+                        ],
+                        "$ref": "#/components/schemas/LiveStreamReserveSource"
+                    },
                     "latency_tier": {
                         "type": "string",
-                        "description": "How far behind the source viewers are. Only `normal`, the default, is accepted here:\nHLS, about 15 to 20 seconds behind. `realtime` is for meeting streams only.",
+                        "description": "How far behind the source viewers are. `normal`, the default, is HLS, about 15 to 20\nseconds behind, and the only tier your own encoder may use. `realtime` is WebRTC,\nabout 2 to 4 seconds behind, and only for Shorelive Studio streams (`source: studio`).",
                         "const": "normal",
                         "examples": [
                             "normal"
