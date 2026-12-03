@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.3...v0.14.4) (2026-12-03)
+
+
+### Features
+
+* replace a Video's chapters, transcribe a Video anyway, and read an Import's Videos and failures ([#223](https://github.com/sidis405/lakeview-php-sdk/issues/223)) ([c126ab3](https://github.com/sidis405/lakeview-php-sdk/commit/c126ab38bec4e184a952fd2c0351d7f48f13a6cd))
+
 ## [0.14.3](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.2...v0.14.3) (2026-12-03)
 
 
