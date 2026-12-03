@@ -331,3 +331,40 @@ it('Lakeview::liveStreams()->hostPreviewGrant() posts for a grant and flattens i
         && $request->getMethod()->value === 'POST'
         && $request->resolveEndpoint() === '/live-streams/ls-1/host-preview-grant');
 });
+
+it('sends the caller-set Idempotency-Key on a reserve, on a retry too', function (): void {
+    $mock = Saloon::fake([
+        MockResponse::make(['errors' => []], 503),
+        MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
+    ]);
+
+    $connector = fakeConnector(tries: 2, retryInterval: 0);
+    $connector->send(new CreateLiveStreamRequest(['title' => 'Launch keynote'], 'broadcast-7-attempt-1'));
+
+    $keys = array_map(
+        fn (\Saloon\Http\Response $response): mixed => $response->getPendingRequest()->headers()->get('Idempotency-Key'),
+        $mock->getRecordedResponses(),
+    );
+
+    expect($keys)->toBe(['broadcast-7-attempt-1', 'broadcast-7-attempt-1']);
+});
+
+it('Lakeview::liveStreams()->reserve() passes a caller-set Idempotency-Key through', function (): void {
+    Saloon::fake([
+        CreateLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
+    ]);
+
+    Lakeview::liveStreams()->reserve(['title' => 'Launch keynote'], idempotencyKey: 'key-from-caller');
+
+    Saloon::assertSent(fn (CreateLiveStreamRequest $request): bool => $request->idempotencyKey() === 'key-from-caller');
+});
+
+it('still makes its own Idempotency-Key on a reserve when the caller sets none', function (): void {
+    Saloon::fake([
+        CreateLiveStreamRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'reserved']), 201),
+    ]);
+
+    Lakeview::liveStreams()->reserve(['title' => 'Launch keynote']);
+
+    Saloon::assertSent(fn (CreateLiveStreamRequest $request): bool => preg_match(UUID_PATTERN, $request->idempotencyKey()) === 1);
+});

@@ -68,11 +68,16 @@ class LiveStreamsResource extends BaseResource
      * `custom_fields` holds values by field key and must fit the field schema: `field_schema_id`,
      * or your Team's default schema without it. Send `custom_fields` whenever you send `field_schema_id`.
      *
+     * The SDK makes an Idempotency-Key per call and resends it when it retries. Pass your own
+     * `$idempotencyKey` when a retry can come from a new call (a queued job, a repeated press):
+     * the same key within 24 hours returns the first reserve's response, not a second stream.
+     * Use one stable key per reserve attempt; the same key with a different payload is refused.
+     *
      * @param  array{title: string, dvr_mode?: bool, source?: 'encoder'|'studio', latency_tier?: 'normal'|'realtime', field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
      */
-    public function reserve(array $payload): LiveStreamData
+    public function reserve(array $payload, ?string $idempotencyKey = null): LiveStreamData
     {
-        return $this->sendFor(new CreateLiveStreamRequest($payload));
+        return $this->sendFor(new CreateLiveStreamRequest($payload, $idempotencyKey));
     }
 
     /**
