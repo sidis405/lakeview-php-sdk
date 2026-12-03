@@ -27,8 +27,8 @@ function usageEnvelope(array $attributes = []): array
             'type' => 'team-usage',
             'attributes' => array_merge([
                 'meters' => [
-                    ['label' => 'Storage', 'meter' => 'storage', 'used' => 10_737_418_240, 'cap' => 107_374_182_400, 'unlimited' => false, 'projected' => null, 'projected_overage' => false],
-                    ['label' => 'Processing', 'meter' => 'processing', 'used' => 42, 'cap' => 1000, 'unlimited' => false, 'projected' => 60, 'projected_overage' => false],
+                    ['label' => 'Storage', 'meter' => 'storage', 'unit' => 'bytes', 'used' => 10_737_418_240, 'cap' => 107_374_182_400, 'unlimited' => false, 'projected' => null, 'projected_overage' => false],
+                    ['label' => 'Processing', 'meter' => 'processing', 'unit' => 'seconds', 'used' => 42, 'cap' => 1000, 'unlimited' => false, 'projected' => 60, 'projected_overage' => false],
                 ],
                 'entitlements' => [
                     'live_streaming' => true,

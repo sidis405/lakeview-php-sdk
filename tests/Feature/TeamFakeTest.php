@@ -64,12 +64,23 @@ it('Lakeview::team()->usage() flattens the usage envelope into a flat DTO', func
     expect($usage->id)->toBe('team-usage')
         ->and($usage->meters)->toHaveCount(2)
         ->and($usage->meters[0]->meter)->toBe('storage')
+        ->and($usage->meters[0]->unit)->toBe('bytes')
         ->and($usage->budget->budgetCents)->toBe(5000)
         ->and($usage->budget->headroomCents)->toBe(3800)
         ->and($usage->budget->state)->toBe('under')
         ->and($usage->liveStreaming)->toBeTrue();
 
     Saloon::assertSent(GetTeamUsageRequest::class);
+});
+
+it('reads a meter with no unit, from a Lakeview that does not send one yet, as null', function (): void {
+    $envelope = usageEnvelope();
+    unset($envelope['data']['attributes']['meters'][0]['unit']);
+    Saloon::fake([
+        GetTeamUsageRequest::class => MockResponse::make($envelope, 200),
+    ]);
+
+    expect(Lakeview::team()->usage()->meters[0]->unit)->toBeNull();
 });
 
 it('reads the live_streaming entitlement as false when disabled', function (): void {

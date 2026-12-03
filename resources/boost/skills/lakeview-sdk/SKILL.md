@@ -330,7 +330,7 @@ $track     = Lakeview::audioTracks()->upload($videoId, '/path/to/dub.mp3', durat
 $track     = Lakeview::audioTracks()->update($audioTrackId, ['label' => 'French dub', 'language' => 'fr']); // AudioTrackData
 $check     = Lakeview::uploads()->checkDuplicate($sha256Hex);   // DuplicateContentData; ->video is ?DuplicateVideoData (id, title)
 $storage   = Lakeview::team()->storage();                    // StorageStatsData: levelBytes, ledgerBytes, driftBytes, inSync, syncedAt
-$usage     = Lakeview::team()->usage();                      // UsageStatsData: meters (list<UsageMeterData>), budget (UsageBudgetData), liveStreaming
+$usage     = Lakeview::team()->usage();                      // UsageStatsData: meters (list<UsageMeterData>; used and cap in each meter's unit), budget (UsageBudgetData), liveStreaming
 $asset     = Lakeview::assets()->attach($videoId, 'en', $vtt, 'captions.vtt'); // AssetData; a WebVTT or SRT caption file
 $asset     = Lakeview::assets()->get($assetId);                 // AssetData
              Lakeview::assets()->delete($assetId);              // void; 204
@@ -358,7 +358,7 @@ $stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' =
 $stream->ingestServerUrl; $stream->ingestStreamKey;       // shown only on this response; store them now
 $stream = Lakeview::liveStreams()->get($stream->id);      // LiveStreamData; feedConnected is true once the encoder sends
 $stream = Lakeview::liveStreams()->goLive($stream->id);   // prep to live; a stream that is not in prep is a 409
-$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, full (a realtime stream or its live box is full right now; ask again after a minute), masterUrl, whepUrl
+$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, full, masterUrl, whepUrl. A realtime viewer past the limit gets playable true, whepUrl null and the normal-latency HLS in masterUrl; fetch again for low latency once a place frees. full is true only when that HLS is not available; ask again after a minute
 $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
 ```
 
