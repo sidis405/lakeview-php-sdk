@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.5](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.4...v0.14.5) (2026-12-03)
+
+
+### Features
+
+* manage tags and read, correct, and export transcripts ([#225](https://github.com/sidis405/lakeview-php-sdk/issues/225)) ([4ea3653](https://github.com/sidis405/lakeview-php-sdk/commit/4ea36537c747b441830f0f2c0124eaa7fece4870))
+
 ## [0.14.4](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.3...v0.14.4) (2026-12-03)
 
 
