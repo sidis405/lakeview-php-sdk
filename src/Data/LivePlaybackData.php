@@ -6,10 +6,14 @@ namespace Lakeview\Sdk\Data;
 
 /**
  * Attach a player only when `playable` is true. When it is false, `full` says whether a
- * realtime stream has taken its 200 new viewers for this clock hour; it is always false
- * for a `normal` stream. For a realtime stream, play `whepUrl`
- * (WebRTC) first and fall back to `masterUrl` (low-latency HLS). A standard-latency stream
- * has no `whepUrl`. `transcript` is set only for a meeting-bridged stream while it is live.
+ * realtime stream, or the live box that serves it, is full right now: by default 200
+ * people watching the stream, or 300 across the box's realtime streams. A viewer who
+ * leaves frees their seat within about a minute, so ask again after a minute. It is
+ * always false for a `normal` stream.
+ *
+ * For a realtime stream, play `whepUrl` (WebRTC) first and fall back to `masterUrl`
+ * (low-latency HLS). A standard-latency stream has no `whepUrl`. `transcript` is set
+ * only for a meeting-bridged stream while it is live.
  *
  * `masterUrl` is on Lakeview's viewing address and carries a Playback Token in its path.
  * It expires after 20 minutes; fetch playback again for a fresh one.

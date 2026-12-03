@@ -18528,7 +18528,7 @@
                             },
                             "full": {
                                 "type": "boolean",
-                                "description": "True when a live `realtime` stream is full for this clock hour, so it is not\nplayable. It takes 200 new viewers per clock hour. The limit counts arrivals, not\npeople watching: a viewer who leaves still counts until the hour turns. Always\nfalse for a `normal` stream.",
+                                "description": "True when a live `realtime` stream or its box is full right now, so it is not\nplayable. By default a stream takes 200 people watching at once, and its box 300\nacross its realtime streams. A viewer who leaves frees the place within about a\nminute, so ask again after a minute. Always false for a `normal` stream.",
                                 "examples": [
                                     false
                                 ]

@@ -286,7 +286,7 @@ it('treats an unplayable live playback resource as not playable with null urls',
         ->and($playback->transcript)->toBeNull();
 })->with([
     'not live' => [false],
-    'a realtime stream full for this hour' => [true],
+    'a realtime stream or its live box that is full' => [true],
 ]);
 
 it('reads recording_pending while a relay stream is waiting for its VOD', function (): void {
