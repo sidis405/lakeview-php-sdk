@@ -156,7 +156,7 @@ function assetResource(string $id, string $type, ?string $language, ?int $ordina
     ];
 }
 
-function importEnvelope(string $status, array $rollup): array
+function importEnvelope(string $status, array $rollup, array $failures = []): array
 {
     return [
         'data' => [
@@ -167,7 +167,7 @@ function importEnvelope(string $status, array $rollup): array
                 'status' => $status,
                 'rollup' => $rollup,
                 'video_ids' => ['vid-1', 'vid-2'],
-                'failures' => [],
+                'failures' => $failures,
                 'team_id' => 42,
                 'created_by' => ['type' => 'api_key', 'id' => 7],
             ],

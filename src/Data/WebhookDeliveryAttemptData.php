@@ -6,7 +6,8 @@ namespace Lakeview\Sdk\Data;
 
 /**
  * `httpStatusCode` and `responseTimeMs` are null when the connection never
- * completed.
+ * completed. `event` is the name of the event the attempt delivered, and null from a
+ * Lakeview that does not send it yet.
  */
 final readonly class WebhookDeliveryAttemptData
 {
@@ -20,7 +21,7 @@ final readonly class WebhookDeliveryAttemptData
         public ?int $responseTimeMs,
         public ?string $errorMessage,
         public string $createdAt,
-        public string $event,
+        public ?string $event = null,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -36,7 +37,7 @@ final readonly class WebhookDeliveryAttemptData
             responseTimeMs: $attrs->nullableInt('response_time_ms'),
             errorMessage: $attrs->nullableString('error_message'),
             createdAt: $attrs->string('created_at'),
-            event: $attrs->string('event'),
+            event: $attrs->nullableString('event'),
         );
     }
 }

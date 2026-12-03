@@ -22,7 +22,7 @@ use Lakeview\Sdk\Resources\VideosResource;
  *
  * @internal
  */
-trait ManagesVideoTextTracks
+trait ManagesCaptionsAndChapters
 {
     use SendsTypedRequests;
 
@@ -56,8 +56,9 @@ trait ManagesVideoTextTracks
     /**
      * Stores `$chapters` as the Video's whole chapter list, in place of the ones it has.
      * Send every chapter in time order: the first starts at 0, and each one ends where the
-     * next starts. An empty list removes the chapters. A later processing run never replaces
-     * chapters saved here. The Video must have finished processing.
+     * next starts. A later processing run never replaces chapters saved here. An empty list
+     * removes the chapters; the Video then has none saved, so a later run may add generated
+     * ones. The Video must have finished processing.
      *
      * @param  list<array{start: int|float, title: string, description?: ?string}>  $chapters  `start` is in seconds.
      *
@@ -73,8 +74,10 @@ trait ManagesVideoTextTracks
      * Lakeview does not transcribe a Video it heard no speech in. This sends the primary
      * audio track for transcription anyway, and records transcription cost. The server
      * refuses with a 422 unless that check skipped the track, or an earlier forced run
-     * failed or was refused by spending limits. The transcript and captions appear in the
-     * Video's assets when the run finishes.
+     * failed or was refused by spending limits. The run is only queued when this returns:
+     * the transcript and captions appear in the Video's assets when it finishes. While
+     * Lakeview's own spending limit with the transcription provider is reached, the server
+     * answers 503 `provider_budget_exhausted` with a retry delay, and nothing starts.
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.

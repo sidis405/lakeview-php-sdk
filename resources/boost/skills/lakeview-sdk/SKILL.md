@@ -287,9 +287,9 @@ $operation = Lakeview::videos()->retryFailed($id);     // OperationData
 $operation = Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts); // OperationData; the new file's upload session and its part ETags
 $playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData; captions is list<CaptionData>, audioTracks list<PlaybackAudioTrackData>
 $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
-$chapters  = Lakeview::videos()->replaceChapters($id, [['start' => 0, 'title' => 'Welcome'], ['start' => 90, 'title' => 'Demo', 'description' => 'Optional']]); // ChaptersData; chapters is list<ChapterData> (start, end, title, description). Send the whole list in time order, first at 0; [] removes them. A later processing run never replaces saved chapters
+$chapters  = Lakeview::videos()->replaceChapters($id, [['start' => 0, 'title' => 'Welcome'], ['start' => 90, 'title' => 'Demo', 'description' => 'Optional']]); // ChaptersData; chapters is list<ChapterData> (start, end, title, description). Send the whole list in time order, first at 0. A later processing run never replaces saved chapters; [] removes them, and a later run may then add generated ones
 $cost      = Lakeview::videos()->previewTranscribeAnyway($id); // CostEnvelopeData; starts nothing
-$video     = Lakeview::videos()->transcribeAnyway($id); // VideoData; transcribes a Video Lakeview heard no speech in. 422 unless that check skipped it or an earlier forced run failed
+$video     = Lakeview::videos()->transcribeAnyway($id); // VideoData, with the run only queued: the transcript and captions appear in its assets later. For a Video Lakeview heard no speech in; 422 unless that check skipped it, or an earlier forced run failed or was refused by spending limits. A 503 `provider_budget_exhausted` is retryable after its delay
 $video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder
 $links     = Lakeview::videos()->watchLinks($id);    // list<WatchLinkData>, active links only, url is null
 $link      = Lakeview::videos()->createWatchLink($id, ['expiry' => '7d', 'label' => 'Client', 'viewer_watermark' => 'client@example.com']);

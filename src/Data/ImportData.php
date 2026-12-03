@@ -6,7 +6,8 @@ namespace Lakeview\Sdk\Data;
 
 /**
  * `pollAfterSeconds` comes from the response's top-level `meta`, because the import's
- * attributes carry no poll hint.
+ * attributes carry no poll hint. `videoIds` and `failures` are empty from a Lakeview that
+ * does not send them yet.
  */
 final readonly class ImportData
 {
@@ -27,8 +28,8 @@ final readonly class ImportData
         public ?int $pollAfterSeconds,
         public int $teamId,
         public ?CreatedByData $createdBy,
-        public array $videoIds,
-        public array $failures,
+        public array $videoIds = [],
+        public array $failures = [],
     ) {}
 
     /**
@@ -52,8 +53,8 @@ final readonly class ImportData
             pollAfterSeconds: new WireAttributes($documentMeta)->nullableInt('poll_after_seconds'),
             teamId: $attrs->int('team_id'),
             createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
-            videoIds: $attrs->stringList('video_ids'),
-            failures: array_values(array_map(ImportFailureData::fromArray(...), $attrs->array('failures'))),
+            videoIds: array_values(array_map(strval(...), $attrs->nullableArray('video_ids') ?? [])),
+            failures: array_values(array_map(ImportFailureData::fromArray(...), $attrs->nullableArray('failures') ?? [])),
         );
     }
 }

@@ -585,6 +585,9 @@ const DTO_NULLABILITY_EXCEPTIONS = [
     'SearchResultData' => [
         'overage' => 'Required only in the index-available branch the mapping reads; the index-unavailable branch omits it.',
     ],
+    'WebhookDeliveryAttemptData' => [
+        'event' => 'A Lakeview deployed before the field was added does not send it, and delivery attempts must still read there.',
+    ],
     'UsageMeterData' => [
         'unit' => 'A Lakeview deployed before the field was added does not send it, and usage must still read there.',
     ],

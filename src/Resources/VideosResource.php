@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
-use Lakeview\Sdk\Concerns\ManagesVideoTextTracks;
-use Lakeview\Sdk\Concerns\SendsTypedRequests;
+use Lakeview\Sdk\Concerns\ManagesCaptionsAndChapters;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
@@ -35,8 +34,7 @@ use Saloon\Http\BaseResource;
 
 class VideosResource extends BaseResource
 {
-    use ManagesVideoTextTracks;
-    use SendsTypedRequests;
+    use ManagesCaptionsAndChapters;
 
     /**
      * The server pages this list, newest first. This method asks for every page
