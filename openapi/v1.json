@@ -8726,6 +8726,307 @@
                 }
             }
         },
+        "/v1/tags/{tag}": {
+            "patch": {
+                "operationId": "v1.tags.update",
+                "description": "Every Video that has the tag shows the new name. The name is normalized to lowercase words\njoined by hyphens and may be at most 50 characters in that form. A name another tag of\nyour Team already has returns 422: the two tags are not merged. No `video.updated` webhook\nis sent for the Videos that have the tag, and their `updated_at` stays as it is.",
+                "summary": "Rename a tag",
+                "tags": [
+                    "Tags"
+                ],
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tag ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RenameTagData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The tag with its new name.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TagResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.tags.destroy",
+                "description": "Takes the tag off every Video that has it, deleted Videos included. The Videos are not\nchanged in any other way: no `video.updated` webhook is sent for them, and their\n`updated_at` stays as it is. A tag that is on no Video is not in `GET /v1/tags`, so keep\nits id from an earlier call if you want to delete it later. Returns no content.",
+                "summary": "Delete a tag",
+                "tags": [
+                    "Tags"
+                ],
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tag ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content",
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/team/usage": {
             "get": {
                 "operationId": "v1.team.usage",
@@ -9957,6 +10258,456 @@
                                         "errors",
                                         "meta"
                                     ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/videos/{video}/transcript/export": {
+            "get": {
+                "operationId": "v1.videos.transcript.export",
+                "description": "Writes the Transcript out as one file and returns it as text in `content`, with a\n`filename` to save it under. `txt` has one line for each segment, with the speaker's\nname first when the Transcript has speakers. `srt` and `vtt` hold the same cues as the\nVideo's auto captions. `json` is the stored Transcript, with every word's timing. A\nVideo that has no Transcript yet answers 404.",
+                "summary": "Export a Video's Transcript",
+                "tags": [
+                    "TranscriptExports"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "required": true,
+                        "description": "The file format: `txt` is plain text with one line for each segment, `srt` and\n`vtt` are captions, and `json` is the stored Transcript with every word's timing.\n\n| |\n|---|\n| `txt` <br/> Plain text, one line for each segment. |\n| `srt` <br/> SubRip captions. |\n| `vtt` <br/> WebVTT captions. |\n| `json` <br/> The stored Transcript file, with every word's timing. |",
+                        "schema": {
+                            "$ref": "#/components/schemas/TranscriptFormat"
+                        },
+                        "example": "srt"
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Transcript as a file in the format you asked for.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TranscriptExportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/videos/{video}/transcript": {
+            "get": {
+                "operationId": "v1.videos.transcript.show",
+                "description": "Returns what was said in the Video, segment by segment, with times in seconds. It is the\nTranscript of the Video's primary audio track, the one its auto captions are made from.\nA Video that has no Transcript yet answers 404. The word timings are not in this\nanswer: export the Transcript as `json` to get them.",
+                "summary": "Fetch a Video's Transcript",
+                "tags": [
+                    "Transcripts"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Video's Transcript.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TranscriptResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.videos.transcript.update",
+                "description": "Replaces the text of the segments you send and leaves every other segment, and all the\ntimes, as they are. The auto captions of that language and the search index are made\nagain from the corrected Transcript, with no new transcription and at no cost. Captions\nthat a person uploaded, corrected or removed stay as they are (`rebuilds_captions` is false then),\nand translated captions are not translated again. A later transcription run never\nreplaces a corrected Transcript, but reprocessing the Video or replacing its source\nmakes a new Transcript without the corrections.\n\nSend the `version` you read. You get a 422 on `version` when the Transcript has changed\nsince, and a 422 on `segments` while the Video is being transcribed again. Returns the\nTranscript after the change, with its new `version`.",
+                "summary": "Correct a Video's Transcript",
+                "tags": [
+                    "Transcripts"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EditTranscriptData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The Video's Transcript after the change.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TranscriptResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
                                 }
                             }
                         },
@@ -17725,7 +18476,7 @@
                 "description": "A Video's whole chapter list, which replaces the one it has. An empty list removes the\nchapters. The dashboard sends the same body.",
                 "properties": {
                     "chapters": {
-                        "type": "string",
+                        "type": "array",
                         "description": "Every chapter of the Video, in time order. Each chapter ends where the next one\nstarts, and the last one ends with the Video. Send an empty list to remove the\nchapters.",
                         "examples": [
                             [
@@ -17739,13 +18490,88 @@
                                 }
                             ]
                         ],
-                        "maxLength": 200
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "start": {
+                                    "type": "number",
+                                    "minimum": 0
+                                },
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                },
+                                "description": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 500
+                                }
+                            },
+                            "required": [
+                                "start",
+                                "title"
+                            ]
+                        },
+                        "maxItems": 200
                     }
                 },
                 "required": [
                     "chapters"
                 ],
                 "title": "EditChaptersData"
+            },
+            "EditTranscriptData": {
+                "type": "object",
+                "description": "Corrections to a Transcript's text: only the segments that change, and the version of the\nTranscript they were made on. The dashboard sends the same body.",
+                "properties": {
+                    "version": {
+                        "type": "integer",
+                        "description": "The `version` of the Transcript you read. When the Transcript has changed since,\nthe corrections are refused, so they never land on text you did not see.",
+                        "examples": [
+                            1
+                        ],
+                        "minimum": 1
+                    },
+                    "segments": {
+                        "type": "array",
+                        "description": "The corrected segments. Leave out the segments that stay as they are.",
+                        "examples": [
+                            [
+                                {
+                                    "id": 12,
+                                    "text": "Thanks, Maya, for the introduction."
+                                }
+                            ]
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "maxLength": 2000
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "text"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 5000,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "version",
+                    "segments"
+                ],
+                "title": "EditTranscriptData"
             },
             "EmbedOriginRequest": {
                 "type": "object",
@@ -20938,6 +21764,24 @@
                 ],
                 "title": "RenameFolderData"
             },
+            "RenameTagData": {
+                "type": "object",
+                "description": "Renames a Tag. The name is stored in slug form and must not match another Tag of the Team.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "The Tag's new name. It is stored in slug form (`Product demo` becomes\n`product-demo`). That form may be at most 50 characters, and must not match another\nTag of your Team. A name with nothing left after that is refused.",
+                        "examples": [
+                            "Product demo"
+                        ],
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "title": "RenameTagData"
+            },
             "RenditionResource": {
                 "type": "object",
                 "properties": {
@@ -22156,6 +23000,161 @@
                     "type"
                 ],
                 "title": "TeamUsageResource"
+            },
+            "TranscriptExportResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "transcript-exports"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "format": {
+                                "description": "The file format of `content`.\n\n| |\n|---|\n| `txt` <br/> Plain text, one line for each segment. |\n| `srt` <br/> SubRip captions. |\n| `vtt` <br/> WebVTT captions. |\n| `json` <br/> The stored Transcript file, with every word's timing. |",
+                                "$ref": "#/components/schemas/TranscriptFormat"
+                            },
+                            "filename": {
+                                "type": "string",
+                                "description": "A file name to save the content under.",
+                                "examples": [
+                                    "01jabcdefghjkmnpqrstvwxyz0-transcript.srt"
+                                ]
+                            },
+                            "content": {
+                                "type": "string",
+                                "description": "The whole file, as text.",
+                                "examples": [
+                                    "1\n00:00:00,000 --> 00:00:05,500\nWelcome back.\n\n"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "format",
+                            "filename",
+                            "content"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "TranscriptExportResource"
+            },
+            "TranscriptFormat": {
+                "type": "string",
+                "description": "The file formats a Transcript can be exported in. The value is also the file extension.\n\n| |\n|---|\n| `txt` <br/> Plain text, one line for each segment. |\n| `srt` <br/> SubRip captions. |\n| `vtt` <br/> WebVTT captions. |\n| `json` <br/> The stored Transcript file, with every word's timing. |",
+                "enum": [
+                    "txt",
+                    "srt",
+                    "vtt",
+                    "json"
+                ],
+                "title": "TranscriptFormat"
+            },
+            "TranscriptResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "transcripts"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "language": {
+                                "type": "string",
+                                "description": "The language that was spoken, as a language code.",
+                                "examples": [
+                                    "en"
+                                ]
+                            },
+                            "version": {
+                                "type": "integer",
+                                "description": "Counts the times the Transcript was written. Send it back with a correction.",
+                                "examples": [
+                                    1
+                                ]
+                            },
+                            "rebuilds_captions": {
+                                "type": "boolean",
+                                "description": "Whether a correction also changes the captions of this language. False when a\nperson uploaded, corrected or removed those captions: they then stay as they are."
+                            },
+                            "segments": {
+                                "type": "array",
+                                "description": "The segments in time order, with times in seconds. `speaker` is the label from\nthe transcription and `speaker_name` is how a person reads it; both are null\nwhen the Transcript has no speakers.",
+                                "examples": [
+                                    [
+                                        {
+                                            "id": 0,
+                                            "start": 0,
+                                            "end": 5.5,
+                                            "text": "Welcome back.",
+                                            "speaker": "SPEAKER_00",
+                                            "speaker_name": "Speaker 1"
+                                        }
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "start": {
+                                            "type": "number"
+                                        },
+                                        "end": {
+                                            "type": "number"
+                                        },
+                                        "text": {
+                                            "type": "string"
+                                        },
+                                        "speaker": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "speaker_name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "start",
+                                        "end",
+                                        "text",
+                                        "speaker",
+                                        "speaker_name"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "language",
+                            "version",
+                            "rebuilds_captions",
+                            "segments"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "TranscriptResource"
             },
             "UpdateLiveStreamCustomFieldsData": {
                 "type": "object",

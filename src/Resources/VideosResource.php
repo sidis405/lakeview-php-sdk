@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\ManagesCaptionsAndChapters;
+use Lakeview\Sdk\Concerns\ManagesTranscripts;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
@@ -14,7 +15,9 @@ use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Requests\Tags\DeleteTagRequest;
 use Lakeview\Sdk\Requests\Tags\ListTagsRequest;
+use Lakeview\Sdk\Requests\Tags\UpdateTagRequest;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateWatchLinkRequest;
@@ -35,6 +38,7 @@ use Saloon\Http\BaseResource;
 class VideosResource extends BaseResource
 {
     use ManagesCaptionsAndChapters;
+    use ManagesTranscripts;
 
     /**
      * The server pages this list, newest first. This method asks for every page
@@ -89,6 +93,27 @@ class VideosResource extends BaseResource
     public function tags(): array
     {
         return $this->sendFor(new ListTagsRequest);
+    }
+
+    /**
+     * Renames the Tag across all Videos that use it. Lakeview returns the cleaned name.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends.
+     */
+    public function renameTag(string $tagId, string $name): TagData
+    {
+        return $this->sendFor(new UpdateTagRequest($tagId, ['name' => $name]));
+    }
+
+    /**
+     * Deletes the Tag and removes it from every Video that uses it.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     */
+    public function deleteTag(string $tagId): void
+    {
+        $this->sendForNoContent(new DeleteTagRequest($tagId));
     }
 
     /**
