@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.2](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.1...v0.14.2) (2026-12-03)
+
+
+### Features
+
+* uploads()-&gt;start() guesses video/mp2t for a .ts file ([#218](https://github.com/sidis405/lakeview-php-sdk/issues/218)) ([7b47bca](https://github.com/sidis405/lakeview-php-sdk/commit/7b47bcaeee6f3ebe1db267e70c2374803aa72af6))
+
+
+### Documentation
+
+* a Studio reserve must send dvr_mode false ([#217](https://github.com/sidis405/lakeview-php-sdk/issues/217)) ([d8719e4](https://github.com/sidis405/lakeview-php-sdk/commit/d8719e49ce2a518194b17195fb87d565255572a7))
+
 ## [0.14.1](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.0...v0.14.1) (2026-12-03)
 
 
