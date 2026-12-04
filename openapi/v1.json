@@ -7462,6 +7462,434 @@
                 }
             }
         },
+        "/v1/videos/{video}/public-link": {
+            "get": {
+                "operationId": "v1.videos.public-link.show",
+                "description": "Returns the Video's public link with its `url`. Unlike a watch link, a public link can be\nread again at any time. Returns 404 while the Video has no public link.",
+                "summary": "Get a Video's public link",
+                "tags": [
+                    "PublicLinks"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Video's public link, with its URL.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PublicLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.videos.public-link.update",
+                "description": "Gives the Video one public link that never expires and shows no viewer watermark. Anyone\nwho has the link can watch without signing in. Calling this again returns the same link.\nOn the Free plan it is refused with 422, because links there last 24 hours at most.",
+                "summary": "Turn on a Video's public link",
+                "tags": [
+                    "PublicLinks"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Video's public link, with its URL.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PublicLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.videos.public-link.destroy",
+                "description": "The public link stops working at once. People already watching are cut off within about a\nminute. The Video's watch links keep working. Turning it on again creates a new\nlink. Calling this twice is harmless. Returns no content.",
+                "summary": "Turn off a Video's public link",
+                "tags": [
+                    "PublicLinks"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content",
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/videos/{video}/renditions": {
             "get": {
                 "operationId": "v1.videos.renditions.index",
@@ -8596,7 +9024,7 @@
         "/v1/tags": {
             "get": {
                 "operationId": "v1.tags.index",
-                "description": "Returns every tag that is on at least one of your Team's Videos, sorted by name. The list is\nnot paginated.",
+                "description": "Returns all of your Team's tags, including unused tags, sorted by name. The list is not\npaginated.",
                 "summary": "List tags",
                 "tags": [
                     "Tags"
@@ -8608,7 +9036,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Your Team's tags that are in use, sorted by name.",
+                        "description": "Your Team's tags, including unused tags, sorted by name.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -8891,7 +9319,7 @@
             },
             "delete": {
                 "operationId": "v1.tags.destroy",
-                "description": "Takes the tag off every Video that has it, deleted Videos included. The Videos are not\nchanged in any other way: no `video.updated` webhook is sent for them, and their\n`updated_at` stays as it is. A tag that is on no Video is not in `GET /v1/tags`, so keep\nits id from an earlier call if you want to delete it later. Returns no content.",
+                "description": "Takes the tag off every Video that has it, deleted Videos included. The Videos are not\nchanged in any other way: no `video.updated` webhook is sent for them, and their\n`updated_at` stays as it is. Find the tag's id in `GET /v1/tags`. Returns no content.",
                 "summary": "Delete a tag",
                 "tags": [
                     "Tags"
@@ -10021,7 +10449,7 @@
         "/v1/videos/{video}/transcribe-anyway": {
             "post": {
                 "operationId": "v1.videos.transcribeAnyway",
-                "description": "Lakeview does not transcribe a track it heard no speech in, so the Video gets no captions.\nSpeech that is very quiet, or limited hard under music, can be missed. This sends the\nprimary audio track for transcription anyway. It is offered only when that check skipped\nthe track, or when an earlier forced run was refused by spending limits or failed; otherwise\nyou get a 422. It records transcription cost. The transcript and captions appear in the\nVideo's assets when the run finishes. Returns the Video.\n\nThis call costs money, so it supports a dry run: send `dry_run` or `Prefer: dry-run` to get\nthe cost estimate in `meta.cost` (200) without starting anything. It lists no meter, because\nthe transcription is billed to no plan meter; its `verdict` says whether the run may start. While Lakeview's own\nspending limit with the transcription provider is reached, you get a 503\n`provider_budget_exhausted` with a Retry-After delay, and nothing starts. While AI is\nswitched off for everyone, the request is accepted and the run ends without a transcript.",
+                "description": "Lakeview does not transcribe a track it heard no speech in, so the Video gets no captions.\nSpeech that is very quiet, or limited hard under music, can be missed. This sends the\nprimary audio track for transcription anyway. It is offered only when that check skipped\nthe track, or when an earlier forced run was refused by spending limits or failed; otherwise\nyou get a 422. It records transcription cost. The transcript and captions appear in the\nVideo's assets when the run finishes. Returns the Video.\n\nThis call costs money, so it supports a dry run: send `dry_run` or `Prefer: dry-run` to get\nthe cost estimate in `meta.cost` (200) without starting anything. It lists no meter, because\nthe transcription is billed to no plan meter; its `verdict` says whether the run may start. While Lakeview's own\nspending limit with the transcription provider is reached, you get a 503\n`provider_budget_exhausted` with a Retry-After delay (the time until midnight UTC when the daily ceiling is what was reached), and nothing starts. While AI is\nswitched off for everyone, the request is accepted and the run ends without a transcript.",
                 "summary": "Transcribe a Video anyway",
                 "tags": [
                     "TranscribeAnyways"
@@ -10559,7 +10987,7 @@
             },
             "put": {
                 "operationId": "v1.videos.transcript.update",
-                "description": "Replaces the text of the segments you send and leaves every other segment, and all the\ntimes, as they are. The auto captions of that language and the search index are made\nagain from the corrected Transcript, with no new transcription and at no cost. Captions\nthat a person uploaded, corrected or removed stay as they are (`rebuilds_captions` is false then),\nand translated captions are not translated again. A later transcription run never\nreplaces a corrected Transcript, but reprocessing the Video or replacing its source\nmakes a new Transcript without the corrections.\n\nSend the `version` you read. You get a 422 on `version` when the Transcript has changed\nsince, and a 422 on `segments` while the Video is being transcribed again. Returns the\nTranscript after the change, with its new `version`.",
+                "description": "Replaces the text of the segments you send and leaves every other segment, and all the\ntimes, as they are. The auto captions of that language and the search index are made\nagain from the corrected Transcript, with no new transcription and at no cost. Captions\nthat a person uploaded, corrected or removed stay as they are (`rebuilds_captions` is false then),\nand translated captions are not translated again. A corrected Transcript is\nkept when the Video is transcribed again or reprocessed, and its captions are then made\nagain from it. Replacing the Video's source makes a new Transcript without the\ncorrections.\n\nSend the `version` you read. You get a 422 on `version` when the Transcript has changed\nsince, and a 422 on `segments` while the Video is being transcribed again. Returns the\nTranscript after the change, with its new `version`.",
                 "summary": "Correct a Video's Transcript",
                 "tags": [
                     "Transcripts"
@@ -13869,7 +14297,7 @@
         "/v1/videos/{video}/reprocess": {
             "post": {
                 "operationId": "v1.videos.reprocess",
-                "description": "Deletes the generated files and builds them all again from the Video's Source. Returns an\nOperation for the new job. This call costs money, so it supports a dry run that returns\nthe cost estimate in `meta.cost` without starting anything. A call your quota or budget\nrefuses returns the same estimate.",
+                "description": "Deletes the generated files and builds them all again from the Video's Source. A\nTranscript you corrected is kept, and its captions are made again from it. Returns an\nOperation for the new job. This call costs money, so it supports a dry run that returns\nthe cost estimate in `meta.cost` without starting anything. A call your quota or budget\nrefuses returns the same estimate.",
                 "summary": "Reprocess a Video",
                 "tags": [
                     "Videos"
@@ -14320,7 +14748,7 @@
         "/v1/videos/{video}/replace-source": {
             "post": {
                 "operationId": "v1.videos.replaceSource",
-                "description": "Uses the file from an Upload Session, with every part uploaded but not finalized, as the\nVideo's new Source and reprocesses the Video. Returns an Operation for the new job. A retry with the same Idempotency-Key\nreturns the same Operation and doesn't process the file twice. When the file doesn't fit\nyour storage quota, you get `storage_quota_exceeded` (402) with the cost estimate in `meta.cost`.",
+                "description": "Uses the file from an Upload Session, with every part uploaded but not finalized, as the\nVideo's new Source and reprocesses the Video. Corrections to the Transcript are dropped with\nthe old file. Returns an Operation for the new job. A retry with the same Idempotency-Key\nreturns the same Operation and doesn't process the file twice. When the file doesn't fit\nyour storage quota, you get `storage_quota_exceeded` (402) with the cost estimate in `meta.cost`.",
                 "summary": "Replace a Video's Source",
                 "tags": [
                     "Videos"
@@ -17129,7 +17557,7 @@
                             "string",
                             "null"
                         ],
-                        "description": "The track's language, such as `en`. Leave it out to keep the current language, or\nsend null to clear it.",
+                        "description": "The track's language, as a known language tag such as `en` or `pt-BR`. Leave it out\nto keep the current language, or send null to clear it.",
                         "examples": [
                             "en"
                         ],
@@ -17580,7 +18008,6 @@
                     "language": {
                         "type": "string",
                         "description": "The caption's language, as a BCP-47 style tag: two or three letters, then optional\nparts after hyphens, such as `en`, `en-US` or `zh-Hant`. At most 35 characters.",
-                        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
                         "examples": [
                             "en-US"
                         ],
@@ -17590,7 +18017,7 @@
                         "type": "string",
                         "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "description": "The caption file, at most 5 MB. It must be WebVTT (`.vtt`) or SubRip (`.srt`), judged\nby the file's extension. An `.srt` file is converted to WebVTT.",
+                        "description": "The caption file, at most 5 MB. It must be WebVTT (`.vtt`) or SubRip (`.srt`), judged\nby the file's extension, and hold at least one cue. An `.srt` file is converted to\nWebVTT.",
                         "examples": [
                             "captions.vtt"
                         ]
@@ -17929,7 +18356,7 @@
                     },
                     "tags": {
                         "type": "array",
-                        "description": "Up to 20 tags, each at most 50 characters. Optional.",
+                        "description": "Up to 20 tags. Each tag may be at most 50 characters both as sent and after\nnormalization. Optional.",
                         "examples": [
                             [
                                 "onboarding",
@@ -18460,7 +18887,7 @@
                         "type": "string",
                         "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "description": "The new caption file, which replaces the current one. At most 5 MB, and it must be\nWebVTT (`.vtt`) or SubRip (`.srt`), judged by the file's extension. An `.srt` file is\nconverted to WebVTT.",
+                        "description": "The new caption file, which replaces the current one. At most 5 MB, and it must be\nWebVTT (`.vtt`) or SubRip (`.srt`), judged by the file's extension, and hold at least\none cue. An `.srt` file is converted to WebVTT.",
                         "examples": [
                             "captions.vtt"
                         ]
@@ -21746,6 +22173,103 @@
                 ],
                 "title": "ProcessingJobResource"
             },
+            "PublicLinkResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "public-links"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "team_id": {
+                                "type": "integer",
+                                "description": "The Team this belongs to.",
+                                "examples": [
+                                    42
+                                ]
+                            },
+                            "created_by": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "Who made this: a `user` (a person in the dashboard) or an `api_key` (an API Token),\nwith its ID. Null once that person or token has been deleted.",
+                                "examples": [
+                                    {
+                                        "type": "api_key",
+                                        "id": 7
+                                    }
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "What the Maker is: `user` for a person in the dashboard, `api_key` for an API Token.",
+                                        "enum": [
+                                            "user",
+                                            "api_key"
+                                        ],
+                                        "examples": [
+                                            "api_key"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "The ID of that person or API Token.",
+                                        "examples": [
+                                            7
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            },
+                            "url": {
+                                "type": "string",
+                                "description": "The link anyone can watch the Video with, on the viewing address. It stays the same\nuntil the public link is turned off.",
+                                "examples": [
+                                    "https://play.withlakeview.com/watch/9fKx2mQ7pLr4Tz8vNc3bYh6Wd1sGa5Je0uXo7Rk2Vq4MnB8t"
+                                ]
+                            },
+                            "last_accessed_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When someone last started playback through the link, or null if nobody has yet.",
+                                "examples": [
+                                    "2026-01-16T09:12:00.000000Z"
+                                ]
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "description": "When the public link was turned on.",
+                                "examples": [
+                                    "2026-01-15T10:30:00.000000Z"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "team_id",
+                            "created_by",
+                            "url",
+                            "last_accessed_at",
+                            "created_at"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "PublicLinkResource"
+            },
             "RenameFolderData": {
                 "type": "object",
                 "description": "Renames a Folder. The name is stored in slug form and must not match\nanother Folder in the same place.",
@@ -23365,7 +23889,7 @@
             },
             "VideoMetadataData": {
                 "type": "object",
-                "description": "A Video's editable metadata: its title, its description in Markdown, its tags, and an\noptional orientation that overrides how the player frames the Video. The dashboard accepts\nthe same body.",
+                "description": "A Video's editable metadata: its title, its description in Markdown, its tags, and an\noptional orientation that overrides how the player frames the Video.",
                 "examples": [
                     {
                         "title": "Product launch keynote",
@@ -23399,7 +23923,7 @@
                     },
                     "tags": {
                         "type": "array",
-                        "description": "The Video's tags, which replace its current ones: up to 20, each at most 50\ncharacters. The field is required; send an empty list to remove every tag.",
+                        "description": "The Video's tags, which replace its current ones: up to 20, each at most 50\ncharacters both as sent and after normalization. The field is required; send an empty list to remove every tag.",
                         "examples": [
                             [
                                 "onboarding",
