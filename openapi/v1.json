@@ -1241,7 +1241,7 @@
                         }
                     },
                     "402": {
-                        "description": "The action was denied: caption translation is not on the plan (feature_not_on_plan), or starting it would go over the monthly overage budget the User set (overage_budget_exceeded). The cost estimate is in `meta.cost`.",
+                        "description": "The action was denied: caption translation is not on the plan (feature_not_on_plan), it would exceed the allowance (allowance_exceeded), or it would go over the monthly overage budget the User set (overage_budget_exceeded). The cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -11637,7 +11637,7 @@
         "/v1/uploads": {
             "post": {
                 "operationId": "v1.uploads.store",
-                "description": "Creates a multipart Upload Session and returns it with presigned URLs for uploading the\nparts. The file counts toward your storage quota, so this call supports a dry run: send\n`dry_run` to check whether the file fits and get the cost estimate in `meta.cost`,\nwithout creating anything. When a real call doesn't fit the quota, its 402 carries the\nsame estimate.",
+                "description": "Creates a multipart Upload Session and returns it with presigned URLs for uploading the\nparts. Send `dry_run` to check the processing Allowance and storage Quota and get\nthe cost estimate in `meta.cost` without creating anything. A refused upload returns\n402 with the same estimate.",
                 "summary": "Start an Upload Session",
                 "tags": [
                     "UploadSessions"
@@ -11841,7 +11841,7 @@
                         }
                     },
                     "402": {
-                        "description": "The request was refused because it doesn't fit the User's Quota or budget. The error `code` says which, and the cost estimate is in `meta.cost`.",
+                        "description": "The upload was refused because the Team reached its processing Allowance or exceeded its storage Quota. The error `code` says which, and the cost estimate is in `meta.cost`.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -12683,7 +12683,7 @@
                         }
                     },
                     "402": {
-                        "description": "Semantic search is not on the plan (feature_not_on_plan). The search would exceed the monthly overage budget the User set (overage_budget_exceeded).",
+                        "description": "Semantic search is not on the plan (feature_not_on_plan). The Team has used its semantic search Allowance (allowance_exceeded). The search would exceed the monthly overage budget the User set (overage_budget_exceeded).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -17272,6 +17272,7 @@
                                         "storage_quota_exceeded",
                                         "feature_not_on_plan",
                                         "provider_budget_exhausted",
+                                        "allowance_exceeded",
                                         "overage_budget_exceeded",
                                         "idempotency_key_reused",
                                         "idempotency_conflict_in_flight",
@@ -21522,7 +21523,7 @@
                             "string",
                             "null"
                         ],
-                        "description": "Why the work was denied: `storage_quota_exceeded`, `feature_not_on_plan`, `provider_budget_exhausted` or `overage_budget_exceeded`. Null unless `verdict` is `denied`.",
+                        "description": "Why the work was denied: `storage_quota_exceeded`, `feature_not_on_plan`, `provider_budget_exhausted`, `allowance_exceeded` or `overage_budget_exceeded`. Null unless `verdict` is `denied`.",
                         "examples": [
                             "overage_budget_exceeded"
                         ]
