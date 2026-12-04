@@ -57,6 +57,8 @@ it('builds a body the spec accepts', function (Closure $body, string $method, st
     'videoListPage' => [fn (): array => videoListPage([videoEnvelope()['data']], 1, 2), 'get', '/v1/videos', 200],
     'watchLinkResource' => [fn (): array => ['data' => [watchLinkResource()]], 'get', '/v1/videos/{video}/watch-links', 200],
     'watchLinkResource created' => [fn (): array => ['data' => watchLinkResource('wl-1', 'https://withlakeview.com/w/abc')], 'post', '/v1/videos/{video}/watch-links', 201],
+    'publicLinkResource' => [fn (): array => ['data' => publicLinkResource()], 'get', '/v1/videos/{video}/public-link', 200],
+    'publicLinkResource turned on' => [fn (): array => ['data' => publicLinkResource()], 'put', '/v1/videos/{video}/public-link', 200],
     'folderShareLinkResource' => [fn (): array => ['data' => [folderShareLinkResource()]], 'get', '/v1/folders/{folder}/share-links', 200],
     'folderShareLinkResource created' => [fn (): array => ['data' => folderShareLinkResource('fsl-1', 'https://withlakeview.com/f/abc')], 'post', '/v1/folders/{folder}/share-links', 201],
     'folderListPage' => [fn (): array => folderListPage([folderResource(), folderResource('8', 'reports', 7)], 2, 3), 'get', '/v1/folders', 200],

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Lakeview\Sdk\Data\FolderShareLinkData;
 use Lakeview\Sdk\Data\LiveStreamData;
+use Lakeview\Sdk\Data\PublicLinkData;
 use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Data\WebhookEndpointData;
 use Lakeview\Sdk\Data\WebhookSecretData;
@@ -32,6 +33,7 @@ it('hides credentials from stack-trace arguments, which error reporters capture'
     'rotated webhook secret' => [WebhookSecretData::class, '__construct', 'signingSecret'],
     'live ingest key' => [LiveStreamData::class, '__construct', 'ingestStreamKey'],
     'created watch link URL' => [WatchLinkData::class, '__construct', 'url'],
+    'public link URL' => [PublicLinkData::class, '__construct', 'url'],
     'created folder share link URL' => [FolderShareLinkData::class, '__construct', 'url'],
     'restream key on add' => [LiveStreamsResource::class, 'addRestreamDestination', 'payload'],
     'restream key on change' => [LiveStreamsResource::class, 'changeRestreamDestination', 'payload'],

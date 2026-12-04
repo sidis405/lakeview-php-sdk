@@ -35,6 +35,7 @@ final class ApiExceptionFactory
         'rate_limited' => RateLimitedException::class,
         'storage_quota_exceeded' => StorageQuotaExceededException::class,
         'feature_not_on_plan' => FeatureNotOnPlanException::class,
+        'allowance_exceeded' => AllowanceExceededException::class,
         'overage_budget_exceeded' => OverageBudgetExceededException::class,
         'provider_budget_exhausted' => ProviderBudgetExhaustedException::class,
         'idempotency_key_reused' => IdempotencyKeyReusedException::class,

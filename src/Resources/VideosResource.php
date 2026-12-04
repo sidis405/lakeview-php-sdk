@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Lakeview\Sdk\Concerns\ManagesCaptionsAndChapters;
+use Lakeview\Sdk\Concerns\ManagesPublicLink;
 use Lakeview\Sdk\Concerns\ManagesTranscripts;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
@@ -38,6 +39,7 @@ use Saloon\Http\BaseResource;
 class VideosResource extends BaseResource
 {
     use ManagesCaptionsAndChapters;
+    use ManagesPublicLink;
     use ManagesTranscripts;
 
     /**
