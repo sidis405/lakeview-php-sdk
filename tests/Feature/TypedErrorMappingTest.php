@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Exceptions\AllowanceExceededException;
 use Lakeview\Sdk\Exceptions\ConflictException;
 use Lakeview\Sdk\Exceptions\FeatureNotOnPlanException;
 use Lakeview\Sdk\Exceptions\ForbiddenException;
@@ -109,6 +110,7 @@ it('maps each taxonomy code to its distinct typed exception and hydrates the age
     'rate_limited' => ['rate_limited', RateLimitedException::class, 429, true, 30],
     'storage_quota_exceeded' => ['storage_quota_exceeded', StorageQuotaExceededException::class, 402, false, null],
     'feature_not_on_plan' => ['feature_not_on_plan', FeatureNotOnPlanException::class, 402, false, null],
+    'allowance_exceeded' => ['allowance_exceeded', AllowanceExceededException::class, 402, false, null],
     'overage_budget_exceeded' => ['overage_budget_exceeded', OverageBudgetExceededException::class, 402, false, null],
     'provider_budget_exhausted' => ['provider_budget_exhausted', ProviderBudgetExhaustedException::class, 503, true, 60],
     'idempotency_key_reused' => ['idempotency_key_reused', IdempotencyKeyReusedException::class, 422, false, null],
@@ -147,6 +149,7 @@ it('exposes the cost estimate from the document meta on a denial', function (str
         ->and($exception->cost?->meters[0]->meter)->toBe('translation.characters')
         ->and($exception->cost?->meters[0]->estimatedQuantity)->toBe(1200);
 })->with([
+    'allowance_exceeded' => ['allowance_exceeded', AllowanceExceededException::class, 402],
     'overage_budget_exceeded' => ['overage_budget_exceeded', OverageBudgetExceededException::class, 402],
     'feature_not_on_plan' => ['feature_not_on_plan', FeatureNotOnPlanException::class, 402],
     'provider_budget_exhausted' => ['provider_budget_exhausted', ProviderBudgetExhaustedException::class, 503],

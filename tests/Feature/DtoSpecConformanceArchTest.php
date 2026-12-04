@@ -35,6 +35,7 @@ use Lakeview\Sdk\Data\LiveViewingTotalsData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackAudioTrackData;
 use Lakeview\Sdk\Data\PlaybackData;
+use Lakeview\Sdk\Data\PublicLinkData;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Data\SchemaFieldData;
@@ -198,6 +199,13 @@ function dtoSchemaMappings(): array
             'label' => 'CreatedWatchLinkResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'CreatedWatchLinkResource'],
+            'aliases' => [],
+        ],
+        'PublicLinkData' => [
+            'dto' => PublicLinkData::class,
+            'label' => 'PublicLinkResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'PublicLinkResource'],
             'aliases' => [],
         ],
         'FolderShareLinkData' => [

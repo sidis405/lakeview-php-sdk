@@ -3,14 +3,18 @@
 declare(strict_types=1);
 
 use Lakeview\Sdk\Data\FolderShareLinkData;
+use Lakeview\Sdk\Data\PublicLinkData;
 use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Folders\CreateFolderShareLinkRequest;
 use Lakeview\Sdk\Requests\Folders\DeleteFolderShareLinkRequest;
 use Lakeview\Sdk\Requests\Folders\ListFolderShareLinksRequest;
 use Lakeview\Sdk\Requests\Videos\CreateWatchLinkRequest;
+use Lakeview\Sdk\Requests\Videos\DeletePublicLinkRequest;
 use Lakeview\Sdk\Requests\Videos\DeleteWatchLinkRequest;
+use Lakeview\Sdk\Requests\Videos\GetPublicLinkRequest;
 use Lakeview\Sdk\Requests\Videos\ListWatchLinksRequest;
+use Lakeview\Sdk\Requests\Videos\TurnOnPublicLinkRequest;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
@@ -122,5 +126,55 @@ it('Lakeview::folders()->revokeShareLink() sends a DELETE for the link', functio
 
         return $sent->getMethod() === Method::DELETE
             && $sent->getUrl() === 'https://withlakeview.com/api/v1/folder-share-links/fsl-9';
+    });
+});
+
+it('Lakeview::videos()->publicLink() reads the link with its url', function (): void {
+    Saloon::fake([GetPublicLinkRequest::class => MockResponse::make(['data' => publicLinkResource('pl-1')], 200)]);
+
+    $link = Lakeview::videos()->publicLink('vid-1');
+
+    expect($link)->toBeInstanceOf(PublicLinkData::class)
+        ->and($link->id)->toBe('pl-1')
+        ->and($link->url)->toBe('https://play.withlakeview.com/watch/abc')
+        ->and($link->lastAccessedAt)->toBeNull()
+        ->and($link->createdAt)->toBe('2026-07-01T09:00:00Z')
+        ->and($link->teamId)->toBe(42)
+        ->and($link->createdBy?->id)->toBe(7);
+
+    Saloon::assertSent(function (GetPublicLinkRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::GET
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid-1/public-link';
+    });
+});
+
+it('Lakeview::videos()->turnOnPublicLink() sends a PUT and returns the link', function (): void {
+    Saloon::fake([TurnOnPublicLinkRequest::class => MockResponse::make(['data' => publicLinkResource('pl-2')], 200)]);
+
+    $link = Lakeview::videos()->turnOnPublicLink('vid-1');
+
+    expect($link->id)->toBe('pl-2')
+        ->and($link->url)->toBe('https://play.withlakeview.com/watch/abc');
+
+    Saloon::assertSent(function (TurnOnPublicLinkRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::PUT
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid-1/public-link';
+    });
+});
+
+it('Lakeview::videos()->turnOffPublicLink() sends a DELETE for the link', function (): void {
+    Saloon::fake([DeletePublicLinkRequest::class => MockResponse::make([], 204)]);
+
+    Lakeview::videos()->turnOffPublicLink('vid-1');
+
+    Saloon::assertSent(function (DeletePublicLinkRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::DELETE
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid-1/public-link';
     });
 });

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Videos;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Override;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+
+/**
+ * Turning it off twice is harmless.
+ */
+final class DeletePublicLinkRequest extends Request
+{
+    use EncodesPathParameters;
+    use HasIdempotencyKey;
+
+    #[Override]
+    protected Method $method = Method::DELETE;
+
+    public function __construct(private readonly string $videoId) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/videos/{$this->encodePathParameter($this->videoId)}/public-link";
+    }
+}

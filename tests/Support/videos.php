@@ -275,3 +275,19 @@ function chaptersEnvelope(?array $chapters = null): array
         ],
     ];
 }
+
+/**
+ * A Video's Public Link. Every response carries its `url`.
+ *
+ * @return array<string, mixed>
+ */
+function publicLinkResource(string $id = 'pl-1'): array
+{
+    return ['id' => $id, 'type' => 'public-links', 'attributes' => [
+        'team_id' => 42,
+        'created_by' => ['type' => 'api_key', 'id' => 7],
+        'url' => 'https://play.withlakeview.com/watch/abc',
+        'last_accessed_at' => null,
+        'created_at' => '2026-07-01T09:00:00Z',
+    ]];
+}
