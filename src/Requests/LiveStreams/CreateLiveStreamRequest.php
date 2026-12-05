@@ -35,7 +35,7 @@ final class CreateLiveStreamRequest extends Request implements HasBody, Produces
     #[Override]
     protected Method $method = Method::POST;
 
-    /** @param  array{title: string, dvr_mode?: bool, source?: 'encoder'|'studio', latency_tier?: 'normal'|'realtime', field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload */
+    /** @param  array{title: string, dvr_mode?: bool, source?: 'encoder'|'studio', latency_tier?: 'normal'|'realtime', scheduled_start_at?: string|null, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload */
     public function __construct(private readonly array $payload, ?string $idempotencyKey = null)
     {
         $this->idempotencyKey = $idempotencyKey;

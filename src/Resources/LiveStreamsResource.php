@@ -25,6 +25,7 @@ use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListRestreamDestinationsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\RemoveRestreamDestinationRequest;
 use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamCustomFieldsRequest;
+use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamScheduledStartRequest;
 use Saloon\Http\BaseResource;
 use SensitiveParameter;
 
@@ -73,7 +74,7 @@ class LiveStreamsResource extends BaseResource
      * the same key within 24 hours returns the first reserve's response, not a second stream.
      * Use one stable key per reserve attempt; the same key with a different payload is refused.
      *
-     * @param  array{title: string, dvr_mode?: bool, source?: 'encoder'|'studio', latency_tier?: 'normal'|'realtime', field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
+     * @param  array{title: string, dvr_mode?: bool, source?: 'encoder'|'studio', latency_tier?: 'normal'|'realtime', scheduled_start_at?: string|null, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
      */
     public function reserve(array $payload, ?string $idempotencyKey = null): LiveStreamData
     {
@@ -90,6 +91,17 @@ class LiveStreamsResource extends BaseResource
     public function updateCustomFields(string $liveStreamId, array $payload): LiveStreamData
     {
         return $this->sendFor(new UpdateLiveStreamCustomFieldsRequest($liveStreamId, $payload));
+    }
+
+    /**
+     * Sets when an encoder stream is planned to start, which the watch page shows as a
+     * countdown, or clears it with null. The time must be in the future. It is a promise to
+     * viewers, not a trigger: the stream still goes live on `goLive()`. Only an encoder
+     * stream that is not live yet can change it; the server refuses any other with a 422.
+     */
+    public function updateScheduledStart(string $liveStreamId, ?string $scheduledStartAt): LiveStreamData
+    {
+        return $this->sendFor(new UpdateLiveStreamScheduledStartRequest($liveStreamId, ['scheduled_start_at' => $scheduledStartAt]));
     }
 
     public function goLive(string $liveStreamId): LiveStreamData

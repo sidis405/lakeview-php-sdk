@@ -16,8 +16,11 @@ use Lakeview\Sdk\Requests\LiveStreams\GetLivePlaybackRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GetLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
+use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamScheduledStartRequest;
+use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
+use Saloon\Http\Response;
 use Saloon\Laravel\Facades\Saloon;
 
 it('Lakeview::liveStreams()->list() walks every page and returns one list', function (): void {
@@ -94,6 +97,7 @@ it('flattens the JSON:API live stream envelope so consumers read flat fields', f
         ->and($stream->dvrMode)->toBeTrue()
         ->and($stream->latencyTier)->toBe('normal')
         ->and($stream->feedConnected)->toBeTrue()
+        ->and($stream->viewers)->toBe(42)
         ->and($stream->wentLiveAt)->toBe('2025-01-15T10:01:00Z')
         ->and($stream->videoId)->toBeNull()
         ->and($stream->bridge)->toBeNull()
@@ -342,7 +346,7 @@ it('sends the caller-set Idempotency-Key on a reserve, on a retry too', function
     $connector->send(new CreateLiveStreamRequest(['title' => 'Launch keynote'], 'broadcast-7-attempt-1'));
 
     $keys = array_map(
-        fn (\Saloon\Http\Response $response): mixed => $response->getPendingRequest()->headers()->get('Idempotency-Key'),
+        fn (Response $response): mixed => $response->getPendingRequest()->headers()->get('Idempotency-Key'),
         $mock->getRecordedResponses(),
     );
 
@@ -368,3 +372,22 @@ it('still makes its own Idempotency-Key on a reserve when the caller sets none',
 
     Saloon::assertSent(fn (CreateLiveStreamRequest $request): bool => preg_match(UUID_PATTERN, $request->idempotencyKey()) === 1);
 });
+
+it('Lakeview::liveStreams()->updateScheduledStart() sends the new planned start, or null to clear it', function (?string $startsAt): void {
+    Saloon::fake([UpdateLiveStreamScheduledStartRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'scheduled', 'viewers' => null, 'scheduled_start_at' => $startsAt]), 200)]);
+
+    $stream = Lakeview::liveStreams()->updateScheduledStart('ls/1', $startsAt);
+
+    expect($stream->scheduledStartAt)->toBe($startsAt);
+
+    Saloon::assertSent(function (UpdateLiveStreamScheduledStartRequest $request, Response $response) use ($startsAt): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::PUT
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/live-streams/ls%2F1/scheduled-start'
+            && $request->body()->all() === ['scheduled_start_at' => $startsAt];
+    });
+})->with([
+    'a new start' => ['2026-01-20T17:00:00Z'],
+    'cleared' => [null],
+]);

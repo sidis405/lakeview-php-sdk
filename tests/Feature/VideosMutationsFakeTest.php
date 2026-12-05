@@ -2,17 +2,21 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Enums\OperationStatus;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\DeleteVideoRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoPlaybackRequest;
+use Lakeview\Sdk\Requests\Videos\PreviewRetranscribeVideoRequest;
 use Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoChaptersRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
 use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
 use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
+use Lakeview\Sdk\Requests\Videos\RetranscribeVideoRequest;
 use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\TranscribeVideoAnywayRequest;
 use Lakeview\Sdk\Requests\Videos\UpdateVideoRequest;
@@ -312,24 +316,28 @@ it('sends an empty chapter list to remove a Video\'s chapters', function (): voi
     Saloon::assertSent(fn (ReplaceVideoChaptersRequest $request): bool => $request->body()->all() === ['chapters' => []]);
 });
 
-it('sends a Video for transcription anyway and returns the Video', function (): void {
-    Saloon::fake([TranscribeVideoAnywayRequest::class => MockResponse::make(videoEnvelope(), 202)]);
+it('sends a Video for transcription and returns the Video', function (string $requestClass, Closure $send, string $path): void {
+    Saloon::fake([$requestClass => MockResponse::make(videoEnvelope(), 202)]);
 
-    $video = Lakeview::videos()->transcribeAnyway('vid/1');
+    $video = $send('vid/1');
 
     expect($video->id)->toBe('vid-1');
 
-    Saloon::assertSent(function (TranscribeVideoAnywayRequest $request, Response $response): bool {
+    Saloon::assertSent(function (Request $request, Response $response) use ($requestClass, $path): bool {
         $sent = $response->getPendingRequest();
 
-        return $sent->getMethod() === Method::POST
-            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid%2F1/transcribe-anyway'
+        return $request instanceof $requestClass
+            && $sent->getMethod() === Method::POST
+            && $sent->getUrl() === "https://withlakeview.com/api/v1/videos/vid%2F1/{$path}"
             && $sent->headers()->get('Idempotency-Key') === $request->idempotencyKey()
             && $sent->headers()->get('Prefer') === null;
     });
-});
+})->with([
+    'anyway' => [TranscribeVideoAnywayRequest::class, fn (string $id): VideoData => Lakeview::videos()->transcribeAnyway($id), 'transcribe-anyway'],
+    'again' => [RetranscribeVideoRequest::class, fn (string $id): VideoData => Lakeview::videos()->retranscribe($id), 'retranscribe'],
+]);
 
-it('previews the cost of transcribing anyway as a dry run that starts nothing', function (): void {
+it('previews the cost of transcribing as a dry run that starts nothing', function (string $requestClass, Closure $preview, string $path): void {
     $body = ['meta' => ['dry_run' => true, 'cost' => [
         'meters' => [],
         'would_incur_overage' => false,
@@ -338,19 +346,23 @@ it('previews the cost of transcribing anyway as a dry run that starts nothing', 
         'reason' => null,
         'estimated_cost' => null,
     ]]];
-    expect($body)->toMatchResponseSchema('post', '/v1/videos/{video}/transcribe-anyway', 200);
-    Saloon::fake([PreviewTranscribeVideoAnywayRequest::class => MockResponse::make($body, 200)]);
+    expect($body)->toMatchResponseSchema('post', "/v1/videos/{video}/{$path}", 200);
+    Saloon::fake([$requestClass => MockResponse::make($body, 200)]);
 
-    $cost = Lakeview::videos()->previewTranscribeAnyway('vid-1');
+    $cost = $preview('vid-1');
 
     expect($cost->verdict)->toBe('allowed')
         ->and($cost->meters)->toBe([]);
 
-    Saloon::assertSent(function (PreviewTranscribeVideoAnywayRequest $request, Response $response): bool {
+    Saloon::assertSent(function (Request $request, Response $response) use ($requestClass, $path): bool {
         $sent = $response->getPendingRequest();
 
-        return $sent->getMethod() === Method::POST
-            && $sent->getUrl() === 'https://withlakeview.com/api/v1/videos/vid-1/transcribe-anyway'
+        return $request instanceof $requestClass
+            && $sent->getMethod() === Method::POST
+            && $sent->getUrl() === "https://withlakeview.com/api/v1/videos/vid-1/{$path}"
             && $sent->headers()->get('Prefer') === 'dry-run';
     });
-});
+})->with([
+    'anyway' => [PreviewTranscribeVideoAnywayRequest::class, fn (string $id): CostEnvelopeData => Lakeview::videos()->previewTranscribeAnyway($id), 'transcribe-anyway'],
+    'again' => [PreviewRetranscribeVideoRequest::class, fn (string $id): CostEnvelopeData => Lakeview::videos()->previewRetranscribe($id), 'retranscribe'],
+]);
