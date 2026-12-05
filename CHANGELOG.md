@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.7](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.6...v0.14.7) (2026-12-05)
+
+
+### Features
+
+* public link methods and guzzle 8 support ([#231](https://github.com/sidis405/lakeview-php-sdk/issues/231)) ([b12b21a](https://github.com/sidis405/lakeview-php-sdk/commit/b12b21ac75e823a546957bc2d5ed3c122bb95d6f))
+* read a live stream's viewer count, update its scheduled start and transcribe a Video again ([#232](https://github.com/sidis405/lakeview-php-sdk/issues/232)) ([e8ce8c4](https://github.com/sidis405/lakeview-php-sdk/commit/e8ce8c43ea952107555409e0e8993dcd1c98f75f))
+
 ## [0.14.6](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.5...v0.14.6) (2026-12-03)
 
 
