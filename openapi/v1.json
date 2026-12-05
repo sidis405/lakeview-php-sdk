@@ -8853,6 +8853,258 @@
                 }
             }
         },
+        "/v1/videos/{video}/retranscribe": {
+            "post": {
+                "operationId": "v1.videos.retranscribe",
+                "description": "Runs transcription again on the primary audio track, from its audio. The new transcript\nreplaces the old one, even one a person corrected, and the captions made from it are made\nagain. Translations made from the old transcript are kept, with\n`made_from_replaced_transcript` set, until you translate them again. Captions a person\nuploaded stay. You get a 422 while processing or a transcription is still running. It\nrecords transcription cost like a first run. Returns the Video.\n\nThis call costs money, so it supports a dry run: send `dry_run` or `Prefer: dry-run` to get\nthe cost estimate in `meta.cost` (200) without starting anything. While Lakeview's own\nspending limit with the transcription provider is reached, you get a 503\n`provider_budget_exhausted` with a Retry-After delay, and nothing changes.",
+                "summary": "Transcribe a Video again",
+                "tags": [
+                    "Retranscribes"
+                ],
+                "parameters": [
+                    {
+                        "name": "video",
+                        "in": "path",
+                        "required": true,
+                        "description": "The video ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "The Video. Its transcription is queued.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VideoResource"
+                                        },
+                                        "included": {
+                                            "type": "array",
+                                            "items": {
+                                                "anyOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/RenditionResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AssetResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AudioTrackResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/ProcessingJobResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/FolderResource"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/VideoResource"
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The dry-run cost preview, with no side effects.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dry_run": {
+                                                    "type": "boolean"
+                                                },
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": [
+                                                "dry_run",
+                                                "cost"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Transcription is paused for a while because Lakeview has reached its own spending limit with the transcription provider (provider_budget_exhausted). Nothing was started. Retry after the Retry-After delay. The cost estimate is in `meta.cost`.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cost": {
+                                                    "$ref": "#/components/schemas/OperationCost"
+                                                }
+                                            },
+                                            "required": [
+                                                "cost"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "errors",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/imports/{import}/retry": {
             "post": {
                 "operationId": "v1.imports.retry",
@@ -11072,6 +11324,185 @@
                     },
                     "401": {
                         "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/live-streams/{liveStream}/scheduled-start": {
+            "put": {
+                "operationId": "v1.live-streams.scheduled-start.update",
+                "description": "Sets or clears when an encoder stream is planned to start, which the watch page shows as a\ncountdown. Only before the stream goes live; a meeting stream returns a 422.",
+                "summary": "Move a Live Stream's scheduled start",
+                "tags": [
+                    "UpdateLiveStreamScheduledStarts"
+                ],
+                "parameters": [
+                    {
+                        "name": "liveStream",
+                        "in": "path",
+                        "required": true,
+                        "description": "The live stream ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateLiveStreamScheduledStartData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The Live Stream with its new scheduled start.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LiveStreamResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -13777,7 +14208,7 @@
         "/v1/videos/{video}/playback": {
             "get": {
                 "operationId": "v1.videos.playback.show",
-                "description": "Creates a Playback Token and returns the playlist URL and the other media URLs\nthat carry it, as a JSON:API resource. The token expires after 20 minutes by default; call this\nendpoint again for a fresh one.\n\nAnyone holding the token or the URLs can play the Video until it expires, so the response\nis sent `no-store, private`. That stops any cache from keeping it and replaying it later.\n\nYou can pass your own viewer reference as the `viewer_ref` query parameter, and it is stored\nin the token for your own analytics. Lakeview never reads it. A value that is too long or\nnot printable is dropped, not rejected.",
+                "description": "Creates a Playback Token and returns the playlist URL and the other media URLs\nthat carry it, as a JSON:API resource. The token expires after 20 minutes by default; call this\nendpoint again for a fresh one.\n\nAnyone holding the token or the URLs can play the Video until it expires, so the response\nis sent `no-store, private`. That stops any cache from keeping it and replaying it later.\n\nYou can pass your own viewer reference as the `viewer_ref` query parameter, and it is stored\nin the token. Each `viewer_ref` that plays gets its own Viewer Row, which\n`GET /videos/{video}/viewers` and the Video's Analytics tab list. A value that is too long or\nnot printable is dropped, not rejected.",
                 "summary": "Fetch playback credentials for a Video",
                 "tags": [
                     "Videos"
@@ -20738,6 +21169,16 @@
                                     true
                                 ]
                             },
+                            "viewers": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "How many people are watching now: the viewing sessions whose player signalled in\nthe last two minutes, so it trails a join or a leave by up to two minutes. Your own\ngreen room monitor is not counted. Null unless the stream is `live`.",
+                                "examples": [
+                                    42
+                                ]
+                            },
                             "scheduled_start_at": {
                                 "type": [
                                     "string",
@@ -20953,6 +21394,7 @@
                             "recording_pending",
                             "latency_tier",
                             "feed_connected",
+                            "viewers",
                             "scheduled_start_at",
                             "feed_last_seen_at",
                             "reserved_at",
@@ -21173,6 +21615,16 @@
                                     true
                                 ]
                             },
+                            "viewers": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "How many people are watching now: the viewing sessions whose player signalled in\nthe last two minutes, so it trails a join or a leave by up to two minutes. Your own\ngreen room monitor is not counted. Null unless the stream is `live`.",
+                                "examples": [
+                                    42
+                                ]
+                            },
                             "scheduled_start_at": {
                                 "type": [
                                     "string",
@@ -21358,6 +21810,7 @@
                             "recording_pending",
                             "latency_tier",
                             "feed_connected",
+                            "viewers",
                             "scheduled_start_at",
                             "feed_last_seen_at",
                             "reserved_at",
@@ -22967,6 +23420,17 @@
                             }
                         ],
                         "additionalProperties": {}
+                    },
+                    "scheduled_start_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "When you plan to start, shown to viewers as a countdown on the watch page. It must be\nin the future. It is a promise to your viewers, not a trigger: the stream still goes\nlive when you press Go Live, earlier or later.",
+                        "examples": [
+                            "2026-01-20T17:00:00Z"
+                        ]
                     }
                 },
                 "required": [
@@ -23713,6 +24177,26 @@
                 ],
                 "title": "UpdateLiveStreamCustomFieldsData"
             },
+            "UpdateLiveStreamScheduledStartData": {
+                "type": "object",
+                "description": "A new scheduled start for an encoder Live Stream that is not live yet, or null to clear it.",
+                "properties": {
+                    "scheduled_start_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When you plan to start, shown to viewers as a countdown on the watch page. It must be\nin the future. Send null to clear it. Only an encoder stream that is not live yet can\nchange it: a meeting stream's bot is booked for its planned time.",
+                        "examples": [
+                            "2026-01-20T17:00:00Z"
+                        ]
+                    }
+                },
+                "required": [
+                    "scheduled_start_at"
+                ],
+                "title": "UpdateLiveStreamScheduledStartData"
+            },
             "UploadSessionResource": {
                 "type": "object",
                 "properties": {
@@ -24270,17 +24754,18 @@
                                     "string",
                                     "null"
                                 ],
-                                "description": "The status of the latest processing run, or null if the Video has never been\nprocessed.",
+                                "description": "The status of the newest Processing Job, excluding renditions-only re-encodes.\nNull if there are no such jobs.",
                                 "examples": [
                                     "completed"
                                 ]
                             },
                             "processing_stages": {
-                                "description": "The status of each stage of the latest processing run, keyed by stage name. Null if\nthe Video has never been processed.",
+                                "description": "Stage statuses keyed by name, from the latest transcode and all jobs that follow it.\nIf there is no transcode, includes all jobs. Renditions-only re-encodes are excluded.\nIf several jobs report the same stage, the newest one wins. Returns null when no\njobs qualify and an empty array when the jobs have no stages.",
                                 "examples": [
                                     {
-                                        "rendition_1080p": "completed",
-                                        "poster": "running"
+                                        "rendition_1080p": "failed",
+                                        "poster": "completed",
+                                        "track-0": "completed"
                                     }
                                 ],
                                 "anyOf": [

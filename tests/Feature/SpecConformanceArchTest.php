@@ -179,6 +179,10 @@ const MODULE_K_EXPECTED_SHARED_SIGNATURES = [
         Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest::class,
         Lakeview\Sdk\Requests\Uploads\PreviewUploadSessionRequest::class,
     ],
+    'POST /videos/{}/retranscribe' => [
+        Lakeview\Sdk\Requests\Videos\PreviewRetranscribeVideoRequest::class,
+        Lakeview\Sdk\Requests\Videos\RetranscribeVideoRequest::class,
+    ],
     'POST /videos/{}/transcribe-anyway' => [
         Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest::class,
         Lakeview\Sdk\Requests\Videos\TranscribeVideoAnywayRequest::class,

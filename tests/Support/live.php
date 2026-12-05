@@ -22,6 +22,7 @@ function liveStreamResource(array $attributeOverrides = [], array $overrides = [
             'dvr_mode' => true,
             'latency_tier' => 'normal',
             'feed_connected' => true,
+            'viewers' => 42,
             'recording_pending' => false,
             'bridge' => null,
             'restream_destinations' => [],

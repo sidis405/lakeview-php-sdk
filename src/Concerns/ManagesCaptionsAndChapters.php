@@ -10,9 +10,11 @@ use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Requests\Videos\PreviewRetranscribeVideoRequest;
 use Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoChaptersRequest;
 use Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest;
+use Lakeview\Sdk\Requests\Videos\RetranscribeVideoRequest;
 use Lakeview\Sdk\Requests\Videos\TranscribeVideoAnywayRequest;
 use Lakeview\Sdk\Resources\VideosResource;
 
@@ -97,5 +99,35 @@ trait ManagesCaptionsAndChapters
     public function previewTranscribeAnyway(string $videoId): CostEnvelopeData
     {
         return $this->sendFor(new PreviewTranscribeVideoAnywayRequest($videoId));
+    }
+
+    /**
+     * Runs transcription again on the primary audio track. The new transcript replaces the
+     * old one, even one a person corrected, and the captions made from it are made again.
+     * Translations made from the old transcript are kept, marked as made from a replaced
+     * transcript, until they are translated again; uploaded captions stay. The run is only
+     * queued when this returns, and it records transcription cost. The server refuses with
+     * a 422 while the Video is processing or a transcription is still running, and answers
+     * 503 `provider_budget_exhausted` with a retry delay while Lakeview's own spending limit
+     * with the transcription provider is reached.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function retranscribe(string $videoId): VideoData
+    {
+        return $this->sendFor(new RetranscribeVideoRequest($videoId));
+    }
+
+    /**
+     * What `retranscribe()` would cost, without starting anything. `verdict` says
+     * whether the run may start.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function previewRetranscribe(string $videoId): CostEnvelopeData
+    {
+        return $this->sendFor(new PreviewRetranscribeVideoRequest($videoId));
     }
 }

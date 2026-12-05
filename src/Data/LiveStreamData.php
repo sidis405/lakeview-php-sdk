@@ -12,6 +12,10 @@ use SensitiveParameter;
  *
  * When a stream has ended and has no `$videoId` yet, `$recordingPending` says which case
  * it is: true means the recording is still being turned into a Video, false means none is coming.
+ *
+ * `$viewers` is how many people are watching now: the viewing sessions whose player signalled in
+ * the last two minutes, so it trails a join or a leave by up to two minutes. The green room
+ * monitor is not counted. It is null unless the stream is live.
  */
 final readonly class LiveStreamData
 {
@@ -55,6 +59,7 @@ final readonly class LiveStreamData
         public array $customFields,
         public ?int $fieldSchemaId,
         public array $notMatchingFields,
+        public ?int $viewers = null,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -100,6 +105,7 @@ final readonly class LiveStreamData
             customFields: $attrs->array('custom_fields'),
             fieldSchemaId: $attrs->nullableInt('field_schema_id'),
             notMatchingFields: $attrs->stringList('not_matching_fields'),
+            viewers: $attrs->nullableInt('viewers'),
         );
     }
 }

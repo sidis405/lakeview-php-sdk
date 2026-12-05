@@ -295,6 +295,8 @@ $updated   = Lakeview::videos()->correctTranscript($id, $transcript->version, [[
 $file      = Lakeview::videos()->exportTranscript($id, 'vtt'); // TranscriptExportData with filename and content; txt, srt, vtt or json
 $cost      = Lakeview::videos()->previewTranscribeAnyway($id); // CostEnvelopeData; starts nothing
 $video     = Lakeview::videos()->transcribeAnyway($id); // VideoData, with the run only queued: the transcript and captions appear in its assets later. For a Video Lakeview heard no speech in; 422 unless that check skipped it, or an earlier forced run failed or was refused by spending limits. A 503 `provider_budget_exhausted` is retryable after its delay
+$video     = Lakeview::videos()->retranscribe($id);     // VideoData, with the run only queued. The new transcript replaces the old one, even a corrected one, and its captions are made again; translations of the old one are kept and marked until translated again. 422 while processing or while a transcription runs; 503 `provider_budget_exhausted` is retryable after its delay
+$cost      = Lakeview::videos()->previewRetranscribe($id); // CostEnvelopeData: what retranscribe() would cost, starting nothing
 $video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder
 $links     = Lakeview::videos()->watchLinks($id);    // list<WatchLinkData>, active links only, url is null
 $link      = Lakeview::videos()->createWatchLink($id, ['expiry' => '7d', 'label' => 'Client', 'viewer_watermark' => 'client@example.com']);
@@ -365,9 +367,10 @@ An encoder stream goes `reserve()`, then the encoder connects with the ingest cr
 A reserve is on the `normal` tier (HLS). Only a Shorelive Studio stream may be `realtime`: `source: 'studio'` with `latency_tier: 'realtime'`, sent with a Team's Shorelive key; any other key gets a 422. A Studio reserve must also send `dvr_mode: false` (its replay comes from the Studio's own recording); leaving it out or sending `true` gets a 422.
 
 ```php
-$stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' => true]); // LiveStreamData
+$stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' => true]); // LiveStreamData; an optional future `scheduled_start_at` shows viewers a countdown (a promise, not a trigger)
 $stream->ingestServerUrl; $stream->ingestStreamKey;       // shown only on this response; store them now
-$stream = Lakeview::liveStreams()->get($stream->id);      // LiveStreamData; feedConnected is true once the encoder sends
+$stream = Lakeview::liveStreams()->get($stream->id);      // LiveStreamData; feedConnected is true once the encoder sends; viewers is how many watch now (sessions whose player signalled in the last two minutes; your green room monitor is not counted), null unless live
+$stream = Lakeview::liveStreams()->updateScheduledStart($stream->id, '2026-01-20T17:00:00Z'); // the countdown on the watch page; null clears it. Only an encoder stream that is not live yet can change it; any other gets a 422
 $stream = Lakeview::liveStreams()->goLive($stream->id);   // prep to live; a stream that is not in prep is a 409
 $watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, full, masterUrl, whepUrl. A realtime viewer past the limit gets playable true, whepUrl null and the normal-latency HLS in masterUrl; fetch again for low latency once a place frees. full is true only when that HLS is not available; ask again after a minute
 $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
