@@ -111,12 +111,16 @@ trait ManagesCaptionsAndChapters
      * 503 `provider_budget_exhausted` with a retry delay while Lakeview's own spending limit
      * with the transcription provider is reached.
      *
+     * Pass `$language`, a tag such as `sq`, when the first run heard the wrong language; leave
+     * it null to let the provider detect the language again. The server refuses a tag the
+     * provider does not take with a 422.
+     *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
-    public function retranscribe(string $videoId): VideoData
+    public function retranscribe(string $videoId, ?string $language = null): VideoData
     {
-        return $this->sendFor(new RetranscribeVideoRequest($videoId));
+        return $this->sendFor(new RetranscribeVideoRequest($videoId, $language === null ? [] : ['language' => $language]));
     }
 
     /**
@@ -126,8 +130,8 @@ trait ManagesCaptionsAndChapters
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
      */
-    public function previewRetranscribe(string $videoId): CostEnvelopeData
+    public function previewRetranscribe(string $videoId, ?string $language = null): CostEnvelopeData
     {
-        return $this->sendFor(new PreviewRetranscribeVideoRequest($videoId));
+        return $this->sendFor(new PreviewRetranscribeVideoRequest($videoId, $language === null ? [] : ['language' => $language]));
     }
 }

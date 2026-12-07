@@ -15,6 +15,7 @@ use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GetLivePlaybackRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GetLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
+use Lakeview\Sdk\Requests\LiveStreams\LinkLiveStreamRecordingRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamScheduledStartRequest;
 use Saloon\Enums\Method;
@@ -391,3 +392,29 @@ it('Lakeview::liveStreams()->updateScheduledStart() sends the new planned start,
     'a new start' => ['2026-01-20T17:00:00Z'],
     'cleared' => [null],
 ]);
+
+it('Lakeview::liveStreams()->updateScheduledStart() sends a new planned length with the start, and reads it back', function (): void {
+    Saloon::fake([UpdateLiveStreamScheduledStartRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'scheduled', 'viewers' => null, 'scheduled_start_at' => '2026-01-20T17:00:00Z', 'planned_minutes' => 90]), 200)]);
+
+    $stream = Lakeview::liveStreams()->updateScheduledStart('ls-1', '2026-01-20T17:00:00Z', plannedMinutes: 90);
+
+    expect($stream->plannedMinutes)->toBe(90);
+
+    Saloon::assertSent(fn (UpdateLiveStreamScheduledStartRequest $request): bool => $request->body()->all() === ['scheduled_start_at' => '2026-01-20T17:00:00Z', 'planned_minutes' => 90]);
+});
+
+it('Lakeview::liveStreams()->linkRecording() sets an uploaded Video as an ended stream\'s recording', function (): void {
+    Saloon::fake([LinkLiveStreamRecordingRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'ended', 'viewers' => null, 'video_id' => 'vid-9', 'ended_at' => '2025-01-15T11:00:00Z']), 200)]);
+
+    $stream = Lakeview::liveStreams()->linkRecording('ls/1', 'vid-9');
+
+    expect($stream->videoId)->toBe('vid-9');
+
+    Saloon::assertSent(function (LinkLiveStreamRecordingRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::PUT
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/live-streams/ls%2F1/recording'
+            && $request->body()->all() === ['video_id' => 'vid-9'];
+    });
+});
