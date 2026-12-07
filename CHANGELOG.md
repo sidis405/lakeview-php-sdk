@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.8](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.7...v0.14.8) (2026-12-07)
+
+
+### Features
+
+* link a live stream's recording, plan a stream's length and name the retranscribe language ([#236](https://github.com/sidis405/lakeview-php-sdk/issues/236)) ([85b8878](https://github.com/sidis405/lakeview-php-sdk/commit/85b8878bed3fb3327f07b6c6fe879462362dcf03))
+
+
+### Bug Fixes
+
+* give up on an unreachable Lakeview instead of waiting out PHP's limit ([#237](https://github.com/sidis405/lakeview-php-sdk/issues/237)) ([06e5322](https://github.com/sidis405/lakeview-php-sdk/commit/06e5322e63baf7ab2a90ca2df186a355266ea107))
+
 ## [0.14.7](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.6...v0.14.7) (2026-12-05)
 
 
