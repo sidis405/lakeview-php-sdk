@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.9](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.8...v0.14.9) (2026-12-07)
+
+
+### Features
+
+* say a live stream gets no recording ([#240](https://github.com/sidis405/lakeview-php-sdk/issues/240)) ([a2765f0](https://github.com/sidis405/lakeview-php-sdk/commit/a2765f063d58f925838907a3c6fe16404fe4dc32)), refs [#239](https://github.com/sidis405/lakeview-php-sdk/issues/239)
+
 ## [0.14.8](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.7...v0.14.8) (2026-12-07)
 
 
