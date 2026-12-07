@@ -3,11 +3,11 @@
     "info": {
         "title": "Lakeview",
         "version": "0.0.1",
-        "description": "The Lakeview API is a JSON:API service. Every response uses the `application/vnd.api+json`\ncontent type and the standard resource object shape (`type`, `id`, `attributes`,\n`relationships`), with top-level `links` and `meta` where relevant. Errors share one shape,\ndocumented under each operation.\n\n## Authentication\n\nEvery call carries an API token in the `Authorization: Bearer <token>` header. A team\nowner or admin creates tokens in the dashboard under Settings, API tokens. API tokens\ncannot create other tokens through the API.\n\nA token gets its abilities from a preset (`read-only`, `full` or `mcp`) or from a list of\n`resource:verb` abilities. The token value is returned once when it is created. Store it\nthen, because it can't be read again. A call that needs an ability the token lacks returns a\n403 `missing_ability` error.\n\n## Verifying webhook signatures\n\nEvery webhook request Lakeview sends carries a `Signature` header. Its value is the\nHMAC-SHA256 of the raw request body, keyed with the endpoint's signing secret, written as\nlowercase hex. Each webhook endpoint has its own secret. It is returned once, in\n`data.attributes.signing_secret`, when you create the endpoint or rotate its secret with\n`POST /v1/webhook-endpoints/{webhookEndpoint}/secret`.\n\nTo check a request, compute the HMAC over the body exactly as received, before parsing the\nJSON, and compare it with the header using a constant-time comparison. Reject the request\nif they differ. In PHP:\n\n```php\n$expected = hash_hmac('sha256', $rawBody, $signingSecret);\n\nif (! hash_equals($expected, (string) $request->header('Signature'))) {\n    abort(401);\n}\n```\n\nRotating a secret replaces the old one at once, with no overlap, so update your receiver\nwhen you rotate.\n\n## Sparse fieldsets and includes\n\nEvery resource response supports two JSON:API query conventions, so you can ask for exactly\nthe data you need in a single request. They apply uniformly to every endpoint that returns a\nresource, so they are described here once rather than repeated on each operation.\n\n### Sparse fieldsets\n\n`fields[<type>]` limits the attributes returned for a given resource type to a comma separated\nlist. For example, `fields[videos]=title,status` returns only `title` and `status` on `videos`\nresources. The resource schemas mark as required every attribute a resource carries when\nyou send no `fields`; `fields[<type>]` leaves out the other attributes of that type only.\n\n### Compound includes\n\n`include` returns related resources in the same document. A comma separated list includes\nseveral relationships, for example `include=renditions,assets` on a video or\n`include=subject` on an operation. Each endpoint accepts only its own resource's\nrelationships, not nested paths such as `folder.videos`, and answers any other include\nwith a 422 `validation_failed` error on `include`."
+        "description": "The Lakeview API is a JSON:API service. Every response uses the `application/vnd.api+json`\ncontent type and the standard resource object shape (`type`, `id`, `attributes`,\n`relationships`), with top-level `links` and `meta` where relevant. Errors share one shape,\ndocumented under each operation.\n\nUsing Claude, ChatGPT or a coding agent? [Connect it to the MCP server](/docs/mcp).\n\n## Authentication\n\nEvery call carries an API token in the `Authorization: Bearer <token>` header. A team\nowner or admin creates tokens in the dashboard under Settings, API tokens. API tokens\ncannot create other tokens through the API.\n\nA token gets its abilities from a preset (`read-only`, `full` or `mcp`) or from a list of\n`resource:verb` abilities. The token value is returned once when it is created. Store it\nthen, because it can't be read again. A call that needs an ability the token lacks returns a\n403 `missing_ability` error.\n\n## Verifying webhook signatures\n\nEvery webhook request Lakeview sends carries a `Signature` header. Its value is the\nHMAC-SHA256 of the raw request body, keyed with the endpoint's signing secret, written as\nlowercase hex. Each webhook endpoint has its own secret. It is returned once, in\n`data.attributes.signing_secret`, when you create the endpoint or rotate its secret with\n`POST /v1/webhook-endpoints/{webhookEndpoint}/secret`.\n\nTo check a request, compute the HMAC over the body exactly as received, before parsing the\nJSON, and compare it with the header using a constant-time comparison. Reject the request\nif they differ. In PHP:\n\n```php\n$expected = hash_hmac('sha256', $rawBody, $signingSecret);\n\nif (! hash_equals($expected, (string) $request->header('Signature'))) {\n    abort(401);\n}\n```\n\nRotating a secret replaces the old one at once, with no overlap, so update your receiver\nwhen you rotate.\n\n## Sparse fieldsets and includes\n\nEvery resource response supports two JSON:API query conventions, so you can ask for exactly\nthe data you need in a single request. They apply uniformly to every endpoint that returns a\nresource, so they are described here once rather than repeated on each operation.\n\n### Sparse fieldsets\n\n`fields[<type>]` limits the attributes returned for a given resource type to a comma separated\nlist. For example, `fields[videos]=title,status` returns only `title` and `status` on `videos`\nresources. The resource schemas mark as required every attribute a resource carries when\nyou send no `fields`; `fields[<type>]` leaves out the other attributes of that type only.\n\n### Compound includes\n\n`include` returns related resources in the same document. A comma separated list includes\nseveral relationships, for example `include=renditions,assets` on a video or\n`include=subject` on an operation. Each endpoint accepts only its own resource's\nrelationships, not nested paths such as `folder.videos`, and answers any other include\nwith a 422 `validation_failed` error on `include`."
     },
     "servers": [
         {
-            "url": "https://withlakeview.com/api"
+            "url": "/api"
         }
     ],
     "security": [
@@ -2211,7 +2211,7 @@
         "/v1/daily-rows": {
             "get": {
                 "operationId": "v1.daily-rows.index",
-                "description": "Returns the viewing totals of each of your Videos for each finished UTC day, ordered by\ndate and then by Video, in cursor pages. Pass `filter[from]` and `filter[to]` for a range\nof days, or `filter[changed_since]` for the rows that changed since your last read. Pass\nboth to get only the rows in the range that changed. Today's row never comes back. A deleted Video's rows come back with `video_deleted: true`.",
+                "description": "Returns the viewing totals of each of your Videos for each finished UTC day, ordered by\ndate and then by Video, in cursor pages. Pass `filter[from]` and `filter[to]` for a range\nof days, or `filter[changed_since]` for the rows that changed since your last read. Pass\nboth to get only the rows in the range that changed. Today's row comes back only when Lakeview counted today early by hand. A deleted Video's rows come back with `video_deleted: true`.",
                 "summary": "List Daily Rows",
                 "tags": [
                     "DailyRows"
@@ -5216,6 +5216,185 @@
                 }
             }
         },
+        "/v1/live-streams/{liveStream}/recording": {
+            "put": {
+                "operationId": "v1.live-streams.recording.update",
+                "description": "Makes an uploaded Video the recording of an ended stream without DVR, such as a Shorelive\nStudio stream. The stream's live viewing then counts under that Video, in its Viewer Rows\nand the live part of its Video Totals. A stream that has not ended returns a 409.",
+                "summary": "Set a Live Stream's recording",
+                "tags": [
+                    "LinkLiveStreamRecordings"
+                ],
+                "parameters": [
+                    {
+                        "name": "liveStream",
+                        "in": "path",
+                        "required": true,
+                        "description": "The live stream ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LinkLiveStreamRecordingData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The Live Stream with its recording's `video_id`.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LiveStreamResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The plan does not include live streaming (feature_not_on_plan).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/live-streams/{liveStream}/host-preview-grant": {
             "post": {
                 "operationId": "v1.live-streams.host-preview-grant.store",
@@ -5388,7 +5567,7 @@
         "/v1/live-rows": {
             "get": {
                 "operationId": "v1.live-rows.index",
-                "description": "Returns the live viewing totals of each of your Live Streams for each finished UTC day,\nordered by date and then by Live Stream, in cursor pages. Pass `filter[from]` and\n`filter[to]` for a range of days, or `filter[changed_since]` for the rows that changed\nsince your last read. Pass both to get only the rows in the range that changed. Add\n`filter[live_stream_id]` for one Live Stream. Today's row never comes back. A row names\nits recording Video once the live has one; the replay counts on that Video's Daily Rows.",
+                "description": "Returns the live viewing totals of each of your Live Streams for each finished UTC day,\nordered by date and then by Live Stream, in cursor pages. Pass `filter[from]` and\n`filter[to]` for a range of days, or `filter[changed_since]` for the rows that changed\nsince your last read. Pass both to get only the rows in the range that changed. Add\n`filter[live_stream_id]` for one Live Stream. Today's row comes back only when Lakeview\ncounted today early by hand. A row names\nits recording Video once the live has one; the replay counts on that Video's Daily Rows.",
                 "summary": "List Live Rows",
                 "tags": [
                     "LiveRows"
@@ -5989,7 +6168,7 @@
                         }
                     },
                     "402": {
-                        "description": "The plan does not include live streaming (feature_not_on_plan). The live-minutes allowance for the period is exhausted (live_allowance_exhausted).",
+                        "description": "The plan does not include live streaming (feature_not_on_plan). The live-minutes allowance for the period is exhausted (live_allowance_exhausted). Going past the live-minutes allowance would exceed the monthly overage budget the User set (overage_budget_exceeded).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -6268,7 +6447,7 @@
         "/v1/live-streams/meeting": {
             "post": {
                 "operationId": "v1.live-streams.meeting",
-                "description": "With `now`, it reserves the stream, sets up the Meeting Bridge and sends the bot into the\nmeeting. With `scheduled`, it plans the stream and has the bot join shortly before the start\ntime. The stream key is never returned, because only the bot uses it. When the stream can't\nbe reserved, you get the same status the dashboard returns. When the meeting provider can't\nstart the bot, you get a 502 with `live_bridge_dispatch_failed`.",
+                "description": "With `now`, it reserves the stream, sets up the Meeting Bridge and sends the bot into the\nmeeting. With `scheduled`, it books the stream, holding room on a live server for its time,\nand has the bot join at the start time. A booking with no room at that time is refused at\nonce. The stream key is never returned, because only the bot uses it. When the stream can't\nbe reserved, you get the same status the dashboard returns. When the meeting provider can't\nstart the bot, you get a 502 with `live_bridge_dispatch_failed`.",
                 "summary": "Bring a meeting live",
                 "tags": [
                     "LiveStreams"
@@ -6328,7 +6507,7 @@
                         }
                     },
                     "402": {
-                        "description": "The plan does not include live streaming or the meeting bridge (feature_not_on_plan). The live-minutes allowance for the period is exhausted (live_allowance_exhausted).",
+                        "description": "The plan does not include live streaming or the meeting bridge (feature_not_on_plan). The live-minutes allowance for the period is exhausted (live_allowance_exhausted). Going past the live-minutes allowance would exceed the monthly overage budget the User set (overage_budget_exceeded).",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -8856,7 +9035,7 @@
         "/v1/videos/{video}/retranscribe": {
             "post": {
                 "operationId": "v1.videos.retranscribe",
-                "description": "Runs transcription again on the primary audio track, from its audio. The new transcript\nreplaces the old one, even one a person corrected, and the captions made from it are made\nagain. Translations made from the old transcript are kept, with\n`made_from_replaced_transcript` set, until you translate them again. Captions a person\nuploaded stay. You get a 422 while processing or a transcription is still running. It\nrecords transcription cost like a first run. Returns the Video.\n\nThis call costs money, so it supports a dry run: send `dry_run` or `Prefer: dry-run` to get\nthe cost estimate in `meta.cost` (200) without starting anything. While Lakeview's own\nspending limit with the transcription provider is reached, you get a 503\n`provider_budget_exhausted` with a Retry-After delay, and nothing changes.",
+                "description": "Runs transcription again on the primary audio track, from its audio. The new transcript\nreplaces the old one, even one a person corrected, and the captions made from it are made\nagain. Translations made from the old transcript are kept, with\n`made_from_replaced_transcript` set, until you translate them again. Captions a person\nuploaded stay. You get a 422 while processing or a transcription is still running. It\nrecords transcription cost like a first run. Returns the Video.\n\nSend `language`, a language tag such as `sq`, when the first run heard the wrong language:\nthe provider then transcribes in that language. Leave it out to let it detect the language\nagain.\n\nThis call costs money, so it supports a dry run: send `dry_run` or `Prefer: dry-run` to get\nthe cost estimate in `meta.cost` (200) without starting anything. While Lakeview's own\nspending limit with the transcription provider is reached, you get a 503\n`provider_budget_exhausted` with a Retry-After delay, and nothing changes.",
                 "summary": "Transcribe a Video again",
                 "tags": [
                     "Retranscribes"
@@ -8875,6 +9054,15 @@
                         "$ref": "#/components/parameters/TraceId"
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RetranscribeRequest"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "202": {
                         "description": "The Video. Its transcription is queued.",
@@ -8969,6 +9157,21 @@
                             }
                         }
                     },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "409": {
                         "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
                         "content": {
@@ -8986,21 +9189,6 @@
                     },
                     "500": {
                         "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -9710,7 +9898,7 @@
         "/v1/team/usage": {
             "get": {
                 "operationId": "v1.team.usage",
-                "description": "Returns this period's usage lines for storage, processing and semantic searches, plus\nlive streaming when the plan includes it. Each line has the amount used, the plan cap\nand, for the monthly meters, a projected end-of-period figure. Live streaming is counted\nin hundredths of a minute, weighted by how much capacity the stream reserves. The\nresponse also says whether the plan includes live streaming, and gives the overage\nbudget's state: the budget, the projected overage, the headroom left, and the alert level.",
+                "description": "Returns this period's usage lines for storage, processing and semantic searches, plus\nlive streaming when the plan includes it. Each line has the amount used, the plan cap\nand, for the monthly meters, a projected end-of-period figure. Live streaming is counted\nin hundredths of a connected minute, whatever kind of stream it is. The\nresponse also says whether the plan includes live streaming, and gives the overage\nbudget's state: the budget, the projected overage, the headroom left, and the alert level.",
                 "summary": "Get the Team's usage",
                 "tags": [
                     "Teams"
@@ -11403,7 +11591,7 @@
         "/v1/live-streams/{liveStream}/scheduled-start": {
             "put": {
                 "operationId": "v1.live-streams.scheduled-start.update",
-                "description": "Sets or clears when an encoder stream is planned to start, which the watch page shows as a\ncountdown. Only before the stream goes live; a meeting stream returns a 422.",
+                "description": "Sets or clears when an encoder stream is planned to start, which the watch page shows as a\ncountdown, and how long it is planned to run. Only before the stream goes live; a meeting\nstream returns a 422.",
                 "summary": "Move a Live Stream's scheduled start",
                 "tags": [
                     "UpdateLiveStreamScheduledStarts"
@@ -12693,7 +12881,7 @@
         "/v1/videos/{video}/totals": {
             "get": {
                 "operationId": "v1.videos.totals.show",
-                "description": "Returns the Video's all-time viewing as three parts: `live` is the viewing of the Live\nStream the Video was recorded from, `on_demand` is the viewing of the Video itself, and\n`whole` is both together. Each part has viewers, plays, minutes watched, completion rate\nand average percent watched. A viewer with a `viewer_ref` counts once in a part however\nmany days they came back, and once in `whole` when they watched both live and on demand.\nA viewer without a `viewer_ref` counts once per day by the edge's daily hash of their IP\naddress and User-Agent, made with a key deleted at the end of the day, so one who came back\non another day counts again. A Play without that hash counts as one viewer. The totals are\ncounted each night for finished UTC days, so today's viewing is not in them yet. A Video that was\nnot recorded from a live answers in the same shape, with an empty `live` part.",
+                "description": "Returns the Video's all-time viewing as three parts: `live` is the viewing of the Live\nStream the Video was recorded from, `on_demand` is the viewing of the Video itself, and\n`whole` is both together. Each part has viewers, plays, minutes watched, completion rate\nand average percent watched. A viewer with a `viewer_ref` counts once in a part however\nmany days they came back, and once in `whole` when they watched both live and on demand.\nA viewer without a `viewer_ref` counts once per day by the edge's daily hash of their IP\naddress and User-Agent, made with a key deleted at the end of the day, so one who came back\non another day counts again. A Play without that hash counts as one viewer. The totals are\ncounted each night for finished UTC days, so today's viewing is not in them yet, unless\nLakeview counted today early by hand. A Video that was not recorded from a live answers in\nthe same shape, with an empty `live` part.",
                 "summary": "Get a Video's Totals",
                 "tags": [
                     "VideoTotals"
@@ -15406,7 +15594,7 @@
         "/v1/videos/{video}/viewers": {
             "get": {
                 "operationId": "v1.videos.viewers.index",
-                "description": "Returns one row for each `viewer_ref` that played the Video, or the Live Stream it was\nrecorded from, with the seconds that viewer watched live and on demand, ordered by\n`viewer_ref`, in cursor pages. A part of the Video or a minute of the live counts once per\nviewer, however often and on however many devices it was played. Viewing without a\n`viewer_ref` has no row. The rows are counted each night for finished UTC days, so today's\nviewing is not in them yet. Pass `filter[viewer_ref]` for one viewer, or\n`filter[changed_since]` for the rows that changed since your last read. To get a percent,\ndivide the seconds by the Video's `duration`.",
+                "description": "Returns one row for each `viewer_ref` that played the Video, or the Live Stream it was\nrecorded from, with the seconds that viewer watched live and on demand, ordered by\n`viewer_ref`, in cursor pages. A part of the Video or a minute of the live counts once per\nviewer, however often and on however many devices it was played. Viewing without a\n`viewer_ref` has no row. The rows are counted each night for finished UTC days, so today's\nviewing is not in them yet, unless Lakeview counted today early by hand. Pass `filter[viewer_ref]` for one viewer, or\n`filter[changed_since]` for the rows that changed since your last read. To get a percent,\ndivide the seconds by the Video's `duration`.",
                 "summary": "List a Video's Viewer Rows",
                 "tags": [
                     "ViewerRows"
@@ -18610,6 +18798,17 @@
                             "2030-01-15T10:30:00+00:00"
                         ]
                     },
+                    "planned_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "How long you plan to stream, in minutes, from `scheduled_start_at`, when `start` is `scheduled`. A booking holds\nroom on a live server for this long, and moving or lengthening it checks that room\nagain. Defaults to 60, and can be no longer than the longest recording your plan\nkeeps. A stream that runs past it carries on.",
+                        "examples": [
+                            90
+                        ],
+                        "minimum": 15
+                    },
                     "in_english": {
                         "type": "boolean",
                         "description": "Whether the call is in English. Live transcription only understands English, so\nonly an English call gets a transcript while it is live. Captions for any other\ncall are made from the recording afterwards, in the language spoken.",
@@ -20707,6 +20906,23 @@
                 ],
                 "title": "ImportOperationResource"
             },
+            "LinkLiveStreamRecordingData": {
+                "type": "object",
+                "description": "The Video that holds an ended Live Stream's recording, when the recording was uploaded instead\nof made by Lakeview.",
+                "properties": {
+                    "video_id": {
+                        "type": "string",
+                        "description": "The uploaded Video that holds the stream's recording, from the same team. The live\nviewing then counts under this Video: its Viewer Rows and the live part of its\nVideo Totals, from the next nightly count. Only a stream without DVR takes one; with\nDVR Lakeview makes the recording itself. A stream keeps the first recording it was\ngiven, a Video is the recording of one stream only, and sending the same Video again\nchanges nothing.",
+                        "examples": [
+                            "01jd5x8m2k3n4p5q6r7s8t9v0w"
+                        ]
+                    }
+                },
+                "required": [
+                    "video_id"
+                ],
+                "title": "LinkLiveStreamRecordingData"
+            },
             "LiveHostPreviewGrantResource": {
                 "type": "object",
                 "properties": {
@@ -21189,6 +21405,16 @@
                                     "2026-01-20T17:00:00.000000Z"
                                 ]
                             },
+                            "planned_minutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "How long the stream is planned to run, in minutes, from its scheduled start. A\nstream booked for later holds room on a live server for this long. Null for a\nstream with no scheduled start.",
+                                "examples": [
+                                    60
+                                ]
+                            },
                             "feed_last_seen_at": {
                                 "type": [
                                     "string",
@@ -21396,6 +21622,7 @@
                             "feed_connected",
                             "viewers",
                             "scheduled_start_at",
+                            "planned_minutes",
                             "feed_last_seen_at",
                             "reserved_at",
                             "feed_connected_at",
@@ -21635,6 +21862,16 @@
                                     "2026-01-20T17:00:00.000000Z"
                                 ]
                             },
+                            "planned_minutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "How long the stream is planned to run, in minutes, from its scheduled start. A\nstream booked for later holds room on a live server for this long. Null for a\nstream with no scheduled start.",
+                                "examples": [
+                                    60
+                                ]
+                            },
                             "feed_last_seen_at": {
                                 "type": [
                                     "string",
@@ -21812,6 +22049,7 @@
                             "feed_connected",
                             "viewers",
                             "scheduled_start_at",
+                            "planned_minutes",
                             "feed_last_seen_at",
                             "reserved_at",
                             "feed_connected_at",
@@ -23431,6 +23669,17 @@
                         "examples": [
                             "2026-01-20T17:00:00Z"
                         ]
+                    },
+                    "planned_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "How long you plan to stream, in minutes, from `scheduled_start_at`. A booking holds\nroom on a live server for this long, and moving or lengthening it checks that room\nagain. Defaults to 60, and can be no longer than the longest recording your plan\nkeeps. A stream that runs past it carries on.",
+                        "examples": [
+                            90
+                        ],
+                        "minimum": 15
                     }
                 },
                 "required": [
@@ -23533,6 +23782,80 @@
                     "other"
                 ],
                 "title": "RestreamPlatform"
+            },
+            "RetranscribeRequest": {
+                "type": "object",
+                "description": "Re-transcribe, from the app and the API. The language is checked here because the provider\nrejects a hint it does not take, and by then the old transcript is gone.",
+                "properties": {
+                    "language": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The spoken language, as a tag such as `sq`. Leave it out to let the provider detect it.",
+                        "enum": [
+                            "af",
+                            "ar",
+                            "az",
+                            "be",
+                            "bg",
+                            "bs",
+                            "ca",
+                            "cs",
+                            "cy",
+                            "da",
+                            "de",
+                            "el",
+                            "en",
+                            "es",
+                            "et",
+                            "fa",
+                            "fi",
+                            "fr",
+                            "gl",
+                            "he",
+                            "hi",
+                            "hr",
+                            "hu",
+                            "hy",
+                            "id",
+                            "is",
+                            "it",
+                            "ja",
+                            "kk",
+                            "kn",
+                            "ko",
+                            "lt",
+                            "lv",
+                            "mi",
+                            "mk",
+                            "mr",
+                            "ms",
+                            "ne",
+                            "nl",
+                            "no",
+                            "pl",
+                            "pt",
+                            "ro",
+                            "ru",
+                            "sk",
+                            "sl",
+                            "sr",
+                            "sv",
+                            "sw",
+                            "ta",
+                            "th",
+                            "tl",
+                            "tr",
+                            "uk",
+                            "ur",
+                            "vi",
+                            "zh",
+                            null
+                        ]
+                    }
+                },
+                "title": "RetranscribeRequest"
             },
             "StorageSyncStatusResource": {
                 "type": "object",
@@ -23801,7 +24124,7 @@
                         "properties": {
                             "meters": {
                                 "type": "array",
-                                "description": "Usage so far this billing period, one entry per Meter. `used` and `cap` are in the\nMeter's own `unit`: `bytes` for storage, `seconds` for processing, and\n`centi-weighted-minutes` for live streaming, which is hundredths of a minute times the\nstream's weight (1 for a normal stream), so 1000 is 10 minutes of normal live. A null\n`cap` means unlimited. `projected` estimates `used` at the end of the period, and is null for\nstorage and while nothing has been used. `projected_overage` is true when that\nestimate goes past `cap`.",
+                                "description": "Usage so far this billing period, one entry per Meter. `used` and `cap` are in the\nMeter's own `unit`: `bytes` for storage, `seconds` for processing, and\n`centi-weighted-minutes` for live streaming, which is hundredths of a connected minute,\nso 1000 is 10 minutes of live, whatever kind of stream. A null\n`cap` means unlimited. `projected` estimates `used` at the end of the period, and is null for\nstorage and while nothing has been used. `projected_overage` is true when that\nestimate goes past `cap`.",
                                 "examples": [
                                     [
                                         {
@@ -23835,7 +24158,7 @@
                                         },
                                         "unit": {
                                             "type": "string",
-                                            "description": "The unit of `used` and `cap`: `bytes`, `seconds`, `count`, or `centi-weighted-minutes` for live streaming, which is hundredths of a minute times the stream's weight (1 for a normal stream), so 1000 is 10 minutes of normal live.",
+                                            "description": "The unit of `used` and `cap`: `bytes`, `seconds`, `count`, or `centi-weighted-minutes` for live streaming, which is hundredths of a connected minute, so 1000 is 10 minutes of live, whatever kind of stream.",
                                             "examples": [
                                                 "seconds"
                                             ]
@@ -24179,7 +24502,7 @@
             },
             "UpdateLiveStreamScheduledStartData": {
                 "type": "object",
-                "description": "A new scheduled start for an encoder Live Stream that is not live yet, or null to clear it.",
+                "description": "A new scheduled start for an encoder Live Stream that is not live yet, or null to clear it, and\noptionally a new planned length.",
                 "properties": {
                     "scheduled_start_at": {
                         "type": [
@@ -24189,6 +24512,16 @@
                         "description": "When you plan to start, shown to viewers as a countdown on the watch page. It must be\nin the future. Send null to clear it. Only an encoder stream that is not live yet can\nchange it: a meeting stream's bot is booked for its planned time.",
                         "examples": [
                             "2026-01-20T17:00:00Z"
+                        ]
+                    },
+                    "planned_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "How long you plan to stream, in minutes, from `scheduled_start_at`. A booking holds\nroom on a live server for this long, and moving or lengthening it checks that room\nagain. Leave it out to keep the current length. It can be no longer than the longest\nrecording your plan keeps. A stream that runs past it carries on.",
+                        "examples": [
+                            90
                         ]
                     }
                 },

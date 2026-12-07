@@ -16,6 +16,10 @@ use SensitiveParameter;
  * `$viewers` is how many people are watching now: the viewing sessions whose player signalled in
  * the last two minutes, so it trails a join or a leave by up to two minutes. The green room
  * monitor is not counted. It is null unless the stream is live.
+ *
+ * `$plannedMinutes` is how long the stream is planned to run from `$scheduledStartAt`; a
+ * stream booked for later holds room on a live server for that long. It is null for a
+ * stream with no scheduled start.
  */
 final readonly class LiveStreamData
 {
@@ -60,6 +64,7 @@ final readonly class LiveStreamData
         public ?int $fieldSchemaId,
         public array $notMatchingFields,
         public ?int $viewers = null,
+        public ?int $plannedMinutes = null,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -106,6 +111,7 @@ final readonly class LiveStreamData
             fieldSchemaId: $attrs->nullableInt('field_schema_id'),
             notMatchingFields: $attrs->stringList('not_matching_fields'),
             viewers: $attrs->nullableInt('viewers'),
+            plannedMinutes: $attrs->nullableInt('planned_minutes'),
         );
     }
 }

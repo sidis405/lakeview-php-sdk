@@ -27,7 +27,7 @@ final class UpdateLiveStreamScheduledStartRequest extends Request implements Has
     #[Override]
     protected Method $method = Method::PUT;
 
-    /** @param  array{scheduled_start_at: string|null}  $payload */
+    /** @param  array{scheduled_start_at: string|null, planned_minutes?: int}  $payload */
     public function __construct(
         private readonly string $liveStreamId,
         private readonly array $payload,

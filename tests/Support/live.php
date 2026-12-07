@@ -27,6 +27,7 @@ function liveStreamResource(array $attributeOverrides = [], array $overrides = [
             'bridge' => null,
             'restream_destinations' => [],
             'scheduled_start_at' => null,
+            'planned_minutes' => null,
             'feed_last_seen_at' => '2025-01-15T10:01:00Z',
             'reserved_at' => '2025-01-15T09:59:00Z',
             'feed_connected_at' => '2025-01-15T10:00:30Z',

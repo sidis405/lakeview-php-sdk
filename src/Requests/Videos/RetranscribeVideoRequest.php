@@ -7,24 +7,31 @@ namespace Lakeview\Sdk\Requests\Videos;
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Concerns\HasIdempotencyKey;
 use Lakeview\Sdk\Concerns\HydratesData;
+use Lakeview\Sdk\Concerns\SendsPayload;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Http\ProducesDto;
 use Override;
+use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /** @implements ProducesDto<VideoData> */
-final class RetranscribeVideoRequest extends Request implements ProducesDto
+final class RetranscribeVideoRequest extends Request implements HasBody, ProducesDto
 {
     use EncodesPathParameters;
     use HasIdempotencyKey;
     use HydratesData;
+    use SendsPayload;
 
     #[Override]
     protected Method $method = Method::POST;
 
-    public function __construct(private readonly string $videoId) {}
+    /** @param  array{language?: string}  $payload */
+    public function __construct(
+        private readonly string $videoId,
+        private readonly array $payload = [],
+    ) {}
 
     public function resolveEndpoint(): string
     {

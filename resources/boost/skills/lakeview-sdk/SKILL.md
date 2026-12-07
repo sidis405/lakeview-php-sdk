@@ -295,8 +295,8 @@ $updated   = Lakeview::videos()->correctTranscript($id, $transcript->version, [[
 $file      = Lakeview::videos()->exportTranscript($id, 'vtt'); // TranscriptExportData with filename and content; txt, srt, vtt or json
 $cost      = Lakeview::videos()->previewTranscribeAnyway($id); // CostEnvelopeData; starts nothing
 $video     = Lakeview::videos()->transcribeAnyway($id); // VideoData, with the run only queued: the transcript and captions appear in its assets later. For a Video Lakeview heard no speech in; 422 unless that check skipped it, or an earlier forced run failed or was refused by spending limits. A 503 `provider_budget_exhausted` is retryable after its delay
-$video     = Lakeview::videos()->retranscribe($id);     // VideoData, with the run only queued. The new transcript replaces the old one, even a corrected one, and its captions are made again; translations of the old one are kept and marked until translated again. 422 while processing or while a transcription runs; 503 `provider_budget_exhausted` is retryable after its delay
-$cost      = Lakeview::videos()->previewRetranscribe($id); // CostEnvelopeData: what retranscribe() would cost, starting nothing
+$video     = Lakeview::videos()->retranscribe($id, language: null); // VideoData; pass a tag such as 'sq' when the first run heard the wrong language, null to detect it again, with the run only queued. The new transcript replaces the old one, even a corrected one, and its captions are made again; translations of the old one are kept and marked until translated again. 422 while processing or while a transcription runs; 503 `provider_budget_exhausted` is retryable after its delay
+$cost      = Lakeview::videos()->previewRetranscribe($id, language: null); // CostEnvelopeData: what retranscribe() would cost, starting nothing
 $video     = Lakeview::videos()->moveToFolder($id, $folderId); // VideoData; null takes it out of any folder
 $links     = Lakeview::videos()->watchLinks($id);    // list<WatchLinkData>, active links only, url is null
 $link      = Lakeview::videos()->createWatchLink($id, ['expiry' => '7d', 'label' => 'Client', 'viewer_watermark' => 'client@example.com']);
@@ -367,10 +367,11 @@ An encoder stream goes `reserve()`, then the encoder connects with the ingest cr
 A reserve is on the `normal` tier (HLS). Only a Shorelive Studio stream may be `realtime`: `source: 'studio'` with `latency_tier: 'realtime'`, sent with a Team's Shorelive key; any other key gets a 422. A Studio reserve must also send `dvr_mode: false` (its replay comes from the Studio's own recording); leaving it out or sending `true` gets a 422.
 
 ```php
-$stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' => true]); // LiveStreamData; an optional future `scheduled_start_at` shows viewers a countdown (a promise, not a trigger)
+$stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall', 'dvr_mode' => true]); // LiveStreamData; an optional future `scheduled_start_at` shows viewers a countdown (a promise, not a trigger), and `planned_minutes` (default 60, at least 15) how long the booking holds live-server room; plannedMinutes reads it back, null without a scheduled start
 $stream->ingestServerUrl; $stream->ingestStreamKey;       // shown only on this response; store them now
 $stream = Lakeview::liveStreams()->get($stream->id);      // LiveStreamData; feedConnected is true once the encoder sends; viewers is how many watch now (sessions whose player signalled in the last two minutes; your green room monitor is not counted), null unless live
-$stream = Lakeview::liveStreams()->updateScheduledStart($stream->id, '2026-01-20T17:00:00Z'); // the countdown on the watch page; null clears it. Only an encoder stream that is not live yet can change it; any other gets a 422
+$stream = Lakeview::liveStreams()->updateScheduledStart($stream->id, '2026-01-20T17:00:00Z', plannedMinutes: 90); // the countdown on the watch page; null clears it. plannedMinutes (optional) changes how long the booking holds live-server room; null keeps it. Only an encoder stream that is not live yet can change it; any other gets a 422
+$stream = Lakeview::liveStreams()->linkRecording($stream->id, $videoId); // an uploaded Video becomes an ended non-DVR stream's recording (Studio); its live viewing then counts under that Video. 409 if the stream has not ended
 $stream = Lakeview::liveStreams()->goLive($stream->id);   // prep to live; a stream that is not in prep is a 409
 $watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, full, masterUrl, whepUrl. A realtime viewer past the limit gets playable true, whepUrl null and the normal-latency HLS in masterUrl; fetch again for low latency once a place frees. full is true only when that HLS is not available; ask again after a minute
 $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
@@ -437,7 +438,7 @@ $rows = Lakeview::stats()->dailyRows(from: '2026-11-01', to: '2026-11-20');     
 $rows = Lakeview::stats()->dailyRows(changedSince: '2026-11-20T02:00:00Z');     // rows changed since your last read
 ```
 
-A `DailyRowData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt`, `videoDeleted` and `customFields` (the Video's values as they are now). Today's row never comes back. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
+A `DailyRowData` is one Video's totals for one finished UTC day: `videoId`, `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1), `changedAt`, `videoDeleted` and `customFields` (the Video's values as they are now). Today's row comes back only when Lakeview counted today early by hand. A late watch can change a row up to 2 days after its day, so a nightly job passes the time of its last read as `changedSince`.
 
 ## Live Rows (quick reference)
 
@@ -447,7 +448,7 @@ $rows = Lakeview::stats()->liveRows(changedSince: '2026-11-20T02:00:00Z');   // 
 $rows = Lakeview::stats()->liveRows(liveStreamId: $liveStreamId);            // one Live Stream only
 ```
 
-A `LiveRowData` is one Live Stream's totals for one finished UTC day: `liveStreamId`, `recordingVideoId` (null until the live has a recording), `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1, null until the live has ended) and `changedAt`. Today's row never comes back. The replay counts on the recording Video's Daily Rows, not here.
+A `LiveRowData` is one Live Stream's totals for one finished UTC day: `liveStreamId`, `recordingVideoId` (null until the live has a recording), `date`, `plays`, `loads`, `viewers`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1, null until the live has ended) and `changedAt`. Today's row comes back only when Lakeview counted today early by hand. The replay counts on the recording Video's Daily Rows, not here.
 
 ## Viewers and Video Totals (quick reference)
 
@@ -456,7 +457,7 @@ $viewers = Lakeview::stats()->viewers($videoId, viewerRef: $viewerRef, changedSi
 $totals  = Lakeview::stats()->totals($videoId);  // VideoTotalsData: live (LiveViewingTotalsData), onDemand and whole (ViewingTotalsData)
 ```
 
-A `ViewerRowData` is one `viewer_ref`'s viewing of a Video: `viewerRef`, `liveSecondsWatched` (of the Live Stream the Video was recorded from, 0 when there was none), `onDemandSecondsWatched` and `changedAt`; rows are ordered by `viewerRef`. Each part of `VideoTotalsData` has `viewers`, `plays`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1); the two shares in `live` are null until the first nightly count after the live has ended, or always for a Video not recorded from a live. Both are counted each night for finished UTC days, so today's viewing is not in them yet.
+A `ViewerRowData` is one `viewer_ref`'s viewing of a Video: `viewerRef`, `liveSecondsWatched` (of the Live Stream the Video was recorded from, 0 when there was none), `onDemandSecondsWatched` and `changedAt`; rows are ordered by `viewerRef`. Each part of `VideoTotalsData` has `viewers`, `plays`, `minutesWatched`, `completionRate` and `averagePercentWatched` (shares from 0 to 1); the two shares in `live` are null until the first nightly count after the live has ended, or always for a Video not recorded from a live. Both are counted each night for finished UTC days, so today's viewing is not in them yet, unless Lakeview counted today early by hand.
 
 ## Discovery: confirm against the live contract
 

@@ -337,6 +337,22 @@ it('sends a Video for transcription and returns the Video', function (string $re
     'again' => [RetranscribeVideoRequest::class, fn (string $id): VideoData => Lakeview::videos()->retranscribe($id), 'retranscribe'],
 ]);
 
+it('Lakeview::videos()->retranscribe() names the spoken language when the first run heard the wrong one', function (): void {
+    Saloon::fake([
+        RetranscribeVideoRequest::class => MockResponse::make(videoEnvelope(), 202),
+        PreviewRetranscribeVideoRequest::class => MockResponse::make(['meta' => ['dry_run' => true, 'cost' => [
+            'meters' => [], 'would_incur_overage' => false, 'would_cross_budget' => false,
+            'verdict' => 'allowed', 'reason' => null, 'estimated_cost' => null,
+        ]]], 200),
+    ]);
+
+    Lakeview::videos()->retranscribe('vid-1', language: 'sq');
+    Lakeview::videos()->previewRetranscribe('vid-1', language: 'sq');
+
+    Saloon::assertSent(fn (RetranscribeVideoRequest $request): bool => $request->body()->all() === ['language' => 'sq']);
+    Saloon::assertSent(fn (PreviewRetranscribeVideoRequest $request): bool => $request->body()->all() === ['language' => 'sq']);
+});
+
 it('previews the cost of transcribing as a dry run that starts nothing', function (string $requestClass, Closure $preview, string $path): void {
     $body = ['meta' => ['dry_run' => true, 'cost' => [
         'meters' => [],

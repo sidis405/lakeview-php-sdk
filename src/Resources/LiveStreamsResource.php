@@ -21,6 +21,7 @@ use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GetLivePlaybackRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GetLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
+use Lakeview\Sdk\Requests\LiveStreams\LinkLiveStreamRecordingRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListRestreamDestinationsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\RemoveRestreamDestinationRequest;
@@ -74,7 +75,7 @@ class LiveStreamsResource extends BaseResource
      * the same key within 24 hours returns the first reserve's response, not a second stream.
      * Use one stable key per reserve attempt; the same key with a different payload is refused.
      *
-     * @param  array{title: string, dvr_mode?: bool, source?: 'encoder'|'studio', latency_tier?: 'normal'|'realtime', scheduled_start_at?: string|null, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
+     * @param  array{title: string, dvr_mode?: bool, source?: 'encoder'|'studio', latency_tier?: 'normal'|'realtime', scheduled_start_at?: string|null, planned_minutes?: int|null, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
      */
     public function reserve(array $payload, ?string $idempotencyKey = null): LiveStreamData
     {
@@ -98,10 +99,31 @@ class LiveStreamsResource extends BaseResource
      * countdown, or clears it with null. The time must be in the future. It is a promise to
      * viewers, not a trigger: the stream still goes live on `goLive()`. Only an encoder
      * stream that is not live yet can change it; the server refuses any other with a 422.
+     *
+     * `$plannedMinutes` sets how long the stream is planned to run; the booking holds room on a
+     * live server for that long, and the server checks that room again. Leave it null to keep
+     * the current length. It can't exceed the longest recording the plan keeps.
      */
-    public function updateScheduledStart(string $liveStreamId, ?string $scheduledStartAt): LiveStreamData
+    public function updateScheduledStart(string $liveStreamId, ?string $scheduledStartAt, ?int $plannedMinutes = null): LiveStreamData
     {
-        return $this->sendFor(new UpdateLiveStreamScheduledStartRequest($liveStreamId, ['scheduled_start_at' => $scheduledStartAt]));
+        $payload = ['scheduled_start_at' => $scheduledStartAt];
+
+        if ($plannedMinutes !== null) {
+            $payload['planned_minutes'] = $plannedMinutes;
+        }
+
+        return $this->sendFor(new UpdateLiveStreamScheduledStartRequest($liveStreamId, $payload));
+    }
+
+    /**
+     * Makes an uploaded Video the recording of an ended stream without DVR, such as a Shorelive
+     * Studio stream, so the stream's live viewing counts under that Video. A stream keeps the
+     * first recording it was given, and sending the same Video again changes nothing. The
+     * server refuses a stream that has not ended with a 409.
+     */
+    public function linkRecording(string $liveStreamId, string $videoId): LiveStreamData
+    {
+        return $this->sendFor(new LinkLiveStreamRecordingRequest($liveStreamId, ['video_id' => $videoId]));
     }
 
     public function goLive(string $liveStreamId): LiveStreamData
@@ -128,7 +150,7 @@ class LiveStreamsResource extends BaseResource
      *
      * `custom_fields` and `field_schema_id` work as they do on `reserve()`.
      *
-     * @param  array{title: string, meeting_url: string, layout: string, start: string, in_english: bool, scheduled_start_at?: string|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'|null, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
+     * @param  array{title: string, meeting_url: string, layout: string, start: string, in_english: bool, scheduled_start_at?: string|null, planned_minutes?: int|null, restream_from?: string|null, screen_share?: 'overlap'|'beside'|'hide'|null, field_schema_id?: int|string, custom_fields?: array<string, mixed>}  $payload
      */
     public function meeting(array $payload): LiveStreamData
     {
