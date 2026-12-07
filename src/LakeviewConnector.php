@@ -16,11 +16,13 @@ use Saloon\Http\Connector;
 use Saloon\Http\PendingRequest;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
+use Saloon\Traits\Plugins\HasTimeout;
 use SensitiveParameter;
 use Throwable;
 
 final class LakeviewConnector extends Connector
 {
+    use HasTimeout;
     use HasTraceId;
     use PausesWithJitter;
 
@@ -40,6 +42,18 @@ final class LakeviewConnector extends Connector
      */
     #[Override]
     public ?bool $throwOnMaxTries = false;
+
+    /**
+     * Seconds to reach Lakeview. A caller often waits inside a web request,
+     * so an unreachable Lakeview must fail fast, not hold the worker.
+     */
+    protected int $connectTimeout = 3;
+
+    /**
+     * Seconds for Lakeview to answer. A timed-out call is tried three times,
+     * so the worst case stays under PHP's 30 second limit.
+     */
+    protected int $requestTimeout = 8;
 
     public function __construct(
         protected string $baseUrl,
