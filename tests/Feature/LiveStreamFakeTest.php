@@ -17,6 +17,7 @@ use Lakeview\Sdk\Requests\LiveStreams\GetLiveStreamRequest;
 use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
 use Lakeview\Sdk\Requests\LiveStreams\LinkLiveStreamRecordingRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
+use Lakeview\Sdk\Requests\LiveStreams\MarkLiveStreamNoRecordingRequest;
 use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamScheduledStartRequest;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
@@ -416,5 +417,20 @@ it('Lakeview::liveStreams()->linkRecording() sets an uploaded Video as an ended 
         return $sent->getMethod() === Method::PUT
             && $sent->getUrl() === 'https://withlakeview.com/api/v1/live-streams/ls%2F1/recording'
             && $request->body()->all() === ['video_id' => 'vid-9'];
+    });
+});
+
+it('Lakeview::liveStreams()->markNoRecording() says an ended stream gets no recording', function (): void {
+    Saloon::fake([MarkLiveStreamNoRecordingRequest::class => MockResponse::make(liveStreamEnvelope(['status' => 'ended', 'viewers' => null, 'ended_at' => '2025-01-15T11:00:00Z']), 200)]);
+
+    $stream = Lakeview::liveStreams()->markNoRecording('ls/1');
+
+    expect($stream->id)->not->toBe('');
+
+    Saloon::assertSent(function (MarkLiveStreamNoRecordingRequest $request, Response $response): bool {
+        $sent = $response->getPendingRequest();
+
+        return $sent->getMethod() === Method::POST
+            && $sent->getUrl() === 'https://withlakeview.com/api/v1/live-streams/ls%2F1/no-recording';
     });
 });

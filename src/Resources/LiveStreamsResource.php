@@ -24,6 +24,7 @@ use Lakeview\Sdk\Requests\LiveStreams\GoLiveRequest;
 use Lakeview\Sdk\Requests\LiveStreams\LinkLiveStreamRecordingRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListLiveStreamsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\ListRestreamDestinationsRequest;
+use Lakeview\Sdk\Requests\LiveStreams\MarkLiveStreamNoRecordingRequest;
 use Lakeview\Sdk\Requests\LiveStreams\RemoveRestreamDestinationRequest;
 use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamCustomFieldsRequest;
 use Lakeview\Sdk\Requests\LiveStreams\UpdateLiveStreamScheduledStartRequest;
@@ -124,6 +125,17 @@ class LiveStreamsResource extends BaseResource
     public function linkRecording(string $liveStreamId, string $videoId): LiveStreamData
     {
         return $this->sendFor(new LinkLiveStreamRecordingRequest($liveStreamId, ['video_id' => $videoId]));
+    }
+
+    /**
+     * Says an ended stream without DVR, such as a Shorelive Studio stream, gets no recording, so
+     * Lakeview's library shows No recording at once instead of waiting for one. Saying it again
+     * changes nothing, and a recording linked later still counts. The server refuses a stream
+     * that has not ended with a 409.
+     */
+    public function markNoRecording(string $liveStreamId): LiveStreamData
+    {
+        return $this->sendFor(new MarkLiveStreamNoRecordingRequest($liveStreamId));
     }
 
     public function goLive(string $liveStreamId): LiveStreamData
