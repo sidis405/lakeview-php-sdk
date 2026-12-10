@@ -22687,6 +22687,23 @@
                                     "2026-01-16T09:12:00.000000Z"
                                 ]
                             },
+                            "plays": {
+                                "type": "integer",
+                                "description": "The Plays counted through the link: one for each Video a screen starts, at most once\na day for each screen. Screens behind one address with the same player count as one.",
+                                "examples": [
+                                    1284
+                                ]
+                            },
+                            "last_played_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When a screen last started a Video through the link, or null if none has yet.",
+                                "examples": [
+                                    "2026-01-16T09:12:00.000000Z"
+                                ]
+                            },
                             "created_at": {
                                 "type": "string",
                                 "description": "When the link was created.",
@@ -22704,6 +22721,8 @@
                             "status",
                             "expires_at",
                             "last_accessed_at",
+                            "plays",
+                            "last_played_at",
                             "created_at"
                         ]
                     }

@@ -18,6 +18,8 @@ final readonly class HlsLinkData
     /**
      * @param  string  $status  `active`, `expired` or `revoked`.
      * @param  ?string  $expiresAt  Null for a link that lasts until it is revoked.
+     * @param  int  $plays  The Plays counted through the link: one for each Video a screen starts, at most once a day for each screen.
+     * @param  ?string  $lastPlayedAt  When a screen last started a Video through the link; null until one has.
      */
     public function __construct(
         public string $id,
@@ -27,6 +29,8 @@ final readonly class HlsLinkData
         public string $status,
         public ?string $expiresAt,
         public ?string $lastAccessedAt,
+        public int $plays,
+        public ?string $lastPlayedAt,
         public string $createdAt,
         public int $teamId,
         public ?CreatedByData $createdBy,
@@ -45,6 +49,8 @@ final readonly class HlsLinkData
             status: $attrs->string('status'),
             expiresAt: $attrs->nullableString('expires_at'),
             lastAccessedAt: $attrs->nullableString('last_accessed_at'),
+            plays: $attrs->int('plays'),
+            lastPlayedAt: $attrs->nullableString('last_played_at'),
             createdAt: $attrs->string('created_at'),
             teamId: $attrs->int('team_id'),
             createdBy: $attrs->nullableInto('created_by', CreatedByData::fromArray(...)),
