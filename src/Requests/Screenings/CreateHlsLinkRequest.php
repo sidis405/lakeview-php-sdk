@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Screenings;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\HydratesData;
+use Lakeview\Sdk\Data\HlsLinkData;
+use Lakeview\Sdk\Http\ProducesDto;
+use Override;
+use Saloon\Contracts\Body\HasBody;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+use Saloon\Traits\Body\HasJsonBody;
+
+/** @implements ProducesDto<HlsLinkData> */
+final class CreateHlsLinkRequest extends Request implements HasBody, ProducesDto
+{
+    use EncodesPathParameters;
+    use HasIdempotencyKey;
+    use HasJsonBody;
+    use HydratesData;
+
+    #[Override]
+    protected Method $method = Method::POST;
+
+    /** @param  array{expiry: string, label?: ?string}  $attributes */
+    public function __construct(
+        private readonly string $screeningId,
+        private readonly array $attributes,
+    ) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/screenings/{$this->encodePathParameter($this->screeningId)}/hls-links";
+    }
+
+    public function createDtoFromResponse(Response $response): HlsLinkData
+    {
+        return $this->oneFrom($response, HlsLinkData::fromJsonApi(...));
+    }
+
+    /** @return array<string, mixed> */
+    protected function defaultBody(): array
+    {
+        return $this->attributes;
+    }
+}

@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+use Lakeview\Sdk\Data\HlsLinkData;
 use Lakeview\Sdk\Data\ScreeningData;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Screenings\CancelScreeningRequest;
+use Lakeview\Sdk\Requests\Screenings\CreateHlsLinkRequest;
 use Lakeview\Sdk\Requests\Screenings\CreateScreeningRequest;
 use Lakeview\Sdk\Requests\Screenings\GetScreeningPlaybackRequest;
 use Lakeview\Sdk\Requests\Screenings\GetScreeningRequest;
+use Lakeview\Sdk\Requests\Screenings\ListHlsLinksRequest;
 use Lakeview\Sdk\Requests\Screenings\ListScreeningsRequest;
 use Lakeview\Sdk\Requests\Screenings\UpdateScreeningRequest;
+use Lakeview\Sdk\Requests\Videos\DeleteWatchLinkRequest;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
@@ -33,6 +37,7 @@ function screeningResource(array $attributes = [], string $id = '01jh8r7s9t0v1w2
             'ended_at' => null,
             'loops' => false,
             'items' => [['video_id' => '01jh8r7s9t0v1w2x3y4z5a6b7c', 'duration_ms' => 600000]],
+            'clock' => true,
         ], $attributes),
     ];
 }
@@ -108,4 +113,61 @@ it('Lakeview::screenings()->playback() gives the pass address and the Screening 
         ->and($playback->passRequest())->toBe(['screening' => 'scr-1']);
 
     Saloon::assertSent(fn (GetScreeningPlaybackRequest $request, Response $response): bool => $response->getPendingRequest()->getUrl() === 'https://withlakeview.com/api/v1/screenings/scr-1/playback');
+});
+
+it('Lakeview::screenings() reads a playlist\'s clock', function (): void {
+    Saloon::fake([GetScreeningRequest::class => MockResponse::make(['data' => screeningResource(['clock' => false, 'status' => 'playing'])], 200)]);
+
+    expect(Lakeview::screenings()->get('scr-1')->clock)->toBeFalse();
+});
+
+/**
+ * @param  array<string, mixed>  $attributes
+ * @return array<string, mixed>
+ */
+function hlsLinkResource(array $attributes = []): array
+{
+    return [
+        'id' => '01jh8r7s9t0v1w2x3y4z5a6b7h',
+        'type' => 'hls-links',
+        'attributes' => array_merge([
+            'team_id' => 7,
+            'created_by' => ['type' => 'user', 'id' => 3],
+            'screening_id' => '01jh8r7s9t0v1w2x3y4z5a6b7g',
+            'label' => 'Lounge partner A',
+            'url' => 'https://play.withlakeview.com/hls/secret/master.m3u8',
+            'status' => 'active',
+            'expires_at' => '2026-02-14T10:30:00.000000Z',
+            'last_accessed_at' => null,
+            'created_at' => '2026-01-15T10:30:00.000000Z',
+        ], $attributes),
+    ];
+}
+
+it('Lakeview::screenings() makes, lists and revokes HLS links, and every link carries its address', function (): void {
+    Saloon::fake([
+        CreateHlsLinkRequest::class => MockResponse::make(['data' => hlsLinkResource()], 201),
+        ListHlsLinksRequest::class => MockResponse::make(['data' => [hlsLinkResource()]], 200),
+        DeleteWatchLinkRequest::class => MockResponse::make('', 204),
+    ]);
+
+    $link = Lakeview::screenings()->createHlsLink('01jh8r7s9t0v1w2x3y4z5a6b7g', ['label' => 'Lounge partner A', 'expiry' => '30d']);
+    $listed = Lakeview::screenings()->hlsLinks('01jh8r7s9t0v1w2x3y4z5a6b7g');
+    Lakeview::screenings()->revokeHlsLink($link->id);
+
+    expect($link)->toBeInstanceOf(HlsLinkData::class)
+        ->and($link->screeningId)->toBe('01jh8r7s9t0v1w2x3y4z5a6b7g')
+        ->and($link->label)->toBe('Lounge partner A')
+        ->and($link->url)->toBe('https://play.withlakeview.com/hls/secret/master.m3u8')
+        ->and($link->status)->toBe('active')
+        ->and($link->expiresAt)->toBe('2026-02-14T10:30:00.000000Z')
+        ->and($listed)->toHaveCount(1)
+        ->and($listed[0]->url)->toBe($link->url);
+
+    Saloon::assertSent(fn (CreateHlsLinkRequest $request, Response $response): bool => $response->getPendingRequest()->getMethod() === Method::POST
+        && $response->getPendingRequest()->getUrl() === 'https://withlakeview.com/api/v1/screenings/01jh8r7s9t0v1w2x3y4z5a6b7g/hls-links'
+        && $response->getPendingRequest()->body()?->all() === ['label' => 'Lounge partner A', 'expiry' => '30d']);
+    Saloon::assertSent(fn (ListHlsLinksRequest $request, Response $response): bool => $response->getPendingRequest()->getUrl() === 'https://withlakeview.com/api/v1/screenings/01jh8r7s9t0v1w2x3y4z5a6b7g/hls-links');
+    Saloon::assertSent(fn (DeleteWatchLinkRequest $request, Response $response): bool => $response->getPendingRequest()->getMethod() === Method::DELETE
+        && $response->getPendingRequest()->getUrl() === 'https://withlakeview.com/api/v1/watch-links/01jh8r7s9t0v1w2x3y4z5a6b7h');
 });

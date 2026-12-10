@@ -22,6 +22,7 @@ use Lakeview\Sdk\Data\ExportVideoData;
 use Lakeview\Sdk\Data\FieldSchemaData;
 use Lakeview\Sdk\Data\FolderData;
 use Lakeview\Sdk\Data\FolderShareLinkData;
+use Lakeview\Sdk\Data\HlsLinkData;
 use Lakeview\Sdk\Data\ImportData;
 use Lakeview\Sdk\Data\ImportFailureData;
 use Lakeview\Sdk\Data\LiveBridgeData;
@@ -209,6 +210,13 @@ function dtoSchemaMappings(): array
             'label' => 'ApiTokenResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'ApiTokenResource'],
+        ],
+        'HlsLinkData' => [
+            'dto' => HlsLinkData::class,
+            'label' => 'HlsLinkResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'HlsLinkResource'],
+            'aliases' => [],
         ],
         'WatchLinkData' => [
             'dto' => WatchLinkData::class,
