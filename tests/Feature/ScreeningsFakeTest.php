@@ -139,6 +139,8 @@ function hlsLinkResource(array $attributes = []): array
             'status' => 'active',
             'expires_at' => '2026-02-14T10:30:00.000000Z',
             'last_accessed_at' => null,
+            'plays' => 0,
+            'last_played_at' => null,
             'created_at' => '2026-01-15T10:30:00.000000Z',
         ], $attributes),
     ];
@@ -161,6 +163,8 @@ it('Lakeview::screenings() makes, lists and revokes HLS links, and every link ca
         ->and($link->url)->toBe('https://play.withlakeview.com/hls/secret/master.m3u8')
         ->and($link->status)->toBe('active')
         ->and($link->expiresAt)->toBe('2026-02-14T10:30:00.000000Z')
+        ->and($link->plays)->toBe(0)
+        ->and($link->lastPlayedAt)->toBeNull()
         ->and($listed)->toHaveCount(1)
         ->and($listed[0]->url)->toBe($link->url);
 
@@ -170,4 +174,15 @@ it('Lakeview::screenings() makes, lists and revokes HLS links, and every link ca
     Saloon::assertSent(fn (ListHlsLinksRequest $request, Response $response): bool => $response->getPendingRequest()->getUrl() === 'https://withlakeview.com/api/v1/screenings/01jh8r7s9t0v1w2x3y4z5a6b7g/hls-links');
     Saloon::assertSent(fn (DeleteWatchLinkRequest $request, Response $response): bool => $response->getPendingRequest()->getMethod() === Method::DELETE
         && $response->getPendingRequest()->getUrl() === 'https://withlakeview.com/api/v1/watch-links/01jh8r7s9t0v1w2x3y4z5a6b7h');
+});
+
+it('an HLS link carries the Plays its screens started and when the last one was', function (): void {
+    Saloon::fake([
+        ListHlsLinksRequest::class => MockResponse::make(['data' => [hlsLinkResource(['plays' => 1284, 'last_played_at' => '2026-01-16T09:12:00.000000Z'])]], 200),
+    ]);
+
+    $link = Lakeview::screenings()->hlsLinks('01jh8r7s9t0v1w2x3y4z5a6b7g')[0];
+
+    expect($link->plays)->toBe(1284)
+        ->and($link->lastPlayedAt)->toBe('2026-01-16T09:12:00.000000Z');
 });

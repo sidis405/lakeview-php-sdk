@@ -409,7 +409,7 @@ $playback  = Lakeview::screenings()->playback($id);  // ScreeningPlaybackData: p
 $body      = $playback->passRequest($viewerRef);     // ['screening' => ..., 'viewer_ref' => ...]: the player POSTs it as JSON to passUrl
 $playlist  = Lakeview::screenings()->create(['title' => 'Lounge reel', 'clock' => false, 'items' => [['video_id' => $a], ['video_id' => $b]]]); // no clock, no starts_at: playing at once, no webhooks, never counts as a looping Screening
 $link      = Lakeview::screenings()->createHlsLink($playlistId, ['label' => 'Lounge partner A', 'expiry' => '30d']); // HlsLinkData; a playlist or a channel only (a premiere is a 422)
-$links     = Lakeview::screenings()->hlsLinks($playlistId); // list<HlsLinkData>, active only, each with its url (.m3u8 for outside players)
+$links     = Lakeview::screenings()->hlsLinks($playlistId); // list<HlsLinkData>, active only, each with its url (.m3u8 for outside players), plays and lastPlayedAt
 Lakeview::screenings()->revokeHlsLink($link->id);    // stops within about a minute
 ```
 
