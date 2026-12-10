@@ -7,7 +7,8 @@ namespace Lakeview\Sdk\Data;
 /**
  * Stored Videos played on Lakeview's server clock by the regular player: a premiere is one
  * Video at `startsAt`, a 24/7 channel (`loops`) a list that starts again after its last
- * Video. `status` is `scheduled`, `playing`, `ended` or `cancelled`. `label` is shown where
+ * Video. A playlist (`clock` false) has no clock: each viewer plays it from its first Video,
+ * and it is `playing` from the moment it is made. `status` is `scheduled`, `playing`, `ended` or `cancelled`. `label` is shown where
  * a live stream shows its LIVE pill; null shows "Pre-recorded". `items` lists only the Videos
  * that can play now, each with the duration in milliseconds the clock uses.
  */
@@ -27,6 +28,7 @@ final readonly class ScreeningData
         public ?string $endedAt,
         public bool $loops,
         public array $items,
+        public bool $clock = true,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -43,6 +45,7 @@ final readonly class ScreeningData
             endedAt: $attrs->nullableString('ended_at'),
             loops: $attrs->bool('loops'),
             items: array_values(array_map(self::item(...), $attrs->array('items'))),
+            clock: $attrs->bool('clock'),
         );
     }
 
