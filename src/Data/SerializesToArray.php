@@ -13,7 +13,8 @@ trait SerializesToArray
 {
     /**
      * The output includes secrets when the DTO holds one (WebhookEndpointData::$signingSecret,
-     * WebhookSecretData::$signingSecret, LiveStreamData::$ingestStreamKey). Never log the array for those DTOs.
+     * WebhookSecretData::$signingSecret, LiveStreamData::$ingestStreamKey, and HlsLinkData::$url, which plays
+     * the list for anyone who has it). Never log the array for those DTOs.
      *
      * @return array<string, mixed>
      */

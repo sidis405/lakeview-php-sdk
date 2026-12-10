@@ -90,7 +90,8 @@ class ScreeningsResource extends BaseResource
 
     /**
      * Where a viewer's player asks for its pass. The player POSTs
-     * `$playback->passRequest($viewerRef)` to `$playback->passUrl`.
+     * `$playback->passRequest($viewerRef)` to `$playback->passUrl`. A playlist (`clock` false)
+     * has no pass and answers 409: it plays only through its HLS links.
      */
     public function playback(string $screeningId): ScreeningPlaybackData
     {
