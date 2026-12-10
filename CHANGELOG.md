@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.10](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.9...v0.14.10) (2026-12-10)
+
+
+### Features
+
+* Screenings resource, one-page video reads and video thumbnails ([#242](https://github.com/sidis405/lakeview-php-sdk/issues/242)) ([89cdab7](https://github.com/sidis405/lakeview-php-sdk/commit/89cdab7758d344ce0dbe6f05c815faa32a7812a1))
+
 ## [0.14.9](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.8...v0.14.9) (2026-12-07)
 
 
