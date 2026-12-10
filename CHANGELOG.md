@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.12](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.11...v0.14.12) (2026-12-10)
+
+
+### Features
+
+* playlists and HLS links on ScreeningsResource ([#246](https://github.com/sidis405/lakeview-php-sdk/issues/246)) ([dbb8399](https://github.com/sidis405/lakeview-php-sdk/commit/dbb8399c9368b5dc43de8bef697f93161022cedf))
+
 ## [0.14.11](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.10...v0.14.11) (2026-12-10)
 
 
