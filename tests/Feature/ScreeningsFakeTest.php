@@ -89,6 +89,7 @@ it('Lakeview::screenings() lists, reads, updates and cancels on the right addres
     'list' => [fn (): array => Lakeview::screenings()->list(), ListScreeningsRequest::class, Method::GET, '/screenings', null],
     'get' => [fn (): ScreeningData => Lakeview::screenings()->get('scr-1'), GetScreeningRequest::class, Method::GET, '/screenings/scr-1', null],
     'update' => [fn (): ScreeningData => Lakeview::screenings()->update('scr-1', ['items' => [['video_id' => 'vid-2']]]), UpdateScreeningRequest::class, Method::PATCH, '/screenings/scr-1', ['items' => [['video_id' => 'vid-2']]]],
+    'update title, label and loop' => [fn (): ScreeningData => Lakeview::screenings()->update('scr-1', ['title' => 'Launch replay', 'label' => 'Replay', 'loops' => true]), UpdateScreeningRequest::class, Method::PATCH, '/screenings/scr-1', ['title' => 'Launch replay', 'label' => 'Replay', 'loops' => true]],
     'cancel' => [fn (): ScreeningData => Lakeview::screenings()->cancel('scr-1'), CancelScreeningRequest::class, Method::POST, '/screenings/scr-1/cancel', null],
 ]);
 

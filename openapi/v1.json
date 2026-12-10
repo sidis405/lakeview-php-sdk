@@ -3823,7 +3823,7 @@
         "/v1/folders": {
             "get": {
                 "operationId": "v1.folders.index",
-                "description": "Returns a paginated, flat list of all your Team's Folders, ordered by name. Pass\n`filter[parent_id]` with a Folder id to list only the Folders directly inside it, or\n`filter[parent_id]=null` for the top level.",
+                "description": "Returns a paginated, flat list of all your Team's Folders, ordered by name. Pass\n`filter[parent_id]` with a Folder id to list only the Folders directly inside it, or\n`filter[parent_id]=null` for the top level. Each Folder's `meta.videos_count` counts the\nVideos directly in it, not those in the Folders inside it.",
                 "summary": "List Folders",
                 "tags": [
                     "Folders"
@@ -10482,7 +10482,7 @@
             },
             "patch": {
                 "operationId": "v1.screenings.update",
-                "description": "Changes its start time or its list. The start time changes only before the Screening starts.\nWhile it plays, only a channel takes a new list: the Video playing now plays to its end, then\nthe new list starts from its first Video. Any other change to a playing, ended or cancelled\nScreening is a 409.",
+                "description": "Changes its start time, list, loop, title or label. A field left out stays as it is. The\nstart time changes only before the Screening starts. While it plays, only a channel takes a\nnew list or loop: the Video playing now plays to its end, then the new list goes on with the\nVideo after it in the new list, or with its first Video when the new list no longer has it.\nA title or label change shows at once. Any other change to a playing, ended or cancelled\nScreening is a 409.",
                 "summary": "Update a Screening",
                 "tags": [
                     "Screenings"
@@ -14593,7 +14593,7 @@
         "/v1/videos": {
             "get": {
                 "operationId": "v1.videos.index",
-                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. Pass `filter[custom_fields.<key>]=<value>` to list only the Videos whose\ncustom field holds that value, `filter[custom_fields_missing]=a,b` for the Videos with no\nvalue for those fields, and `filter[not_matching_fields]=true` for the Videos with fields that\ndo not match their field schema. Pass `filter[search]` to list only the Videos whose title\ncontains the text, `filter[status]=ready` for the Videos that can play now, and\n`filter[origin]` for the Videos that were `uploaded`, `imported` or recorded `live`. The\nfilters can be used together.",
+                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, add `filter[include_subfolders]=true` to\nalso list the Videos in every Folder inside it, or pass `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. Pass `filter[custom_fields.<key>]=<value>` to list only the Videos whose\ncustom field holds that value, `filter[custom_fields_missing]=a,b` for the Videos with no\nvalue for those fields, and `filter[not_matching_fields]=true` for the Videos with fields that\ndo not match their field schema. Pass `filter[search]` to list only the Videos whose title\ncontains the text, `filter[status]=ready` for the Videos that can play now, and\n`filter[origin]` for the Videos that were `uploaded`, `imported` or recorded `live`, or a\ncomma-separated mix such as `uploaded,imported`. The filters can be used together.\n`meta.total` counts every Video the filters list, and `meta.ready_total` how many of\nthem can play now.",
                 "summary": "List Videos",
                 "tags": [
                     "Videos"
@@ -14606,6 +14606,18 @@
                             "type": "string",
                             "pattern": "^(null|[0-9]+)$"
                         }
+                    },
+                    {
+                        "name": "filter[include_subfolders]",
+                        "in": "query",
+                        "description": "Pass `true` with a Folder id in `filter[folder_id]` to also list the Videos in\nevery Folder inside it, at any depth.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "true"
+                            ]
+                        },
+                        "example": true
                     },
                     {
                         "name": "filter[tags]",
@@ -14666,11 +14678,11 @@
                     {
                         "name": "filter[origin]",
                         "in": "query",
-                        "description": "Lists only the Videos that arrived this way: `uploaded`, `imported` or `live`.",
+                        "description": "Comma-separated ways a Video arrived: `uploaded`, `imported` or `live`. Lists only\nthe Videos that arrived one of these ways, so `uploaded,imported` lists every\nVideo that is not a live recording.",
                         "schema": {
-                            "$ref": "#/components/schemas/VideoOrigin"
+                            "type": "string"
                         },
-                        "example": "uploaded"
+                        "example": "uploaded,imported"
                     },
                     {
                         "name": "page",
@@ -14811,6 +14823,10 @@
                                                     "type": "integer",
                                                     "description": "Total number of items being paginated.",
                                                     "minimum": 0
+                                                },
+                                                "ready_total": {
+                                                    "type": "integer",
+                                                    "description": "How many of the Videos these filters list can play now, across every page."
                                                 }
                                             },
                                             "required": [
@@ -14821,7 +14837,8 @@
                                                 "path",
                                                 "per_page",
                                                 "to",
-                                                "total"
+                                                "total",
+                                                "ready_total"
                                             ]
                                         },
                                         "included": {
@@ -25996,7 +26013,7 @@
             },
             "UpdateScreeningData": {
                 "type": "object",
-                "description": "A field left out stays as it is. The start time moves only before the Screening starts, and the\nlist changes while it plays only for a channel.",
+                "description": "A field left out stays as it is. The start time moves only before the Screening starts, and the\nlist and the loop change while it plays only for a channel.",
                 "properties": {
                     "starts_at": {
                         "type": "string",
@@ -26028,6 +26045,33 @@
                         },
                         "minItems": 1,
                         "maxItems": 500
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "The Screening's name, shown on its page and embed. At most 255 characters.",
+                        "examples": [
+                            "Product launch premiere"
+                        ],
+                        "maxLength": 255
+                    },
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The words shown where a live stream shows its LIVE pill, 1 to 40 characters. Null\nshows \"Pre-recorded\". It changes on the page and embed at once.",
+                        "examples": [
+                            "Premiere"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 40
+                    },
+                    "loops": {
+                        "type": "boolean",
+                        "description": "True to start the list again after its last Video. While the Screening plays, the\nchange waits for the Video playing now to end, as a list change does. The Pro plan\nkeeps one looping Screening scheduled or playing at a time.",
+                        "examples": [
+                            true
+                        ]
                     }
                 },
                 "title": "UpdateScreeningData"
@@ -26320,16 +26364,6 @@
                     "square"
                 ],
                 "title": "VideoOrientation"
-            },
-            "VideoOrigin": {
-                "type": "string",
-                "description": "How a Video's Source arrived. The details live on the record it came from: an {@see Ingest}, or the {@see App\\Models\\LiveStream} whose `video_id` points at it. `Live` changes behaviour: a Live Video without a Source is processed from its HLS segments, it can never be archived, and finishing its processing archives its Live Stream.\n",
-                "enum": [
-                    "uploaded",
-                    "imported",
-                    "live"
-                ],
-                "title": "VideoOrigin"
             },
             "VideoResource": {
                 "type": "object",

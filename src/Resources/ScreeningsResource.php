@@ -64,11 +64,12 @@ class ScreeningsResource extends BaseResource
     }
 
     /**
-     * Changes the start time (only before the Screening starts) or the list (while it
-     * plays, only for a channel: the Video playing now plays to its end, then the new
-     * list starts). Any other change is a 409.
+     * Changes the start time (only before the Screening starts), the list or loop (while it
+     * plays, only for a channel: the Video playing now plays to its end, then the new list
+     * goes on), the title or the label (at once). A field left out stays as it is. Any other
+     * change to a playing, ended or cancelled Screening is a 409.
      *
-     * @param  array{starts_at?: string, items?: list<array{video_id: string}>}  $payload
+     * @param  array{starts_at?: string, items?: list<array{video_id: string}>, loops?: bool, title?: string, label?: string|null}  $payload
      */
     public function update(string $screeningId, array $payload): ScreeningData
     {

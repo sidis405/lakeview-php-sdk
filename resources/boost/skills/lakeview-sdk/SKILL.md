@@ -273,7 +273,8 @@ $videos    = Lakeview::videos()->list(tags: ['onboarding', 'product-demo']); // 
 $videos    = Lakeview::videos()->list(customFields: ['partner' => 'Acme', 'speakers' => ['Ann', 'Bo']]); // only videos whose custom fields hold these values; a list is for a field that takes several
 $videos    = Lakeview::videos()->list(customFieldsMissing: ['partner']); // only videos with no value for these field keys
 $videos    = Lakeview::videos()->list(notMatchingFields: true);            // only videos with a value that does not match its field schema
-$page      = Lakeview::videos()->page(page: 2, folderId: 7, search: 'webinar', readyOnly: true, origin: 'live'); // VideoPageData: one page (videos, page, lastPage, total) for a picker; each VideoData has thumbnailUrl (null until there is one; the link stops working after an hour)
+$page      = Lakeview::videos()->page(page: 2, folderId: 7, search: 'webinar', readyOnly: true, origin: 'live'); // VideoPageData: one page (videos, page, lastPage, total, readyTotal) for a picker; each VideoData has thumbnailUrl (null until there is one; the link stops working after an hour)
+$uploads   = Lakeview::videos()->page(folderId: 7, includeSubfolders: true, origin: ['uploaded', 'imported']); // folder 7 and every folder inside it; several origins at once (uploads and imports: every video that is not a webinar recording)
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
@@ -322,7 +323,8 @@ $folders = Lakeview::folders()->list();         // list<FolderData>, every folde
 $folders = Lakeview::folders()->topLevel();     // top-level folders only
 $folders = Lakeview::folders()->inside($id);    // folders directly inside that folder
 $folder  = Lakeview::folders()->get($id, include: ['subfolders', 'videos']); // FolderData
-$folder->subfoldersCount; $folder->videosCount; // set by get() only; null on list()
+$folder->videosCount;     // videos directly in the folder: set by get(), list(), topLevel() and inside(); null on a folder a write returns
+$folder->subfoldersCount; // set by get() only; null on the lists
 $folder  = Lakeview::folders()->create(['name' => 'Drafts', 'parent_id' => 7]); // returns the existing folder if the name is taken there
 $folder  = Lakeview::folders()->update($id, ['name' => 'Renamed']);
 $folder  = Lakeview::folders()->move($id, 3);   // null moves it to the top level
@@ -400,7 +402,8 @@ $now       = Lakeview::screenings()->create(['title' => 'Go live now', 'video_id
 $channel   = Lakeview::screenings()->create(['title' => 'Lobby', 'loops' => true, 'items' => [['video_id' => $a], ['video_id' => $b]]]); // Pro keeps one looping Screening (422 on loops)
 $all       = Lakeview::screenings()->list();         // list<ScreeningData>, newest first (all pages)
 $screening = Lakeview::screenings()->get($id);       // title, label, status, startsAt, endedAt, loops, items (list of videoId, durationMs)
-$screening = Lakeview::screenings()->update($id, ['starts_at' => '2026-01-21T16:00:00Z']); // only before it starts; a playing channel takes new items, a playing premiere is a 409
+$screening = Lakeview::screenings()->update($id, ['starts_at' => '2026-01-21T16:00:00Z']); // only before it starts; a playing channel takes new items or loops, a playing premiere is a 409
+$screening = Lakeview::screenings()->update($id, ['title' => 'Launch replay', 'label' => 'Replay']); // title and label change at once, in any state but ended or cancelled
 $screening = Lakeview::screenings()->cancel($id);    // status cancelled; an ended one is a 409
 $playback  = Lakeview::screenings()->playback($id);  // ScreeningPlaybackData: passUrl, screeningId
 $body      = $playback->passRequest($viewerRef);     // ['screening' => ..., 'viewer_ref' => ...]: the player POSTs it as JSON to passUrl

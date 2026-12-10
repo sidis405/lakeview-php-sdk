@@ -214,14 +214,18 @@ function playbackEnvelope(array $attrOverrides = []): array
 }
 
 /**
- * One page of the video list, shaped like the folder list.
+ * One page of the video list, shaped like the folder list, plus the count of ready videos the
+ * video list adds. Here every listed video counts as ready.
  *
  * @param  list<array<string, mixed>>  $videos
  * @return array<string, mixed>
  */
 function videoListPage(array $videos, int $page = 1, int $lastPage = 1): array
 {
-    return listPage($videos, $page, $lastPage, 'https://lakeview.test/api/v1/videos');
+    $answer = listPage($videos, $page, $lastPage, 'https://lakeview.test/api/v1/videos');
+    $answer['meta']['ready_total'] = $answer['meta']['total'];
+
+    return $answer;
 }
 
 /**

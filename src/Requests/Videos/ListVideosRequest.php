@@ -26,10 +26,13 @@ final class ListVideosRequest extends Request implements ProducesDto
     protected Method $method = Method::GET;
 
     /**
-     * `$folderId` false asks for every video, null for the ones in no folder. `$search`
+     * `$folderId` false asks for every video, null for the ones in no folder.
+     * `$includeSubfolders` adds the videos in every folder inside `$folderId`. `$search`
      * keeps the videos whose title contains it, case ignored; `$readyOnly` the ones that can
-     * play now; `$origin` the ones that came to exist that way (`uploaded`, `imported`, `live`).
+     * play now; `$origin` the ones that came to exist one of these ways (`uploaded`,
+     * `imported`, `live`).
      *
+     * @param  string|list<string>|null  $origin
      * @param  list<string>  $tags
      * @param  array<string, string|int|float|bool|list<string>>  $customFields
      * @param  list<string>  $customFieldsMissing
@@ -42,7 +45,8 @@ final class ListVideosRequest extends Request implements ProducesDto
         private readonly bool $notMatchingFields = false,
         private readonly ?string $search = null,
         private readonly bool $readyOnly = false,
-        private readonly ?string $origin = null,
+        private readonly string|array|null $origin = null,
+        private readonly bool $includeSubfolders = false,
     ) {}
 
     public function resolveEndpoint(): string
@@ -71,6 +75,11 @@ final class ListVideosRequest extends Request implements ProducesDto
             $query['filter[folder_id]'] = $this->folderId === null ? 'null' : (string) $this->folderId;
         }
 
+        // The server reads the subfolder filter only with a folder id.
+        if ($this->includeSubfolders && $this->folderId !== false && $this->folderId !== null) {
+            $query['filter[include_subfolders]'] = 'true';
+        }
+
         if ($this->tags !== []) {
             $query['filter[tags]'] = implode(',', $this->tags);
         }
@@ -95,8 +104,8 @@ final class ListVideosRequest extends Request implements ProducesDto
             $query['filter[status]'] = 'ready';
         }
 
-        if ($this->origin !== null) {
-            $query['filter[origin]'] = $this->origin;
+        if ((array) $this->origin !== []) {
+            $query['filter[origin]'] = implode(',', (array) $this->origin);
         }
 
         return $query;
