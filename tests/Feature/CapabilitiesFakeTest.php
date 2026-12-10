@@ -71,3 +71,18 @@ it('sends no Authorization header when built without a token', function (): void
             && $headers->get('Accept') === 'application/vnd.api+json';
     });
 });
+
+it('Lakeview::capabilities()->list() reads an action that needs the screenings feature', function (): void {
+    $body = capabilitiesEnvelope();
+    $body['data'][0]['id'] = 'create_screening';
+    $body['data'][0]['attributes'] = [
+        'ability' => 'videos:write',
+        'feature' => 'screenings',
+        'cost_model' => ['meters' => []],
+        'operation' => ['method' => 'post', 'path' => '/v1/screenings'],
+    ];
+    expect($body)->toMatchResponseSchema('get', '/v1/capabilities', 200);
+    Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make($body, 200)]);
+
+    expect(Lakeview::capabilities()->list()[0]->feature)->toBe('screenings');
+});

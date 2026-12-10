@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Screenings;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HydratesData;
+use Lakeview\Sdk\Data\ScreeningData;
+use Lakeview\Sdk\Http\ProducesDto;
+use Override;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+
+/** @implements ProducesDto<ScreeningData> */
+final class GetScreeningRequest extends Request implements ProducesDto
+{
+    use EncodesPathParameters;
+    use HydratesData;
+
+    #[Override]
+    protected Method $method = Method::GET;
+
+    public function __construct(private readonly string $screeningId) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/screenings/{$this->encodePathParameter($this->screeningId)}";
+    }
+
+    public function createDtoFromResponse(Response $response): ScreeningData
+    {
+        return $this->oneFrom($response, ScreeningData::fromJsonApi(...));
+    }
+}

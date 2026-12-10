@@ -17,6 +17,7 @@ use Lakeview\Sdk\Resources\ImportsResource;
 use Lakeview\Sdk\Resources\LiveStreamsResource;
 use Lakeview\Sdk\Resources\OperationsResource;
 use Lakeview\Sdk\Resources\RenditionsResource;
+use Lakeview\Sdk\Resources\ScreeningsResource;
 use Lakeview\Sdk\Resources\SearchResource;
 use Lakeview\Sdk\Resources\StatsResource;
 use Lakeview\Sdk\Resources\TeamResource;
@@ -32,6 +33,7 @@ use Lakeview\Sdk\Resources\WebhookEndpointsResource;
  * @method static OperationsResource operations()
  * @method static ExportsResource exports()
  * @method static LiveStreamsResource liveStreams()
+ * @method static ScreeningsResource screenings()
  * @method static WebhookEndpointsResource webhookEndpoints()
  * @method static TeamResource team()
  * @method static ApiTokensResource apiTokens()

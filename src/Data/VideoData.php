@@ -58,6 +58,8 @@ final readonly class VideoData
         public array $customFields,
         public ?int $fieldSchemaId,
         public array $notMatchingFields,
+        /** A link to the Video's thumbnail image, or null until it has one. The link stops working an hour after it was made. */
+        public ?string $thumbnailUrl = null,
     ) {}
 
     /**
@@ -109,6 +111,7 @@ final readonly class VideoData
             customFields: $attrs->array('custom_fields'),
             fieldSchemaId: $attrs->nullableInt('field_schema_id'),
             notMatchingFields: $attrs->stringList('not_matching_fields'),
+            thumbnailUrl: $attrs->nullableString('thumbnail_url'),
         );
     }
 

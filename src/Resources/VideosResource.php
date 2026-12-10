@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk\Resources;
 
+use Lakeview\Sdk\Concerns\ListsVideos;
 use Lakeview\Sdk\Concerns\ManagesCaptionsAndChapters;
 use Lakeview\Sdk\Concerns\ManagesPublicLink;
 use Lakeview\Sdk\Concerns\ManagesTranscripts;
@@ -14,7 +15,6 @@ use Lakeview\Sdk\Data\TagData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Data\WatchLinkData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
-use Lakeview\Sdk\Exceptions\ListPagingException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Requests\Tags\DeleteTagRequest;
 use Lakeview\Sdk\Requests\Tags\ListTagsRequest;
@@ -27,7 +27,6 @@ use Lakeview\Sdk\Requests\Videos\DeleteWatchLinkRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoPlaybackRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
-use Lakeview\Sdk\Requests\Videos\ListVideosRequest;
 use Lakeview\Sdk\Requests\Videos\ListWatchLinksRequest;
 use Lakeview\Sdk\Requests\Videos\MoveVideoToFolderRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
@@ -38,50 +37,10 @@ use Saloon\Http\BaseResource;
 
 class VideosResource extends BaseResource
 {
+    use ListsVideos;
     use ManagesCaptionsAndChapters;
     use ManagesPublicLink;
     use ManagesTranscripts;
-
-    /**
-     * The server pages this list, newest first. This method asks for every page
-     * and returns them as one list, like the other list methods.
-     *
-     * `$folderId` picks which videos come back:
-     * - false (the default): every video.
-     * - null: only the videos not in any folder.
-     * - an id: only the videos directly inside that folder. FolderData's string id works as it is.
-     *
-     * `$tags` keeps only the videos that have every one of them; the server cleans each
-     * tag the way it saves them, so 'Product Demo' finds 'product-demo'. Up to 20 tags.
-     *
-     * `$customFields` keeps only the videos whose custom fields hold these values, by field
-     * key. Every field must match. A list of values is for a field that takes several;
-     * true and false are for a yes or no field.
-     * `$customFieldsMissing` keeps only the videos with no value for every one of these keys.
-     * `$notMatchingFields` keeps only the videos with a value that does not match its field schema.
-     *
-     * A list that gets shorter between pages is read again. Adds and deletes
-     * between the same two pages, or a reorder, can still hide or misorder an item.
-     *
-     * @param  list<string>  $tags
-     * @param  array<string, string|int|float|bool|list<string>>  $customFields
-     * @param  list<string>  $customFieldsMissing
-     * @return list<VideoData>
-     *
-     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
-     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
-     * @throws ListPagingException When a page has no items before the last page, or the list keeps changing (retryable).
-     */
-    public function list(
-        int|string|false|null $folderId = false,
-        array $tags = [],
-        array $customFields = [],
-        array $customFieldsMissing = [],
-        bool $notMatchingFields = false,
-    ): array {
-        return $this->sendForAllPages(
-            fn (): ListVideosRequest => new ListVideosRequest($folderId, $tags, $customFields, $customFieldsMissing, $notMatchingFields));
-    }
 
     /**
      * Every tag on at least one of your videos, sorted by name, in the cleaned form

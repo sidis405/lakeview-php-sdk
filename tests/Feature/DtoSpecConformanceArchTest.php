@@ -39,6 +39,8 @@ use Lakeview\Sdk\Data\PublicLinkData;
 use Lakeview\Sdk\Data\RenditionData;
 use Lakeview\Sdk\Data\RestreamDestinationData;
 use Lakeview\Sdk\Data\SchemaFieldData;
+use Lakeview\Sdk\Data\ScreeningData;
+use Lakeview\Sdk\Data\ScreeningPlaybackData;
 use Lakeview\Sdk\Data\SearchResultData;
 use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\TagData;
@@ -55,6 +57,7 @@ use Lakeview\Sdk\Data\UsageBudgetData;
 use Lakeview\Sdk\Data\UsageMeterData;
 use Lakeview\Sdk\Data\UsageStatsData;
 use Lakeview\Sdk\Data\VideoData;
+use Lakeview\Sdk\Data\VideoPageData;
 use Lakeview\Sdk\Data\VideoTotalsData;
 use Lakeview\Sdk\Data\ViewerRowData;
 use Lakeview\Sdk\Data\ViewingTotalsData;
@@ -140,6 +143,20 @@ function dtoSchemaMappings(): array
             'label' => 'LiveHostPreviewGrantResource',
             'mode' => 'jsonapi',
             'path' => [...$componentsBase, 'LiveHostPreviewGrantResource'],
+            'aliases' => [],
+        ],
+        'ScreeningData' => [
+            'dto' => ScreeningData::class,
+            'label' => 'ScreeningResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'ScreeningResource'],
+            'aliases' => [],
+        ],
+        'ScreeningPlaybackData' => [
+            'dto' => ScreeningPlaybackData::class,
+            'label' => 'ScreeningPlaybackResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'ScreeningPlaybackResource'],
             'aliases' => [],
         ],
         'LivePlaybackData' => [
@@ -491,6 +508,7 @@ const DTO_GATE_EXCLUSIONS = [
     UploadPlan::class => 'SDK-side upload orchestration value; not a projection of any response schema.',
     UploadProgress::class => 'SDK-side upload progress value; not a projection of any response schema.',
     UploadResult::class => 'SDK-side upload result value; not a projection of any response schema.',
+    VideoPageData::class => 'SDK-side page of VideoData with the list meta; its items are checked as VideoData.',
     WireAttributes::class => 'The internal reader the DTOs read the wire through; not a DTO.',
 
     // The spec describes these too loosely to check, or only inside another resource.

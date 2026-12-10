@@ -71,6 +71,7 @@ function videoEnvelope(array $attrOverrides = []): array
                 'processing_status' => 'completed',
                 'processing_stages' => null,
                 'folder_id' => null,
+                'thumbnail_url' => 'https://media.example.test/thumbnails/thumbnail.jpg?X-Amz-Signature=abc',
                 'tags' => ['onboarding', 'product-demo'],
                 'team_id' => 42,
                 'created_by' => ['type' => 'api_key', 'id' => 7],
