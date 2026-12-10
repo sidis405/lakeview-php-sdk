@@ -17,8 +17,9 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The start time changes only before the Screening starts. While it plays, only a channel
- * takes a new list: the Video playing now plays to its end, then the new list starts.
+ * A field left out stays as it is. The start time changes only before the Screening starts.
+ * While it plays, only a channel takes a new list or loop: the Video playing now plays to its
+ * end, then the new list goes on. A title or label change shows at once.
  *
  * @implements ProducesDto<ScreeningData>
  */
@@ -32,7 +33,7 @@ final class UpdateScreeningRequest extends Request implements HasBody, ProducesD
     #[Override]
     protected Method $method = Method::PATCH;
 
-    /** @param  array{starts_at?: string, items?: list<array{video_id: string}>}  $payload */
+    /** @param  array{starts_at?: string, items?: list<array{video_id: string}>, loops?: bool, title?: string, label?: string|null}  $payload */
     public function __construct(
         private readonly string $screeningId,
         private readonly array $payload,

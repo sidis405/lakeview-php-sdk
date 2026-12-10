@@ -237,3 +237,31 @@ it('Lakeview::videos()->page() reads one page with the picker filters and says h
         'page' => 2,
     ]);
 });
+
+it('Lakeview::videos()->page() asks for several origins and a folder with its subfolders, and reads the ready total', function (): void {
+    $answer = videoListPage([videoEnvelope()['data']]);
+    $answer['meta']['total'] = 5;
+    $answer['meta']['ready_total'] = 3;
+    Saloon::fake([ListVideosRequest::class => MockResponse::make($answer, 200)]);
+
+    $page = Lakeview::videos()->page(folderId: 7, origin: ['uploaded', 'imported'], includeSubfolders: true);
+
+    expect($page->total)->toBe(5)
+        ->and($page->readyTotal)->toBe(3);
+
+    Saloon::assertSent(fn (ListVideosRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === [
+        'filter[folder_id]' => '7',
+        'filter[include_subfolders]' => 'true',
+        'filter[origin]' => 'uploaded,imported',
+        'page' => 1,
+    ]);
+});
+
+it('Lakeview::videos()->page() sends no subfolder filter without a folder, and no origin filter for an empty list', function (int|string|false|null $folderId): void {
+    Saloon::fake([ListVideosRequest::class => MockResponse::make(videoListPage([]), 200)]);
+
+    Lakeview::videos()->page(folderId: $folderId, origin: [], includeSubfolders: true);
+
+    Saloon::assertSent(fn (ListVideosRequest $request, Response $response): bool => ! array_key_exists('filter[include_subfolders]', $response->getPendingRequest()->query()->all())
+        && ! array_key_exists('filter[origin]', $response->getPendingRequest()->query()->all()));
+})->with(['every video' => [false], 'no folder' => [null]]);

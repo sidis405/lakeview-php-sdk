@@ -7,8 +7,9 @@ namespace Lakeview\Sdk\Data;
 /**
  * The server omits relationships unless the request sends `?include=`, so
  * `$subfolders` and `$videos` are empty on a plain GET and on every list.
- * `$parentId` is null for a top-level folder. Only `folders()->get()` fills
- * `$subfoldersCount` and `$videosCount`; they are null on every list.
+ * `$parentId` is null for a top-level folder. `$videosCount` counts the videos
+ * directly in the folder; the lists and `folders()->get()` fill it, and a folder
+ * returned by a write leaves it null. Only `folders()->get()` fills `$subfoldersCount`.
  */
 final readonly class FolderData
 {
@@ -40,7 +41,9 @@ final readonly class FolderData
      */
     public static function fromJsonApi(array $data, array $included = [], array $meta = []): self
     {
-        $counts = new WireAttributes($meta);
+        // A list puts each folder's count in the folder's own `meta`; a read puts it in the
+        // response's top-level `meta`.
+        $counts = new WireAttributes([...(array) ($data['meta'] ?? []), ...$meta]);
 
         $attrs = WireAttributes::ofResource($data);
 

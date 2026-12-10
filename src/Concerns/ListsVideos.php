@@ -60,10 +60,14 @@ trait ListsVideos
 
     /**
      * One page of the video list, newest first, for a picker that shows a page at a time;
-     * `list()` reads every page. `$folderId` works as in `list()`. `$search` keeps the
-     * videos whose title contains it, case ignored. `$readyOnly` keeps the ones that can
-     * play now. `$origin` keeps the ones that came to exist that way: `uploaded`,
-     * `imported` or `live` (a webinar recording).
+     * `list()` reads every page. `$folderId` works as in `list()`, and `$includeSubfolders`
+     * adds the videos in every folder inside it. `$search` keeps the videos whose title
+     * contains it, case ignored. `$readyOnly` keeps the ones that can play now. `$origin`
+     * keeps the ones that came to exist one of these ways: `uploaded`, `imported` or `live`
+     * (a webinar recording). `['uploaded', 'imported']` keeps every video that is not a
+     * webinar recording.
+     *
+     * @param  string|list<string>|null  $origin
      *
      * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
      * @throws MissingFieldException When the response leaves out a field the API always sends.
@@ -73,9 +77,10 @@ trait ListsVideos
         int|string|false|null $folderId = false,
         ?string $search = null,
         bool $readyOnly = false,
-        ?string $origin = null,
+        string|array|null $origin = null,
+        bool $includeSubfolders = false,
     ): VideoPageData {
-        $request = new ListVideosRequest($folderId, search: $search, readyOnly: $readyOnly, origin: $origin);
+        $request = new ListVideosRequest($folderId, search: $search, readyOnly: $readyOnly, origin: $origin, includeSubfolders: $includeSubfolders);
         $request->query()->add('page', $page);
 
         $response = $this->connector->send($request)->throw();
@@ -86,6 +91,7 @@ trait ListsVideos
             page: $page,
             lastPage: MissingFieldException::whileReading($response, fn (): int => $meta->int('last_page')),
             total: MissingFieldException::whileReading($response, fn (): int => $meta->int('total')),
+            readyTotal: MissingFieldException::whileReading($response, fn (): int => $meta->int('ready_total')),
         );
     }
 }
