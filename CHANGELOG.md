@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.13](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.12...v0.14.13) (2026-12-10)
+
+
+### Features
+
+* HlsLinkData carries plays and lastPlayedAt ([#248](https://github.com/sidis405/lakeview-php-sdk/issues/248)) ([f7d01bd](https://github.com/sidis405/lakeview-php-sdk/commit/f7d01bd3fb36ea649994db50a0a15ea280bcb868))
+
 ## [0.14.12](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.11...v0.14.12) (2026-12-10)
 
 
