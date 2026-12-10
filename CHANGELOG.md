@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.11](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.10...v0.14.11) (2026-12-10)
+
+
+### Features
+
+* video pages take several origins and a folder with its subfolders and say how many are ready; folder lists carry their video counts ([#244](https://github.com/sidis405/lakeview-php-sdk/issues/244)) ([262f5bc](https://github.com/sidis405/lakeview-php-sdk/commit/262f5bc6be65dccd19fabffd9785d6f6672c0de9))
+
 ## [0.14.10](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.9...v0.14.10) (2026-12-10)
 
 
