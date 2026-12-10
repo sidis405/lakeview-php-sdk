@@ -26,7 +26,9 @@ final class ListVideosRequest extends Request implements ProducesDto
     protected Method $method = Method::GET;
 
     /**
-     * `$folderId` false asks for every video, null for the ones in no folder.
+     * `$folderId` false asks for every video, null for the ones in no folder. `$search`
+     * keeps the videos whose title contains it, case ignored; `$readyOnly` the ones that can
+     * play now; `$origin` the ones that came to exist that way (`uploaded`, `imported`, `live`).
      *
      * @param  list<string>  $tags
      * @param  array<string, string|int|float|bool|list<string>>  $customFields
@@ -38,6 +40,9 @@ final class ListVideosRequest extends Request implements ProducesDto
         private readonly array $customFields = [],
         private readonly array $customFieldsMissing = [],
         private readonly bool $notMatchingFields = false,
+        private readonly ?string $search = null,
+        private readonly bool $readyOnly = false,
+        private readonly ?string $origin = null,
     ) {}
 
     public function resolveEndpoint(): string
@@ -80,6 +85,18 @@ final class ListVideosRequest extends Request implements ProducesDto
 
         if ($this->notMatchingFields) {
             $query['filter[not_matching_fields]'] = 'true';
+        }
+
+        if ($this->search !== null) {
+            $query['filter[search]'] = $this->search;
+        }
+
+        if ($this->readyOnly) {
+            $query['filter[status]'] = 'ready';
+        }
+
+        if ($this->origin !== null) {
+            $query['filter[origin]'] = $this->origin;
         }
 
         return $query;

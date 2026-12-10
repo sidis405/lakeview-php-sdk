@@ -67,6 +67,10 @@ final class WebhookEvent
 
     public const string LIVESTREAM_RESTREAM_RECOVERED = 'livestream.restream_recovered';
 
+    public const string SCREENING_STARTED = 'screening.started';
+
+    public const string SCREENING_ENDED = 'screening.ended';
+
     public const string OPERATION_SUCCEEDED = 'operation.succeeded';
 
     public const string OPERATION_FAILED = 'operation.failed';

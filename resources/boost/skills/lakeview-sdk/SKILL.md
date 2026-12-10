@@ -40,6 +40,7 @@ Lakeview::uploads()          // UploadsResource
 Lakeview::operations()       // OperationsResource
 Lakeview::exports()          // ExportsResource
 Lakeview::liveStreams()       // LiveStreamsResource
+Lakeview::screenings()       // ScreeningsResource
 Lakeview::webhookEndpoints() // WebhookEndpointsResource
 Lakeview::team()             // TeamResource
 Lakeview::apiTokens()        // ApiTokensResource
@@ -272,6 +273,7 @@ $videos    = Lakeview::videos()->list(tags: ['onboarding', 'product-demo']); // 
 $videos    = Lakeview::videos()->list(customFields: ['partner' => 'Acme', 'speakers' => ['Ann', 'Bo']]); // only videos whose custom fields hold these values; a list is for a field that takes several
 $videos    = Lakeview::videos()->list(customFieldsMissing: ['partner']); // only videos with no value for these field keys
 $videos    = Lakeview::videos()->list(notMatchingFields: true);            // only videos with a value that does not match its field schema
+$page      = Lakeview::videos()->page(page: 2, folderId: 7, search: 'webinar', readyOnly: true, origin: 'live'); // VideoPageData: one page (videos, page, lastPage, total) for a picker; each VideoData has thumbnailUrl (null until there is one; the link stops working after an hour)
 $video     = Lakeview::videos()->get($id, include: ['renditions', 'assets']); // VideoData
 $renditions = Lakeview::videos()->renditions($id);  // list<RenditionData>
 $tags      = Lakeview::videos()->tags();             // list<TagData> (name, teamId, createdBy), every tag in use, sorted by name
@@ -387,6 +389,24 @@ $stream = Lakeview::liveStreams()->meeting([
     'title' => 'Board call', 'meeting_url' => $meetingUrl, 'layout' => 'speaker', 'start' => 'now', 'in_english' => true,
 ]);                                                       // LiveStreamData; ->bridge is a LiveBridgeData with the bot's status
 ```
+
+## Screenings (quick reference)
+
+A Screening plays stored Videos on Lakeview's server clock with the regular player: a premiere (one Video at a set time), "go live now" (no `starts_at`), or a 24/7 channel (`items` with `loops`). Creating and changing one needs the `screenings` Plan feature (402 `feature_not_on_plan` without it, and `create_screening` lists `feature: 'screenings'` in `capabilities()->list()`). Reading, cancelling and playback do not, so booked Screenings keep playing after a downgrade. Webhooks: `WebhookEvent::SCREENING_STARTED`, `WebhookEvent::SCREENING_ENDED`.
+
+```php
+$premiere  = Lakeview::screenings()->create(['title' => 'Launch', 'label' => 'Premiere', 'starts_at' => '2026-01-20T16:00:00Z', 'video_id' => $videoId]); // ScreeningData, status scheduled
+$now       = Lakeview::screenings()->create(['title' => 'Go live now', 'video_id' => $videoId]); // no starts_at: status playing
+$channel   = Lakeview::screenings()->create(['title' => 'Lobby', 'loops' => true, 'items' => [['video_id' => $a], ['video_id' => $b]]]); // Pro keeps one looping Screening (422 on loops)
+$all       = Lakeview::screenings()->list();         // list<ScreeningData>, newest first (all pages)
+$screening = Lakeview::screenings()->get($id);       // title, label, status, startsAt, endedAt, loops, items (list of videoId, durationMs)
+$screening = Lakeview::screenings()->update($id, ['starts_at' => '2026-01-21T16:00:00Z']); // only before it starts; a playing channel takes new items, a playing premiere is a 409
+$screening = Lakeview::screenings()->cancel($id);    // status cancelled; an ended one is a 409
+$playback  = Lakeview::screenings()->playback($id);  // ScreeningPlaybackData: passUrl, screeningId
+$body      = $playback->passRequest($viewerRef);     // ['screening' => ..., 'viewer_ref' => ...]: the player POSTs it as JSON to passUrl
+```
+
+A ready Video with no length, or one not ready, is a 422 on `video_id` or `items.N.video_id`. `starts_at` needs an offset or `Z`.
 
 ## Exports (quick reference)
 

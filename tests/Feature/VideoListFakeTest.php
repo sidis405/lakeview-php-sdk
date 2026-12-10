@@ -217,3 +217,23 @@ it('Lakeview::videos()->list() gives up, retryable, when the list keeps growing 
 
     Saloon::assertSentCount(4);
 });
+
+it('Lakeview::videos()->page() reads one page with the picker filters and says how many pages there are', function (): void {
+    Saloon::fake([ListVideosRequest::class => MockResponse::make(videoListPage([videoEnvelope()['data']], page: 2, lastPage: 3), 200)]);
+
+    $page = Lakeview::videos()->page(page: 2, folderId: 7, search: 'webinar', readyOnly: true, origin: 'live');
+
+    expect($page->videos)->toHaveCount(1)
+        ->and($page->videos[0]->thumbnailUrl)->toBe('https://media.example.test/thumbnails/thumbnail.jpg?X-Amz-Signature=abc')
+        ->and($page->page)->toBe(2)
+        ->and($page->lastPage)->toBe(3);
+
+    Saloon::assertSentCount(1);
+    Saloon::assertSent(fn (ListVideosRequest $request, Response $response): bool => $response->getPendingRequest()->query()->all() === [
+        'filter[folder_id]' => '7',
+        'filter[search]' => 'webinar',
+        'filter[status]' => 'ready',
+        'filter[origin]' => 'live',
+        'page' => 2,
+    ]);
+});

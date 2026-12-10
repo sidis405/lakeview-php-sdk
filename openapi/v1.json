@@ -1911,6 +1911,160 @@
                 }
             }
         },
+        "/v1/screenings/{screening}/cancel": {
+            "post": {
+                "operationId": "v1.screenings.cancel",
+                "description": "Stops a scheduled or playing Screening at once: new viewers are refused, and viewers already\nwatching stop when their pass runs out. Cancelling it again is harmless. An ended Screening is\na 409.",
+                "summary": "Cancel a Screening",
+                "tags": [
+                    "CancelScreenings"
+                ],
+                "parameters": [
+                    {
+                        "name": "screening",
+                        "in": "path",
+                        "required": true,
+                        "description": "The screening ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The cancelled Screening.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ScreeningResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight). The Screening has ended, so it cannot be cancelled (conflict).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/capabilities": {
             "get": {
                 "operationId": "v1.capabilities.index",
@@ -9630,6 +9784,879 @@
                 }
             }
         },
+        "/v1/screenings/{screening}/playback": {
+            "get": {
+                "operationId": "v1.screenings.playback.show",
+                "description": "Returns the address of the Stream Worker's pass and the Screening's id. A player POSTs\n`{\"screening\": \"<screening_id>\", \"viewer_ref\": \"<your viewer id>\"}` to `pass_url` and gets a\npass for the Video playing now, with how far into it the clock is. Before the Screening starts\nthe pass is refused as `not_started`, and after one that does not loop has ended, as `ended`.\n`viewer_ref` is optional; each one that plays gets its own Viewer Row on the Video it watched.",
+                "summary": "Fetch playback details for a Screening",
+                "tags": [
+                    "ScreeningPlaybacks"
+                ],
+                "parameters": [
+                    {
+                        "name": "screening",
+                        "in": "path",
+                        "required": true,
+                        "description": "The screening ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Where a player asks for its pass.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ScreeningPlaybackResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/screenings": {
+            "get": {
+                "operationId": "v1.screenings.index",
+                "description": "Returns a paginated list of the Acting Team's Screenings, newest first: premieres, go-live-now\nScreenings and 24/7 channels, in every status.",
+                "summary": "List the Team's Screenings",
+                "tags": [
+                    "Screenings"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of your Screenings, newest first.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ScreeningResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.screenings.store",
+                "description": "Plays your stored Videos on the server clock with the regular player, so nobody streams. A\npremiere plays one Video (`video_id`) at `starts_at`; with no `starts_at` it plays now. A 24/7\nchannel plays a list (`items`) and `loops`. Each Video must be ready to play and have a length.\nThe Pro plan keeps one looping Screening scheduled or playing at a time.",
+                "summary": "Create a Screening",
+                "tags": [
+                    "Screenings"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateScreeningData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The new Screening: `scheduled`, or `playing` when it starts now.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ScreeningResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The plan does not include Screenings (feature_not_on_plan).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/screenings/{screening}": {
+            "get": {
+                "operationId": "v1.screenings.show",
+                "description": "Returns the Screening with its status and the Videos it plays. Poll this, or subscribe to\nthe `screening.started` and `screening.ended` webhooks, to follow its status.",
+                "summary": "Read a Screening",
+                "tags": [
+                    "Screenings"
+                ],
+                "parameters": [
+                    {
+                        "name": "screening",
+                        "in": "path",
+                        "required": true,
+                        "description": "The screening ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Screening.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ScreeningResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1.screenings.update",
+                "description": "Changes its start time or its list. The start time changes only before the Screening starts.\nWhile it plays, only a channel takes a new list: the Video playing now plays to its end, then\nthe new list starts from its first Video. Any other change to a playing, ended or cancelled\nScreening is a 409.",
+                "summary": "Update a Screening",
+                "tags": [
+                    "Screenings"
+                ],
+                "parameters": [
+                    {
+                        "name": "screening",
+                        "in": "path",
+                        "required": true,
+                        "description": "The screening ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateScreeningData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The Screening after the change.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ScreeningResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The principal may not perform this action.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "The plan does not include Screenings (feature_not_on_plan).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with the same Idempotency-Key is still being processed; retry after the Retry-After delay (idempotency_conflict_in_flight). The Screening's status does not allow the change: it has started, ended or was cancelled (conflict).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests; retry after the Retry-After delay.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/tags": {
             "get": {
                 "operationId": "v1.tags.index",
@@ -13566,7 +14593,7 @@
         "/v1/videos": {
             "get": {
                 "operationId": "v1.videos.index",
-                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. Pass `filter[custom_fields.<key>]=<value>` to list only the Videos whose\ncustom field holds that value, `filter[custom_fields_missing]=a,b` for the Videos with no\nvalue for those fields, and `filter[not_matching_fields]=true` for the Videos with fields that\ndo not match their field schema. The filters can be used together.",
+                "description": "Returns a paginated list of all your Videos, newest first. Pass `filter[folder_id]` with a\nFolder id to list only the Videos directly in it, or `filter[folder_id]=null` for the\nVideos not in any Folder. Pass `filter[tags]=a,b` to list only the Videos that have every\none of those tags. Pass `filter[custom_fields.<key>]=<value>` to list only the Videos whose\ncustom field holds that value, `filter[custom_fields_missing]=a,b` for the Videos with no\nvalue for those fields, and `filter[not_matching_fields]=true` for the Videos with fields that\ndo not match their field schema. Pass `filter[search]` to list only the Videos whose title\ncontains the text, `filter[status]=ready` for the Videos that can play now, and\n`filter[origin]` for the Videos that were `uploaded`, `imported` or recorded `live`. The\nfilters can be used together.",
                 "summary": "List Videos",
                 "tags": [
                     "Videos"
@@ -13610,6 +14637,40 @@
                             ]
                         },
                         "example": true
+                    },
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Lists only the Videos whose title contains this text. Case is ignored, and `%`\nand `_` match as typed.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        },
+                        "example": "webinar"
+                    },
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "description": "Pass `ready` to list only the Videos that can play now, the ones whose `status` is\n`ready`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ready"
+                            ]
+                        },
+                        "example": "ready"
+                    },
+                    {
+                        "name": "filter[origin]",
+                        "in": "query",
+                        "description": "Lists only the Videos that arrived this way: `uploaded`, `imported` or `live`.",
+                        "schema": {
+                            "$ref": "#/components/schemas/VideoOrigin"
+                        },
+                        "example": "uploaded"
                     },
                     {
                         "name": "page",
@@ -18477,6 +19538,7 @@
                                     "additional_track_transcription",
                                     "caption_translation",
                                     "live_streaming",
+                                    "screenings",
                                     null
                                 ],
                                 "examples": [
@@ -19041,6 +20103,87 @@
                     "in_english"
                 ],
                 "title": "CreateMeetingBridgeData"
+            },
+            "CreateScreeningData": {
+                "type": "object",
+                "description": "A premiere names one Video in `video_id`; a channel or any longer list names them in `items`.",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "description": "The Screening's name, shown on its page and embed. At most 255 characters.",
+                        "examples": [
+                            "Product launch premiere"
+                        ],
+                        "maxLength": 255
+                    },
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The words shown where a live stream shows its LIVE pill, 1 to 40 characters. Null or\nleft out shows \"Pre-recorded\".",
+                        "examples": [
+                            "Premiere"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 40
+                    },
+                    "starts_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When the first Video starts, in UTC. Null or left out starts it now.",
+                        "examples": [
+                            "2026-01-20T16:00:00Z"
+                        ]
+                    },
+                    "loops": {
+                        "type": "boolean",
+                        "description": "True for a 24/7 channel, which starts its list again after its last Video. Defaults\nto false. The Pro plan keeps one looping Screening scheduled or playing at a time.",
+                        "examples": [
+                            false
+                        ]
+                    },
+                    "video_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The one Video a premiere plays. Send this or `items`, not both.",
+                        "examples": [
+                            "01jh8r7s9t0v1w2x3y4z5a6b7c"
+                        ]
+                    },
+                    "items": {
+                        "type": "array",
+                        "description": "The Videos to play, in order. Each must be a Video of your Team that is ready to play\nand has a length. A Video may appear more than once. At most 500.",
+                        "examples": [
+                            [
+                                {
+                                    "video_id": "01jh8r7s9t0v1w2x3y4z5a6b7c"
+                                }
+                            ]
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "video_id": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "video_id"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 500
+                    }
+                },
+                "required": [
+                    "title"
+                ],
+                "title": "CreateScreeningData"
             },
             "CreateUploadSessionData": {
                 "type": "object",
@@ -21535,7 +22678,7 @@
                             },
                             "recording_pending": {
                                 "type": "boolean",
-                                "description": "True while the recording of an ended `realtime` stream with `dvr_mode` on is still\non its way into a Video. False once the stream reaches `archived`, and false as soon\nas no recording can arrive: the processing failed, the meeting platform never\ndelivered a recording, or the Video was deleted. Use it to tell an `ended` stream\nthat will get a Video apart from one that won't.",
+                                "description": "True while the recording of an ended `realtime` stream with `dvr_mode` on is still\non its way into a Video. False once the stream reaches `archived`, and false as soon\nas no recording can arrive: the processing failed, the meeting platform never\ndelivered a recording, or the Video was deleted. Use it to tell an `ended` stream\nthat will get a Video apart from one that won't. It turns false with a\n`livestream.archived` or `livestream.archive_failed` webhook, or with `video.deleted`\nfor a Video deleted before the stream was archived, so there is no need to poll it.",
                                 "examples": [
                                     false
                                 ]
@@ -21992,7 +23135,7 @@
                             },
                             "recording_pending": {
                                 "type": "boolean",
-                                "description": "True while the recording of an ended `realtime` stream with `dvr_mode` on is still\non its way into a Video. False once the stream reaches `archived`, and false as soon\nas no recording can arrive: the processing failed, the meeting platform never\ndelivered a recording, or the Video was deleted. Use it to tell an `ended` stream\nthat will get a Video apart from one that won't.",
+                                "description": "True while the recording of an ended `realtime` stream with `dvr_mode` on is still\non its way into a Video. False once the stream reaches `archived`, and false as soon\nas no recording can arrive: the processing failed, the meeting platform never\ndelivered a recording, or the Video was deleted. Use it to tell an `ended` stream\nthat will get a Video apart from one that won't. It turns false with a\n`livestream.archived` or `livestream.archive_failed` webhook, or with `video.deleted`\nfor a Video deleted before the stream was archived, so there is no need to poll it.",
                                 "examples": [
                                     false
                                 ]
@@ -22716,7 +23859,7 @@
                                             "string",
                                             "null"
                                         ],
-                                        "description": "With `class` `rejected`, why the Source was turned down: `plan_duration_exceeded`, `plan_frame_rate_exceeded`, `platform_ceiling_exceeded` or `capacity_retries_exhausted`. Otherwise what failed, such as `ffmpeg-exit`, `memory-cap` or `wall-timeout`. Null when no reason was recorded.",
+                                        "description": "With `class` `rejected`, why the Source was turned down: `plan_duration_exceeded`, `plan_frame_rate_exceeded`, `platform_ceiling_exceeded`, `capacity_retries_exhausted` or `scratch_requirement_exceeded`. Otherwise what failed, such as `ffmpeg-exit`, `memory-cap` or `wall-timeout`. Null when no reason was recorded.",
                                         "examples": [
                                             "ffmpeg-exit"
                                         ]
@@ -24026,6 +25169,158 @@
                 },
                 "title": "RetranscribeRequest"
             },
+            "ScreeningPlaybackResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "screening-playbacks"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "screening_id": {
+                                "type": "string",
+                                "description": "The Screening's id, sent as `screening` in the pass request.",
+                                "examples": [
+                                    "01jh8r7s9t0v1w2x3y4z5a6b7c"
+                                ]
+                            },
+                            "pass_url": {
+                                "type": "string",
+                                "description": "The Stream Worker's pass address on the viewing domain. A player POSTs\n`{\"screening\": \"<screening_id>\"}` to it, with an optional `viewer_ref`.",
+                                "examples": [
+                                    "https://play.withlakeview.com/pass"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "screening_id",
+                            "pass_url"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "ScreeningPlaybackResource"
+            },
+            "ScreeningResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "screenings"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "title": {
+                                "type": "string",
+                                "description": "The Screening's name, shown on its page and embed.",
+                                "examples": [
+                                    "Product launch premiere"
+                                ]
+                            },
+                            "label": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The words shown where a live stream shows its LIVE pill, or null for \"Pre-recorded\".",
+                                "examples": [
+                                    "Premiere"
+                                ]
+                            },
+                            "status": {
+                                "type": "string",
+                                "description": "`scheduled` before `starts_at`, `playing` from then, `ended` once a Screening that does\nnot loop has played its last Video or once every Video in its list is deleted, `cancelled`\nonce cancelled.",
+                                "enum": [
+                                    "scheduled",
+                                    "playing",
+                                    "ended",
+                                    "cancelled"
+                                ],
+                                "examples": [
+                                    "scheduled"
+                                ]
+                            },
+                            "starts_at": {
+                                "type": "string",
+                                "description": "When the first Video starts, in UTC.",
+                                "examples": [
+                                    "2026-01-20T16:00:00Z"
+                                ]
+                            },
+                            "ended_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When the Screening ended, or null.",
+                                "examples": [
+                                    null
+                                ]
+                            },
+                            "loops": {
+                                "type": "boolean",
+                                "description": "True for a 24/7 channel, which starts its list again after its last Video.",
+                                "examples": [
+                                    false
+                                ]
+                            },
+                            "items": {
+                                "type": "array",
+                                "description": "The Videos the Screening plays, in order, each with the duration the clock uses.\nA Video that cannot play now (deleted, taken down, not ready) is left out. Empty when\nnone can play.",
+                                "examples": [
+                                    [
+                                        {
+                                            "video_id": "01jh8r7s9t0v1w2x3y4z5a6b7c",
+                                            "duration_ms": 600000
+                                        }
+                                    ]
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "video_id": {
+                                            "type": "string"
+                                        },
+                                        "duration_ms": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "video_id",
+                                        "duration_ms"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "label",
+                            "status",
+                            "starts_at",
+                            "ended_at",
+                            "loops",
+                            "items"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "ScreeningResource"
+            },
             "StorageSyncStatusResource": {
                 "type": "object",
                 "properties": {
@@ -24699,6 +25994,44 @@
                 ],
                 "title": "UpdateLiveStreamScheduledStartData"
             },
+            "UpdateScreeningData": {
+                "type": "object",
+                "description": "A field left out stays as it is. The start time moves only before the Screening starts, and the\nlist changes while it plays only for a channel.",
+                "properties": {
+                    "starts_at": {
+                        "type": "string",
+                        "description": "When the first Video starts, in UTC. Only a Screening that has not started takes a\nnew start time.",
+                        "examples": [
+                            "2026-01-20T16:00:00Z"
+                        ]
+                    },
+                    "items": {
+                        "type": "array",
+                        "description": "The Videos to play, in order. Each must be a Video of your Team that is ready to play\nand has a length. A Video may appear more than once. At most 500.",
+                        "examples": [
+                            [
+                                {
+                                    "video_id": "01jh8r7s9t0v1w2x3y4z5a6b7c"
+                                }
+                            ]
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "video_id": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "video_id"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 500
+                    }
+                },
+                "title": "UpdateScreeningData"
+            },
             "UploadSessionResource": {
                 "type": "object",
                 "properties": {
@@ -24988,6 +26321,16 @@
                 ],
                 "title": "VideoOrientation"
             },
+            "VideoOrigin": {
+                "type": "string",
+                "description": "How a Video's Source arrived. The details live on the record it came from: an {@see Ingest}, or the {@see App\\Models\\LiveStream} whose `video_id` points at it. `Live` changes behaviour: a Live Video without a Source is processed from its HLS segments, it can never be archived, and finishing its processing archives its Live Stream.\n",
+                "enum": [
+                    "uploaded",
+                    "imported",
+                    "live"
+                ],
+                "title": "VideoOrigin"
+            },
             "VideoResource": {
                 "type": "object",
                 "properties": {
@@ -25201,6 +26544,16 @@
                                     312
                                 ]
                             },
+                            "thumbnail_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "A link to the Video's thumbnail image, or null until it has one. The link stops\nworking an hour after it was made, so fetch the Video again for a fresh one. A\nwebhook delivered late may carry a link that has already stopped working.",
+                                "examples": [
+                                    "https://media.withlakeview.com/teams/1/videos/01jq8z5k3v9x2m4n6p8r0t1w3y/thumbnails/thumbnail.jpg?X-Amz-Signature=abc"
+                                ]
+                            },
                             "resolution_width": {
                                 "type": [
                                     "integer",
@@ -25322,6 +26675,7 @@
                             "replaced_at",
                             "orientation",
                             "duration",
+                            "thumbnail_url",
                             "resolution_width",
                             "resolution_height",
                             "file_size",
@@ -26091,6 +27445,7 @@
                                 "upload.*",
                                 "processing.*",
                                 "livestream.*",
+                                "screening.*",
                                 "video.created",
                                 "video.updated",
                                 "video.deleted",
@@ -26119,6 +27474,8 @@
                                 "livestream.scheduling_failed",
                                 "livestream.restream_failed",
                                 "livestream.restream_recovered",
+                                "screening.started",
+                                "screening.ended",
                                 "operation.*",
                                 "operation.succeeded",
                                 "operation.failed"
@@ -26396,7 +27753,9 @@
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "livestream.restream_failed",
-                                            "livestream.restream_recovered"
+                                            "livestream.restream_recovered",
+                                            "screening.started",
+                                            "screening.ended"
                                         ]
                                     },
                                     "api_version": {
@@ -26502,7 +27861,9 @@
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "livestream.restream_failed",
-                                            "livestream.restream_recovered"
+                                            "livestream.restream_recovered",
+                                            "screening.started",
+                                            "screening.ended"
                                         ]
                                     },
                                     "api_version": {
@@ -26608,7 +27969,9 @@
                                             "livestream.bridge.no_media",
                                             "livestream.scheduling_failed",
                                             "livestream.restream_failed",
-                                            "livestream.restream_recovered"
+                                            "livestream.restream_recovered",
+                                            "screening.started",
+                                            "screening.ended"
                                         ]
                                     },
                                     "api_version": {
