@@ -12,15 +12,20 @@ use Lakeview\Sdk\Tests\Support\OpenApiSpec;
 
 afterEach(fn () => ScriptedHttp::uninstall());
 
-/**
- * @param  array<string, mixed>  $values
- * @return array<string, mixed>
- */
-function keySorted(array $values): array
+/** Orders the keys of every object in a value, so the order a case writes them in does not matter. */
+function keySorted(mixed $value): mixed
 {
-    ksort($values);
+    if (! is_array($value)) {
+        return $value;
+    }
 
-    return $values;
+    $value = array_map(keySorted(...), $value);
+
+    if (! array_is_list($value)) {
+        ksort($value);
+    }
+
+    return $value;
 }
 
 /**
@@ -35,7 +40,8 @@ it('behaves as the shared conformance case says', function (array $case): void {
         $headers = $case['signature'] === null ? [] : ['HTTP_SIGNATURE' => $case['signature']];
         $status = $this->call('POST', '/conformance-webhook', [], [], [], $headers, $case['body'])->status();
 
-        expect($status === 200)->toBe($case['expect']['valid']);
+        // A refusal is the middleware's 403. Any other status means it broke, which is not a refusal.
+        expect($status)->toBe($case['expect']['valid'] ? 200 : 403);
 
         return;
     }
@@ -61,15 +67,15 @@ it('behaves as the shared conformance case says', function (array $case): void {
             ->and(keySorted(array_intersect_key($outcome['error'], $expect['error'])))->toBe(keySorted($expect['error']));
     } else {
         expect($outcome)->not->toHaveKey('error', json_encode($outcome['error'] ?? null))
-            ->and($outcome['result'])->toBe($expect['result']);
+            ->and(keySorted($outcome['result']))->toBe(keySorted($expect['result']));
     }
 
     if (array_key_exists('progress', $expect)) {
-        expect($outcome['progress'])->toBe($expect['progress']);
+        expect(keySorted($outcome['progress']))->toBe(keySorted($expect['progress']));
     }
 
     if (array_key_exists('files', $expect)) {
-        expect($outcome['files'])->toBe(keySorted($expect['files']));
+        expect(keySorted($outcome['files']))->toBe(keySorted($expect['files']));
     }
 })->with(fn (): array => ConformanceCases::all());
 

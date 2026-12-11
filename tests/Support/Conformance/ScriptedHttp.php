@@ -12,12 +12,14 @@ use GuzzleHttp\Psr7\Request as PsrRequest;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
+use JsonException;
 use Saloon\Config;
 use Saloon\Contracts\Body\BodyRepository;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
 use Saloon\Laravel\Facades\Saloon;
+use stdClass;
 
 /**
  * Plays one case's `exchanges` in order: each request the SDK sends, to the API or to
@@ -84,6 +86,22 @@ final class ScriptedHttp
         return $problems;
     }
 
+    private static function canonical(mixed $value): mixed
+    {
+        if ($value instanceof stdClass) {
+            $properties = array_map(self::canonical(...), get_object_vars($value));
+            ksort($properties, SORT_STRING);
+
+            return (object) $properties;
+        }
+
+        if (is_array($value)) {
+            return array_map(self::canonical(...), $value);
+        }
+
+        return is_int($value) || is_float($value) ? (float) $value : $value;
+    }
+
     /** Orders object keys, so two JSON values compare equal whatever order their keys came in. */
     private static function sorted(mixed $value): mixed
     {
@@ -98,6 +116,22 @@ final class ScriptedHttp
         }
 
         return $value;
+    }
+
+    /**
+     * One spelling for each JSON value: object keys in order and every number as a float.
+     * Objects and lists stay apart, so `{}` is not `[]`. A body that is not JSON comes
+     * back as it is, which no case's body equals.
+     */
+    private function canonicalJson(string $json): string
+    {
+        try {
+            $value = json_decode($json, false, flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return $json;
+        }
+
+        return json_encode(self::canonical($value), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
     }
 
     private function answerApi(PendingRequest $request): MockResponse
@@ -198,8 +232,8 @@ final class ScriptedHttp
             $this->checkIdempotencyKey($number, $expected['idempotency_key'], $headers['idempotency-key'] ?? null);
         }
 
-        if (array_key_exists('json', $expected)) {
-            $differs('JSON body', self::sorted($expected['json']), self::sorted(json_decode($sent['body'], true)));
+        if (array_key_exists('json_text', $expected)) {
+            $differs('JSON body', $this->canonicalJson($expected['json_text']), $this->canonicalJson($sent['body']));
         }
 
         if (array_key_exists('text', $expected)) {

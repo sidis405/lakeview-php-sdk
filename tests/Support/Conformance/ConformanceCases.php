@@ -27,15 +27,20 @@ final class ConformanceCases
     }
 
     /**
-     * Gives each scripted response its body as a string before the case becomes an array.
-     * As a PHP array, an empty JSON object and an empty JSON list are the same thing, and
-     * the SDK would be answered with `[]` where the case says `{}`.
+     * Keeps each JSON body as a string before the case becomes an array. As a PHP array,
+     * an empty JSON object and an empty JSON list are the same thing. The SDK would be
+     * answered with `[]` where the case says `{}`, and a request that sent `[]` where the
+     * case expects `{}` would pass.
      *
      * @return array<string, mixed>
      */
     private static function withResponseBodies(stdClass $case): array
     {
         foreach ($case->exchanges ?? [] as $exchange) {
+            if (property_exists($exchange->request, 'json')) {
+                $exchange->request->json_text = json_encode($exchange->request->json, JSON_THROW_ON_ERROR);
+            }
+
             $response = $exchange->response;
             $response->body = property_exists($response, 'json')
                 ? json_encode($response->json, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
