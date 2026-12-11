@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Lakeview;
 use Override;
+use Saloon\Exceptions\Request\FatalRequestException;
 
 /**
  * Gets a key for a 12-hour test account and writes it to the app's `.env`, so a developer or
@@ -21,7 +22,7 @@ final class TestAccountCommand extends Command
     #[Override]
     protected $description = 'Get a key for a 12-hour Lakeview test account and write it to .env';
 
-    public function handle(): int
+    public function handle(Lakeview $lakeview): int
     {
         if (filled(config('lakeview-sdk.token')) && ! $this->option('force')) {
             $this->components->error('LAKEVIEW_SDK_TOKEN is set already. Run with --force to replace it with a test key.');
@@ -29,14 +30,14 @@ final class TestAccountCommand extends Command
             return self::FAILURE;
         }
 
-        /** @var string $baseUrl */
-        $baseUrl = config('lakeview-sdk.base_url');
-
         try {
-            // Made without a token: the call needs none, and a key set already must not go with it.
-            $account = new Lakeview(baseUrl: $baseUrl)->testAccounts()->create();
+            $account = $lakeview->testAccounts()->create();
         } catch (LakeviewRequestException $exception) {
             $this->components->error($exception->detail ?? $exception->title ?? 'Lakeview refused the test account.');
+
+            return self::FAILURE;
+        } catch (FatalRequestException) {
+            $this->components->error('Lakeview did not answer in time. Run the command again in a minute.');
 
             return self::FAILURE;
         }
@@ -74,7 +75,7 @@ final class TestAccountCommand extends Command
         // Quoted, because a Lakeview token has a `|` in it.
         $line = 'LAKEVIEW_SDK_TOKEN="'.$token.'"';
 
-        $replaced = preg_replace_callback('/^LAKEVIEW_SDK_TOKEN=.*$/m', fn (): string => $line, $contents, 1, $count);
+        $replaced = preg_replace_callback('/^[ \t]*(export[ \t]+)?LAKEVIEW_SDK_TOKEN[ \t]*=.*$/m', fn (): string => $line, $contents, 1, $count);
 
         if ($count === 0) {
             $replaced = $contents.($contents === '' || str_ends_with($contents, "\n") ? '' : "\n").$line."\n";

@@ -78,13 +78,14 @@ it('writes the test key to .env without a token on the call, and keeps the other
 it('refuses to replace a token that is set already, unless forced', function (): void {
     Saloon::fake([CreateTestAccountRequest::class => MockResponse::make(testAccountResource(), 201)]);
     config()->set('lakeview-sdk.token', '7|lv_real');
-    $env = appEnvFile("LAKEVIEW_SDK_TOKEN=7|lv_real\nAPP_NAME=Shop\n");
+    app()->forgetInstance(\Lakeview\Sdk\Lakeview::class);
+    $env = appEnvFile("export LAKEVIEW_SDK_TOKEN=7|lv_real\nAPP_NAME=Shop\n");
 
     $this->artisan('lakeview:test-account')
         ->expectsOutputToContain('Run with --force')
         ->assertFailed();
     Saloon::assertNothingSent();
-    expect(File::get($env))->toBe("LAKEVIEW_SDK_TOKEN=7|lv_real\nAPP_NAME=Shop\n");
+    expect(File::get($env))->toBe("export LAKEVIEW_SDK_TOKEN=7|lv_real\nAPP_NAME=Shop\n");
 
     $this->artisan('lakeview:test-account', ['--force' => true])->assertSuccessful();
     // The real key the app had stays off the keyless call.

@@ -9,7 +9,9 @@ use Lakeview\Sdk\Concerns\HydratesData;
 use Lakeview\Sdk\Data\TestAccountData;
 use Lakeview\Sdk\Http\ProducesDto;
 use Override;
+use Saloon\Contracts\Authenticator;
 use Saloon\Enums\Method;
+use Saloon\Http\Auth\NullAuthenticator;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 
@@ -38,5 +40,12 @@ final class CreateTestAccountRequest extends Request implements ProducesDto
     public function createDtoFromResponse(Response $response): TestAccountData
     {
         return $this->oneFrom($response, TestAccountData::fromJsonApi(...));
+    }
+
+    /** The call needs no token, and an app's real key must not go out with it. */
+    #[Override]
+    protected function defaultAuth(): Authenticator
+    {
+        return new NullAuthenticator;
     }
 }
