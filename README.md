@@ -30,6 +30,8 @@ LAKEVIEW_SDK_WEBHOOK_SECRET=<a webhook endpoint's signing secret>
 | `token` | `LAKEVIEW_SDK_TOKEN` | Your API token, sent as a bearer token. Without it the API answers 401. |
 | `webhook.secret` | `LAKEVIEW_SDK_WEBHOOK_SECRET` | The secret the `lakeview.webhook` middleware checks deliveries against. |
 
+No account yet? `php artisan lakeview:test-account` gets a key for a 12-hour test account and writes it to `.env` as `LAKEVIEW_SDK_TOKEN`. Its Videos carry a TEST mark and play only in embeds on localhost. Open the claim link it prints to keep the account as a Free Team; otherwise it is deleted with its Videos after 12 hours.
+
 ## Quick start
 
 Use the `Lakeview` facade, or inject `Lakeview\Sdk\Lakeview`; they are the same.

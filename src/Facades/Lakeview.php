@@ -21,6 +21,7 @@ use Lakeview\Sdk\Resources\ScreeningsResource;
 use Lakeview\Sdk\Resources\SearchResource;
 use Lakeview\Sdk\Resources\StatsResource;
 use Lakeview\Sdk\Resources\TeamResource;
+use Lakeview\Sdk\Resources\TestAccountsResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
@@ -46,6 +47,7 @@ use Lakeview\Sdk\Resources\WebhookEndpointsResource;
  * @method static StatsResource stats()
  * @method static FieldSchemasResource fieldSchemas()
  * @method static CapabilitiesResource capabilities()
+ * @method static TestAccountsResource testAccounts()
  *
  * @see \Lakeview\Sdk\Lakeview
  */

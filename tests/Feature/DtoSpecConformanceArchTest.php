@@ -47,6 +47,7 @@ use Lakeview\Sdk\Data\StorageStatsData;
 use Lakeview\Sdk\Data\TagData;
 use Lakeview\Sdk\Data\TeamEmbedOriginsData;
 use Lakeview\Sdk\Data\TeamOverageBudgetData;
+use Lakeview\Sdk\Data\TestAccountData;
 use Lakeview\Sdk\Data\TranscriptData;
 use Lakeview\Sdk\Data\TranscriptExportData;
 use Lakeview\Sdk\Data\TranscriptSegmentData;
@@ -204,6 +205,12 @@ function dtoSchemaMappings(): array
             'path' => [...$componentsBase, 'ImportOperationResource'],
             // `rollup` is a sub-object spread over rollupTotal/Landed/Failed/Skipped.
             'aliases' => ['rollup' => 'rollupTotal'],
+        ],
+        'TestAccountData' => [
+            'dto' => TestAccountData::class,
+            'label' => 'TestAccountResource',
+            'mode' => 'jsonapi',
+            'path' => [...$componentsBase, 'TestAccountResource'],
         ],
         'ApiTokenData' => [
             'dto' => ApiTokenData::class,
