@@ -8,7 +8,7 @@ use Lakeview\Sdk\Tests\TestCase;
 
 uses(TestCase::class)->in('Feature');
 
-expect()->extend('toMatchResponseSchema', function (string $method, string $path, int $status) {
+expect()->extend('toMatchResponseSchema', function (string $method, string $path, int $status): object {
     $result = OpenApiSpec::validateResponse($this->value, $method, $path, $status);
 
     expect($result->isValid())->toBeTrue(OpenApiSpec::explain($result));
