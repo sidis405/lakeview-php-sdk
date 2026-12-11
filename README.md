@@ -10,10 +10,9 @@ The Lakeview PHP SDK is a typed client for the [Lakeview](https://withlakeview.c
 
 ## Install
 
-The SDK is installed from this GitHub repository. Its Composer name is `lakeview/laravel-sdk`.
+The SDK is on [Packagist](https://packagist.org/packages/lakeview/laravel-sdk) as `lakeview/laravel-sdk`.
 
 ```sh
-composer config repositories.lakeview-php-sdk vcs https://github.com/withlakeview/lakeview-php-sdk
 composer require lakeview/laravel-sdk
 php artisan vendor:publish --tag=lakeview-sdk-config
 ```
