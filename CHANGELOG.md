@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.14](https://github.com/withlakeview/lakeview-php-sdk/compare/v0.14.13...v0.14.14) (2026-12-11)
+
+
+### Documentation
+
+* rewrite the README for a public reader ([#251](https://github.com/withlakeview/lakeview-php-sdk/issues/251)) ([def4d2f](https://github.com/withlakeview/lakeview-php-sdk/commit/def4d2f06df50a22bde8a05a507c142a26e69832))
+
 ## [0.14.13](https://github.com/sidis405/lakeview-php-sdk/compare/v0.14.12...v0.14.13) (2026-12-10)
 
 
