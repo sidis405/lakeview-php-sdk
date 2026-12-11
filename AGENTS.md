@@ -20,7 +20,7 @@ PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a cop
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `sidis405/lakeview-php-sdk`, managed with the `gh` CLI. To create, label, link or close issues, see `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `withlakeview/lakeview-php-sdk`, managed with the `gh` CLI. To create, label, link or close issues, see `docs/agents/issue-tracker.md`.
 
 - A `ready-for-agent` ticket is self-contained: build from its body, lakeview's `GLOSSARY.md` and the code.
 - Size each ticket for one `/implement` session.
