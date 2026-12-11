@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.15](https://github.com/withlakeview/lakeview-php-sdk/compare/v0.14.14...v0.14.15) (2026-12-11)
+
+
+### Features
+
+* get a test account key with php artisan lakeview:test-account ([#256](https://github.com/withlakeview/lakeview-php-sdk/issues/256)) ([2d6635a](https://github.com/withlakeview/lakeview-php-sdk/commit/2d6635ad99973fa71c7f5d086dc41b7dde8868b6))
+
 ## [0.14.14](https://github.com/withlakeview/lakeview-php-sdk/compare/v0.14.13...v0.14.14) (2026-12-11)
 
 
