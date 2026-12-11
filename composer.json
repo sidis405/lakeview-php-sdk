@@ -1,7 +1,7 @@
 {
     "name": "lakeview/laravel-sdk",
-    "description": "Hand-written PHP SDK for the Lakeview /api/v1 surface, built on Saloon v4.",
-    "keywords": ["lakeview", "sdk", "saloon", "laravel", "api"],
+    "description": "Laravel client for the Lakeview video hosting and live streaming API.",
+    "keywords": ["lakeview", "laravel", "video", "video-hosting", "live-streaming", "streaming", "transcoding", "hls", "api", "sdk"],
     "homepage": "https://withlakeview.com",
     "license": "MIT",
     "require": {

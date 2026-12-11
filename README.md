@@ -1,6 +1,6 @@
 # Lakeview PHP SDK
 
-The Lakeview PHP SDK is a typed client for the [Lakeview](https://withlakeview.com) API (`/api/v1`), for Laravel. It covers every operation in the API: videos, uploads, operations, live streams, screenings, exports, webhooks and the rest. You pass a file path or an id and get back read-only data objects. It sends your API token, adds an idempotency key to every write, retries what is safe to retry, and turns each API error into its own exception class. It is built on [Saloon v4](https://docs.saloon.dev).
+The Lakeview PHP SDK is a typed client for the [Lakeview](https://withlakeview.com) API, for Laravel. It covers every operation in the API: videos, uploads, operations, live streams, screenings, exports, webhooks and the rest. You pass a file path or an id and get back read-only data objects. It sends your API token, adds an idempotency key to every write, retries what is safe to retry, and turns each API error into its own exception class.
 
 ## Requirements
 
