@@ -3,7 +3,7 @@ name: lakeview-sdk
 description: 'ACTIVATE when working with the Lakeview PHP SDK. Use when a task says to use the Lakeview SDK, upload a video through the SDK, call the Lakeview API from PHP, poll a Lakeview Operation, preview upload cost, verify a Lakeview webhook, or reference the `Lakeview` facade, `LakeviewConnector`, `Lakeview\Sdk\`, or `lakeview-sdk` config. Covers the facade entry points, typed DTOs, the upload orchestrator, Operation::wait() polling, the typed exception hierarchy with agent-grade error members, cost dry-run wrappers, the lakeview.webhook middleware, and idempotency key auto-generation. Do NOT activate for raw /api/v1 HTTP work without the SDK — use the lakeview-api skill for that.'
 license: MIT
 metadata:
-  author: sidis405
+  author: withlakeview
 ---
 
 # Lakeview PHP SDK
