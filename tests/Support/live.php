@@ -55,6 +55,7 @@ function livePlaybackEnvelope(array $attributeOverrides = []): array
             'attributes' => array_merge([
                 'playable' => true,
                 'full' => false,
+                'overflow' => false,
                 'master_url' => 'https://play.test/live-token/hls/master.m3u8',
                 'whep_url' => 'https://relay.test/ls-1/whep?token=view',
                 'transcript' => [

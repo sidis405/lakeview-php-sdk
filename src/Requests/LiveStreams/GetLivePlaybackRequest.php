@@ -22,7 +22,10 @@ final class GetLivePlaybackRequest extends Request implements ProducesDto
     #[Override]
     protected Method $method = Method::GET;
 
-    public function __construct(private readonly string $liveStreamId) {}
+    public function __construct(
+        private readonly string $liveStreamId,
+        private readonly bool $hlsCopy = false,
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -32,5 +35,11 @@ final class GetLivePlaybackRequest extends Request implements ProducesDto
     public function createDtoFromResponse(Response $response): LivePlaybackData
     {
         return $this->oneFrom($response, LivePlaybackData::fromJsonApi(...));
+    }
+
+    /** @return array<string, string> */
+    protected function defaultQuery(): array
+    {
+        return $this->hlsCopy ? ['hls_copy' => 'true'] : [];
     }
 }

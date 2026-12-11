@@ -169,9 +169,16 @@ class LiveStreamsResource extends BaseResource
         return $this->sendFor(new CreateMeetingBridgeRequest($payload));
     }
 
-    public function playback(string $liveStreamId): LivePlaybackData
+    /**
+     * Pass `$hlsCopy` as true for a viewer whose browser plays HLS only through its own
+     * player, with neither Media Source Extensions nor Managed Media Source, like Safari on
+     * an iPhone before iOS 17.1. That player stops for good on a realtime stream's LL-HLS,
+     * so `masterUrl` is then the stream's normal-latency HLS, with `whepUrl` null, while the
+     * stream has one. A `normal` stream answers the same either way.
+     */
+    public function playback(string $liveStreamId, bool $hlsCopy = false): LivePlaybackData
     {
-        return $this->sendFor(new GetLivePlaybackRequest($liveStreamId));
+        return $this->sendFor(new GetLivePlaybackRequest($liveStreamId, $hlsCopy));
     }
 
     /** A single-use, 120-second grant for the host's own preview; get a new one for each swap. */

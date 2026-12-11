@@ -12,7 +12,9 @@ namespace Lakeview\Sdk\Data;
  * playback again before `masterUrl` expires: once a place frees, the viewer gets low
  * latency. `full` is true only when that normal-latency HLS is not available either. A
  * viewer who leaves frees their place within about a minute, so after `full` ask again
- * after a minute. `full` is always false for a `normal` stream.
+ * after a minute. `full` is always false for a `normal` stream. `overflow` is true only
+ * for that viewer past the limit, not for one who got the normal-latency HLS because
+ * playback was asked for with `$hlsCopy`.
  *
  * For a realtime stream, play `whepUrl` (WebRTC) first and fall back to `masterUrl`, which
  * is low-latency HLS unless `whepUrl` is null. A standard-latency stream has no `whepUrl`.
@@ -32,6 +34,7 @@ final readonly class LivePlaybackData
         public ?string $masterUrl,
         public ?string $whepUrl,
         public ?LiveTranscriptData $transcript,
+        public bool $overflow = false,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -46,6 +49,7 @@ final readonly class LivePlaybackData
             masterUrl: $attrs->nullableString('master_url'),
             whepUrl: $attrs->nullableString('whep_url'),
             transcript: $attrs->nullableInto('transcript', LiveTranscriptData::fromArray(...)),
+            overflow: $attrs->bool('overflow'),
         );
     }
 }

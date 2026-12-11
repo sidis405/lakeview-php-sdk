@@ -7488,7 +7488,7 @@
         "/v1/live-streams/{liveStream}/playback": {
             "get": {
                 "operationId": "v1.live-streams.playback.show",
-                "description": "Creates a short-lived URL for the audience playlist, with a Playback Token in its path, and\nreturns it as a JSON:API resource. The URL is there while the stream is live. A `normal` stream also keeps it for a\nshort time after it ends so viewers can reach the end. At any other time `playable` is false and the URL is null. The\nURL expires after 20 minutes; call this endpoint again for a fresh one.\n\nThe response holds a signed credential, so it is sent `no-store, private`. That stops any\ncache from keeping it and replaying it later.",
+                "description": "Creates a short-lived URL for the audience playlist, with a Playback Token in its path, and\nreturns it as a JSON:API resource. The URL is there while the stream is live. A `normal` stream also keeps it for a\nshort time after it ends so viewers can reach the end. At any other time `playable` is false and the URL is null. The\nURL expires after 20 minutes; call this endpoint again for a fresh one.\n\nA `realtime` stream's URL is LL-HLS on its box. Apple's own HLS player stops for good on it,\nso for a viewer whose browser can play HLS only that way, send `hls_copy=true`.\n\nThe response holds a signed credential, so it is sent `no-store, private`. That stops any\ncache from keeping it and replaying it later.",
                 "summary": "Fetch playback credentials for a Live Stream",
                 "tags": [
                     "LiveStreams"
@@ -7502,6 +7502,15 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "hls_copy",
+                        "in": "query",
+                        "description": "Send `true` when the viewer's browser can play HLS only through its own player: it\nhas neither Media Source Extensions nor Managed Media Source, like Safari on an\niPhone before iOS 17.1. That player stops for good on a `realtime` stream's LL-HLS.\nThe answer is then the stream's standard HLS on the viewing address, with no WHEP\nURL, while the stream has one. A `normal` stream answers the same either way.",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "example": true
                     },
                     {
                         "$ref": "#/components/parameters/TraceId"
@@ -7576,6 +7585,21 @@
                             }
                         }
                     },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
                     "402": {
                         "description": "The plan does not include live streaming (feature_not_on_plan).",
                         "content": {
@@ -7608,21 +7632,6 @@
                     },
                     "503": {
                         "description": "The Stream Worker gave no answer to the seat request for a realtime stream, so no counted viewer seat could be taken; retry after the Retry-After delay (service_unavailable).",
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        },
-                        "headers": {
-                            "X-Trace-Id": {
-                                "$ref": "#/components/headers/TraceId"
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "The request failed validation.",
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
@@ -23171,6 +23180,13 @@
                                     false
                                 ]
                             },
+                            "overflow": {
+                                "type": "boolean",
+                                "description": "True when a `realtime` stream is at its limit of people watching and this viewer\ngot its normal-latency HLS in `master_url` instead of a place. Ask again after\nabout a minute: the viewer gets low latency once a place frees. False at any\nother time, also for a viewer who got that HLS by sending `hls_copy=true`.",
+                                "examples": [
+                                    false
+                                ]
+                            },
                             "master_url": {
                                 "type": [
                                     "string",
@@ -23283,6 +23299,7 @@
                         "required": [
                             "playable",
                             "full",
+                            "overflow",
                             "master_url",
                             "whep_url",
                             "transcript"
