@@ -21,7 +21,7 @@
         "nikic/php-parser": "^5.0",
         "opis/json-schema": "^2.6",
         "orchestra/testbench": "^11.1",
-        "pestphp/pest": "^3.7",
+        "pestphp/pest": "^5.0",
         "phpstan/phpstan": "^2.3",
         "rector/rector": "^2.8",
         "saloonphp/laravel-plugin": "^4.3"
