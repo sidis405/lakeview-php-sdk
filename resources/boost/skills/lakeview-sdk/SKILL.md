@@ -381,7 +381,7 @@ $stream = Lakeview::liveStreams()->updateScheduledStart($stream->id, '2026-01-20
 $stream = Lakeview::liveStreams()->linkRecording($stream->id, $videoId); // an uploaded Video becomes an ended non-DVR stream's recording (Studio); its live viewing then counts under that Video. 409 if the stream has not ended
 $stream = Lakeview::liveStreams()->markNoRecording($stream->id); // an ended non-DVR stream (Studio) gets no recording: the library shows No recording at once instead of waiting. Repeats change nothing; a recording linked later still counts. 409 if the stream has not ended
 $stream = Lakeview::liveStreams()->goLive($stream->id);   // prep to live; a stream that is not in prep is a 409
-$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, full, masterUrl, whepUrl. A realtime viewer past the limit gets playable true, whepUrl null and the normal-latency HLS in masterUrl; fetch again for low latency once a place frees. full is true only when that HLS is not available; ask again after a minute
+$watch  = Lakeview::liveStreams()->playback($stream->id); // LivePlaybackData: playable, full, overflow, masterUrl, whepUrl. A realtime viewer past the limit gets playable true, overflow true, whepUrl null and the normal-latency HLS in masterUrl; fetch again for low latency once a place frees. For a viewer whose browser plays HLS only itself (no Media Source Extensions, like an iPhone before iOS 17.1) call playback($stream->id, hlsCopy: true): that player stops on a realtime stream's LL-HLS, so it gets the normal-latency HLS. full is true only when that HLS is not available; ask again after a minute
 $stream = Lakeview::liveStreams()->end($stream->id);      // ends a live stream, or cancels one that never went live
 ```
 

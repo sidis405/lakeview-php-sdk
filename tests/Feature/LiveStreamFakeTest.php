@@ -266,6 +266,7 @@ it('flattens the live playback envelope', function (): void {
         ->and($playback->id)->toBe('ls-1')
         ->and($playback->playable)->toBeTrue()
         ->and($playback->full)->toBeFalse()
+        ->and($playback->overflow)->toBeFalse()
         ->and($playback->masterUrl)->toBe('https://play.test/live-token/hls/master.m3u8')
         ->and($playback->whepUrl)->toBe('https://relay.test/ls-1/whep?token=view')
         ->and($playback->transcript)->toBeInstanceOf(LiveTranscriptData::class)
@@ -276,6 +277,31 @@ it('flattens the live playback envelope', function (): void {
         ->and($playback->transcript->connection->port)->toBe(443)
         ->and($playback->transcript->connection->scheme)->toBe('https');
 });
+
+it('reads a realtime viewer past the limit as overflow, with the HLS copy and no WHEP address', function (): void {
+    Saloon::fake([
+        GetLivePlaybackRequest::class => MockResponse::make(livePlaybackEnvelope(['overflow' => true, 'whep_url' => null]), 200),
+    ]);
+
+    $playback = Lakeview::liveStreams()->playback('ls-1');
+
+    expect($playback->overflow)->toBeTrue()
+        ->and($playback->playable)->toBeTrue()
+        ->and($playback->whepUrl)->toBeNull();
+});
+
+it('sends hls_copy in the live playback query only for a viewer whose browser plays HLS only itself', function (bool $hlsCopy, ?string $sent): void {
+    Saloon::fake([
+        GetLivePlaybackRequest::class => MockResponse::make(livePlaybackEnvelope(), 200),
+    ]);
+
+    Lakeview::liveStreams()->playback('ls-1', $hlsCopy);
+
+    Saloon::assertSent(fn (GetLivePlaybackRequest $request): bool => $request->query()->get('hls_copy') === $sent);
+})->with([
+    'asked for' => [true, 'true'],
+    'not asked for' => [false, null],
+]);
 
 it('treats an unplayable live playback resource as not playable with null urls', function (bool $full): void {
     Saloon::fake([
