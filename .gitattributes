@@ -4,6 +4,8 @@
 /tests            export-ignore
 /docs             export-ignore
 /openapi          export-ignore
+/conformance      export-ignore
+/names.json       export-ignore
 /.github          export-ignore
 /phpunit.xml.dist export-ignore
 /release-please-config.json     export-ignore

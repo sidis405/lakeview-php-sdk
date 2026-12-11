@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+use Lakeview\Sdk\Http\Middleware\VerifyWebhookSignature;
+use Lakeview\Sdk\Lakeview;
+use Lakeview\Sdk\Tests\Support\Conformance\ConformanceCall;
+use Lakeview\Sdk\Tests\Support\Conformance\ConformanceCases;
+use Lakeview\Sdk\Tests\Support\Conformance\ScriptedHttp;
+use Lakeview\Sdk\Tests\Support\OpenApiSpec;
+
+afterEach(fn () => ScriptedHttp::uninstall());
+
+/**
+ * @param  array<string, mixed>  $values
+ * @return array<string, mixed>
+ */
+function keySorted(array $values): array
+{
+    ksort($values);
+
+    return $values;
+}
+
+/**
+ * The Lakeview SDKs in other languages run the same cases, so a case that passes here
+ * describes behaviour they all share. `conformance/README.md` defines the case format.
+ */
+it('behaves as the shared conformance case says', function (array $case): void {
+    if ($case['kind'] === 'webhook') {
+        config()->set('lakeview-sdk.webhook.secret', $case['secrets']);
+        Route::post('/conformance-webhook', fn (): string => 'ok')->middleware(VerifyWebhookSignature::class);
+
+        $headers = $case['signature'] === null ? [] : ['HTTP_SIGNATURE' => $case['signature']];
+        $status = $this->call('POST', '/conformance-webhook', [], [], [], $headers, $case['body'])->status();
+
+        expect($status === 200)->toBe($case['expect']['valid']);
+
+        return;
+    }
+
+    $http = new ScriptedHttp($case['exchanges']);
+    $http->install();
+
+    $call = new ConformanceCall($case);
+
+    try {
+        $outcome = $call->run();
+    } finally {
+        $call->cleanUp();
+    }
+
+    $expect = $case['expect'];
+
+    expect($http->problems())->toBe([])
+        ->and($outcome['strays'])->toBe([], 'Files were written outside the destination.');
+
+    if (array_key_exists('error', $expect)) {
+        expect($outcome)->toHaveKey('error', message: 'The call returned, but the case expects an error.')
+            ->and(keySorted(array_intersect_key($outcome['error'], $expect['error'])))->toBe(keySorted($expect['error']));
+    } else {
+        expect($outcome)->not->toHaveKey('error', json_encode($outcome['error'] ?? null))
+            ->and($outcome['result'])->toBe($expect['result']);
+    }
+
+    if (array_key_exists('progress', $expect)) {
+        expect($outcome['progress'])->toBe($expect['progress']);
+    }
+
+    if (array_key_exists('files', $expect)) {
+        expect($outcome['files'])->toBe(keySorted($expect['files']));
+    }
+})->with(fn (): array => ConformanceCases::all());
+
+/**
+ * `names.json` is what keeps one operation under one name in every SDK. Its names come
+ * from this SDK, so each row has to name a method that exists here.
+ */
+it('has the resource and method that names.json gives every spec operation', function (): void {
+    $rows = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/names.json'), true, flags: JSON_THROW_ON_ERROR);
+    $lakeview = new Lakeview('https://api.example.test/api/v1', 'test-token');
+    $missing = [];
+
+    foreach ($rows as $row) {
+        foreach ([$row['resource'].'.'.$row['method'], ...$row['also']] as $name) {
+            [$resource, $method] = explode('.', $name);
+
+            if (! method_exists($lakeview, $resource) || ! method_exists($lakeview->{$resource}(), $method)) {
+                $missing[] = $name;
+            }
+        }
+    }
+
+    $specOperations = [];
+    foreach (OpenApiSpec::spec()['paths'] as $methods) {
+        foreach ($methods as $operation) {
+            if (is_array($operation) && isset($operation['operationId'])) {
+                $specOperations[] = $operation['operationId'];
+            }
+        }
+    }
+
+    expect($missing)->toBe([])
+        ->and(array_values(array_diff($specOperations, array_column($rows, 'operation_id'))))->toBe([], 'Spec operations with no row in names.json.')
+        ->and(array_values(array_diff(array_column($rows, 'operation_id'), $specOperations)))->toBe([], 'names.json rows for operations the spec does not have.');
+});
