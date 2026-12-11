@@ -41,9 +41,21 @@ final class TestAccountCommand extends Command
             return self::FAILURE;
         }
 
-        $this->writeToken($account->token);
+        if (! $this->writeToken($account->token)) {
+            // The server shows the key this once, so it is printed rather than lost.
+            $this->components->error('.env could not be written. Put this line in it yourself:');
+            $this->line('LAKEVIEW_SDK_TOKEN="'.$account->token.'"');
+            $this->components->twoColumnDetail('Keep it from', $account->claimUrl);
+
+            return self::FAILURE;
+        }
 
         $this->components->info('The test key is in .env as LAKEVIEW_SDK_TOKEN.');
+
+        if (app()->configurationIsCached()) {
+            $this->components->warn('The config is cached, so the app reads the new key only after php artisan config:clear.');
+        }
+
         $this->components->twoColumnDetail('Deleted with its Videos at', $account->expiresAt);
         $this->components->twoColumnDetail('Keep it from', $account->claimUrl);
         $this->line('  Videos carry a TEST mark and play only in embeds on localhost.');
@@ -51,8 +63,11 @@ final class TestAccountCommand extends Command
         return self::SUCCESS;
     }
 
-    /** Replaces the LAKEVIEW_SDK_TOKEN line, or adds one, leaving the rest of the file as it was. */
-    private function writeToken(string $token): void
+    /**
+     * Replaces the LAKEVIEW_SDK_TOKEN line, or adds one, leaving the rest of the file as it was.
+     * False when the file could not be written.
+     */
+    private function writeToken(string $token): bool
     {
         $path = app()->environmentFilePath();
         $contents = is_file($path) ? (string) file_get_contents($path) : '';
@@ -65,6 +80,6 @@ final class TestAccountCommand extends Command
             $replaced = $contents.($contents === '' || str_ends_with($contents, "\n") ? '' : "\n").$line."\n";
         }
 
-        file_put_contents($path, $replaced);
+        return @file_put_contents($path, $replaced) !== false;
     }
 }

@@ -107,13 +107,29 @@ it('says why Lakeview refused, and writes nothing', function (): void {
         'code' => 'test_accounts_paused',
         'title' => 'Test accounts are paused',
         'detail' => 'Test accounts are paused for now. Sign up free instead.',
-        'meta' => ['retryable' => false],
-    ]]], 503)]);
+        'meta' => ['retryable' => true],
+    ]]], 503, ['Retry-After' => '3600'])]);
     $env = appEnvFile("APP_NAME=Shop\n");
 
     $this->artisan('lakeview:test-account')
         ->expectsOutputToContain('Test accounts are paused for now. Sign up free instead.')
         ->assertFailed();
 
-    expect(File::get($env))->toBe("APP_NAME=Shop\n");
+    // Said at once: a refusal is not waited out and tried again.
+    Saloon::assertSentCount(1);
+    expect($this->pauses())->toBe([])
+        ->and(File::get($env))->toBe("APP_NAME=Shop\n");
+});
+
+it('prints the key when .env cannot be written, since the server shows it only once', function (): void {
+    Saloon::fake([CreateTestAccountRequest::class => MockResponse::make(testAccountResource(), 201)]);
+    $env = appEnvFile("APP_NAME=Shop\n");
+    chmod($env, 0444);
+
+    $this->artisan('lakeview:test-account')
+        ->expectsOutputToContain('LAKEVIEW_SDK_TOKEN="12|lv_test"')
+        ->expectsOutputToContain('https://withlakeview.com/claim/abc')
+        ->assertFailed();
+
+    chmod($env, 0644);
 });
