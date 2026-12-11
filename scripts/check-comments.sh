@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Fails when a comment line carries an issue or pull request number, or a history word.
-# The rule is .ai/rules/comments.md. The regex is the one in phoenix-lakeview's
-# tally/slop-score.sh, so every repo that runs this check agrees on it.
+# The rule is .ai/rules/comments.md. Every Lakeview repo that runs this check uses the same regex.
 # Usage: scripts/check-comments.sh <path>... (paths from the repo root)
 set -euo pipefail
 cd "$(dirname "$0")/.."
