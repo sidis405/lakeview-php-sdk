@@ -19,6 +19,7 @@ use Lakeview\Sdk\Resources\ScreeningsResource;
 use Lakeview\Sdk\Resources\SearchResource;
 use Lakeview\Sdk\Resources\StatsResource;
 use Lakeview\Sdk\Resources\TeamResource;
+use Lakeview\Sdk\Resources\TestAccountsResource;
 use Lakeview\Sdk\Resources\UploadsResource;
 use Lakeview\Sdk\Resources\VideosResource;
 use Lakeview\Sdk\Resources\WebhookEndpointsResource;
@@ -132,5 +133,10 @@ class Lakeview
     public function capabilities(): CapabilitiesResource
     {
         return new CapabilitiesResource($this->connector());
+    }
+
+    public function testAccounts(): TestAccountsResource
+    {
+        return new TestAccountsResource($this->connector());
     }
 }

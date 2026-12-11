@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Console;
+
+use Illuminate\Console\Command;
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Lakeview;
+use Override;
+
+/**
+ * Gets a key for a 12-hour test account and writes it to the app's `.env`, so a developer or
+ * their coding agent can try the SDK without signing up first.
+ */
+final class TestAccountCommand extends Command
+{
+    #[Override]
+    protected $signature = 'lakeview:test-account {--force : Replace a LAKEVIEW_SDK_TOKEN that is set already}';
+
+    #[Override]
+    protected $description = 'Get a key for a 12-hour Lakeview test account and write it to .env';
+
+    public function handle(): int
+    {
+        if (filled(config('lakeview-sdk.token')) && ! $this->option('force')) {
+            $this->components->error('LAKEVIEW_SDK_TOKEN is set already. Run with --force to replace it with a test key.');
+
+            return self::FAILURE;
+        }
+
+        /** @var string $baseUrl */
+        $baseUrl = config('lakeview-sdk.base_url');
+
+        try {
+            // Made without a token: the call needs none, and a key set already must not go with it.
+            $account = new Lakeview(baseUrl: $baseUrl)->testAccounts()->create();
+        } catch (LakeviewRequestException $exception) {
+            $this->components->error($exception->detail ?? $exception->title ?? 'Lakeview refused the test account.');
+
+            return self::FAILURE;
+        }
+
+        $this->writeToken($account->token);
+
+        $this->components->info('The test key is in .env as LAKEVIEW_SDK_TOKEN.');
+        $this->components->twoColumnDetail('Deleted with its Videos at', $account->expiresAt);
+        $this->components->twoColumnDetail('Keep it from', $account->claimUrl);
+        $this->line('  Videos carry a TEST mark and play only in embeds on localhost.');
+
+        return self::SUCCESS;
+    }
+
+    /** Replaces the LAKEVIEW_SDK_TOKEN line, or adds one, leaving the rest of the file as it was. */
+    private function writeToken(string $token): void
+    {
+        $path = app()->environmentFilePath();
+        $contents = is_file($path) ? (string) file_get_contents($path) : '';
+        // Quoted, because a Lakeview token has a `|` in it.
+        $line = 'LAKEVIEW_SDK_TOKEN="'.$token.'"';
+
+        $replaced = preg_replace_callback('/^LAKEVIEW_SDK_TOKEN=.*$/m', fn (): string => $line, $contents, 1, $count);
+
+        if ($count === 0) {
+            $replaced = $contents.($contents === '' || str_ends_with($contents, "\n") ? '' : "\n").$line."\n";
+        }
+
+        file_put_contents($path, $replaced);
+    }
+}

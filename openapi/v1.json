@@ -174,6 +174,10 @@
         {
             "name": "Capabilities",
             "x-displayName": "Capabilities"
+        },
+        {
+            "name": "TestAccounts",
+            "x-displayName": "Test accounts"
         }
     ],
     "security": [
@@ -2234,7 +2238,7 @@
         "/v1/capabilities": {
             "get": {
                 "operationId": "v1.capabilities.index",
-                "description": "Returns the actions the authenticated caller can perform and what each costs,\nfiltered to the caller's token abilities and plan. Cross-reference these names with\na resource's `meta.available_actions` to confirm both that you may perform an action\nand that the resource is in a state where it can run.",
+                "description": "Returns the actions the authenticated caller can perform and what each costs,\nfiltered to the caller's token abilities and plan. Cross-reference these names with\na resource's `meta.available_actions` to confirm both that you may perform an action\nand that the resource is in a state where it can run. For a test account's key,\n`meta.test_account` gives `expires_at`, when the account is deleted, and `claim_url`, the\nlink a person opens to keep it.",
                 "summary": "List capabilities",
                 "tags": [
                     "Capabilities"
@@ -12580,6 +12584,152 @@
                         }
                     }
                 }
+            }
+        },
+        "/v1/test-accounts": {
+            "post": {
+                "operationId": "v1.test-accounts.store",
+                "description": "Makes a test account that lasts 12 hours and answers once with its API token. Send no\ntoken and no body. The account can upload, caption, search and embed on localhost only,\nevery Video carries a TEST mark, and the account is deleted with everything in it when\nit expires, unless a person opens `claim_url` first and keeps it as a Free account.\nMaking one accepts the acceptable use policy.",
+                "summary": "Create a test account",
+                "tags": [
+                    "TestAccounts"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TraceId"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The new test account, with its token and claim link, shown this once only.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TestAccountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The call came from a page on another website (forbidden).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "This visitor, or all visitors together, reached the cap on new test accounts; retry after the Retry-After delay (rate_limited).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "An unexpected server error; retry after the Retry-After delay (server_error).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Test accounts are switched off for now; sign up instead (service_unavailable).",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication is required or failed.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation.",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Trace-Id": {
+                                "$ref": "#/components/headers/TraceId"
+                            }
+                        }
+                    }
+                },
+                "security": []
             }
         },
         "/v1/videos/{video}/transcribe-anyway": {
@@ -26496,6 +26646,58 @@
                 ],
                 "title": "TeamUsageResource"
             },
+            "TestAccountResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "test-accounts"
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "properties": {
+                            "token": {
+                                "type": "string",
+                                "description": "The API token for the test account. Send it as `Authorization: Bearer <token>`.\nIt is shown once and stops working when the account expires.",
+                                "examples": [
+                                    "12|lv_4f9Qk2Wm7Hc1Zt8Rb6Ny3Pa0Xe5Ld"
+                                ]
+                            },
+                            "expires_at": {
+                                "type": "string",
+                                "description": "When the account is deleted with everything in it, unless a person keeps it first."
+                            },
+                            "claim_url": {
+                                "type": "string",
+                                "description": "Give this link to the person you work for. Opening it before `expires_at` and\nsigning up or in keeps the account as a Team on the Free plan, Videos and token\nincluded."
+                            },
+                            "mcp_url": {
+                                "type": "string",
+                                "description": "The MCP server's address. The token works there too."
+                            },
+                            "claude_mcp_add": {
+                                "type": "string",
+                                "description": "A ready command that adds the MCP server to Claude Code with this token."
+                            }
+                        },
+                        "required": [
+                            "token",
+                            "expires_at",
+                            "claim_url",
+                            "mcp_url",
+                            "claude_mcp_add"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "title": "TestAccountResource"
+            },
             "TranscriptExportResource": {
                 "type": "object",
                 "properties": {
@@ -28519,7 +28721,8 @@
             "tags": [
                 "Teams",
                 "ApiTokens",
-                "Capabilities"
+                "Capabilities",
+                "TestAccounts"
             ]
         }
     ],

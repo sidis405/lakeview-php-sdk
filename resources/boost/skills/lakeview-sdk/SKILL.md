@@ -28,6 +28,8 @@ LAKEVIEW_SDK_WEBHOOK_SECRET=your-webhook-signing-secret
 
 `config/lakeview-sdk.php` maps those vars to `base_url`, `token`, and `webhook.secret`. The service provider binds `Lakeview\Sdk\Lakeview` as a singleton and registers the `lakeview.webhook` middleware alias automatically.
 
+No token yet? `php artisan lakeview:test-account` gets a key for a 12-hour test account and writes it to `.env` as `LAKEVIEW_SDK_TOKEN` (`--force` replaces one that is set). Its Videos carry a TEST mark and play only in embeds on localhost. It prints the claim link: the person you work for opens it to keep the account as a Free Team, Videos included; otherwise it is deleted with its Videos after 12 hours. In code, `Lakeview::testAccounts()->create()` returns a `TestAccountData` with `token`, `expiresAt` and `claimUrl`.
+
 ## Facade entry points
 
 Every resource grouping is reached through the `Lakeview` facade (or the injected `Lakeview\Sdk\Lakeview` instance). The facade proxies to the bound singleton, so no connector construction is needed by callers.
@@ -53,6 +55,7 @@ Lakeview::search()           // SearchResource
 Lakeview::stats()            // StatsResource
 Lakeview::fieldSchemas()     // FieldSchemasResource
 Lakeview::capabilities()     // CapabilitiesResource
+Lakeview::testAccounts()     // TestAccountsResource
 Lakeview::connector()        // LakeviewConnector (raw Saloon connector)
 ```
 
