@@ -612,3 +612,28 @@ it('library() refetch closure re-polls until terminal when the export is still r
     expect($outcome->downloadedKeys)->toBe([$key]);
     expect(storageCalls()[0]['url'])->toBe($urlAp);
 });
+
+it('library() refuses a wait that allows no poll, before it creates the Export', function (): void {
+    $mock = Saloon::fake([MockResponse::make(createExportEnvelope(), 202)]);
+
+    expect(fn (): ExportDownloadOutcome => exportsResource()->library(tempDestDir(), maxPolls: 0))
+        ->toThrow(InvalidArgumentException::class);
+
+    $mock->assertNothingSent();
+});
+
+it('ExportDownloader checks every key before it downloads anything', function (): void {
+    $manifest = ExportManifestData::fromArray(exportManifestBody([
+        ['key' => 'vid-1/source.mp4', 'url' => 'https://storage.test/source.mp4'],
+        ['key' => '../escape.txt', 'url' => 'https://storage.test/escape.txt'],
+    ]));
+    $destination = tempDestDir();
+
+    fakeStorage();
+
+    expect(fn (): ExportDownloadOutcome => new ExportDownloader()->download($manifest, $destination, static fn (): ExportManifestData => $manifest))
+        ->toThrow(UnsafeExportKeyException::class);
+
+    expect(storageCalls())->toBeEmpty()
+        ->and(file_exists($destination.'/vid-1/source.mp4'))->toBeFalse();
+});

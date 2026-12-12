@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lakeview\Sdk;
 
+use Composer\InstalledVersions;
 use Lakeview\Sdk\Concerns\HasTraceId;
 use Lakeview\Sdk\Concerns\PausesWithJitter;
 use Lakeview\Sdk\Exceptions\ApiExceptionFactory;
@@ -120,6 +121,13 @@ final class LakeviewConnector extends Connector
     {
         return [
             'Accept' => 'application/vnd.api+json',
+            'User-Agent' => 'lakeview-php-sdk/'.$this->version(),
         ];
+    }
+
+    /** The release Composer installed, so the number is written nowhere in this package. A git checkout reads as its branch, such as `dev-main`. */
+    private function version(): string
+    {
+        return ltrim(InstalledVersions::getPrettyVersion('lakeview/laravel-sdk') ?? 'unknown', 'v');
     }
 }

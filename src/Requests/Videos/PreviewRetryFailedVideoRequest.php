@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lakeview\Sdk\Requests\Videos;
+
+use Lakeview\Sdk\Concerns\EncodesPathParameters;
+use Lakeview\Sdk\Concerns\HasIdempotencyKey;
+use Lakeview\Sdk\Concerns\PreviewsCost;
+use Lakeview\Sdk\Data\CostEnvelopeData;
+use Lakeview\Sdk\Http\ProducesDto;
+use Override;
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+
+/**
+ * The dry run of RetryFailedVideoRequest: the same `POST /videos/{video}/retry-failed`, which starts nothing.
+ *
+ * @implements ProducesDto<CostEnvelopeData>
+ */
+final class PreviewRetryFailedVideoRequest extends Request implements ProducesDto
+{
+    use EncodesPathParameters;
+    use HasIdempotencyKey;
+    use PreviewsCost;
+
+    #[Override]
+    protected Method $method = Method::POST;
+
+    public function __construct(private readonly string $videoId) {}
+
+    public function resolveEndpoint(): string
+    {
+        return "/videos/{$this->encodePathParameter($this->videoId)}/retry-failed";
+    }
+}

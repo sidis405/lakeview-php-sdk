@@ -179,9 +179,21 @@ const MODULE_K_EXPECTED_SHARED_SIGNATURES = [
         Lakeview\Sdk\Requests\Uploads\CreateUploadSessionRequest::class,
         Lakeview\Sdk\Requests\Uploads\PreviewUploadSessionRequest::class,
     ],
+    'POST /videos/{}/caption-translations' => [
+        Lakeview\Sdk\Requests\Videos\PreviewCaptionTranslationRequest::class,
+        Lakeview\Sdk\Requests\Videos\RequestCaptionTranslationRequest::class,
+    ],
+    'POST /videos/{}/reprocess' => [
+        Lakeview\Sdk\Requests\Videos\PreviewReprocessVideoRequest::class,
+        Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest::class,
+    ],
     'POST /videos/{}/retranscribe' => [
         Lakeview\Sdk\Requests\Videos\PreviewRetranscribeVideoRequest::class,
         Lakeview\Sdk\Requests\Videos\RetranscribeVideoRequest::class,
+    ],
+    'POST /videos/{}/retry-failed' => [
+        Lakeview\Sdk\Requests\Videos\PreviewRetryFailedVideoRequest::class,
+        Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest::class,
     ],
     'POST /videos/{}/transcribe-anyway' => [
         Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest::class,

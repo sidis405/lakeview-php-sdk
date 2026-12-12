@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Requests\Videos\PreviewCaptionTranslationRequest;
 use Lakeview\Sdk\Requests\Videos\PreviewRetranscribeVideoRequest;
 use Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoChaptersRequest;
@@ -48,6 +49,30 @@ trait ManagesCaptionsAndChapters
         bool $force = false,
     ): array {
         return $this->sendFor(new RequestCaptionTranslationRequest($videoId, [
+            'target_languages' => $targetLanguages,
+            'audio_track_id' => $audioTrackId,
+            'retranslate' => $retranslate,
+            'force' => $force,
+        ]));
+    }
+
+    /**
+     * What `requestCaptionTranslations()` would cost with the same arguments, without
+     * starting anything. `verdict` says whether the translations may start.
+     *
+     * @param  list<string>  $targetLanguages  BCP-47 language tags, e.g. `['fr', 'pt-BR']`.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function previewRequestCaptionTranslations(
+        string $videoId,
+        array $targetLanguages,
+        ?string $audioTrackId = null,
+        bool $retranslate = false,
+        bool $force = false,
+    ): CostEnvelopeData {
+        return $this->sendFor(new PreviewCaptionTranslationRequest($videoId, [
             'target_languages' => $targetLanguages,
             'audio_track_id' => $audioTrackId,
             'retranslate' => $retranslate,

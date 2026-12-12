@@ -172,7 +172,7 @@ $terminal = Lakeview::operations()->wait($operationData->id); // OperationData (
 ```php
 $handle = Lakeview::operations()->track($operationData->id); // Operation handle; sends nothing until refresh() or wait()
 
-$terminal = $handle->wait(maxPolls: 100); // OperationData
+$terminal = $handle->wait(maxPolls: 100); // OperationData; a maxPolls below 1 throws InvalidArgumentException before anything is sent
 // or
 $snapshot = $handle->refresh();           // OperationData (single poll)
 $snapshot = $handle->latest();            // OperationData|null (last seen)
@@ -213,6 +213,7 @@ Resource methods throw the typed exception.
 | `$retryable` | `bool` | The server's `meta.retryable`: whether the same request can succeed later. Without it, true only for a 429 or a 5xx. |
 | `$retryAfterSeconds` | `?int` | Minimum wait the server requests before the next attempt. |
 | `$docsUrl` | `?string` | Documentation URL for the code. |
+| `$traceId` | `?string` | The id to quote to Lakeview support: the `X-Trace-Id` Lakeview answered with, or the one the request was sent with. The message of an API error ends with `(trace id <id>)`. |
 | `$cost` | `?CostEnvelopeData` | The cost estimate the server sends with a denial, e.g. `OverageBudgetExceededException`, `FeatureNotOnPlanException` or `ProviderBudgetExhaustedException`: `$cost->estimatedCost`, `$cost->meters`, `$cost->wouldCrossBudget`. Null when the response carries none. |
 
 **Full typed exception list** (one per API error code):
@@ -256,15 +257,22 @@ The three outcomes when the server receives a key (section 2 of the API contract
 
 ## Trace Id
 
-Every request the SDK sends carries an `X-Trace-Id` header, so a call can be followed from the caller's logs into Lakeview's. The value comes from `trace_id` in Laravel Context, and a string there that is not blank is sent unchanged, padding included; the SDK does not check its format. Lakeview uses it only when it is a valid ULID, and otherwise makes its own, so a non-ULID id will not show up in Lakeview's logs.
+Every request the SDK sends to the API carries an `X-Trace-Id` header, so a call can be followed from the caller's logs into Lakeview's. The value comes from `trace_id` in Laravel Context. Lakeview only keeps a trace id that is a ULID, so set one:
 
 ```php
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Str;
 
-Context::add('trace_id', $traceId); // every Lakeview call from here on sends this id
+Context::add('trace_id', (string) Str::ulid()); // every Lakeview call from here on sends this id
 ```
 
-When Context has no `trace_id`, or holds null, an empty string, a string of only whitespace (Unicode spaces such as a non-breaking space included), or anything that is not a string, the SDK mints a ULID and writes it into Context before sending, so the caller's own log lines carry the same id. Context is read as each request goes out, so changing `trace_id` mid-process changes the id on the next call. A retried request resends the same id.
+When Context has no `trace_id`, or holds null, an empty string, a string of only whitespace (Unicode spaces such as a non-breaking space included), or anything that is not a string, the SDK mints a ULID and writes it into Context before sending, so the caller's own log lines carry the same id. When Context holds a string that is not a ULID (an id in the app's own format, or a ULID with spaces around it), the call still works: the SDK sends a fresh ULID for that request and leaves Context as it is. Read the id that was used from `$exception->traceId` when a call fails. Context is read as each request goes out, so changing `trace_id` mid-process changes the id on the next call. A retried request resends the same id. Requests to presigned storage URLs carry no trace id.
+
+Every API request also names the SDK in `User-Agent`, as `lakeview-php-sdk/<installed version>`.
+
+## Ids
+
+An id that is empty, `.` or `..` throws `InvalidArgumentException` before anything is sent: a server or proxy would read it as another path. Any other id is percent-encoded into the path, so an id from untrusted input cannot reach another endpoint.
 
 ## Videos resource (quick reference)
 
@@ -291,10 +299,13 @@ $schemas   = Lakeview::fieldSchemas()->list();       // list<FieldSchemaData>: i
             Lakeview::videos()->delete($id);           // void; 204
 $video     = Lakeview::videos()->archive($id);         // VideoData (synchronous)
 $operation = Lakeview::videos()->reprocess($id);       // OperationData
+$cost      = Lakeview::videos()->previewReprocess($id); // CostEnvelopeData: what reprocess() would cost, starting nothing
 $operation = Lakeview::videos()->retryFailed($id);     // OperationData
+$cost      = Lakeview::videos()->previewRetryFailed($id); // CostEnvelopeData: what retryFailed() would cost, starting nothing
 $operation = Lakeview::videos()->replaceSource($id, $uploadSessionId, $parts); // OperationData; the new file's upload session and its part ETags
 $playback  = Lakeview::videos()->playback($id, viewerRef: 'user-42'); // PlaybackData; captions is list<CaptionData>, audioTracks list<PlaybackAudioTrackData>
 $translations = Lakeview::videos()->requestCaptionTranslations($id, ['fr', 'de']); // list<CaptionTranslationData>
+$cost      = Lakeview::videos()->previewRequestCaptionTranslations($id, ['fr', 'de']); // CostEnvelopeData: what the same request would cost, starting nothing
 $chapters  = Lakeview::videos()->replaceChapters($id, [['start' => 0, 'title' => 'Welcome'], ['start' => 90, 'title' => 'Demo', 'description' => 'Optional']]); // ChaptersData; chapters is list<ChapterData> (start, end, title, description). Send the whole list in time order, first at 0. A later processing run never replaces saved chapters; [] removes them, and a later run may then add generated ones
 $transcript = Lakeview::videos()->transcript($id);   // TranscriptData with version and timed segments
 $updated   = Lakeview::videos()->correctTranscript($id, $transcript->version, [['id' => $segmentId, 'text' => 'Welcome back.']]); // send only changed segments
@@ -430,7 +441,7 @@ $manifest = Lakeview::exports()->manifestForVideo($videoId); // ExportManifestDa
 $manifest->urlsByKey();                                   // presigned URLs by object key; they expire after $manifest->expiresInSeconds
 ```
 
-Without `tiers`, an export holds the Source and the uploaded Assets. A presigned URL that expires during a download is fetched again for you.
+Without `tiers`, an export holds the Source and the uploaded Assets. A presigned URL that expires during a download is fetched again for you. A download has no limit on its whole length, so a large original finishes on a slow line; it fails, and is tried again, when no byte arrives for 60 seconds. Every key in the manifest is checked before the first download: one key that would write outside the destination throws `UnsafeExportKeyException` and nothing is downloaded. `library()` throws `InvalidArgumentException` for a `maxPolls` below 1, before it creates the Export.
 
 ## Webhook endpoints (quick reference)
 

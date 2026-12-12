@@ -26,8 +26,15 @@ final class PresignedStorage
 {
     private const float CONNECT_TIMEOUT = 10.0;
 
-    /** Long, because objects can be large. A transfer that stalls ends in a timeout, which the caller may retry. */
-    private const float TRANSFER_TIMEOUT = 300.0;
+    /** Seconds for a whole part upload. Long, because a part can be large. A PUT that stalls ends in a timeout, which the caller may retry. */
+    private const float UPLOAD_TIMEOUT = 300.0;
+
+    /**
+     * Seconds a download may go without receiving a byte. A download has no limit on its
+     * whole length: a limit would stop a large original on an ordinary line however well
+     * it was going.
+     */
+    private const int DOWNLOAD_SILENCE_TIMEOUT = 60;
 
     /**
      * Returns the ETag exactly as storage sent it, quotes included, because finalize expects
@@ -40,7 +47,7 @@ final class PresignedStorage
         $safeUrl = self::scrub($url);
 
         try {
-            $response = self::unobserved(static fn (): Response => self::request()
+            $response = self::unobserved(static fn (): Response => self::request(['timeout' => self::UPLOAD_TIMEOUT])
                 ->withHeaders(['Content-Length' => (string) $contentLength])
                 ->withBody($body, 'application/octet-stream')
                 ->put($url));
@@ -114,7 +121,7 @@ final class PresignedStorage
         $safeUrl = self::scrub($url);
 
         try {
-            $response = self::unobserved(static fn (): Response => self::request()
+            $response = self::unobserved(static fn (): Response => self::request(self::untilSilent())
                 ->sink($tempPath)
                 ->get($url));
         } catch (Throwable $exception) {
@@ -170,13 +177,29 @@ final class PresignedStorage
         }, null, Factory::class)();
     }
 
-    private static function request(): PendingRequest
+    /** @param  array<string, mixed>  $timeLimit  The Guzzle options that end a transfer taking too long. */
+    private static function request(array $timeLimit): PendingRequest
     {
         // The presigned URL is the credential; a redirect would replay it to another host.
-        return Http::withoutRedirecting()->withOptions([
-            'connect_timeout' => self::CONNECT_TIMEOUT,
-            'timeout' => self::TRANSFER_TIMEOUT,
-        ]);
+        return Http::withoutRedirecting()->withOptions(['connect_timeout' => self::CONNECT_TIMEOUT, ...$timeLimit]);
+    }
+
+    /**
+     * Guzzle has no single option for "fail after this long without a byte". With curl it is
+     * a transfer slower than one byte a second over the whole window; `read_timeout` says the
+     * same to Guzzle's stream handler, which sends when PHP has no curl.
+     *
+     * @return array<string, mixed>
+     */
+    private static function untilSilent(): array
+    {
+        $limit = ['timeout' => 0, 'read_timeout' => self::DOWNLOAD_SILENCE_TIMEOUT];
+
+        if (extension_loaded('curl')) {
+            $limit['curl'] = [CURLOPT_LOW_SPEED_LIMIT => 1, CURLOPT_LOW_SPEED_TIME => self::DOWNLOAD_SILENCE_TIMEOUT];
+        }
+
+        return $limit;
     }
 
     /** Keeps only scheme, host and path. Without the signed query, a logged URL can't be used to read or overwrite the object. */

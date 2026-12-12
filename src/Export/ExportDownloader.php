@@ -47,10 +47,10 @@ final class ExportDownloader
             throw new RuntimeException("Could not create the destination folder '{$destinationDir}'.");
         }
 
-        foreach ($manifest->objects as $object) {
-            $localPath = $this->resolveLocalPath($destinationDir, $object->key);
+        $localPaths = $this->localPathsFor($manifest, $destinationDir);
 
-            ['bytes' => $bytes, 'urls' => $urls] = $this->downloadWithRetry($object->key, $localPath, $urls, $refetch);
+        foreach ($manifest->objects as $object) {
+            ['bytes' => $bytes, 'urls' => $urls] = $this->downloadWithRetry($object->key, $localPaths[$object->key], $urls, $refetch);
 
             $downloadedKeys[] = $object->key;
             $bytesDownloaded += $bytes;
@@ -76,6 +76,24 @@ final class ExportDownloader
             downloadedKeys: $downloadedKeys,
             paused: false,
         );
+    }
+
+    /**
+     * Checks every key before the first download, so a manifest with one unsafe key writes nothing at all.
+     *
+     * @return array<string, string> Local path by object key.
+     *
+     * @throws UnsafeExportKeyException
+     */
+    private function localPathsFor(ExportManifestData $manifest, string $destinationDir): array
+    {
+        $localPaths = [];
+
+        foreach ($manifest->objects as $object) {
+            $localPaths[$object->key] = $this->resolveLocalPath($destinationDir, $object->key);
+        }
+
+        return $localPaths;
     }
 
     /**

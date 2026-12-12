@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Str;
+use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Folders\ListFoldersRequest;
 use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
@@ -13,15 +14,16 @@ use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 
+const CALLER_TRACE_ID = '01JFTRACE00000000000000001';
+
 it('sends the Trace Id from Context unchanged', function (string $requestClass, array $body, Closure $call): void {
     $mock = Saloon::fake([$requestClass => MockResponse::make($body, 200)]);
 
-    // Not a ULID: the SDK passes the caller's id through and leaves its rules to Lakeview.
-    Context::add('trace_id', 'caller-trace-1');
+    Context::add('trace_id', CALLER_TRACE_ID);
 
     $call();
 
-    expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe('caller-trace-1');
+    expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe(CALLER_TRACE_ID);
 })->with([
     'capabilities' => [GetCapabilitiesRequest::class, capabilitiesEnvelope(), fn (): mixed => Lakeview::capabilities()->list()],
     'team storage' => [GetTeamStorageRequest::class, storageEnvelope(), fn (): mixed => Lakeview::team()->storage()],
@@ -30,14 +32,27 @@ it('sends the Trace Id from Context unchanged', function (string $requestClass, 
     'import create' => [CreateImportRequest::class, importEnvelope('queued', ['total' => 1, 'landed' => 0, 'failed' => 0, 'skipped' => 0]), fn (): mixed => Lakeview::imports()->createFromUrl('https://cdn.example.com/master.mp4')],
 ]);
 
-it('sends a padded Trace Id as it is, without trimming it', function (): void {
-    $mock = Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200)]);
-    Context::add('trace_id', ' caller-trace-1 ');
+it('sends a fresh ULID when the Context Trace Id is not a ULID, and leaves Context as the app set it', function (string $appTraceId): void {
+    $mock = Saloon::fake([
+        MockResponse::make(['errors' => []], 503),
+        MockResponse::make(capabilitiesEnvelope(), 200),
+    ]);
+    Context::add('trace_id', $appTraceId);
 
-    Lakeview::capabilities()->list();
+    fakeConnector(tries: 2, retryInterval: 0)->send(new GetCapabilitiesRequest);
 
-    expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe(' caller-trace-1 ');
-});
+    $recorded = $mock->getRecordedResponses();
+    $firstId = $recorded[0]->getPendingRequest()->headers()->get('X-Trace-Id');
+
+    // Lakeview would replace such an id with its own, so the app could not find the call by it.
+    expect(Str::isUlid($firstId))->toBeTrue()
+        ->and($firstId)->not->toBe(trim($appTraceId))
+        ->and($recorded[1]->getPendingRequest()->headers()->get('X-Trace-Id'))->toBe($firstId)
+        ->and(Context::get('trace_id'))->toBe($appTraceId);
+})->with([
+    'an id in the app\'s own format' => ['checkout-7f3a'],
+    'a ULID with spaces around it' => [' '.CALLER_TRACE_ID.' '],
+]);
 
 it('mints a ULID Trace Id when Context has no usable one, and stores it in Context', function (Closure $arrangeContext): void {
     $mock = Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200)]);
@@ -63,13 +78,13 @@ it('reads the Trace Id when each request goes out, not when the connector is bui
     $mock = Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200)]);
     $connector = fakeConnector();
 
-    Context::add('trace_id', 'first-trace');
+    Context::add('trace_id', '01JFTRACE00000000000000002');
     $connector->send(new GetCapabilitiesRequest);
 
-    Context::add('trace_id', 'second-trace');
+    Context::add('trace_id', CALLER_TRACE_ID);
     $connector->send(new GetCapabilitiesRequest);
 
-    expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe('second-trace');
+    expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe(CALLER_TRACE_ID);
 });
 
 it('resends the same Trace Id when a request is retried', function (): void {
@@ -94,11 +109,27 @@ it('resends the same Trace Id when a request is retried', function (): void {
 
 it('sends the Context Trace Id even when the request sets its own X-Trace-Id header', function (): void {
     $mock = Saloon::fake([GetCapabilitiesRequest::class => MockResponse::make(capabilitiesEnvelope(), 200)]);
-    Context::add('trace_id', 'context-trace');
+    Context::add('trace_id', CALLER_TRACE_ID);
 
     $request = new GetCapabilitiesRequest;
     $request->headers()->add('X-Trace-Id', 'hand-set-trace');
     fakeConnector()->send($request);
 
-    expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe('context-trace');
+    expect($mock->getLastPendingRequest()->headers()->get('X-Trace-Id'))->toBe(CALLER_TRACE_ID);
 });
+
+it('gives an API error the Trace Id Lakeview answered with, and names it in the message', function (array $responseHeaders, string $expected): void {
+    Saloon::fake([GetVideoRequest::class => MockResponse::make(['errors' => [['code' => 'resource_not_found']]], 404, $responseHeaders)]);
+    Context::add('trace_id', CALLER_TRACE_ID);
+
+    try {
+        Lakeview::videos()->get('vid-1');
+        $this->fail('Expected ResourceNotFoundException.');
+    } catch (ResourceNotFoundException $exception) {
+        expect($exception->traceId)->toBe($expected)
+            ->and($exception->getMessage())->toEndWith("(trace id {$expected})");
+    }
+})->with([
+    'the answer carries one' => [['X-Trace-Id' => '01JFTRACE00000000000000009'], '01JFTRACE00000000000000009'],
+    'the answer carries none, so the id that was sent' => [[], CALLER_TRACE_ID],
+]);

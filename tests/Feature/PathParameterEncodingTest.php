@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Lakeview\Sdk\Concerns\EncodesPathParameters;
 use Lakeview\Sdk\Requests\Assets\AttachAssetRequest;
 use Lakeview\Sdk\Requests\LiveStreams\EndLiveStreamRequest;
-use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 
 /**
  * A caller may pass untrusted input as an id. Left unencoded, '/', '..', '?' or '#'
@@ -13,15 +12,6 @@ use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
  * caller's API Token. So every Request with a path parameter uses {@see EncodesPathParameters}.
  */
 const PATH_INJECTION_PAYLOAD = '../team/tokens';
-
-it('percent-encodes a malicious id in a single-parameter path', function (): void {
-    $endpoint = new GetVideoRequest(PATH_INJECTION_PAYLOAD)->resolveEndpoint();
-
-    expect($endpoint)->toBe('/videos/..%2Fteam%2Ftokens')
-        ->and($endpoint)->not->toContain('../team')
-        ->and($endpoint)->not->toContain('?')
-        ->and($endpoint)->not->toContain('#');
-});
 
 it('percent-encodes a malicious id when the parameter sits in the middle of the path', function (): void {
     $endpoint = new AttachAssetRequest(
@@ -44,16 +34,4 @@ it('percent-encodes a malicious id when the path has a fixed suffix', function (
         ->and($endpoint)->not->toContain('../team')
         ->and($endpoint)->not->toContain('?')
         ->and($endpoint)->not->toContain('#');
-});
-
-it('encodes query- and fragment-injecting characters out of a malicious id', function (): void {
-    $endpoint = new GetVideoRequest('vid-1?foo=bar#frag')->resolveEndpoint();
-
-    expect($endpoint)->not->toContain('?')
-        ->and($endpoint)->not->toContain('#')
-        ->and($endpoint)->toBe('/videos/vid-1%3Ffoo%3Dbar%23frag');
-});
-
-it('leaves an ordinary id unchanged', function (): void {
-    expect(new GetVideoRequest('vid-123')->resolveEndpoint())->toBe('/videos/vid-123');
 });

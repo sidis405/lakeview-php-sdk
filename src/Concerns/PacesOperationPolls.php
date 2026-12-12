@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Concerns;
 
 use Closure;
+use InvalidArgumentException;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Exceptions\OperationFailedException;
 use Lakeview\Sdk\Exceptions\OperationTimedOutException;
@@ -27,6 +28,18 @@ trait PacesOperationPolls
      * can't hold the caller forever. Callers can raise it per call.
      */
     private const int DEFAULT_MAX_POLLS = 600;
+
+    /**
+     * A wait that may not poll could only time out, so it is refused before anything is sent.
+     *
+     * @throws InvalidArgumentException
+     */
+    private function requireAPoll(int $maxPolls): void
+    {
+        if ($maxPolls < 1) {
+            throw new InvalidArgumentException("maxPolls is {$maxPolls}: a wait needs at least 1 poll.");
+        }
+    }
 
     /**
      * @param  positive-int  $maxPolls
