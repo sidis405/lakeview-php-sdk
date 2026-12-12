@@ -7,6 +7,8 @@ use Lakeview\Sdk\Requests\GetCapabilitiesRequest;
 it('names the SDK and its installed version in the User-Agent, so Lakeview can tell which versions call it', function (): void {
     $headers = fakeConnector()->createPendingRequest(new GetCapabilitiesRequest)->headers();
 
-    // A git checkout is installed as its branch (`dev-main`), a release as its number.
-    expect($headers->get('User-Agent'))->toMatch('~^lakeview-php-sdk/(\d+\.\d+\.\d+|unknown|dev-[\w./-]+)$~');
+    // The number depends on how Composer installed this checkout (a branch such as `dev-main`,
+    // or `1.0.0+no-version-set` on a fresh resolve), so only its presence is checked.
+    expect($headers->get('User-Agent'))->toMatch('~^lakeview-php-sdk/\S+$~')
+        ->and($headers->get('User-Agent'))->not->toBe('lakeview-php-sdk/unknown');
 });
