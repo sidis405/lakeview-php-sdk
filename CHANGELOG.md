@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/withlakeview/lakeview-php-sdk/compare/v0.14.15...v0.15.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* LivePlaybackData::fromJsonApi() throws MissingWireFieldException when the response has no `overflow`.
+
+### Features
+
+* ask for the HLS copy on live playback, and read overflow ([#258](https://github.com/withlakeview/lakeview-php-sdk/issues/258)) ([4e81bd3](https://github.com/withlakeview/lakeview-php-sdk/commit/4e81bd3b545202f71d589d2c0715fc211af41008))
+* the PHP SDK joins the SDK hub ([#260](https://github.com/withlakeview/lakeview-php-sdk/issues/260)) ([37d3427](https://github.com/withlakeview/lakeview-php-sdk/commit/37d342794aa7e53153c32271dba66683091e4415))
+
 ## [0.14.15](https://github.com/withlakeview/lakeview-php-sdk/compare/v0.14.14...v0.14.15) (2026-12-11)
 
 
