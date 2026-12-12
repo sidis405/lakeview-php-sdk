@@ -2,6 +2,8 @@
 
 PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a copy of Lakeview's spec; `composer sync-spec` refreshes it from `../lakeview` origin/main (the pre-push gate fails while the copy differs), and the arch tests fail when a spec operation or field has no request or DTO.
 
+`conformance/` and `names.json` are copies from the SDK hub, which every Lakeview SDK shares: behaviour cases as JSON, and the resource and method name of every operation. `tests/Feature/ConformanceTest.php` runs the cases against this SDK. Change them in the hub and copy them here with its `sync.sh`; never edit the copies.
+
 ## Checks
 
 - `composer q` runs everything: Rector and Pint in check mode, PHPStan on `src/`, and Pest without the `live` group.
