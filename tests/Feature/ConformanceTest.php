@@ -63,10 +63,10 @@ it('behaves as the shared conformance case says', function (array $case): void {
         ->and($outcome['strays'])->toBe([], 'Files were written outside the destination.');
 
     if (array_key_exists('error', $expect)) {
-        expect($outcome)->toHaveKey('error', message: 'The call returned, but the case expects an error.')
+        expect(array_key_exists('error', $outcome))->toBeTrue('The call returned, but the case expects an error.')
             ->and(keySorted(array_intersect_key($outcome['error'], $expect['error'])))->toBe(keySorted($expect['error']));
     } else {
-        expect($outcome)->not->toHaveKey('error', json_encode($outcome['error'] ?? null))
+        expect(array_key_exists('error', $outcome))->toBeFalse('The case expects a result, but the call failed: '.json_encode($outcome['error'] ?? null))
             ->and(keySorted($outcome['result']))->toBe(keySorted($expect['result']));
     }
 
