@@ -24,6 +24,7 @@ use Lakeview\Sdk\Lakeview;
 use LogicException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Saloon\Exceptions\Request\FatalRequestException;
 use SplFileInfo;
 use Throwable;
 
@@ -136,6 +137,12 @@ final class ConformanceCall
     {
         // The runner's own "no such call" must fail the test, not pass as the error a case expects.
         if ($thrown instanceof LogicException && ! $thrown instanceof InvalidArgumentException) {
+            throw $thrown;
+        }
+
+        // A library's exception with the same short name as one of the SDK's must not pass as the SDK's refusal.
+        $fromSdk = str_starts_with($thrown::class, 'Lakeview\\Sdk\\');
+        if (! $fromSdk && ! in_array($thrown::class, [InvalidArgumentException::class, FatalRequestException::class], true)) {
             throw $thrown;
         }
 
