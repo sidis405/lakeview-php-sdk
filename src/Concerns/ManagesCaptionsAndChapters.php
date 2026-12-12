@@ -10,6 +10,7 @@ use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\VideoData;
 use Lakeview\Sdk\Exceptions\LakeviewRequestException;
 use Lakeview\Sdk\Exceptions\MissingFieldException;
+use Lakeview\Sdk\Requests\Videos\PreviewCaptionTranslationRequest;
 use Lakeview\Sdk\Requests\Videos\PreviewRetranscribeVideoRequest;
 use Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoChaptersRequest;
@@ -47,12 +48,26 @@ trait ManagesCaptionsAndChapters
         bool $retranslate = false,
         bool $force = false,
     ): array {
-        return $this->sendFor(new RequestCaptionTranslationRequest($videoId, [
-            'target_languages' => $targetLanguages,
-            'audio_track_id' => $audioTrackId,
-            'retranslate' => $retranslate,
-            'force' => $force,
-        ]));
+        return $this->sendFor(new RequestCaptionTranslationRequest($videoId, self::captionTranslationPayload($targetLanguages, $audioTrackId, $retranslate, $force)));
+    }
+
+    /**
+     * What `requestCaptionTranslations()` would cost with the same arguments, without
+     * starting anything. `verdict` says whether the translations may start.
+     *
+     * @param  list<string>  $targetLanguages  BCP-47 language tags, e.g. `['fr', 'pt-BR']`.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function previewRequestCaptionTranslations(
+        string $videoId,
+        array $targetLanguages,
+        ?string $audioTrackId = null,
+        bool $retranslate = false,
+        bool $force = false,
+    ): CostEnvelopeData {
+        return $this->sendFor(new PreviewCaptionTranslationRequest($videoId, self::captionTranslationPayload($targetLanguages, $audioTrackId, $retranslate, $force)));
     }
 
     /**
@@ -133,5 +148,21 @@ trait ManagesCaptionsAndChapters
     public function previewRetranscribe(string $videoId, ?string $language = null): CostEnvelopeData
     {
         return $this->sendFor(new PreviewRetranscribeVideoRequest($videoId, $language === null ? [] : ['language' => $language]));
+    }
+
+    /**
+     * The request and its dry run send the same body.
+     *
+     * @param  list<string>  $targetLanguages
+     * @return array{target_languages: list<string>, audio_track_id: ?string, retranslate: bool, force: bool}
+     */
+    private static function captionTranslationPayload(array $targetLanguages, ?string $audioTrackId, bool $retranslate, bool $force): array
+    {
+        return [
+            'target_languages' => $targetLanguages,
+            'audio_track_id' => $audioTrackId,
+            'retranslate' => $retranslate,
+            'force' => $force,
+        ];
     }
 }

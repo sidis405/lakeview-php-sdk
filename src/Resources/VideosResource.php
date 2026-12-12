@@ -8,6 +8,7 @@ use Lakeview\Sdk\Concerns\ListsVideos;
 use Lakeview\Sdk\Concerns\ManagesCaptionsAndChapters;
 use Lakeview\Sdk\Concerns\ManagesPublicLink;
 use Lakeview\Sdk\Concerns\ManagesTranscripts;
+use Lakeview\Sdk\Data\CostEnvelopeData;
 use Lakeview\Sdk\Data\OperationData;
 use Lakeview\Sdk\Data\PlaybackData;
 use Lakeview\Sdk\Data\RenditionData;
@@ -29,6 +30,8 @@ use Lakeview\Sdk\Requests\Videos\GetVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ListVideoRenditionsRequest;
 use Lakeview\Sdk\Requests\Videos\ListWatchLinksRequest;
 use Lakeview\Sdk\Requests\Videos\MoveVideoToFolderRequest;
+use Lakeview\Sdk\Requests\Videos\PreviewReprocessVideoRequest;
+use Lakeview\Sdk\Requests\Videos\PreviewRetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
 use Lakeview\Sdk\Requests\Videos\ReprocessVideoRequest;
 use Lakeview\Sdk\Requests\Videos\RetryFailedVideoRequest;
@@ -214,6 +217,18 @@ class VideosResource extends BaseResource
     }
 
     /**
+     * What `reprocess()` would cost, without starting anything. `verdict` says whether
+     * the run may start.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function previewReprocess(string $videoId): CostEnvelopeData
+    {
+        return $this->sendFor(new PreviewReprocessVideoRequest($videoId));
+    }
+
+    /**
      * Reruns only the processing stages that failed. The work runs in the background:
      * wait for the returned Operation with `operations()->wait()`.
      *
@@ -223,6 +238,18 @@ class VideosResource extends BaseResource
     public function retryFailed(string $videoId): OperationData
     {
         return $this->sendFor(new RetryFailedVideoRequest($videoId));
+    }
+
+    /**
+     * What `retryFailed()` would cost, without starting anything. `verdict` says whether
+     * the run may start.
+     *
+     * @throws LakeviewRequestException When the server returns a 4xx or 5xx response.
+     * @throws MissingFieldException When the response leaves out a field the API always sends. The request may have succeeded on the server.
+     */
+    public function previewRetryFailed(string $videoId): CostEnvelopeData
+    {
+        return $this->sendFor(new PreviewRetryFailedVideoRequest($videoId));
     }
 
     /**

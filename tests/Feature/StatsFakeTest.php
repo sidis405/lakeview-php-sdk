@@ -66,7 +66,7 @@ it('Lakeview::stats()->dailyRows() throws rather than follow a cursor that would
         Lakeview::stats()->dailyRows();
         $this->fail('Expected ListPagingException.');
     } catch (ListPagingException $exception) {
-        expect($exception->getMessage())->toBe($message)
+        expect($exception->getMessage())->toStartWith($message)
             ->and($exception->retryable)->toBeFalse();
     }
 

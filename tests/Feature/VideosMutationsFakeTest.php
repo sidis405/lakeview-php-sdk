@@ -10,7 +10,10 @@ use Lakeview\Sdk\Requests\Videos\ArchiveVideoRequest;
 use Lakeview\Sdk\Requests\Videos\CreateVideoRequest;
 use Lakeview\Sdk\Requests\Videos\DeleteVideoRequest;
 use Lakeview\Sdk\Requests\Videos\GetVideoPlaybackRequest;
+use Lakeview\Sdk\Requests\Videos\PreviewCaptionTranslationRequest;
+use Lakeview\Sdk\Requests\Videos\PreviewReprocessVideoRequest;
 use Lakeview\Sdk\Requests\Videos\PreviewRetranscribeVideoRequest;
+use Lakeview\Sdk\Requests\Videos\PreviewRetryFailedVideoRequest;
 use Lakeview\Sdk\Requests\Videos\PreviewTranscribeVideoAnywayRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoChaptersRequest;
 use Lakeview\Sdk\Requests\Videos\ReplaceVideoSourceRequest;
@@ -353,7 +356,7 @@ it('Lakeview::videos()->retranscribe() names the spoken language when the first 
     Saloon::assertSent(fn (PreviewRetranscribeVideoRequest $request): bool => $request->body()->all() === ['language' => 'sq']);
 });
 
-it('previews the cost of transcribing as a dry run that starts nothing', function (string $requestClass, Closure $preview, string $path): void {
+it('previews the cost of a write as a dry run that starts nothing', function (string $requestClass, Closure $preview, string $path): void {
     $body = ['meta' => ['dry_run' => true, 'cost' => [
         'meters' => [],
         'would_incur_overage' => false,
@@ -381,4 +384,27 @@ it('previews the cost of transcribing as a dry run that starts nothing', functio
 })->with([
     'anyway' => [PreviewTranscribeVideoAnywayRequest::class, fn (string $id): CostEnvelopeData => Lakeview::videos()->previewTranscribeAnyway($id), 'transcribe-anyway'],
     'again' => [PreviewRetranscribeVideoRequest::class, fn (string $id): CostEnvelopeData => Lakeview::videos()->previewRetranscribe($id), 'retranscribe'],
+    'reprocess' => [PreviewReprocessVideoRequest::class, fn (string $id): CostEnvelopeData => Lakeview::videos()->previewReprocess($id), 'reprocess'],
+    'retry failed' => [PreviewRetryFailedVideoRequest::class, fn (string $id): CostEnvelopeData => Lakeview::videos()->previewRetryFailed($id), 'retry-failed'],
+    'caption translations' => [PreviewCaptionTranslationRequest::class, fn (string $id): CostEnvelopeData => Lakeview::videos()->previewRequestCaptionTranslations($id, ['fr']), 'caption-translations'],
 ]);
+
+it('sends the same body for a caption translation dry run as for the real request', function (): void {
+    Saloon::fake([PreviewCaptionTranslationRequest::class => MockResponse::make(['meta' => ['dry_run' => true, 'cost' => [
+        'meters' => [],
+        'would_incur_overage' => false,
+        'would_cross_budget' => false,
+        'verdict' => 'allowed',
+        'reason' => null,
+        'estimated_cost' => null,
+    ]]], 200)]);
+
+    Lakeview::videos()->previewRequestCaptionTranslations('vid-1', ['fr', 'pt-BR'], audioTrackId: 'trk-2', retranslate: true);
+
+    Saloon::assertSent(fn (PreviewCaptionTranslationRequest $request): bool => $request->body()->all() === [
+        'target_languages' => ['fr', 'pt-BR'],
+        'audio_track_id' => 'trk-2',
+        'retranslate' => true,
+        'force' => false,
+    ]);
+});

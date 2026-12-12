@@ -81,6 +81,7 @@ it('PUTs the body with its length, binary content type, timeouts and no redirect
     expect($etag)->toBe('"etag-xyz"')
         ->and($options[0]['connect_timeout'])->toBe(10.0)
         ->and($options[0]['timeout'])->toBe(300.0)
+        ->and($options[0])->not->toHaveKey('curl')
         ->and($options[0]['allow_redirects'])->toBeFalse();
 
     Http::assertSent(static fn (Request $request): bool => $request->method() === 'PUT'
@@ -115,7 +116,7 @@ it('classifies a failed PUT by its status', function (?int $status, bool $retrya
     'transport fault' => [null, true],
 ]);
 
-it('GETs into the destination with timeouts and no redirects, creating the parent directory', function (): void {
+it('GETs into the destination with no limit on the whole download but 60 seconds on silence, and no redirects, creating the parent directory', function (): void {
     $root = sys_get_temp_dir().'/lkv-get-nested-'.bin2hex(random_bytes(6));
     $path = $root.'/deep/obj.mp4';
     register_shutdown_function(static function () use ($root, $path): void {
@@ -131,7 +132,9 @@ it('GETs into the destination with timeouts and no redirects, creating the paren
     expect($bytes)->toBe(12)
         ->and(file_get_contents($path))->toBe('object-bytes')
         ->and($options[0]['connect_timeout'])->toBe(10.0)
-        ->and($options[0]['timeout'])->toBe(300.0)
+        ->and($options[0]['timeout'])->toBe(0)
+        ->and($options[0]['read_timeout'])->toBe(60)
+        ->and($options[0]['curl'])->toBe([CURLOPT_LOW_SPEED_LIMIT => 1, CURLOPT_LOW_SPEED_TIME => 60])
         ->and($options[0]['allow_redirects'])->toBeFalse()
         ->and(dirname((string) $options[0]['sink']))->toBe(realpath(dirname($path)))
         ->and(basename((string) $options[0]['sink']))->toStartWith('.lkv-')

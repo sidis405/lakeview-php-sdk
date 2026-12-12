@@ -15,6 +15,13 @@ abstract class LakeviewRequestException extends RequestException
     public const ?string CATEGORY = null;
 
     /**
+     * The id to quote to Lakeview support: it finds this request in Lakeview's logs. It is
+     * the `X-Trace-Id` Lakeview answered with, or the one the request was sent with when
+     * the answer carries none.
+     */
+    public readonly ?string $traceId;
+
+    /**
      * @param  string  $errorCode  Empty when the body carried none.
      * @param  bool  $retryable  The server's `meta.retryable`; without it, true only for a 429 or a 5xx.
      *                           An exception the SDK raises on a successful response decides it itself.
@@ -35,5 +42,16 @@ abstract class LakeviewRequestException extends RequestException
         public readonly ?CostEnvelopeData $cost = null,
     ) {
         parent::__construct($response, null, 0, $previous);
+
+        $answered = $response->header('X-Trace-Id');
+        $sent = $response->getPendingRequest()->headers()->get('X-Trace-Id');
+        $this->traceId = is_string($answered) && $answered !== '' ? $answered : (is_string($sent) ? $sent : null);
+        $this->message .= $this->traceIdSuffix();
+    }
+
+    /** Ends a message with the trace id, so a logged error is enough for a support request. */
+    protected function traceIdSuffix(): string
+    {
+        return $this->traceId === null ? '' : " (trace id {$this->traceId})";
     }
 }

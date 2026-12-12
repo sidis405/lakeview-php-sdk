@@ -1,140 +1,212 @@
 # Lakeview PHP SDK
 
-The Lakeview PHP SDK is a typed client for the [Lakeview](https://withlakeview.com) API, for Laravel. It covers every operation in the API: videos, uploads, operations, live streams, screenings, exports, webhooks and the rest. You pass a file path or an id and get back read-only data objects. It sends your API token, adds an idempotency key to every write, retries what is safe to retry, and turns each API error into its own exception class.
-
-## Requirements
-
-- PHP 8.5 or newer
-- Laravel 13
-- A Lakeview API token, made in the Lakeview dashboard, with the abilities your calls need
+The Laravel client for the [Lakeview](https://withlakeview.com) video API. Upload videos, manage your library, run live streams, download exports and receive webhooks, with every call and answer typed.
 
 ## Install
 
-The SDK is on [Packagist](https://packagist.org/packages/lakeview/laravel-sdk) as `lakeview/laravel-sdk`.
-
 ```sh
 composer require lakeview/laravel-sdk
-php artisan vendor:publish --tag=lakeview-sdk-config
 ```
 
-Laravel finds the service provider and the `Lakeview` facade by itself. Then put these in `.env`:
-
-```env
-LAKEVIEW_SDK_TOKEN=<your API token>
-LAKEVIEW_SDK_WEBHOOK_SECRET=<a webhook endpoint's signing secret>
-```
-
-| Config key | Env var | Purpose |
-|---|---|---|
-| `base_url` | `LAKEVIEW_SDK_BASE_URL` | The API address, version included. Defaults to `https://withlakeview.com/api/v1`. |
-| `token` | `LAKEVIEW_SDK_TOKEN` | Your API token, sent as a bearer token. Without it the API answers 401. |
-| `webhook.secret` | `LAKEVIEW_SDK_WEBHOOK_SECRET` | The secret the `lakeview.webhook` middleware checks deliveries against. |
-
-No account yet? `php artisan lakeview:test-account` gets a key for a 12-hour test account and writes it to `.env` as `LAKEVIEW_SDK_TOKEN`. Its Videos carry a TEST mark and play only in embeds on localhost. Open the claim link it prints to keep the account as a Free Team; otherwise it is deleted with its Videos after 12 hours.
+It needs PHP 8.5 or newer and Laravel 13. Laravel finds the service provider and the `Lakeview` facade by itself.
 
 ## Quick start
 
-Use the `Lakeview` facade, or inject `Lakeview\Sdk\Lakeview`; they are the same.
+Put an API token from the Lakeview dashboard in `.env`, and a video at `storage/app/intro.mp4`:
+
+```env
+LAKEVIEW_SDK_TOKEN=<your token>
+```
+
+Add this to `routes/console.php`:
 
 ```php
+use Illuminate\Support\Facades\Artisan;
 use Lakeview\Sdk\Facades\Lakeview;
 
-// Upload a file. The SDK splits it into parts and finishes the upload.
-$result = Lakeview::uploads()->start(filePath: storage_path('app/intro.mp4'));
-$video = $result->video; // null only when you paused the upload
+Artisan::command('lakeview:quick-start', function (): void {
+    // Upload the file. The SDK splits it into parts and finishes the upload.
+    $upload = Lakeview::uploads()->start(storage_path('app/intro.mp4'));
 
-// Read it back, with its renditions and assets.
-$video = Lakeview::videos()->get($video->id, include: ['renditions', 'assets']);
-echo $video->title.' '.$video->status.PHP_EOL;
+    // Lakeview now processes the video. Ask every two seconds until it is done.
+    $video = Lakeview::videos()->get($upload->video->id);
+    while (in_array($video->status, ['pending', 'processing'], true)) {
+        sleep(2);
+        $video = Lakeview::videos()->get($video->id);
+    }
 
-// List every video. list() reads every page.
+    $this->info("{$video->id} {$video->title} {$video->status}");
+});
+```
+
+Run it. It prints the video's id, its title and `ready`.
+
+```sh
+php artisan lakeview:quick-start
+```
+
+## No account yet?
+
+Ask for a test account. This writes its token to `.env` as `LAKEVIEW_SDK_TOKEN` and prints a claim link:
+
+```sh
+php artisan lakeview:test-account
+```
+
+A test account lasts 12 hours. Its videos carry a TEST mark and play only in embeds on localhost. Open the claim link to keep the account as a free team; otherwise it is deleted with its videos.
+
+## Common tasks
+
+Each snippet uses the `Lakeview` facade. Injecting `Lakeview\Sdk\Lakeview` gives you the same object.
+
+### List videos
+
+`list()` reads every page and returns them as one array.
+
+```php
 foreach (Lakeview::videos()->list() as $video) {
     echo $video->id.' '.$video->title.PHP_EOL;
 }
 ```
 
-Each answer is a read-only object (`VideoData`, `LiveStreamData`, `OperationData`, ...) with public properties in camelCase, such as `$video->createdAt`.
+### Show upload progress
 
-## Guide
-
-Each part of the API has its own entry point on the facade: `videos()`, `uploads()`, `imports()`, `operations()`, `folders()`, `search()`, `liveStreams()`, `screenings()`, `exports()`, `webhookEndpoints()`, `stats()`, `team()`, `apiTokens()`, `assets()`, `audioTracks()`, `renditions()`, `fieldSchemas()` and `capabilities()`.
-
-### Uploads
-
-`uploads()->start()` takes an `$onProgress` closure, called with an `UploadProgress` after each part (`bytesUploaded`, `totalBytes`). Return `false` from it to pause; continue later with `uploads()->resume($uploadSessionId, $filePath)`. `uploads()->preview($filePath)` tells you whether a file fits your quota and what it will cost, without uploading anything.
-
-### Operations
-
-Slow changes, such as reprocessing a video, return an `OperationData`. `operations()->wait()` polls it at the pace the server asks for and returns once it has succeeded:
+The closure is called after each part. Return `false` from it to pause, and continue later with `uploads()->resume()`.
 
 ```php
-$operation = Lakeview::videos()->reprocess($videoId);
-$done = Lakeview::operations()->wait($operation->id);
+use Lakeview\Sdk\Data\UploadProgress;
+
+$upload = Lakeview::uploads()->start(storage_path('app/intro.mp4'), function (UploadProgress $progress): bool {
+    echo $progress->bytesUploaded.' of '.$progress->totalBytes.PHP_EOL;
+
+    return true;
+});
 ```
 
-It throws `OperationFailedException` when the operation ends `failed` or `cancelled`, and `OperationTimedOutException` when it is still running after its last poll.
+### Handle an error
 
-### Live streams
-
-`liveStreams()->reserve(['title' => 'Town hall'])` returns a `LiveStreamData` with `ingestServerUrl` and `ingestStreamKey` for your encoder. Only this response carries them, so store them. `goLive()`, `end()` and `playback()` take the stream's id.
-
-### Exports
-
-`exports()->library($destinationDir)` asks Lakeview for an export of the whole library, waits for it, and downloads every file into the folder. `exports()->video($videoId, $destinationDir)` does the same for one video. Pass `tiers: ['renditions']` to include the encoded renditions.
-
-### Webhooks
-
-Lakeview signs each webhook with HMAC-SHA256 over the raw body, in a `Signature` header. Put the `lakeview.webhook` middleware on the receiving route. Lakeview posts without a CSRF token, so leave the route's path out of CSRF checks (`$middleware->validateCsrfTokens(except: ['webhooks/lakeview'])` in `bootstrap/app.php`), or Laravel answers 419:
+Each API error code has its own exception class, and all of them extend `LakeviewRequestException`. Catch the one you can act on, then the rest.
 
 ```php
-Route::post('/webhooks/lakeview', HandleLakeviewWebhook::class)
-    ->middleware('lakeview.webhook');
+use Lakeview\Sdk\Exceptions\LakeviewRequestException;
+use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
+
+try {
+    $video = Lakeview::videos()->get($videoId);
+} catch (ResourceNotFoundException) {
+    abort(404);
+} catch (LakeviewRequestException $exception) {
+    report($exception); // errorCode, detail, remediation, retryable, traceId
+}
 ```
 
-It answers 403 when the header is missing, the secret is unset, or the signature does not match. The signature covers only the body, so a delivery sent twice passes both times: make your handler ignore an event it has already handled. To rotate the secret without refusing deliveries already queued under the old one, set `webhook.secret` to `['new', 'old']` in `config/lakeview-sdk.php`, and remove the old one once those deliveries stop.
+### Go live
+
+Only the answer to `reserve()` carries the address and key for your encoder, so store them.
+
+```php
+$stream = Lakeview::liveStreams()->reserve(['title' => 'Town hall']);
+echo $stream->ingestServerUrl.' '.$stream->ingestStreamKey.PHP_EOL;
+
+// Once the encoder is sending:
+Lakeview::liveStreams()->goLive($stream->id);
+echo Lakeview::liveStreams()->playback($stream->id)->masterUrl.PHP_EOL;
+
+Lakeview::liveStreams()->end($stream->id);
+```
+
+### Download an export
+
+`library()` asks for an export of the whole library, waits for it and downloads every file into the folder. `video()` does the same for one video.
+
+```php
+$outcome = Lakeview::exports()->video($videoId, storage_path('app/lakeview-export'), tiers: ['renditions']);
+echo count($outcome->downloadedKeys).' files'.PHP_EOL;
+```
+
+### Receive a webhook
+
+Set `LAKEVIEW_SDK_WEBHOOK_SECRET` to the endpoint's signing secret and put the `lakeview.webhook` middleware on the route. It answers 403 unless the `Signature` header matches the raw body.
+
+```php
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Lakeview\Sdk\WebhookEvent;
+
+Route::post('/webhooks/lakeview', function (Request $request) {
+    if ($request->json('event') === WebhookEvent::PROCESSING_COMPLETED) {
+        // The video is ready.
+    }
+
+    return response()->noContent();
+})->middleware('lakeview.webhook');
+```
+
+Lakeview posts without a CSRF token, so leave the path out of CSRF checks in `bootstrap/app.php`, or Laravel answers 419. A delivery can arrive twice: ignore an event you have already handled.
+
+### Everything else
+
+Every part of the API has an entry point on the facade, such as `folders()`, `screenings()`, `stats()` and `team()`. The [PHP SDK guide](https://withlakeview.com/docs/guides/php-sdk) lists them all.
+
+## Good to know
+
+### Retries
+
+A request is tried up to 3 times when the API says the error can be retried, or when no answer arrives. Every write carries one idempotency key across its tries, so a retry never applies a change twice. Only the last failure is thrown; with no answer at all, that is Saloon's `FatalRequestException`.
+
+When a retry can come from a new call, such as a queued job that runs twice, give `liveStreams()->reserve()` or `screenings()->create()` your own key in `idempotencyKey`.
+
+### Trace ids
+
+Every API request carries an `X-Trace-Id` header. A failed call has the id in `$exception->traceId` and at the end of its message: quote it when you write to support. To follow a call through your own logs, put your own id in Laravel's Context as `trace_id`. It must be a ULID: Lakeview would replace anything else with an id of its own, so for such a value the SDK sends a fresh ULID and leaves your Context alone.
+
+```php
+use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Str;
+
+Context::add('trace_id', (string) Str::ulid());
+```
+
+### Optional and null fields
+
+An answer is a read-only object with camelCase properties, such as `$video->createdAt`. A property is `null` only where the API can send no value. In a request, a key you leave out stays as it is, and `null` clears a field that can be cleared.
+
+```php
+Lakeview::screenings()->update($screeningId, ['title' => 'Launch day', 'label' => null]);
+```
+
+### Client options
+
+| Config key | Env var | Purpose |
+|---|---|---|
+| `base_url` | `LAKEVIEW_SDK_BASE_URL` | The API address, version included. Defaults to `https://withlakeview.com/api/v1`. |
+| `token` | `LAKEVIEW_SDK_TOKEN` | Your API token. Without it the API answers 401. |
+| `webhook.secret` | `LAKEVIEW_SDK_WEBHOOK_SECRET` | The signing secret the `lakeview.webhook` middleware checks. A list `['new', 'old']` accepts both while you rotate. |
+
+`php artisan vendor:publish --tag=lakeview-sdk-config` copies the file to `config/lakeview-sdk.php`. An API call allows 8 seconds for an answer.
 
 ### Testing your app
 
-To fake Lakeview responses with `Saloon::fake()`, require the Saloon Laravel plugin in your app; the SDK does not ship it:
-
-```sh
-composer require saloonphp/laravel-plugin --dev
-```
-
-`Lakeview` and the resource classes are not `final`, so a test can also mock them with Mockery.
-
-## Errors and retries
-
-Each API error code has its own exception in `Lakeview\Sdk\Exceptions\` (`RateLimitedException`, `ValidationFailedException`, `FeatureNotOnPlanException`, ...). All of them extend `LakeviewRequestException`, which carries the server's `errorCode`, `category`, `title`, `detail`, `remediation`, `retryable`, `retryAfterSeconds` and `docsUrl`.
-
-A few exceptions are not about an API answer and extend PHP's `RuntimeException` instead: `OperationFailedException` and `OperationTimedOutException` from `wait()`, and the export and storage exceptions (`ExportManifestMissingException`, `UnsafeExportKeyException`, `StorageGetException`, `StoragePutException`).
-
-The SDK retries an error the server marks as retryable (a 429 or a 5xx when the server says nothing), up to 3 tries in all, waiting as long as the server asks, at most 300 seconds. Only the last failure is thrown. A request that never gets an answer (Lakeview unreachable, a timeout) is tried 3 times too, and then throws Saloon's `FatalRequestException`, so catch that as well. Every write sends one idempotency key for all its tries, so a retry never applies a change twice.
-
-`MissingFieldException` means a successful response left out a field the API always sends. The request may still have succeeded on the server, so read the resource again before you repeat a write. `ListPagingException` means a list kept changing while it was read; when its `retryable` is true, call the list again.
-
-## Versioning and support
-
-Releases follow [Semantic Versioning](https://semver.org) and are listed in [CHANGELOG.md](CHANGELOG.md). While the version is 0.x, a breaking change raises the minor version (0.14 to 0.15), so `^0.14` takes fixes and new features without breaking changes. The SDK speaks version 1 of the Lakeview API.
-
-Report a bug or ask a question in [GitHub issues](https://github.com/withlakeview/lakeview-php-sdk/issues). For your Lakeview account, write to support@withlakeview.com.
+Fake Lakeview's answers with `Saloon::fake()` from `saloonphp/laravel-plugin`, which your app requires as a dev dependency. `Lakeview` and the resource classes are not `final`, so a test can also mock them.
 
 ## Documentation
 
 - PHP SDK guide: [withlakeview.com/docs/guides/php-sdk](https://withlakeview.com/docs/guides/php-sdk)
 - API reference: [withlakeview.com/docs/api](https://withlakeview.com/docs/api)
-- All docs: [withlakeview.com/docs](https://withlakeview.com/docs)
+- A [Laravel Boost](https://laravel.com/docs/boost) skill that describes the whole SDK ships in `resources/boost/skills/lakeview-sdk/SKILL.md`.
 
-The package also ships a [Laravel Boost](https://laravel.com/docs/boost) skill that describes the whole SDK, in `resources/boost/skills/lakeview-sdk/SKILL.md`.
+## Versioning and support
+
+Releases follow [Semantic Versioning](https://semver.org) and are listed in [CHANGELOG.md](CHANGELOG.md). While the version is 0.x, a breaking change raises the minor version, so `^0.15` takes fixes and features without breaking changes. Report a bug in [GitHub issues](https://github.com/withlakeview/lakeview-php-sdk/issues); for your account, write to support@withlakeview.com.
 
 ## Development
 
 ```sh
 composer install
-composer q         # lint, static analysis and tests
+composer q         # lint, static analysis and tests; needs ripgrep
 ```
 
-`composer install` also installs the maintainers' git hooks. Their pre-push check compares the API spec with Lakeview's own copy, which outside contributors don't have: run `composer q` yourself (it needs [ripgrep](https://github.com/BurntSushi/ripgrep)), and push with `LEFTHOOK=0` set.
+`composer q` is everything a change has to pass, and it needs nothing but this repository.
 
 ## Licence
 

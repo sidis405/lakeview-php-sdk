@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lakeview\Sdk\Resources;
 
 use Closure;
+use InvalidArgumentException;
 use Lakeview\Sdk\Concerns\PacesOperationPolls;
 use Lakeview\Sdk\Concerns\SendsTypedRequests;
 use Lakeview\Sdk\Data\ExportManifestData;
@@ -91,6 +92,7 @@ class ExportsResource extends BaseResource
      * @throws OperationFailedException When the Export ends `failed` or `cancelled`.
      * @throws OperationTimedOutException When the Export does not resolve within `$maxPolls`.
      * @throws ExportManifestMissingException When the Export succeeds without a manifest.
+     * @throws InvalidArgumentException When `$maxPolls` is below 1. No Export is created.
      */
     public function library(
         string $destinationDir,
@@ -98,6 +100,8 @@ class ExportsResource extends BaseResource
         ?Closure $onProgress = null,
         int $maxPolls = self::DEFAULT_MAX_POLLS,
     ): ExportDownloadOutcome {
+        $this->requireAPoll($maxPolls);
+
         $exportId = $this->sendFor(new CreateExportRequest($tiers))->id;
 
         $manifest = $this->waitForExport($exportId, $maxPolls);

@@ -257,3 +257,12 @@ it('stops at once when an Operation has an unknown status', function (): void {
     Saloon::assertSentCount(1);
     expect($this->pauses())->toBe([]);
 });
+
+it('refuses a wait that allows no poll, before anything is sent', function (int $maxPolls): void {
+    $mock = Saloon::fake([MockResponse::make(operationEnvelope('succeeded'), 200)]);
+
+    expect(fn (): OperationData => new Operation(fakeConnector(), 'op-1')->wait(maxPolls: $maxPolls))
+        ->toThrow(InvalidArgumentException::class);
+
+    $mock->assertNothingSent();
+})->with([0, -1]);
