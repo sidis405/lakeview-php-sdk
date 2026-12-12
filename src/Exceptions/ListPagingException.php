@@ -30,6 +30,6 @@ final class ListPagingException extends LakeviewRequestException
             docsUrl: null,
         );
 
-        $this->message = $detail;
+        $this->message = $detail.$this->traceIdSuffix();
     }
 }

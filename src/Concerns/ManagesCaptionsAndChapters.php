@@ -48,12 +48,7 @@ trait ManagesCaptionsAndChapters
         bool $retranslate = false,
         bool $force = false,
     ): array {
-        return $this->sendFor(new RequestCaptionTranslationRequest($videoId, [
-            'target_languages' => $targetLanguages,
-            'audio_track_id' => $audioTrackId,
-            'retranslate' => $retranslate,
-            'force' => $force,
-        ]));
+        return $this->sendFor(new RequestCaptionTranslationRequest($videoId, self::captionTranslationPayload($targetLanguages, $audioTrackId, $retranslate, $force)));
     }
 
     /**
@@ -72,12 +67,7 @@ trait ManagesCaptionsAndChapters
         bool $retranslate = false,
         bool $force = false,
     ): CostEnvelopeData {
-        return $this->sendFor(new PreviewCaptionTranslationRequest($videoId, [
-            'target_languages' => $targetLanguages,
-            'audio_track_id' => $audioTrackId,
-            'retranslate' => $retranslate,
-            'force' => $force,
-        ]));
+        return $this->sendFor(new PreviewCaptionTranslationRequest($videoId, self::captionTranslationPayload($targetLanguages, $audioTrackId, $retranslate, $force)));
     }
 
     /**
@@ -158,5 +148,21 @@ trait ManagesCaptionsAndChapters
     public function previewRetranscribe(string $videoId, ?string $language = null): CostEnvelopeData
     {
         return $this->sendFor(new PreviewRetranscribeVideoRequest($videoId, $language === null ? [] : ['language' => $language]));
+    }
+
+    /**
+     * The request and its dry run send the same body.
+     *
+     * @param  list<string>  $targetLanguages
+     * @return array{target_languages: list<string>, audio_track_id: ?string, retranslate: bool, force: bool}
+     */
+    private static function captionTranslationPayload(array $targetLanguages, ?string $audioTrackId, bool $retranslate, bool $force): array
+    {
+        return [
+            'target_languages' => $targetLanguages,
+            'audio_track_id' => $audioTrackId,
+            'retranslate' => $retranslate,
+            'force' => $force,
+        ];
     }
 }

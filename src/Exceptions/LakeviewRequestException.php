@@ -46,12 +46,12 @@ abstract class LakeviewRequestException extends RequestException
         $answered = $response->header('X-Trace-Id');
         $sent = $response->getPendingRequest()->headers()->get('X-Trace-Id');
         $this->traceId = is_string($answered) && $answered !== '' ? $answered : (is_string($sent) ? $sent : null);
-        $this->message = $this->withTraceId($this->message);
+        $this->message .= $this->traceIdSuffix();
     }
 
-    /** Ends every message with the trace id, so a logged error is enough for a support request. */
-    protected function withTraceId(string $message): string
+    /** Ends a message with the trace id, so a logged error is enough for a support request. */
+    protected function traceIdSuffix(): string
     {
-        return $this->traceId === null ? $message : "{$message} (trace id {$this->traceId})";
+        return $this->traceId === null ? '' : " (trace id {$this->traceId})";
     }
 }

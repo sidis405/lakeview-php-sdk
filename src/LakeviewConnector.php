@@ -128,6 +128,10 @@ final class LakeviewConnector extends Connector
     /** The release Composer installed, so the number is written nowhere in this package. A git checkout reads as its branch, such as `dev-main`. */
     private function version(): string
     {
+        if (! InstalledVersions::isInstalled('lakeview/laravel-sdk')) {
+            return 'unknown';
+        }
+
         return ltrim(InstalledVersions::getPrettyVersion('lakeview/laravel-sdk') ?? 'unknown', 'v');
     }
 }

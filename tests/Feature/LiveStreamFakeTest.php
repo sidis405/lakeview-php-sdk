@@ -69,7 +69,7 @@ it('Lakeview::liveStreams()->list() throws rather than walk on past a page with 
         Lakeview::liveStreams()->list();
         $this->fail('Expected ListPagingException.');
     } catch (ListPagingException $exception) {
-        expect($exception->getMessage())->toBe('Page 2 of 1000 came back with no items, so the rest of the list cannot be read.')
+        expect($exception->getMessage())->toStartWith('Page 2 of 1000 came back with no items, so the rest of the list cannot be read.')
             ->and($exception->retryable)->toBeFalse();
     }
 

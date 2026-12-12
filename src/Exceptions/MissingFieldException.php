@@ -33,7 +33,7 @@ final class MissingFieldException extends LakeviewRequestException
         );
 
         $this->field = $missing->field;
-        $this->message = "The response has no value for `{$missing->field}`, which the API always sends. The request may have succeeded on the server.";
+        $this->message = "The response has no value for `{$missing->field}`, which the API always sends. The request may have succeeded on the server.".$this->traceIdSuffix();
     }
 
     /**

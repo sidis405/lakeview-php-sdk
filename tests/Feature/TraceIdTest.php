@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Str;
+use Lakeview\Sdk\Exceptions\MissingFieldException;
 use Lakeview\Sdk\Exceptions\ResourceNotFoundException;
 use Lakeview\Sdk\Facades\Lakeview;
 use Lakeview\Sdk\Requests\Folders\ListFoldersRequest;
@@ -133,3 +134,16 @@ it('gives an API error the Trace Id Lakeview answered with, and names it in the 
     'the answer carries one' => [['X-Trace-Id' => '01JFTRACE00000000000000009'], '01JFTRACE00000000000000009'],
     'the answer carries none, so the id that was sent' => [[], CALLER_TRACE_ID],
 ]);
+
+it('names the Trace Id in the message of an error the SDK raises on an answer', function (): void {
+    Saloon::fake([GetVideoRequest::class => MockResponse::make(['data' => ['id' => 'vid-1', 'type' => 'videos', 'attributes' => []]], 200)]);
+    Context::add('trace_id', CALLER_TRACE_ID);
+
+    try {
+        Lakeview::videos()->get('vid-1');
+        $this->fail('Expected MissingFieldException.');
+    } catch (MissingFieldException $exception) {
+        expect($exception->traceId)->toBe(CALLER_TRACE_ID)
+            ->and($exception->getMessage())->toEndWith('(trace id '.CALLER_TRACE_ID.')');
+    }
+});
