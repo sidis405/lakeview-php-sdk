@@ -37,12 +37,12 @@ commit-msg:
 pre-push:
     piped: true
     commands:
-        # The tests read the committed openapi/v1.json, so they cannot see it
-        # fall behind Lakeview. See scripts/sync-spec.sh.
-        spec:
+        # The tests read the committed spec, names and cases, so they cannot
+        # see them fall behind the hub. See scripts/check-hub.sh.
+        hub:
             priority: 1
             files: git ls-files composer.json
-            run: test -n "{files}" && bash scripts/sync-spec.sh --check
+            run: test -n "{files}" && bash scripts/check-hub.sh
         # `composer q` on PHP 8.5, on a fresh resolve.
         # See scripts/q-all-php.sh.
         quality:

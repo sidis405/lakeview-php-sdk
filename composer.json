@@ -61,7 +61,6 @@
         "post-install-cmd": [
             "lefthook install"
         ],
-        "sync-spec": "bash scripts/sync-spec.sh",
         "comments:check": "bash scripts/check-comments.sh src tests scripts config"
     },
     "config": {

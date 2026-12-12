@@ -1,14 +1,14 @@
 # lakeview/laravel-sdk
 
-PHP SDK for Lakeview's `/api/v1`, built on Saloon v4. `openapi/v1.json` is a copy of Lakeview's spec; `composer sync-spec` refreshes it from `../lakeview` origin/main (the pre-push gate fails while the copy differs), and the arch tests fail when a spec operation or field has no request or DTO.
+PHP SDK for Lakeview's `/api/v1`, built on Saloon v4.
 
-`conformance/` and `names.json` are copies from the SDK hub, which every Lakeview SDK shares: behaviour cases as JSON, and the resource and method name of every operation. `tests/Feature/ConformanceTest.php` runs the cases against this SDK. Change them in the hub and copy them here with its `sync.sh`; never edit the copies.
+`openapi/v1.json`, `names.json` and `conformance/` are copies from the SDK hub, which every Lakeview SDK shares: the API spec, the resource and method name of every operation, and behaviour cases as JSON. Change them in the hub and copy them here with its `sync.sh`; never edit the copies. The arch tests fail when a spec operation or field has no request or DTO, and `tests/Feature/ConformanceTest.php` runs the cases against this SDK.
 
 ## Checks
 
 - `composer q` runs everything: Rector and Pint in check mode, PHPStan on `src/`, and Pest without the `live` group.
 - `composer lint` applies Rector and Pint.
-- `composer install` installs the lefthook hooks: Pint and Rector on staged files before a commit, a conventional subject on commit, and before a push `scripts/sync-spec.sh --check` (the spec copy matches lakeview origin/main), then `scripts/q-all-php.sh` (`composer q` on PHP 8.5 from Herd, on a fresh resolve) followed by `scripts/signoff-after-push.sh`, which posts the signoff/tests and signoff/lint statuses once the pushed commit lands.
+- `composer install` installs the lefthook hooks: Pint and Rector on staged files before a commit, a conventional subject on commit, and before a push `scripts/check-hub.sh` (the three hub copies match the hub checkout beside this repo; skipped with a note when there is none), then `scripts/q-all-php.sh` (`composer q` on PHP 8.5 from Herd, on a fresh resolve) followed by `scripts/signoff-after-push.sh`, which posts the signoff/tests and signoff/lint statuses once the pushed commit lands.
 
 ## Rules
 

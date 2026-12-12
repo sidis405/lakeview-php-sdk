@@ -12,7 +12,7 @@ use Saloon\Laravel\Facades\Saloon;
 /**
  * The fake tests use the response builders in tests/Pest.php. A builder can stop
  * matching the real API while every fake test still passes. So each builder is checked
- * here against openapi/v1.json (refreshed with `composer sync-spec`). The malformed
+ * here against openapi/v1.json. The malformed
  * cases show the validator really rejects bad bodies, rather than passing everything.
  */
 it('builds a body the spec accepts', function (Closure $body, string $method, string $path, int $status): void {
